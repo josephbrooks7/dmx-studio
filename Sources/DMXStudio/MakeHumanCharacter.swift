@@ -822,7 +822,9 @@ enum MHCharacter {
                 }
                 for hat in hats {
                     for i in fitted.indices where fitted[i].0.slot == "hair" {
-                        HeadwearFitter.tuckHair(&fitted[i].1.positions, triangles: &fitted[i].1.triangles, under: hat, fit: f)
+                        var pos = fitted[i].1.positions, tri = fitted[i].1.triangles
+                        HeadwearFitter.tuckHair(&pos, triangles: &tri, under: hat, fit: f)
+                        fitted[i].1.positions = pos; fitted[i].1.triangles = tri
                     }
                 }
             }
