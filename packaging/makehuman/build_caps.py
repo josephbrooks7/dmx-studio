@@ -270,6 +270,7 @@ def build_cap(v, tris, joint, backwards):
     for j in range(SR):
         for i in range(SS):
             faces += [[sh[j][i], sh[j + 1][i + 1], sh[j][i + 1]], [sh[j][i], sh[j + 1][i], sh[j + 1][i + 1]]]
+            faces += [[sh[j][i], sh[j][i + 1], sh[j + 1][i + 1]], [sh[j][i], sh[j + 1][i + 1], sh[j + 1][i]]]   # both sides (app draws one)
 
     # ---- interior (cap anatomy): crown lining, white buckram behind the two front panels,
     #      seam tape over every inside seam, sweatband around the band.
