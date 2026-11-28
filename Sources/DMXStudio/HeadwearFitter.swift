@@ -275,15 +275,21 @@ enum HeadwearFitter {
         var outer = [Float](repeating: 0, count: n)
         var inner = [Float](repeating: .greatestFiniteMagnitude, count: n)
         func dir(_ x: Float, _ z: Float) -> Int { var a = atan2(x, z); if a < 0 { a += 2 * .pi }; return Int(a / (2 * .pi) * Float(n)) % n }
+        // Only the lower half of the hat describes the band: near the crown's top every point is close to the
+        // centre line (button, seam tape, lining), which would make the band look tiny and sit at the top.
+        var lowY = Float.greatestFiniteMagnitude, highY = -Float.greatestFiniteMagnitude
+        for p in hat { lowY = min(lowY, p.y); highY = max(highY, p.y) }
+        let bandZone = lowY + (highY - lowY) * 0.5
         for p in hat {
             let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
             let r = (dx * dx + dz * dz).squareRoot()
-            inner[i] = min(inner[i], r); outer[i] = max(outer[i], r)
+            outer[i] = max(outer[i], r)
+            if p.y < bandZone { inner[i] = min(inner[i], r) }
         }
         // The edge is where the crown/band meets the head, not a bill's or brim's tip (bangs under a bill stay).
         for p in hat {
             let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
-            if (dx * dx + dz * dz).squareRoot() < inner[i] + 0.012 { edge[i] = min(edge[i], p.y) }
+            if p.y < bandZone, (dx * dx + dz * dz).squareRoot() < inner[i] + 0.012 { edge[i] = min(edge[i], p.y) }
         }
         // Fill directions the hat doesn't cover with neighbours (keeps the band continuous).
         for i in 0..<n where edge[i] == .greatestFiniteMagnitude {
