@@ -700,8 +700,12 @@ enum MHCharacter {
             tone.ancestry = lum < 0.42 ? "african" : (lum < 0.66 ? "asian" : "caucasian")
         }
         let sex = female >= 0.5 ? "female" : "male"
-        let skin = lib.skins.first(where: { $0.sex == sex && $0.ancestry == tone.ancestry })
-            ?? lib.skins.first(where: { $0.ancestry == tone.ancestry }) ?? lib.skins.first
+        // The "caucasian male detailed" texture is a painted sci-fi bodysuit (grey with orange piping), not skin:
+        // never use it; a light male skin uses the light asian male texture instead (colour comes from the tone).
+        let usable = lib.skins.filter { !$0.texture.lowercased().contains("detailed") }
+        let wantAncestry = (sex == "male" && tone.ancestry == "caucasian") ? "asian" : tone.ancestry
+        let skin = usable.first(where: { $0.sex == sex && $0.ancestry == wantAncestry })
+            ?? usable.first(where: { $0.ancestry == tone.ancestry }) ?? usable.first ?? lib.skins.first
         // Slightly below full albedo: skin textures are bright and read white under the studio reflections.
         let level = tone.tint * 0.8
         if let s = skin, let hex = a.skinHex, let want = color(hex: hex), let avg = lib.averageColor(s.texture) {
@@ -711,7 +715,7 @@ enum MHCharacter {
             var t = SIMD3<Double>(Double(want.redComponent), Double(want.greenComponent), Double(want.blueComponent))
             let lum = 0.3 * t.x + 0.59 * t.y + 0.11 * t.z
             if lum < 0.4 { let boost = 1 + (0.4 - lum) * 1.6; t = SIMD3(repeating: lum) + (t - SIMD3(repeating: lum)) * boost }
-            let exposure = 0.78 - 0.16 * max(0, lum - 0.55) / 0.4
+            let exposure = 0.78 - 0.24 * max(0, lum - 0.55) / 0.4
             let f = { (w: Double, h: Float) in CGFloat(min(3, max(0, w) / Double(max(h, 0.02)) * exposure)) }
             m.diffuse.contents = lib.tinted(s.texture, r: f(t.x, avg.x), g: f(t.y, avg.y), b: f(t.z, avg.z), neutral: false)
                 ?? NSColor(deviceRed: want.redComponent, green: want.greenComponent, blue: want.blueComponent, alpha: 1)
