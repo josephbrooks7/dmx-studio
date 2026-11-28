@@ -35,7 +35,9 @@ and in the stage's **Choose a character** menu.
    Slots: `hat, hair, glasses, top, bottom, outfit, shoes, gloves, socks, wings`. One piece per slot. An `outfit`
    (suit, dress, jumpsuit) replaces both `top` and `bottom`. The app's fitted hats are better than library hats for
    these two: use `"accessory": "Top Hat"`, `"Baseball Cap"` or `"Baseball Cap (backwards)"` rather than a hat item.
-   When a garment has its own multi-colour texture (a suit with a white shirt), leave it untinted.
+   When a garment's texture has a white shirt front or collar, add ` keep-whites` to its tint so those stay white,
+   but not when the garment fabric itself is white in the texture (e.g. *Suit Dinner Jacket*): it would stay white.
+   Avoid *male casualsuit*/*caucasian male detailed* skin assumptions: check full-figure renders for bare arms.
 4. **Face traits** (`ancestry`): weights for `african`, `asian`, `caucasian` MakeHuman face/body shapes, normalised
    by the app. They describe general shape only. Keep them approximate (0.1 steps).
 5. **Write the look** into `looks.json` (full field list below), then check it:
