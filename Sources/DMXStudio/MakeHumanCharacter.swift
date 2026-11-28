@@ -230,6 +230,32 @@ final class MHLibrary {
     private var averageCache: [String: SIMD3<Float>] = [:]
     private var irisCache: [String: CGImage] = [:]
 
+    /// Fabric recoloured to a target while light pixels (white shirt fronts, collars, cuffs) keep their own colour.
+    func tintedKeepingWhites(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        let key = "kw|" + relative + String(format: "|%.3f|%.3f|%.3f", r, g, b)
+        cacheLock.lock()
+        if let c = irisCache[key] { cacheLock.unlock(); return c }
+        cacheLock.unlock()
+        guard let src = NSImage(contentsOf: url(relative))?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let w = src.width, h = src.height
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        guard let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let target = SIMD3<Float>(Float(r), Float(g), Float(b)) * 255
+        for i in stride(from: 0, to: px.count, by: 4) {
+            let o = SIMD3<Float>(Float(px[i]), Float(px[i + 1]), Float(px[i + 2]))
+            let l = (0.3 * o.x + 0.59 * o.y + 0.11 * o.z) / 255
+            let keep = min(1, max(0, (l - 0.6) / 0.2))             // ≥ 80 % brightness stays as is
+            let shade = min(1.4, max(0.35, l / 0.45))               // fabric folds and weave survive the recolour
+            let c = o * keep + target * shade * (1 - keep)
+            px[i] = UInt8(min(255, max(0, c.x))); px[i + 1] = UInt8(min(255, max(0, c.y))); px[i + 2] = UInt8(min(255, max(0, c.z)))
+        }
+        guard let out = ctx.makeImage() else { return nil }
+        cacheLock.lock(); irisCache[key] = out; cacheLock.unlock()
+        return out
+    }
+
     /// Eye texture with only the iris recoloured: dark, saturated pixels (iris and pupil) are mapped to the target
     /// colour scaled by their own brightness, so fibres and the dark limbal ring stay; the white of the eye is kept.
     func irisRecolored(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
@@ -680,8 +706,14 @@ enum MHCharacter {
         let level = tone.tint * 0.8
         if let s = skin, let hex = a.skinHex, let want = color(hex: hex), let avg = lib.averageColor(s.texture) {
             // Exact tone: scale each channel so the texture's average lands on the swatch (studio exposure kept at 0.8).
-            let f = { (w: CGFloat, h: Float) in min(3, w / CGFloat(max(h, 0.02))) * 0.8 }
-            m.diffuse.contents = lib.tinted(s.texture, r: f(want.redComponent, avg.x), g: f(want.greenComponent, avg.y), b: f(want.blueComponent, avg.z), neutral: false)
+            // Swatches are how skin *looks*; albedo is lower. Light tones get less exposure (they read white under the
+            // key light), deep tones keep their warmth (they read grey once the studio's neutral sheen is added).
+            var t = SIMD3<Double>(Double(want.redComponent), Double(want.greenComponent), Double(want.blueComponent))
+            let lum = 0.3 * t.x + 0.59 * t.y + 0.11 * t.z
+            if lum < 0.4 { let boost = 1 + (0.4 - lum) * 1.6; t = SIMD3(repeating: lum) + (t - SIMD3(repeating: lum)) * boost }
+            let exposure = 0.78 - 0.16 * max(0, lum - 0.55) / 0.4
+            let f = { (w: Double, h: Float) in CGFloat(min(3, max(0, w) / Double(max(h, 0.02)) * exposure)) }
+            m.diffuse.contents = lib.tinted(s.texture, r: f(t.x, avg.x), g: f(t.y, avg.y), b: f(t.z, avg.z), neutral: false)
                 ?? NSColor(deviceRed: want.redComponent, green: want.greenComponent, blue: want.blueComponent, alpha: 1)
         } else if let s = skin, let img = lib.tinted(s.texture, r: level, g: level, b: level, neutral: false) {
             m.diffuse.contents = img
@@ -704,16 +736,24 @@ enum MHCharacter {
         m.metalness.contents = 0.0
         let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes"
         m.roughness.contents = item.slot == "eyes" ? 0.15 : (hairLike ? 0.7 : 0.82)
-        let exact = (a.tints?[item.id] ?? a.tints?[item.slot]).flatMap(color(hex:))
+        let tintSpec = a.tints?[item.id] ?? a.tints?[item.slot]
+        let keepWhites = tintSpec?.lowercased().contains("keep-white") ?? false
+        let exact = tintSpec.flatMap { color(hex: String($0.prefix(7))) }
         if item.slot == "eyes", let d = item.diffuse, let c = color(hex: a.eyeHex ?? defaultEyeHex),
            let img = lib.irisRecolored(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent) {
             m.diffuse.contents = img
             if let n = item.normal, let nimg = lib.image(n) { m.normal.contents = nimg; m.normal.intensity = 0.6 }
             return m
         }
-        if item.slot != "hair", item.slot != "eyes", let c = exact, let d = item.diffuse {
-            // Exact colour from a reference photo: tint the garment's own fabric texture.
-            m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) ?? lib.image(d)
+        if item.slot != "hair", item.slot != "eyes", let c = exact {
+            // Exact colour from a reference photo, at 85 % so it reads true under the studio key light.
+            let k: CGFloat = 0.85
+            if let d = item.diffuse {
+                m.diffuse.contents = (keepWhites ? lib.tintedKeepingWhites(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k) : nil)
+                    ?? lib.tinted(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k, neutral: true) ?? lib.image(d)
+            } else {
+                m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
+            }
         } else if item.slot == "hair", let d = item.diffuse {
             let c = exact ?? (hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.black
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {

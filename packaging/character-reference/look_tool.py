@@ -102,7 +102,7 @@ def check(args):
         if "outfit" in slots and ("top" in slots or "bottom" in slots):
             print(f"{l['name']}: an outfit replaces top/bottom; drop one"); ok = False
         for k, v in l["appearance"].get("tints", {}).items():
-            if len(v.lstrip("#")) != 6: print(f"{l['name']}: bad colour {k}={v}"); ok = False
+            if len(v.split()[0].lstrip("#")) != 6: print(f"{l['name']}: bad colour {k}={v}"); ok = False
     print("looks OK" if ok else "looks have problems", f"({len(looks)} looks)")
     return ok
 

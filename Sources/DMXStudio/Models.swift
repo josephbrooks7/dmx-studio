@@ -986,7 +986,7 @@ struct PerformerAppearance: Codable, Hashable {
     /// Looks built from reference photos (all optional, older shows decode unchanged):
     /// exact library pieces by item id or name (each replaces the auto-chosen piece in its slot),
     var items: [String]? = nil
-    /// exact colours as "#RRGGBB", keyed by item id, by slot ("top", "bottom", "outfit", "shoes", "hat", …) or "hair",
+    /// exact colours as "#RRGGBB" (add " keep-whites" to leave white shirt fronts and collars white), keyed by item id, by slot ("top", "bottom", "outfit", "shoes", "hat", …) or "hair",
     var tints: [String: String]? = nil
     /// general face traits: a mix of the MakeHuman heritage face shapes ("african", "asian", "caucasian"),
     var ancestry: [String: Double]? = nil

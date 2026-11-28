@@ -21,6 +21,7 @@
      "Shoes Oxford male"
     ],
     "tints": {
+     "outfit": "#1F1F21 keep-whites",
      "hair": "#3B2A22"
     },
     "skinHex": "#D6A78D",
@@ -47,7 +48,7 @@
     "height": 1.8,
     "build": 1.0,
     "items": [
-     "T-shirt basic tucked",
+     "Polo t-shirt",
      "male-classic-jeans",
      "Sneakers"
     ],
@@ -91,7 +92,8 @@
      "hat": "#252425",
      "hair": "#1A1818",
      "top": "#1D1E21",
-     "bottom": "#1D1E21"
+     "bottom": "#1D1E21",
+     "shoes": "#1D1E21"
     },
     "skinHex": "#E8BD9B",
     "ancestry": {
@@ -125,7 +127,7 @@
     ],
     "tints": {
      "hat": "#066284",
-     "top": "#8A7C74",
+     "top": "#6E6058 keep-whites",
      "bottom": "#3A3430"
     },
     "skinHex": "#854B37",
