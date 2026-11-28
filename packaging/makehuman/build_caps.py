@@ -91,7 +91,13 @@ def scalp_rays(v, body_ids, center, el_min, el_max, nel):
         g = (grid * 2 + np.roll(grid, 1, 1) + np.roll(grid, -1, 1)) / 4
         g2 = g.copy(); g2[1:-1] = (g[:-2] + 2 * g[1:-1] + g[2:]) / 4
         grid = np.maximum(g2, grid * 0.995)           # smoothing never cuts into the scalp
-    grid[-1, :] = grid[-2:, :].max()
+    # Near the pole the cone sees few vertices and under-reads; the skull is close to round there, so
+    # never let the top rows dip below a blend from the 68-degree row toward its mean.
+    e68 = int(round((math.radians(68) - el_min) / (el_max - el_min) * (nel - 1)))
+    pole = float(grid[e68].mean())
+    for e in range(e68 + 1, nel):
+        s = (e - e68) / (nel - 1 - e68)
+        grid[e] = np.maximum(grid[e], grid[e68] * (1 - s) + pole * s)
     return grid
 
 
@@ -228,12 +234,17 @@ def build_cap(v, tris, joint, backwards):
     T = np.array([0, -0.035, 0])
     rt = [add(roots[i], (0.5 + 0.5 * i / BS, 0.35), "bill") for i in range(BS + 1)]
     tt = [add(tips[i], (0.5 + 0.5 * i / BS, 0.95), "bill") for i in range(BS + 1)]
-    rb = [add(roots[i] + T, (0.5 + 0.5 * i / BS, 0.30), "billunder") for i in range(BS + 1)]
-    tb = [add(tips[i] + T, (0.5 + 0.5 * i / BS, 0.30), "billunder") for i in range(BS + 1)]
+    rb = [add(roots[i] + T, (0.5 + 0.4 * i / BS, 0.30), "billunder") for i in range(BS + 1)]
+    tb = [add(tips[i] + T, (0.5 + 0.4 * i / BS, 0.30), "billunder") for i in range(BS + 1)]
+    # sandwich: the contrasting layer showing along the bill's edge
+    se0 = [add(tips[i] + np.array([0, -0.008, 0]), (0.94, 0.18), "sandwich") for i in range(BS + 1)]
+    se1 = [add(tips[i] + T + np.array([0, 0.008, 0]), (0.94, 0.18), "sandwich") for i in range(BS + 1)]
     for i in range(BS):
         faces += [[rt[i], tt[i + 1], rt[i + 1]], [rt[i], tt[i], tt[i + 1]]]
         faces += [[rb[i], rb[i + 1], tb[i + 1]], [rb[i], tb[i + 1], tb[i]]]
-        faces += [[tt[i], tb[i], tb[i + 1]], [tt[i], tb[i + 1], tt[i + 1]]]
+        faces += [[tt[i], se0[i], se0[i + 1]], [tt[i], se0[i + 1], tt[i + 1]]]
+        faces += [[se0[i], se1[i], se1[i + 1]], [se0[i], se1[i + 1], se0[i + 1]]]
+        faces += [[se1[i], tb[i], tb[i + 1]], [se1[i], tb[i + 1], se1[i + 1]]]
 
     # ---- strap across the bottom of the opening
     SS = 14
@@ -259,6 +270,58 @@ def build_cap(v, tris, joint, backwards):
     for j in range(SR):
         for i in range(SS):
             faces += [[sh[j][i], sh[j + 1][i + 1], sh[j][i + 1]], [sh[j][i], sh[j + 1][i], sh[j + 1][i + 1]]]
+
+    # ---- interior (cap anatomy): crown lining, white buckram behind the two front panels,
+    #      seam tape over every inside seam, sweatband around the band.
+    LP, LR = 10, 16
+    for k in range(6):
+        a0 = front_az + math.radians(60 * k)
+        front_panel = k in (0, 5)
+        u0 = 0.70 if front_panel else 0.50
+        tag = "buckram" if front_panel else "lining"
+        grid = []
+        for j in range(LR + 1):
+            row = []
+            for i in range(LP + 1):
+                az = a0 + math.radians(60) * i / LP
+                p, d = crown_point(az, 0.97 * j / LR)
+                row.append(add(p - d * (ALLOW * 0.35), (u0 + 0.2 * i / LP, 0.16 + 0.12 * j / LR), tag))
+            grid.append(row)
+        for j in range(LR):
+            for i in range(LP):
+                az = a0 + math.radians(60) * (i + 0.5) / LP
+                h = ((verts[grid[j][i]] + verts[grid[j + 1][i + 1]]) / 2)[1] - verts[grid[0][i]][1]
+                if in_opening(az, h): continue
+                q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+                faces += [[q[0], q[2], q[1]], [q[0], q[3], q[2]]]          # facing inward
+    # seam tape: 1.2 cm strips down every seam, from the sweatband to the button
+    TR = 18
+    for k in range(6):
+        az = front_az + math.radians(60 * k)
+        L, R = [], []
+        for j in range(TR + 1):
+            t = 0.08 + 0.87 * j / TR
+            p, d = crown_point(az, t)
+            tang = np.cross([0, 1, 0], d); n = np.linalg.norm(tang)
+            tang = tang / n if n > 1e-6 else np.array([math.cos(az), 0, -math.sin(az)])
+            base = p - d * (ALLOW * 0.55)
+            L.append(add(base - tang * 0.06, (0.94, 0.22), "tape")); R.append(add(base + tang * 0.06, (0.94, 0.22), "tape"))
+        for j in range(TR):
+            faces += [[L[j], R[j + 1], R[j]], [L[j], L[j + 1], R[j + 1]]]
+    # sweatband: 3 cm band just inside the band line, all the way round except across the rear opening
+    SB = 96
+    lo_, hi_ = [], []
+    for i in range(SB + 1):
+        az = front_az + 2 * math.pi * i / SB
+        p, d = crown_point(az, 0.0)
+        hz = np.array([d[0], 0, d[2]]); hz /= max(np.linalg.norm(hz), 1e-9)
+        b = p - hz * (ALLOW * 0.7)
+        q, dq = crown_point(az, 0.14)                     # follow the crown up ~3 cm so it never pokes outside
+        lo_.append(add(b, (0.94, 0.26), "sweatband")); hi_.append(add(q - dq * (ALLOW * 0.7), (0.94, 0.26), "sweatband"))
+    for i in range(SB):
+        az = front_az + 2 * math.pi * (i + 0.5) / SB
+        if in_opening(az, 0.2): continue
+        faces += [[lo_[i], hi_[i + 1], lo_[i + 1]], [lo_[i], hi_[i], hi_[i + 1]]]
 
     return np.array(verts), np.array(uvs, np.float32), np.array(faces, np.int64), part, body_ids
 
@@ -318,6 +381,17 @@ def texture(path, color_note):
     ys0, ys1 = int(H * (1 - 0.14)), int(H * (1 - 0.02))
     d.rectangle([half, ys0, W, ys1], fill=(120, 120, 120))
     for x in range(half + 60, W - 40, 110): d.ellipse([x, ys0 + 40, x + 36, ys0 + 76], fill=(60, 60, 60))
+    # undervisor (u .5-.9, v .30): a quieter shade than the top of the bill
+    d.rectangle([half, int(H * 0.67), int(W * 0.9), int(H * 0.73)], fill=(140, 140, 140))
+    # inside: lining (u .5-.7) slightly darker, buckram (u .7-.9) near-white, v .16-.28
+    y0, y1 = int(H * 0.72), int(H * 0.84)
+    d.rectangle([half, y0, int(W * 0.7), y1], fill=(185, 185, 185))
+    d.rectangle([int(W * 0.7), y0, int(W * 0.9), y1], fill=(250, 250, 250))
+    # swatches (u .92-.96): sandwich v .18, seam tape v .22, sweatband v .26
+    x0, x1 = int(W * 0.92), int(W * 0.96)
+    d.rectangle([x0, int(H * 0.80), x1, int(H * 0.84)], fill=(255, 255, 255))   # sandwich
+    d.rectangle([x0, int(H * 0.76), x1, int(H * 0.80)], fill=(120, 120, 120))   # seam tape
+    d.rectangle([x0, int(H * 0.72), x1, int(H * 0.76)], fill=(165, 165, 165))   # sweatband
     # eyelet / shadow / button swatches
     d.rectangle([W - 60, H - 60, W, H], fill=(40, 40, 40))       # eyelet (u .98, v .02)
     d.rectangle([W - 40, int(H * 0.75), W, int(H * 0.85)], fill=(25, 25, 25))  # shadow (u .99, v .2)
@@ -403,15 +477,20 @@ def preview(v, tris, caps, out):
     about = v[np.unique(ht)].mean(0)
     rows = []
     for label, P, F, part, color in caps:
+        pal = {"crown": color, "button": color, "bill": color, "strap": tuple(0.6 * x for x in color),
+               "billunder": (0.45, 0.47, 0.45), "sandwich": (0.92, 0.92, 0.9), "lining": tuple(0.8 * x for x in color),
+               "buckram": (0.93, 0.93, 0.9), "tape": (0.55, 0.55, 0.57), "sweatband": (0.62, 0.62, 0.62),
+               "eyelet": (0.05, 0.05, 0.06), "shadow": (0.05, 0.05, 0.06)}
+        groups = [(F[np.array([pt == tag for pt in part])[F].all(1)], col) for tag, col in pal.items()]
         tiles = []
         for deg in (0, 90, 180, 35):       # front, character's left side, back, three-quarter
-            views = [(rotate_y(v, deg, about), ht, (0.86, 0.69, 0.58))]
-            dark = np.array([pt in ("shadow", "eyelet") for pt in part])
-            strap = np.array([pt == "strap" for pt in part])
-            fd = F[dark[F].all(1)]; fs = F[strap[F].all(1)]; fc = F[~(dark[F].all(1) | strap[F].all(1))]
             Pr = rotate_y(P, deg, about)
-            views += [(Pr, fc, color), (Pr, fd, (0.05, 0.05, 0.06)), (Pr, fs, tuple(0.6 * c for c in color))]
-            tiles.append(raster(views))
+            tiles.append(raster([(rotate_y(v, deg, about), ht, (0.86, 0.69, 0.58))] + [(Pr, f, c) for f, c in groups]))
+        # product-shot view of the inside, cap alone, looking up into the crown
+        a = math.radians(-115); c, s_ = math.cos(a), math.sin(a)
+        Rx = np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]])
+        Pi = (rotate_y(P, 25, about) - about) @ Rx.T + about
+        tiles.append(raster([(Pi, f, c) for f, c in groups]))
         rows.append(np.hstack(tiles))
     img = (np.vstack(rows) * 255).clip(0, 255).astype(np.uint8)
     Image.fromarray(img).save(out)
