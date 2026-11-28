@@ -172,6 +172,30 @@ enum HeadwearFitter {
                     prof[r * n + i] = max(l, rr)
                 }
             }
+            // Smooth: circular max then average within each row, then average across rows (sparse sampling noise).
+            for _ in 0..<2 {
+                var next = prof
+                for r in 0..<rows {
+                    for i in 0..<n {
+                        var m: Float = 0
+                        for d in -2...2 { m = max(m, prof[r * n + (i + d + n) % n]) }
+                        next[r * n + i] = m
+                    }
+                }
+                prof = next
+                for r in 0..<rows {
+                    for i in 0..<n {
+                        var sum: Float = 0
+                        for d in -3...3 { sum += next[r * n + (i + d + n) % n] }
+                        prof[r * n + i] = sum / 7
+                    }
+                }
+                next = prof
+                for r in 1..<(rows - 1) {
+                    for i in 0..<n { prof[r * n + i] = (next[(r - 1) * n + i] + 2 * next[r * n + i] + next[(r + 1) * n + i]) / 4 }
+                }
+            }
+            for i in 0..<n { prof[i] = max(prof[i], fit.radii[i]) }
             fit.profile = prof
         }
         var perimeter: Float = 0, minX: Float = 0, maxX: Float = 0, minZ: Float = 0, maxZ: Float = 0
@@ -241,6 +265,26 @@ enum HeadwearFitter {
     /// Hair under any fitted hat mesh (library caps, fedoras, hoods): the hat's own inner surface is the limit.
     /// Hair inside the hat's footprint is pressed just under that surface; hair below its lower edge keeps its
     /// shape, so it shows under the brim or band as in real life.
+    /// Library hats: hide hair above the hat's lower edge (the hat covers it); hair below the edge stays.
+    static func hiddenHair(_ hair: [SIMD3<Float>], under hat: [SIMD3<Float>], fit: HeadFit) -> Set<Int> {
+        guard !hat.isEmpty else { return [] }
+        let n = HeadFit.directions
+        var edge = [Float](repeating: .greatestFiniteMagnitude, count: n)
+        var outer = [Float](repeating: 0, count: n)
+        func dir(_ x: Float, _ z: Float) -> Int { var a = atan2(x, z); if a < 0 { a += 2 * .pi }; return Int(a / (2 * .pi) * Float(n)) % n }
+        for p in hat {
+            let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
+            edge[i] = min(edge[i], p.y); outer[i] = max(outer[i], (dx * dx + dz * dz).squareRoot())
+        }
+        var hidden = Set<Int>()
+        for (k, p) in hair.enumerated() {
+            let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
+            guard edge[i] < .greatestFiniteMagnitude else { continue }
+            if p.y > edge[i] + 0.006 && (dx * dx + dz * dz).squareRoot() < outer[i] + 0.02 { hidden.insert(k) }
+        }
+        return hidden
+    }
+
     static func pressHair(_ hair: inout [SIMD3<Float>], under hat: [SIMD3<Float>], fit: HeadFit, clearance: Float = 0.003) {
         guard !hat.isEmpty else { return }
         let n = HeadFit.directions, slice: Float = 0.01
@@ -470,37 +514,29 @@ enum HeadwearFitter {
 
     /// Hair under the cap, using its exact shape: inside the crown it is pressed under the dome; just under the band
     /// it is pressed in and fans back out; through the rear opening it passes freely (ponytails, buns).
-    static func pressHairUnderCap(_ positions: inout [SIMD3<Float>], fit: HeadFit, backwards: Bool, shape: CapShape = CapShape()) {
+    /// Hair under a cap: hair inside the crown is hidden (the cap covers it, as in real life); hair just below the
+    /// band is pressed in and fans back out; a ponytail or bun passes through the rear opening. Returns the hair
+    /// vertices to hide.
+    static func pressHairUnderCap(_ positions: inout [SIMD3<Float>], fit: HeadFit, backwards: Bool, shape: CapShape = CapShape()) -> Set<Int> {
         let toCap = simd_quatf(angle: shape.pitch(fit, backwards: backwards), axis: SIMD3(1, 0, 0)), toWorld = toCap.inverse
         let origin = fit.center - SIMD3(0, shape.seatDrop, 0)
         let grow = capRing(fit), back: Float = backwards ? 0 : .pi
-        let n = shape.roundness, H = shape.height(fit)
         func angleDist(_ a: Float, _ b: Float) -> Float { var d = abs(a - b).truncatingRemainder(dividingBy: 2 * .pi); if d > .pi { d = 2 * .pi - d }; return d }
-        func capRadius(_ a: Float, _ y: Float) -> Float {
-            let R = fit.radius(atAngle: a) + grow
-            let yy = min(max(0, y), H)
-            let c = pow(max(0, 1 - pow(yy / H, n)), 1 / n)
-            let sk = fit.skull(atAngle: a, height: y + shape.seatDrop)
-            return max(R * c, sk > 0 ? sk + grow : 0)
-        }
+        var hidden = Set<Int>()
         for i in positions.indices {
             var q = toCap.act(positions[i] - origin)
-            guard q.y > -0.04 else { continue }
+            guard q.y > -0.035 else { continue }
             var a = atan2(q.x, q.z); if a < 0 { a += 2 * .pi }
             let r = (q.x * q.x + q.z * q.z).squareRoot()
             let ring = fit.radius(atAngle: a) + grow
             let throughOpening = angleDist(a, back) < shape.openingHalfAngle * 0.8 && q.y < shape.openingHeight - 0.004 && r > ring * 1.25
             if throughOpening { continue }
-            var limit: Float
-            if q.y >= 0 {
-                if q.y > H - 0.006 { q.y = H - 0.006 }
-                limit = capRadius(a, q.y) - 0.004                       // inside the crown
-            } else {
-                limit = ring - 0.003 + (-q.y) * 1.3                     // just inside the band, fanning out below
-            }
+            if q.y >= 0.002 { hidden.insert(i); continue }
+            let limit = ring - 0.003 + (-q.y) * 1.3
             if r > limit, r > 0 { q.x *= limit / r; q.z *= limit / r }
             positions[i] = origin + toWorld.act(q)
         }
+        return hidden
     }
 
     /// Top hat built on the fitted ring, pivot at the inner band center, in the wearing plane's frame.

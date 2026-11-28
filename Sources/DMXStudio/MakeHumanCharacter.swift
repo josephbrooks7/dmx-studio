@@ -801,13 +801,32 @@ enum MHCharacter {
             // Library headwear (caps, fedoras, hoods) and the fitted baseball cap: press hair under the hat's inner surface.
             if let f = headFit {
                 let hats = fitted.filter { $0.0.slot == "hat" }.map { $0.1.positions }
+                func hide(_ i: Int, _ hidden: Set<Int>) {
+                    guard !hidden.isEmpty else { return }
+                    let m = fitted[i].1
+                    var kept: [UInt32] = []; kept.reserveCapacity(m.triangles.count)
+                    var t = 0
+                    while t + 2 < m.triangles.count {
+                        let a0 = Int(m.triangles[t]), a1 = Int(m.triangles[t + 1]), a2 = Int(m.triangles[t + 2]); t += 3
+                        if hidden.contains(a0) && hidden.contains(a1) && hidden.contains(a2) { continue }
+                        if hidden.contains(a0) || hidden.contains(a1) || hidden.contains(a2) {
+                            // Straddling the band: keep only if most of it is below.
+                            let c = [a0, a1, a2].filter { hidden.contains($0) }.count
+                            if c >= 2 { continue }
+                        }
+                        kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
+                    }
+                    fitted[i].1.triangles = kept
+                }
                 if (a.accessory ?? "").hasPrefix("Baseball Cap") {
                     for i in fitted.indices where fitted[i].0.slot == "hair" {
-                        HeadwearFitter.pressHairUnderCap(&fitted[i].1.positions, fit: f, backwards: a.accessory == "Baseball Cap (backwards)")
+                        let h = HeadwearFitter.pressHairUnderCap(&fitted[i].1.positions, fit: f, backwards: a.accessory == "Baseball Cap (backwards)")
+                        hide(i, h)
                     }
                 }
                 for hat in hats {
                     for i in fitted.indices where fitted[i].0.slot == "hair" {
+                        hide(i, HeadwearFitter.hiddenHair(fitted[i].1.positions, under: hat, fit: f))
                         HeadwearFitter.pressHair(&fitted[i].1.positions, under: hat, fit: f)
                     }
                 }
