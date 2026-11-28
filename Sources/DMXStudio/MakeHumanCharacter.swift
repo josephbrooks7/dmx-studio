@@ -227,6 +227,22 @@ final class MHLibrary {
     /// Texture with a color baked in (and, for hair, its own color removed first), cached.
     /// Baking keeps the chosen color under every lighting setup (HDR, reflections, bloom).
     private var tintCache: [String: CGImage] = [:]
+    private var averageCache: [String: SIMD3<Float>] = [:]
+
+    /// Average colour of a texture (0…1 per channel), used to tint skin to an exact tone.
+    func averageColor(_ relative: String) -> SIMD3<Float>? {
+        cacheLock.lock()
+        if let c = averageCache[relative] { cacheLock.unlock(); return c }
+        cacheLock.unlock()
+        guard let input = CIImage(contentsOf: url(relative)),
+              let avg = CIFilter(name: "CIAreaAverage", parameters: [kCIInputImageKey: input, kCIInputExtentKey: CIVector(cgRect: input.extent)])?.outputImage
+        else { return nil }
+        var px = [UInt8](repeating: 0, count: 4)
+        CIContext(options: [.workingColorSpace: NSNull()]).render(avg, toBitmap: &px, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
+        let c = SIMD3<Float>(Float(px[0]), Float(px[1]), Float(px[2])) / 255
+        cacheLock.lock(); averageCache[relative] = c; cacheLock.unlock()
+        return c
+    }
     func tinted(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat, neutral: Bool) -> CGImage? {
         let key = relative + String(format: "|%.3f|%.3f|%.3f|%d", r, g, b, neutral ? 1 : 0)
         cacheLock.lock()
@@ -281,6 +297,7 @@ enum MHCharacter {
         var weight: Float = 0.5
         var height: Float = 0.5        // MakeHuman height target, 0.5 average
         var heightMeters: Float = 1.75
+        var ancestry: [String: Float] = ["african": 1.0 / 3, "asian": 1.0 / 3, "caucasian": 1.0 / 3]
     }
 
     /// Shape targets for an adult. Children and babies are never used.
@@ -291,7 +308,7 @@ enum MHCharacter {
         }
         for (sex, sw) in [("male", 1 - s.female), ("female", s.female)] where sw > 0 {
             for race in ["african", "asian", "caucasian"] {
-                t["macrodetails/\(race)-\(sex)-young", default: 0] += sw / 3
+                t["macrodetails/\(race)-\(sex)-young", default: 0] += sw * (s.ancestry[race] ?? 0)
             }
             for (m, wm) in blend(s.muscle) where wm > 0 {
                 for (w, ww) in blend(s.weight) where ww > 0 {
@@ -326,6 +343,12 @@ enum MHCharacter {
         }
         s.weight = min(1, max(0, 0.5 + (build - 1) / 0.8))
         s.muscle = 0.5
+        if let mix = a.ancestry {
+            var m: [String: Float] = [:]
+            for race in ["african", "asian", "caucasian"] { m[race] = Float(max(0, mix[race] ?? 0)) }
+            let total = m.values.reduce(0, +)
+            if total > 0.001 { s.ancestry = m.mapValues { $0 / total } }
+        }
         return s
     }
 
@@ -549,13 +572,20 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ",")].joined(separator: "|")
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","),
+                (a.items ?? []).joined(separator: ","),
+                (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
 
     // MARK: materials
 
     static let skinTones: [(ancestry: String, tint: CGFloat)] = [
         ("caucasian", 1.0), ("caucasian", 0.9), ("asian", 1.0), ("asian", 0.84), ("african", 1.0), ("african", 0.78)]
+    /// Skin tone swatches, light to deep. Monk Skin Tone Scale by Dr. Ellis Monk with Google (CC BY 4.0);
+    /// the wider set was sampled from skin-matched portrait backgrounds (colour values only). See docs/skin-tones.md.
+    static let monkTones: [String] = ["#F6EDE4", "#F3E7DB", "#F7EAD0", "#EADABA", "#D7BD96", "#A07E56", "#825C43", "#604134", "#3A312A", "#292420"]
+    static let moreTones: [String] = ["#ECD2BB", "#E7C0AF", "#F0BDA2", "#E8BD9B", "#F3B7A1", "#F6B4A4", "#DEB7B0", "#E3B0AD", "#D6A78D", "#DBA579", "#DA9D76", "#D29B7D", "#D09B86", "#DA947A", "#DF8D95", "#D29375", "#DA8860", "#BF8967", "#BC7752", "#B86C3A", "#AC6E4B", "#AA6134", "#A85F3F", "#9A5F43", "#905336", "#954C25", "#934B32", "#854B37", "#8A411E", "#603B33", "#5E3424", "#50352A", "#532E1D", "#372823"]
+
     static let outfitColors: [NSColor] = [
         NSColor(white: 0.16, alpha: 1), NSColor(calibratedRed: 0.86, green: 0.16, blue: 0.16, alpha: 1),
         NSColor(calibratedRed: 0.2, green: 0.34, blue: 0.86, alpha: 1), NSColor(white: 0.96, alpha: 1),
@@ -571,18 +601,36 @@ enum MHCharacter {
         m.lightingModel = .physicallyBased
         m.roughness.contents = 0.74            // less sheen: skin read white under the studio key light
         m.metalness.contents = 0.0
-        let tone = skinTones[min(max(a.skin, 0), skinTones.count - 1)]
+        var tone = skinTones[min(max(a.skin, 0), skinTones.count - 1)]
+        if let mix = a.ancestry, let top = mix.max(by: { $0.value < $1.value }), top.value > 0 { tone.ancestry = top.key }
+        if let t = a.skinTint { tone.tint = CGFloat(min(1.1, max(0.5, t))) }
+        if a.ancestry == nil, let hex = a.skinHex, let c = color(hex: hex) {
+            // Pick the texture whose own depth is closest, so pores and shading stay natural.
+            let lum = 0.3 * c.redComponent + 0.59 * c.greenComponent + 0.11 * c.blueComponent
+            tone.ancestry = lum < 0.42 ? "african" : (lum < 0.66 ? "asian" : "caucasian")
+        }
         let sex = female >= 0.5 ? "female" : "male"
         let skin = lib.skins.first(where: { $0.sex == sex && $0.ancestry == tone.ancestry })
             ?? lib.skins.first(where: { $0.ancestry == tone.ancestry }) ?? lib.skins.first
         // Slightly below full albedo: skin textures are bright and read white under the studio reflections.
         let level = tone.tint * 0.8
-        if let s = skin, let img = lib.tinted(s.texture, r: level, g: level, b: level, neutral: false) {
+        if let s = skin, let hex = a.skinHex, let want = color(hex: hex), let avg = lib.averageColor(s.texture) {
+            // Exact tone: scale each channel so the texture's average lands on the swatch (studio exposure kept at 0.8).
+            let f = { (w: CGFloat, h: Float) in min(3, w / CGFloat(max(h, 0.02))) * 0.8 }
+            m.diffuse.contents = lib.tinted(s.texture, r: f(want.redComponent, avg.x), g: f(want.greenComponent, avg.y), b: f(want.blueComponent, avg.z), neutral: false)
+                ?? NSColor(deviceRed: want.redComponent, green: want.greenComponent, blue: want.blueComponent, alpha: 1)
+        } else if let s = skin, let img = lib.tinted(s.texture, r: level, g: level, b: level, neutral: false) {
             m.diffuse.contents = img
         } else {
             m.diffuse.contents = NSColor(calibratedRed: 0.8, green: 0.62, blue: 0.5, alpha: 1)
         }
         return m
+    }
+
+    static func color(hex: String) -> NSColor? {
+        let h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+        guard h.count == 6, let v = UInt32(h, radix: 16) else { return nil }
+        return NSColor(deviceRed: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
     }
 
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
@@ -592,8 +640,12 @@ enum MHCharacter {
         m.metalness.contents = 0.0
         let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes"
         m.roughness.contents = item.slot == "eyes" ? 0.15 : (hairLike ? 0.7 : 0.82)
-        if item.slot == "hair", let d = item.diffuse {
-            let c = (hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.black
+        let exact = (a.tints?[item.id] ?? a.tints?[item.slot]).flatMap(color(hex:))
+        if item.slot != "hair", item.slot != "eyes", let c = exact, let d = item.diffuse {
+            // Exact colour from a reference photo: tint the garment's own fabric texture.
+            m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) ?? lib.image(d)
+        } else if item.slot == "hair", let d = item.diffuse {
+            let c = exact ?? (hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.black
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
@@ -675,8 +727,12 @@ enum MHCharacter {
         var deleted = Set<Int>()
         var fitted: [(MHItem, Mesh)] = []
         var chosen = wardrobe(a, female: shape.female, lib: lib)
-        for id in overrideItems {
-            guard let forced = lib.items.first(where: { $0.id == id }) else { continue }
+        for id in overrideItems + (a.items ?? []) {
+            guard let forced = lib.items.first(where: { $0.id == id })
+                ?? lib.items.first(where: { $0.name.lowercased() == id.lowercased() }) else {
+                if debugLog { print("MH_LOOK unknown item", id) }
+                continue
+            }
             let covers: Set<String> = forced.slot == "outfit" ? ["outfit", "top", "bottom"] : (forced.slot == "top" || forced.slot == "bottom" ? [forced.slot, "outfit"] : [forced.slot])
             chosen.removeAll { covers.contains($0.slot) }
             chosen.append(forced)
@@ -1047,6 +1103,12 @@ enum MHRenderCLI {
             guard kv.count == 2 else { continue }
             let v = kv[1]
             switch kv[0] {
+            case "Look":
+                // A look from packaging/character-reference/looks.json; later flags still override it.
+                if let l = SavedPerformer.photoLooks.first(where: { $0.name.lowercased() == v.lowercased() }) {
+                    let pose = a.pose; a = l.appearance; if a.pose == nil { a.pose = pose }
+                } else { print("MH_RENDER unknown look", v) }
+            case "SkinHex": a.skinHex = v
             case "Body": a.bodyStyle = v
             case "Skin": a.skin = Int(v) ?? a.skin
             case "Hair": a.hair = PerformerHair(rawValue: v) ?? a.hair

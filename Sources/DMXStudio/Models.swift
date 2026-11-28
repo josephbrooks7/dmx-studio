@@ -983,6 +983,17 @@ struct PerformerAppearance: Codable, Hashable {
     /// Parametric body (height, weight, correlated measurements, overrides, composition, anatomy).
     /// nil in shows saved before it existed; see CharacterBody.swift.
     var body: CharacterBody? = nil
+    /// Looks built from reference photos (all optional, older shows decode unchanged):
+    /// exact library pieces by item id or name (each replaces the auto-chosen piece in its slot),
+    var items: [String]? = nil
+    /// exact colours as "#RRGGBB", keyed by item id, by slot ("top", "bottom", "outfit", "shoes", "hat", …) or "hair",
+    var tints: [String: String]? = nil
+    /// general face traits: a mix of the MakeHuman heritage face shapes ("african", "asian", "caucasian"),
+    var ancestry: [String: Double]? = nil
+    /// skin depth multiplier on the chosen skin texture (about 0.6 deep … 1.05 light).
+    var skinTint: Double? = nil
+    /// Exact skin tone "#RRGGBB" from the swatch grid (Monk scale or the wider set); overrides `skin`.
+    var skinHex: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {
@@ -1007,6 +1018,21 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             make("Fantasy Dancer", .dancer, "Feminine", "Fantasy", .long, 0, 4, 2, "Wings")
         ]
     }
+
+    /// Looks made from reference photos (packaging/character-reference/looks.json, see docs/photo-to-look.md).
+    static let photoLooks: [SavedPerformer] = {
+        struct Look: Decodable { var name: String; var appearance: PerformerAppearance }
+        struct File: Decodable { var looks: [Look] }
+        var urls: [URL] = []
+        if let u = Bundle.main.url(forResource: "looks", withExtension: "json", subdirectory: "CharacterReference") { urls.append(u) }
+        urls.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("packaging/character-reference/looks.json"))
+        for u in urls {
+            guard let data = try? Data(contentsOf: u) else { continue }
+            do { return try JSONDecoder().decode(File.self, from: data).looks.map { SavedPerformer(name: $0.name, appearance: $0.appearance) } }
+            catch { print("looks.json:", error); return [] }
+        }
+        return []
+    }()
 }
 
 enum WoodFinish: String, Codable, CaseIterable, Identifiable {

@@ -102,6 +102,8 @@ lines = ["# Character credits", "",
          "Bodies, skeleton and most assets: MakeHuman (CC0). The following are CC BY 4.0:", ""]
 for c in app["credits"]:
     lines.append(f"- {c['name']} by {c['author']} ({c['pack']}), CC BY 4.0, {c['source']}")
+lines += ["", "Skin tone swatches: Monk Skin Tone Scale by Dr. Ellis Monk with Google (skintone.google), CC BY 4.0.",
+          "Additional skin tone swatches are colour values sampled from skin-matched portrait backgrounds; no images are included."]
 (out / "CREDITS.md").write_text("\n".join(lines) + "\n")
 
 contents = {"targets": len(ranges), "skins": [s["name"] for s in skins], "items": {}}

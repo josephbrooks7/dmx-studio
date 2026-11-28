@@ -449,9 +449,7 @@ struct StageInspector: View {
                                                         Picker("Body style", selection: Binding(get: { a.bodyStyle ?? "Masculine" }, set: { v in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.bodyStyle = v; $0.performerAppearance = p } })) {
                                                             ForEach(["Masculine", "Feminine", "Androgynous"], id: \.self) { Text($0).tag($0) }
                                                         }
-                                                        Picker("Skin tone", selection: Binding(get: { a.skin }, set: { v in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.skin = v; $0.performerAppearance = p } })) {
-                                                            ForEach(0..<6) { Text("Tone " + String($0 + 1)).tag($0) }
-                                                        }
+                                                        SkinToneGrid(selected: a.skinHex) { hex in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.skinHex = hex; $0.performerAppearance = p } }
                                                         Text("Body shape, height and build reshape the character; clothes and hair refit automatically.").font(.caption).foregroundColor(Theme.subtle)
                                                         if let credits = Bundle.main.resourceURL?.appendingPathComponent("Characters/MakeHuman/CREDITS.md"),
                                                            FileManager.default.fileExists(atPath: credits.path) {
@@ -473,6 +471,11 @@ struct StageInspector: View {
                                         HStack {
                                             Menu("Choose starter") {
                                                 ForEach(SavedPerformer.starters) { p in Button(p.name) { applyCharacter(p, to: id) } }
+                                                if !SavedPerformer.photoLooks.isEmpty {
+                                                    Section("From photos") {
+                                                        ForEach(SavedPerformer.photoLooks) { p in Button(p.name) { applyCharacter(p, to: id) } }
+                                                    }
+                                                }
                                             }
                                             Menu("My characters") {
                                                 ForEach(savedCharacters) { p in Button(p.name) { applyCharacter(p, to: id) } }
@@ -518,6 +521,11 @@ struct StageInspector: View {
                                 Section("Starter characters") {
                                     ForEach(SavedPerformer.starters) { p in
                                         Button(p.name) { applyCharacter(p, to: id) }
+                                    }
+                                }
+                                if !SavedPerformer.photoLooks.isEmpty {
+                                    Section("From photos") {
+                                        ForEach(SavedPerformer.photoLooks) { p in Button(p.name) { applyCharacter(p, to: id) } }
                                     }
                                 }
                                 Section("My characters") {
@@ -667,9 +675,7 @@ struct StageInspector: View {
                             Picker("Hair", selection: Binding(get: { appearance.hair }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hair = v; $0.performerAppearance = a } })) {
                                 ForEach(PerformerHair.allCases) { Text($0.rawValue).tag($0) }
                             }
-                            Picker("Skin tone", selection: Binding(get: { appearance.skin }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.skin = v; $0.performerAppearance = a } })) {
-                                ForEach(0..<6) { Text("Tone " + String($0 + 1)).tag($0) }
-                            }
+                            SkinToneGrid(selected: appearance.skinHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.skinHex = hex; $0.performerAppearance = a } }
                             Picker("Outfit", selection: Binding(get: { appearance.outfit }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.outfit = v; $0.performerAppearance = a } })) {
                                 ForEach(Array(["Black", "Red", "Blue", "White", "Purple", "Green"].enumerated()), id: \.offset) { i, name in Text(name).tag(i) }
                             }
@@ -1029,5 +1035,34 @@ struct StageSectionBadge: View {
     /// "Chorus 1 ·2" → "Chorus 1" (a phrase inside a part is still that part)
     private func base(_ n: String) -> String {
         (n.components(separatedBy: "·").first ?? n).trimmingCharacters(in: .whitespaces)
+    }
+}
+
+
+/// Skin tone swatches: the 10-tone Monk scale, then a wider set of real tones, light to deep.
+struct SkinToneGrid: View {
+    var selected: String?
+    var pick: (String) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Skin tone").font(.caption).foregroundColor(Theme.subtle)
+            row(MHCharacter.monkTones, size: 18)
+            Text("More tones").font(.caption2).foregroundColor(Theme.subtle)
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(16), spacing: 3), count: 12), alignment: .leading, spacing: 3) {
+                ForEach(MHCharacter.moreTones, id: \.self) { swatch($0, size: 16) }
+            }
+        }
+    }
+    private func row(_ tones: [String], size: CGFloat) -> some View {
+        HStack(spacing: 3) { ForEach(tones, id: \.self) { swatch($0, size: size) } }
+    }
+    private func swatch(_ hex: String, size: CGFloat) -> some View {
+        let c = MHCharacter.color(hex: hex) ?? .gray
+        let on = selected?.uppercased() == hex.uppercased()
+        return Circle().fill(Color(nsColor: c)).frame(width: size, height: size)
+            .overlay(Circle().stroke(on ? Color.accentColor : Color.black.opacity(0.25), lineWidth: on ? 2.5 : 0.5))
+            .contentShape(Circle())
+            .onTapGesture { pick(hex) }
+            .help(hex)
     }
 }
