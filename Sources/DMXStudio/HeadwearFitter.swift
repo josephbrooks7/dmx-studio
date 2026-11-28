@@ -385,7 +385,7 @@ enum HeadwearFitter {
     /// the front only, top button, rear opening above the strap.
     struct CapShape {
         var crownHeight: Float = 0.088
-        var roundness: Float = 2.2           // slightly >2: rounded crown that follows the head
+        var roundness: Float = 3.0           // full sides over the temples, rounded top
         var billHalfAngle: Float = 1.05      // ±60° of the front
         var billDepth: Float = 0.072
         var openingHalfAngle: Float = 0.42
@@ -424,7 +424,7 @@ enum HeadwearFitter {
                 let a = fit.angle(i), R = fit.radii[i] + grow
                 let y = H * sn
                 // Never inside the skull (plus pressed hair): the crown follows this head's own shape.
-                let rr = max(R * c, fit.skull(atAngle: a, height: y) > 0 ? fit.skull(atAngle: a, height: y) + grow : 0)
+                let rr = R * c
                 pos.append(SIMD3(sin(a) * rr, y, cos(a) * rr))
                 let radialN = cos(phi), upN = sin(phi)
                 nor.append(normalize(SIMD3(sin(a) * radialN, upN * 1.2, cos(a) * radialN)))
