@@ -804,10 +804,7 @@ enum Build {
         // MakeHuman characters (bundled character pack); the older scanned bodies remain only as a
         // fallback when the pack is missing. Custom imported models keep their own path.
         if a.modelPath == nil, let character = MHCharacter.build(a) {
-            // Seat the hat on the scalp (the body mesh), not on top of the hair.
-            if let body = character.childNode(withName: "mh_body", recursively: true) {
-                addTopHat(root: character, body: body, a)
-            }
+            // The top hat is built by MHCharacter from the measured hat line and rides on the head bone.
             character.categoryBitMask |= performerLightCategory
             character.enumerateChildNodes { n, _ in n.categoryBitMask |= performerLightCategory }
             return character
@@ -1558,6 +1555,7 @@ struct CharacterModelPreview: NSViewRepresentable {
         camera.camera?.zFar = 60
         camera.camera?.wantsHDR = true
         camera.camera?.wantsExposureAdaptation = false
+        camera.camera?.exposureOffset = -0.6     // faces were overexposed: keep skin shading and highlights
         camera.camera?.screenSpaceAmbientOcclusionIntensity = 0.55
         camera.camera?.screenSpaceAmbientOcclusionRadius = 0.12
         scene.lightingEnvironment.contents = Stage3DView.Coordinator.studioEnvironment
@@ -1569,7 +1567,7 @@ struct CharacterModelPreview: NSViewRepresentable {
         let ambient = SCNNode(); ambient.light = SCNLight()
         ambient.light?.type = .ambient; ambient.light?.intensity = 45
         scene.rootNode.addChildNode(ambient)
-        for (x,y,z,intensity) in [(CGFloat(2),CGFloat(3),CGFloat(4),CGFloat(165)),(-3,2,2,70),(1,3,-3,95)] {
+        for (x,y,z,intensity) in [(CGFloat(2),CGFloat(3),CGFloat(4),CGFloat(135)),(-3,2,2,70),(1,3,-3,95)] {
             let light = SCNNode(); light.light = SCNLight(); light.light?.type = .omni
             light.light?.intensity = intensity; light.position = SCNVector3(x,y,z)
             if x == 2 {

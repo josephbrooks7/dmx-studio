@@ -182,7 +182,7 @@ final class MHLibrary {
     static func excluded(_ name: String) -> Bool {
         let n = name.lowercased()
         return ["ayanami", "spider gwen", "spider-gwen", "yoko tsuno", "deathnote", "death note", "maga", "child", "pillow man",
-                "scifi-armor guardian", "scifi-armor jupiter"]
+                "scifi-armor guardian", "scifi-armor jupiter", "uncle joshi"]
             .contains { n.contains($0) }
     }
 
@@ -394,6 +394,8 @@ enum MHCharacter {
             ?? best(lib, slot: "shoes", sex: sex, want: ["shoes0"], avoid: ["hero", "gogo", "overknee", "botas", "leatherboots", "stiletto"])) }
         picks.append(hair(a.hair, sex: sex, lib: lib))
         switch a.accessory ?? "None" {
+        case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
+        case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
         case "Glasses": picks.append(best(lib, slot: "glasses", sex: sex, want: ["glasses", "round", "classic"], avoid: ["sun", "goggle", "visor"]))
         case "Wings": picks.append(best(lib, slot: "wings", sex: sex, want: ["wing", "fairy", "butterfly", "angel"]))
         default: break
@@ -534,6 +536,8 @@ enum MHCharacter {
         let tails: [SIMD3<Float>]
         let female: Float
         var neck: (center: SIMD3<Float>, radius: Float) = (.zero, 0.055)
+        /// Scalp ring at the hat wearing line (HeadwearFitter).
+        var headFit: HeadFit? = nil
         init(parts: [Part], heads: [SIMD3<Float>], tails: [SIMD3<Float>], female: Float) {
             self.parts = parts; self.heads = heads; self.tails = tails; self.female = female
         }
@@ -565,14 +569,14 @@ enum MHCharacter {
         let m = SCNMaterial()
         m.name = "mh_skin"
         m.lightingModel = .physicallyBased
-        m.roughness.contents = 0.62
+        m.roughness.contents = 0.74            // less sheen: skin read white under the studio key light
         m.metalness.contents = 0.0
         let tone = skinTones[min(max(a.skin, 0), skinTones.count - 1)]
         let sex = female >= 0.5 ? "female" : "male"
         let skin = lib.skins.first(where: { $0.sex == sex && $0.ancestry == tone.ancestry })
             ?? lib.skins.first(where: { $0.ancestry == tone.ancestry }) ?? lib.skins.first
         // Slightly below full albedo: skin textures are bright and read white under the studio reflections.
-        let level = tone.tint * 0.86
+        let level = tone.tint * 0.8
         if let s = skin, let img = lib.tinted(s.texture, r: level, g: level, b: level, neutral: false) {
             m.diffuse.contents = img
         } else {
@@ -593,7 +597,7 @@ enum MHCharacter {
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
-        } else if item.slot == "top", let d = item.diffuse {
+        } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), let d = item.diffuse {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
@@ -772,29 +776,63 @@ enum MHCharacter {
         let boneHeads = heads.map { $0 + shift }
         let boneTails = tails.map { $0 + shift }
 
-        // Under a top hat, hair above the brim would push through the crown: remove it, as a real hat flattens it.
-        var scalpTop: Float = -.greatestFiniteMagnitude
-        for p in bodyMesh.positions { scalpTop = max(scalpTop, p.y) }
-        if a.accessory == "Top Hat" {
-            let brim = scalpTop - 0.035 * shape.heightMeters / 1.75
-            for i in fitted.indices where fitted[i].0.slot == "hair" {
-                let m = fitted[i].1
-                var kept: [UInt32] = []; kept.reserveCapacity(m.triangles.count)
-                var t = 0
-                while t + 2 < m.triangles.count {
-                    let a0 = Int(m.triangles[t]), a1 = Int(m.triangles[t + 1]), a2 = Int(m.triangles[t + 2])
-                    t += 3
-                    guard a0 < m.positions.count, a1 < m.positions.count, a2 < m.positions.count else { continue }
-                    let cy = (m.positions[a0].y + m.positions[a1].y + m.positions[a2].y) / 3
-                    if cy > brim { continue }
-                    kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
+        // Hat wearing ring measured on this head (mid-forehead, just above the ears); hair tucked under a hat.
+        var headFit: HeadFit? = nil
+        do {
+            var bi: [String: Int] = [:]
+            for (i, b) in lib.bones.enumerated() { bi[b.name] = i }
+            var top: Float = -.greatestFiniteMagnitude
+            for p in bodyMesh.positions { top = max(top, p.y) }
+            let eyeY: Float
+            if let l = bi["eye.L"], let r = bi["eye.R"] { eyeY = (boneHeads[l].y + boneHeads[r].y) / 2 } else { eyeY = top - 0.115 }
+            headFit = HeadwearFitter.fit(scalp: bodyMesh.positions, eyeY: eyeY)
+            if a.accessory == "Top Hat", var f = headFit {
+                let hair = fitted.filter { $0.0.slot == "hair" }.map { $0.1.positions }
+                f.hairLayer = HeadwearFitter.hairLayer(hair, fit: f, curly: a.hair == .curly)
+                headFit = f
+            }
+            if debugLog, let f = headFit {
+                print("MH_HAT ring", String(format: "%.0f mm, width %.0f mm, length %.0f mm, oval %.2f, US %@, hair under band %.1f mm", f.circumference * 1000,
+                                             f.width * 1000, f.length * 1000, f.length / max(f.width, 0.001), f.usSize, f.hairLayer * 1000), f.warning ?? "")
+            }
+            if a.accessory == "Top Hat", let f = headFit {
+                for i in fitted.indices where fitted[i].0.slot == "hair" {
+                    HeadwearFitter.tuckHair(&fitted[i].1.positions, fit: f, style: TopHatStyle())
                 }
-                fitted[i].1.triangles = kept
+            }
+            // Library headwear (caps, fedoras, hoods) and the fitted baseball cap: press hair under the hat's inner surface.
+            if let f = headFit {
+                let hats = fitted.filter { $0.0.slot == "hat" }.map { $0.1.positions }
+                func hide(_ i: Int, _ hidden: Set<Int>) {
+                    guard !hidden.isEmpty else { return }
+                    let m = fitted[i].1
+                    var kept: [UInt32] = []; kept.reserveCapacity(m.triangles.count)
+                    var t = 0
+                    while t + 2 < m.triangles.count {
+                        let a0 = Int(m.triangles[t]), a1 = Int(m.triangles[t + 1]), a2 = Int(m.triangles[t + 2]); t += 3
+                        if hidden.contains(a0) && hidden.contains(a1) && hidden.contains(a2) { continue }
+                        if hidden.contains(a0) || hidden.contains(a1) || hidden.contains(a2) {
+                            // Straddling the band: keep only if most of it is below.
+                            let c = [a0, a1, a2].filter { hidden.contains($0) }.count
+                            if c >= 2 { continue }
+                        }
+                        kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
+                    }
+                    fitted[i].1.triangles = kept
+                }
+                for hat in hats {
+                    for i in fitted.indices where fitted[i].0.slot == "hair" {
+                        var pos = fitted[i].1.positions, tri = fitted[i].1.triangles
+                        HeadwearFitter.tuckHair(&pos, triangles: &tri, under: hat, fit: f)
+                        fitted[i].1.positions = pos; fitted[i].1.triangles = tri
+                    }
+                }
             }
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
+        prepared.headFit = headFit
         // Neck ring for a choker: a third of the way from the neck base to the head joint.
         var bi: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { bi[b.name] = i }
@@ -849,6 +887,12 @@ enum MHCharacter {
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
             node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
             boneNodes[n].addChildNode(node)
+        }
+        if a.accessory == "Top Hat", let fit = p.headFit, let h = index["head"] {
+            // Rigid hat on the head bone: follows yaw, pitch and roll exactly, no drift.
+            let hat = HeadwearFitter.topHat(fit)
+            hat.simdPosition = fit.center - boneHeads[h]        // bone frame = world frame before posing
+            boneNodes[h].addChildNode(hat)
         }
         MHPose.apply(a.pose ?? "Natural", bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
         MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
@@ -1045,7 +1089,6 @@ enum MHRenderCLI {
         _ = MHCharacter.build(taller)
         print("MH_TIME rebuild after height change seconds", String(format: "%.3f", Date().timeIntervalSince(reshape)))
         MHCharacter.overrideItems = []
-        Build.addTopHat(root: character, body: character.childNode(withName: "mh_body", recursively: true) ?? character, a)
         let size = CGSize(width: 600, height: 900)
         let images = [0.0, 90.0, 180.0].map { snapshot(character, height: CGFloat(a.height), angle: $0, size: size) }
         let sheet = NSImage(size: NSSize(width: size.width * 3, height: size.height))
@@ -1067,6 +1110,7 @@ enum MHRenderCLI {
         if studio {
             // Same lights as Character Studio's preview (StageView / Stage3D CharacterPreview).
             camera.camera?.wantsHDR = true
+            camera.camera?.exposureOffset = -0.6
             camera.camera?.wantsExposureAdaptation = false
             camera.camera?.screenSpaceAmbientOcclusionIntensity = 0.55
             camera.camera?.screenSpaceAmbientOcclusionRadius = 0.12
@@ -1074,7 +1118,7 @@ enum MHRenderCLI {
             scene.lightingEnvironment.intensity = 0.12
             let ambient = SCNNode(); ambient.light = SCNLight(); ambient.light?.type = .ambient; ambient.light?.intensity = 45
             scene.rootNode.addChildNode(ambient)
-            for (x, y, z, i) in [(CGFloat(2), CGFloat(3), CGFloat(4), CGFloat(165)), (-3, 2, 2, 70), (1, 3, -3, 95)] {
+            for (x, y, z, i) in [(CGFloat(2), CGFloat(3), CGFloat(4), CGFloat(135)), (-3, 2, 2, 70), (1, 3, -3, 95)] {
                 let l = SCNNode(); l.light = SCNLight(); l.light?.type = x == 2 ? .spot : .omni; l.light?.intensity = i
                 if x == 2 { l.light?.spotInnerAngle = 30; l.light?.spotOuterAngle = 65 }
                 l.position = SCNVector3(x, y, z); scene.rootNode.addChildNode(l)
