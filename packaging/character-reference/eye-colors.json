@@ -1,0 +1,135 @@
+{
+ "note": "Iris colours, light to dark, sampled (median of the iris ring, pupil and highlight excluded) from an iris colour chart supplied as reference; codes follow that chart. Colour values only.",
+ "colors": [
+  {
+   "code": "A10",
+   "name": "Ice blue",
+   "hex": "#B6CDDC"
+  },
+  {
+   "code": "A17",
+   "name": "Light blue",
+   "hex": "#88ABC2"
+  },
+  {
+   "code": "A40",
+   "name": "Blue",
+   "hex": "#6C97C2"
+  },
+  {
+   "code": "A50",
+   "name": "Deep blue",
+   "hex": "#5583AD"
+  },
+  {
+   "code": "A60",
+   "name": "Slate blue",
+   "hex": "#667C94"
+  },
+  {
+   "code": "A20",
+   "name": "Grey-blue",
+   "hex": "#91B5B8"
+  },
+  {
+   "code": "A30",
+   "name": "Blue-green",
+   "hex": "#809896"
+  },
+  {
+   "code": "C20",
+   "name": "Steel",
+   "hex": "#5E7477"
+  },
+  {
+   "code": "C30",
+   "name": "Grey",
+   "hex": "#898988"
+  },
+  {
+   "code": "C40",
+   "name": "Dark grey",
+   "hex": "#6B7377"
+  },
+  {
+   "code": "D10",
+   "name": "Teal",
+   "hex": "#59767A"
+  },
+  {
+   "code": "D30",
+   "name": "Green-grey",
+   "hex": "#7A8570"
+  },
+  {
+   "code": "D34",
+   "name": "Sage",
+   "hex": "#7E8474"
+  },
+  {
+   "code": "D20",
+   "name": "Dark green",
+   "hex": "#525B4F"
+  },
+  {
+   "code": "D50",
+   "name": "Light hazel",
+   "hex": "#9C8D6E"
+  },
+  {
+   "code": "D37",
+   "name": "Hazel gold",
+   "hex": "#9D8E62"
+  },
+  {
+   "code": "D60",
+   "name": "Hazel",
+   "hex": "#827A54"
+  },
+  {
+   "code": "D40",
+   "name": "Olive hazel",
+   "hex": "#7A6F4F"
+  },
+  {
+   "code": "T07",
+   "name": "Amber",
+   "hex": "#8E6747"
+  },
+  {
+   "code": "T10",
+   "name": "Light brown",
+   "hex": "#8C5E48"
+  },
+  {
+   "code": "T15",
+   "name": "Honey brown",
+   "hex": "#7D644E"
+  },
+  {
+   "code": "T17",
+   "name": "Brown",
+   "hex": "#765B48"
+  },
+  {
+   "code": "T20",
+   "name": "Chestnut",
+   "hex": "#5E4342"
+  },
+  {
+   "code": "T30",
+   "name": "Dark brown",
+   "hex": "#5B3C3E"
+  },
+  {
+   "code": "T40",
+   "name": "Deep brown",
+   "hex": "#4E363B"
+  },
+  {
+   "code": "T50",
+   "name": "Near black",
+   "hex": "#3B2F38"
+  }
+ ]
+}

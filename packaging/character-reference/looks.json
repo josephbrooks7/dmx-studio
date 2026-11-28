@@ -1,0 +1,142 @@
+{
+ "note": "Character looks built from reference photos (style + general traits only, never a likeness). See docs/photo-to-look.md.",
+ "looks": [
+  {
+   "name": "Black Tie Top Hat",
+   "source": "Studio portrait: silk top hat, black dinner suit, white pleated shirt, black bow tie.",
+   "appearance": {
+    "bodyStyle": "Masculine",
+    "clothingStyle": "Formal",
+    "accessory": "Top Hat",
+    "pose": "Performance",
+    "role": "Vocalist",
+    "skin": 2,
+    "outfit": 0,
+    "hairColor": 0,
+    "hair": "Short",
+    "height": 1.83,
+    "build": 1.0,
+    "items": [
+     "male elegantsuit01",
+     "Shoes Oxford male"
+    ],
+    "tints": {
+     "outfit": "#1F1F21 keep-whites",
+     "hair": "#3B2A22"
+    },
+    "skinHex": "#D6A78D",
+    "ancestry": {
+     "caucasian": 0.85,
+     "asian": 0.15
+    },
+    "eyeHex": "#765B48"
+   }
+  },
+  {
+   "name": "Black Cap White Tee",
+   "source": "Plain black structured cap worn forward, white henley tee, short dark hair, light stubble.",
+   "appearance": {
+    "bodyStyle": "Masculine",
+    "clothingStyle": "Casual",
+    "accessory": "Baseball Cap",
+    "pose": "Performance",
+    "role": "Guitarist",
+    "skin": 2,
+    "outfit": 0,
+    "hairColor": 0,
+    "hair": "Short",
+    "height": 1.8,
+    "build": 1.0,
+    "items": [
+     "Polo t-shirt",
+     "male-classic-jeans",
+     "Sneakers"
+    ],
+    "tints": {
+     "top": "#EAE9EE",
+     "hat": "#151718",
+     "hair": "#2A211C"
+    },
+    "skinHex": "#DA9D76",
+    "ancestry": {
+     "caucasian": 0.7,
+     "asian": 0.2,
+     "african": 0.1
+    },
+    "eyeHex": "#5B3C3E"
+   }
+  },
+  {
+   "name": "Black Brim Fringe",
+   "source": "Black flat-crown brimmed hat, long wavy black hair with short bangs, black fringe crop top, all-black outfit.",
+   "appearance": {
+    "bodyStyle": "Feminine",
+    "clothingStyle": "Punk",
+    "accessory": "None",
+    "pose": "Performance",
+    "role": "Vocalist",
+    "skin": 2,
+    "outfit": 0,
+    "hairColor": 0,
+    "hair": "Long",
+    "height": 1.66,
+    "build": 1.0,
+    "items": [
+     "cl bowler hat",
+     "o4saken long01",
+     "Camisole Top",
+     "Tightjeans",
+     "Booties stiletto"
+    ],
+    "tints": {
+     "hat": "#252425",
+     "hair": "#1A1818",
+     "top": "#1D1E21",
+     "bottom": "#1D1E21",
+     "shoes": "#1D1E21"
+    },
+    "skinHex": "#E8BD9B",
+    "ancestry": {
+     "caucasian": 0.8,
+     "asian": 0.2
+    },
+    "eyeHex": "#7D644E"
+   }
+  },
+  {
+   "name": "Teal Beanie Tweed",
+   "source": "Street style: teal knit beanie, round glasses, brown houndstooth jacket over a shirt and tie, oatmeal knit coat.",
+   "appearance": {
+    "bodyStyle": "Masculine",
+    "clothingStyle": "Casual",
+    "accessory": "None",
+    "pose": "Performance",
+    "role": "Keyboardist",
+    "skin": 2,
+    "outfit": 0,
+    "hairColor": 0,
+    "hair": "Short",
+    "height": 1.82,
+    "build": 0.95,
+    "items": [
+     "elvs beanie slouch",
+     "TBM Glasses Frames 01",
+     "Suit Dinner Jacket",
+     "M Trousers 02",
+     "Shoes Oxford male"
+    ],
+    "tints": {
+     "hat": "#066284",
+     "top": "#6E6058",
+     "bottom": "#3A3430"
+    },
+    "skinHex": "#854B37",
+    "ancestry": {
+     "african": 0.9,
+     "caucasian": 0.1
+    },
+    "eyeHex": "#4E363B"
+   }
+  }
+ ]
+}

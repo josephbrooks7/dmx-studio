@@ -9,6 +9,9 @@ on:
       - 'Sources/DMXStudio/HeadwearFitter.swift'
       - 'Sources/DMXStudio/Stage3D.swift'
       - 'Sources/DMXStudio/StageView.swift'
+      - 'Sources/DMXStudio/Models.swift'
+      - 'packaging/character-reference/looks.json'
+      - 'packaging/character-reference/eye-colors.json'
       - '.github/workflows/character-renders.yml'
   workflow_dispatch:
 permissions:
@@ -49,6 +52,20 @@ jobs:
           r cap6-full Body=Feminine Skin=2 Hair=Ponytail HairColor=1 Clothing=Casual "Accessory=Baseball Cap" Outfit=2 Lighting=studio
           r hat1-man-curly Body=Masculine Skin=0 Hair=Curly "Clothing=Rock Jacket" Lighting=studio "Accessory=Top Hat" Face=1
           r hat3-woman-long Body=Feminine Skin=3 Hair=Long Clothing=Formal Lighting=studio "Accessory=Top Hat" Face=1
+          # Looks built from reference photos (packaging/character-reference/looks.json): full figure + face.
+          for L in "Black Tie Top Hat" "Black Cap White Tee" "Black Brim Fringe" "Teal Beanie Tweed"; do
+            F=look-$(echo "$L" | tr 'A-Z ' 'a-z-')
+            r "$F" "Look=$L" Lighting=studio
+            r "$F-face" "Look=$L" Lighting=studio Face=1
+          done
+          # Skin tone swatches (light, middle, deep) on the same character.
+          for T in F6EDE4 D7BD96 A07E56 604134 292420 DA9D76 854B37; do
+            r skin-$T Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#$T Lighting=studio Face=1
+          done
+          # Eye colours (ice blue, grey, hazel, amber, dark brown) close up.
+          for E in B6CDDC 898988 827A54 8E6747 5B3C3E; do
+            r eye-$E Body=Masculine Hair=Short Clothing=Casual EyeHex=#$E SkinHex=#D6A78D Lighting=studio Face=1
+          done
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()
