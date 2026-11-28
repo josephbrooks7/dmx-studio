@@ -822,8 +822,7 @@ enum MHCharacter {
                 }
                 for hat in hats {
                     for i in fitted.indices where fitted[i].0.slot == "hair" {
-                        hide(i, HeadwearFitter.hiddenHair(fitted[i].1.positions, under: hat, fit: f))
-                        HeadwearFitter.pressHair(&fitted[i].1.positions, under: hat, fit: f)
+                        HeadwearFitter.tuckHair(&fitted[i].1.positions, triangles: &fitted[i].1.triangles, under: hat, fit: f)
                     }
                 }
             }

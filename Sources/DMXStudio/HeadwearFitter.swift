@@ -265,9 +265,11 @@ enum HeadwearFitter {
     /// Hair under any fitted hat mesh (library caps, fedoras, hoods): the hat's own inner surface is the limit.
     /// Hair inside the hat's footprint is pressed just under that surface; hair below its lower edge keeps its
     /// shape, so it shows under the brim or band as in real life.
-    /// Library hats: hide hair above the hat's lower edge (the hat covers it); hair below the edge stays.
-    static func hiddenHair(_ hair: [SIMD3<Float>], under hat: [SIMD3<Float>], fit: HeadFit) -> Set<Int> {
-        guard !hat.isEmpty else { return [] }
+    /// Hair under a fitted hat (library hats, DMX caps): strands entirely inside the hat are removed; strands
+    /// crossing the band are tucked under it (their upper ends pulled down and in under the band), so long hair
+    /// cards never spike through the crown. Hair below the band or brim is untouched.
+    static func tuckHair(_ hair: inout [SIMD3<Float>], triangles: inout [UInt32], under hat: [SIMD3<Float>], fit: HeadFit) {
+        guard !hat.isEmpty else { return }
         let n = HeadFit.directions
         var edge = [Float](repeating: .greatestFiniteMagnitude, count: n)
         var outer = [Float](repeating: 0, count: n)
@@ -283,13 +285,42 @@ enum HeadwearFitter {
             let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
             if (dx * dx + dz * dz).squareRoot() < inner[i] + 0.012 { edge[i] = min(edge[i], p.y) }
         }
-        var hidden = Set<Int>()
+        // Fill directions the hat doesn't cover with neighbours (keeps the band continuous).
+        for i in 0..<n where edge[i] == .greatestFiniteMagnitude {
+            var k = 1
+            while k < n / 2 {
+                if edge[(i + k) % n] < .greatestFiniteMagnitude { edge[i] = edge[(i + k) % n]; inner[i] = inner[(i + k) % n]; outer[i] = outer[(i + k) % n]; break }
+                if edge[(i - k + n) % n] < .greatestFiniteMagnitude { edge[i] = edge[(i - k + n) % n]; inner[i] = inner[(i - k + n) % n]; outer[i] = outer[(i - k + n) % n]; break }
+                k += 1
+            }
+        }
+        var above = [Bool](repeating: false, count: hair.count)
         for (k, p) in hair.enumerated() {
             let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
             guard edge[i] < .greatestFiniteMagnitude else { continue }
-            if p.y > edge[i] + 0.006 && (dx * dx + dz * dz).squareRoot() < outer[i] + 0.02 { hidden.insert(k) }
+            if p.y > edge[i] - 0.002 && (dx * dx + dz * dz).squareRoot() < outer[i] + 0.03 { above[k] = true }
         }
-        return hidden
+        var kept: [UInt32] = []; kept.reserveCapacity(triangles.count)
+        var used = [Bool](repeating: false, count: hair.count)
+        var t = 0
+        while t + 2 < triangles.count {
+            let a0 = Int(triangles[t]), a1 = Int(triangles[t + 1]), a2 = Int(triangles[t + 2]); t += 3
+            guard a0 < hair.count, a1 < hair.count, a2 < hair.count else { continue }
+            if above[a0] && above[a1] && above[a2] { continue }
+            kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
+            used[a0] = true; used[a1] = true; used[a2] = true
+        }
+        triangles = kept
+        // Strands crossing the band: pull their upper ends down under the band and in against the head.
+        for k in hair.indices where above[k] && used[k] {
+            var p = hair[k]
+            let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
+            let r = (dx * dx + dz * dz).squareRoot()
+            p.y = min(p.y, edge[i] - 0.004)
+            let limit = max(fit.radii[i] + 0.002, inner[i] - 0.003)
+            if r > limit, r > 0 { p.x = fit.center.x + dx * limit / r; p.z = fit.center.z + dz * limit / r }
+            hair[k] = p
+        }
     }
 
     static func pressHair(_ hair: inout [SIMD3<Float>], under hat: [SIMD3<Float>], fit: HeadFit, clearance: Float = 0.003) {
@@ -554,7 +585,14 @@ enum HeadwearFitter {
             m.isDoubleSided = true
             return m
         }
-        let felt = mat(0.05, rough: 0.85), lining = mat(0.11, rough: 0.6), satin = mat(0.015, rough: 0.32)
+        func tint(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, rough: CGFloat) -> SCNMaterial {
+            let m = mat(0, rough: rough); m.diffuse.contents = NSColor(red: r, green: g, blue: b, alpha: 1); return m
+        }
+        // Anatomy (silk top hat): crown + tip in felt/silk, satin hatband and brim binding,
+        // cream silk liner inside the crown, tan leather sweatband inside the band.
+        let felt = mat(0.05, rough: 0.85), satin = mat(0.015, rough: 0.32)
+        let lining = tint(0.62, 0.57, 0.46, rough: 0.45)
+        let leather = tint(0.42, 0.28, 0.14, rough: 0.55)
         let n = HeadFit.directions
         let grow = style.allowance / (2 * .pi) + fit.hairLayer   // band allowance plus the compressed hair under it
         func ring(_ extra: Float, y: Float) -> [SIMD3<Float>] { (0..<n).map { let p = fit.point($0, grow: grow + extra); return SIMD3(p.x, y, p.y) } }
@@ -588,7 +626,20 @@ enum HeadwearFitter {
         }
         hat.addChildNode(band(topIn, topOut, na: Array(repeating: SIMD3(0, 1, 0), count: n), nb: upN, felt, name: "brim_top"))
         hat.addChildNode(band(botIn, botOut, na: Array(repeating: SIMD3(0, -1, 0), count: n), nb: downN, felt, name: "brim_under"))
-        hat.addChildNode(band(botOut, topOut, na: radial(1), nb: radial(1), felt, name: "brim_edge"))
+        hat.addChildNode(band(botOut, topOut, na: radial(1), nb: radial(1), satin, name: "brim_edge"))
+        // Brim binding: satin ribbon folded over the edge, ~7 mm on each face.
+        func toward(_ a: [SIMD3<Float>], _ b: [SIMD3<Float>], _ d: Float, lift: Float) -> [SIMD3<Float>] {
+            zip(a, b).map { o, e in
+                var v = e - o; v.y = 0; let l = max(simd_length(v), 1e-5)
+                return e - v / l * d + SIMD3(0, lift, 0)
+            }
+        }
+        let bindTop = toward(topIn, topOut, 0.007, lift: 0.0005), bindBot = toward(botIn, botOut, 0.007, lift: -0.0005)
+        hat.addChildNode(band(bindTop, topOut.map { $0 + SIMD3(0, 0.0005, 0) }, na: upN, nb: upN, satin, name: "brim_binding_top"))
+        hat.addChildNode(band(bindBot, botOut.map { $0 - SIMD3(0, 0.0005, 0) }, na: downN, nb: downN, satin, name: "brim_binding_under"))
+        // Leather sweatband: 4 cm inside the band, just inside the liner.
+        let sw0 = ring(-0.0012, y: 0.0005), sw1 = ring(-0.0012, y: 0.04)
+        hat.addChildNode(band(sw0, sw1, na: radial(-1), nb: radial(-1), leather, name: "sweatband"))
         // Closed underside between the band and the brim root (no see-through gap at the seam).
         hat.addChildNode(band(inner0, botIn, na: Array(repeating: SIMD3(0, -1, 0), count: n), nb: Array(repeating: SIMD3(0, -1, 0), count: n), felt, name: "band_seat"))
         hat.eulerAngles.x = CGFloat(-fit.pitch)          // seat on the wearing plane: front up, back down
