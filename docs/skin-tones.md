@@ -17,3 +17,13 @@ don't read white under the key light). The texture is chosen by the swatch's dep
 look sets `ancestry`, in which case the strongest heritage chooses it.
 
 Skin tone is independent of face shape: `ancestry` (general face traits) and `skinHex` are separate fields.
+
+# Eye colours
+
+26 iris colours, light blue to near black (`packaging/character-reference/eye-colors.json`, `MHCharacter.eyeColors`),
+sampled from an iris colour chart (median of the iris ring; pupil and catch-light excluded), grouped as on the chart:
+A = blue, C = grey, D = mixed / green / hazel, T = brown. Colour values only.
+
+The eye texture's iris and pupil (dark, saturated pixels) are recoloured to the chosen colour scaled by each pixel's
+own brightness, so iris fibres and the dark outer ring stay and the white of the eye is untouched. Default is Brown
+(T17); before this, the stock texture's red-brown iris could read as red under stage light.

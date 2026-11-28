@@ -27,7 +27,8 @@
     "ancestry": {
      "caucasian": 0.85,
      "asian": 0.15
-    }
+    },
+    "eyeHex": "#765B48"
    }
   },
   {
@@ -60,7 +61,8 @@
      "caucasian": 0.7,
      "asian": 0.2,
      "african": 0.1
-    }
+    },
+    "eyeHex": "#5B3C3E"
    }
   },
   {
@@ -95,7 +97,8 @@
     "ancestry": {
      "caucasian": 0.8,
      "asian": 0.2
-    }
+    },
+    "eyeHex": "#7D644E"
    }
   },
   {
@@ -129,7 +132,8 @@
     "ancestry": {
      "african": 0.9,
      "caucasian": 0.1
-    }
+    },
+    "eyeHex": "#4E363B"
    }
   }
  ]

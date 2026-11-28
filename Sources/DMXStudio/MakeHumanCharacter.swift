@@ -228,6 +228,40 @@ final class MHLibrary {
     /// Baking keeps the chosen color under every lighting setup (HDR, reflections, bloom).
     private var tintCache: [String: CGImage] = [:]
     private var averageCache: [String: SIMD3<Float>] = [:]
+    private var irisCache: [String: CGImage] = [:]
+
+    /// Eye texture with only the iris recoloured: dark, saturated pixels (iris and pupil) are mapped to the target
+    /// colour scaled by their own brightness, so fibres and the dark limbal ring stay; the white of the eye is kept.
+    func irisRecolored(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        let key = relative + String(format: "|%.3f|%.3f|%.3f", r, g, b)
+        cacheLock.lock()
+        if let c = irisCache[key] { cacheLock.unlock(); return c }
+        cacheLock.unlock()
+        guard let src = NSImage(contentsOf: url(relative))?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let w = src.width, h = src.height
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        guard let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        func lum(_ i: Int) -> Float { 0.3 * Float(px[i]) + 0.59 * Float(px[i + 1]) + 0.11 * Float(px[i + 2]) }
+        // Mean brightness of the iris proper (not pupil, not sclera).
+        var sum: Float = 0, n: Float = 0
+        for i in stride(from: 0, to: px.count, by: 4) { let l = lum(i); if l > 25 && l < 110 { sum += l; n += 1 } }
+        let irisMean = n > 0 ? sum / n : 60
+        let target = SIMD3<Float>(Float(r), Float(g), Float(b)) * 255
+        for i in stride(from: 0, to: px.count, by: 4) {
+            let l = lum(i)
+            let m = min(1, max(0, (165 - l) / 55))          // 1 in iris/pupil, 0 on the white and the background
+            guard m > 0 else { continue }
+            let shade = min(1.6, l / irisMean)
+            let o = SIMD3<Float>(Float(px[i]), Float(px[i + 1]), Float(px[i + 2]))
+            let c = o * (1 - m) + target * shade * m
+            px[i] = UInt8(min(255, max(0, c.x))); px[i + 1] = UInt8(min(255, max(0, c.y))); px[i + 2] = UInt8(min(255, max(0, c.z)))
+        }
+        guard let out = ctx.makeImage() else { return nil }
+        cacheLock.lock(); irisCache[key] = out; cacheLock.unlock()
+        return out
+    }
 
     /// Average colour of a texture (0…1 per channel), used to tint skin to an exact tone.
     func averageColor(_ relative: String) -> SIMD3<Float>? {
@@ -586,6 +620,36 @@ enum MHCharacter {
     static let monkTones: [String] = ["#F6EDE4", "#F3E7DB", "#F7EAD0", "#EADABA", "#D7BD96", "#A07E56", "#825C43", "#604134", "#3A312A", "#292420"]
     static let moreTones: [String] = ["#ECD2BB", "#E7C0AF", "#F0BDA2", "#E8BD9B", "#F3B7A1", "#F6B4A4", "#DEB7B0", "#E3B0AD", "#D6A78D", "#DBA579", "#DA9D76", "#D29B7D", "#D09B86", "#DA947A", "#DF8D95", "#D29375", "#DA8860", "#BF8967", "#BC7752", "#B86C3A", "#AC6E4B", "#AA6134", "#A85F3F", "#9A5F43", "#905336", "#954C25", "#934B32", "#854B37", "#8A411E", "#603B33", "#5E3424", "#50352A", "#532E1D", "#372823"]
 
+    /// Iris colours, light blue to near black (packaging/character-reference/eye-colors.json).
+    static let eyeColors: [(name: String, hex: String)] = [
+        ("Ice blue", "#B6CDDC"),
+        ("Light blue", "#88ABC2"),
+        ("Blue", "#6C97C2"),
+        ("Deep blue", "#5583AD"),
+        ("Slate blue", "#667C94"),
+        ("Grey-blue", "#91B5B8"),
+        ("Blue-green", "#809896"),
+        ("Steel", "#5E7477"),
+        ("Grey", "#898988"),
+        ("Dark grey", "#6B7377"),
+        ("Teal", "#59767A"),
+        ("Green-grey", "#7A8570"),
+        ("Sage", "#7E8474"),
+        ("Dark green", "#525B4F"),
+        ("Light hazel", "#9C8D6E"),
+        ("Hazel gold", "#9D8E62"),
+        ("Hazel", "#827A54"),
+        ("Olive hazel", "#7A6F4F"),
+        ("Amber", "#8E6747"),
+        ("Light brown", "#8C5E48"),
+        ("Honey brown", "#7D644E"),
+        ("Brown", "#765B48"),
+        ("Chestnut", "#5E4342"),
+        ("Dark brown", "#5B3C3E"),
+        ("Deep brown", "#4E363B"),
+        ("Near black", "#3B2F38")]
+    static let defaultEyeHex = "#765B48"
+
     static let outfitColors: [NSColor] = [
         NSColor(white: 0.16, alpha: 1), NSColor(calibratedRed: 0.86, green: 0.16, blue: 0.16, alpha: 1),
         NSColor(calibratedRed: 0.2, green: 0.34, blue: 0.86, alpha: 1), NSColor(white: 0.96, alpha: 1),
@@ -641,6 +705,12 @@ enum MHCharacter {
         let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes"
         m.roughness.contents = item.slot == "eyes" ? 0.15 : (hairLike ? 0.7 : 0.82)
         let exact = (a.tints?[item.id] ?? a.tints?[item.slot]).flatMap(color(hex:))
+        if item.slot == "eyes", let d = item.diffuse, let c = color(hex: a.eyeHex ?? defaultEyeHex),
+           let img = lib.irisRecolored(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent) {
+            m.diffuse.contents = img
+            if let n = item.normal, let nimg = lib.image(n) { m.normal.contents = nimg; m.normal.intensity = 0.6 }
+            return m
+        }
         if item.slot != "hair", item.slot != "eyes", let c = exact, let d = item.diffuse {
             // Exact colour from a reference photo: tint the garment's own fabric texture.
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) ?? lib.image(d)
@@ -1109,6 +1179,7 @@ enum MHRenderCLI {
                     let pose = a.pose; a = l.appearance; if a.pose == nil { a.pose = pose }
                 } else { print("MH_RENDER unknown look", v) }
             case "SkinHex": a.skinHex = v
+            case "EyeHex": a.eyeHex = v
             case "Body": a.bodyStyle = v
             case "Skin": a.skin = Int(v) ?? a.skin
             case "Hair": a.hair = PerformerHair(rawValue: v) ?? a.hair

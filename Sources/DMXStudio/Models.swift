@@ -994,6 +994,8 @@ struct PerformerAppearance: Codable, Hashable {
     var skinTint: Double? = nil
     /// Exact skin tone "#RRGGBB" from the swatch grid (Monk scale or the wider set); overrides `skin`.
     var skinHex: String? = nil
+    /// Iris colour "#RRGGBB" from the eye colour grid; nil = default brown.
+    var eyeHex: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {

@@ -11,6 +11,7 @@ on:
       - 'Sources/DMXStudio/StageView.swift'
       - 'Sources/DMXStudio/Models.swift'
       - 'packaging/character-reference/looks.json'
+      - 'packaging/character-reference/eye-colors.json'
       - '.github/workflows/character-renders.yml'
   workflow_dispatch:
 permissions:
@@ -60,6 +61,10 @@ jobs:
           # Skin tone swatches (light, middle, deep) on the same character.
           for T in F6EDE4 D7BD96 A07E56 604134 292420 DA9D76 854B37; do
             r skin-$T Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#$T Lighting=studio Face=1
+          done
+          # Eye colours (ice blue, grey, hazel, amber, dark brown) close up.
+          for E in B6CDDC 898988 827A54 8E6747 5B3C3E; do
+            r eye-$E Body=Masculine Hair=Short Clothing=Casual EyeHex=#$E SkinHex=#D6A78D Lighting=studio Face=1
           done
           ls -la packaging/makehuman/app-review
       - name: Commit renders

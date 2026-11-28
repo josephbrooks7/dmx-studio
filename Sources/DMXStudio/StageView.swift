@@ -450,6 +450,7 @@ struct StageInspector: View {
                                                             ForEach(["Masculine", "Feminine", "Androgynous"], id: \.self) { Text($0).tag($0) }
                                                         }
                                                         SkinToneGrid(selected: a.skinHex) { hex in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.skinHex = hex; $0.performerAppearance = p } }
+                                                        EyeColorGrid(selected: a.eyeHex) { hex in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.eyeHex = hex; $0.performerAppearance = p } }
                                                         Text("Body shape, height and build reshape the character; clothes and hair refit automatically.").font(.caption).foregroundColor(Theme.subtle)
                                                         if let credits = Bundle.main.resourceURL?.appendingPathComponent("Characters/MakeHuman/CREDITS.md"),
                                                            FileManager.default.fileExists(atPath: credits.path) {
@@ -676,6 +677,7 @@ struct StageInspector: View {
                                 ForEach(PerformerHair.allCases) { Text($0.rawValue).tag($0) }
                             }
                             SkinToneGrid(selected: appearance.skinHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.skinHex = hex; $0.performerAppearance = a } }
+                            EyeColorGrid(selected: appearance.eyeHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyeHex = hex; $0.performerAppearance = a } }
                             Picker("Outfit", selection: Binding(get: { appearance.outfit }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.outfit = v; $0.performerAppearance = a } })) {
                                 ForEach(Array(["Black", "Red", "Blue", "White", "Purple", "Green"].enumerated()), id: \.offset) { i, name in Text(name).tag(i) }
                             }
@@ -1064,5 +1066,28 @@ struct SkinToneGrid: View {
             .contentShape(Circle())
             .onTapGesture { pick(hex) }
             .help(hex)
+    }
+}
+
+/// Iris colour swatches, light blue to near black.
+struct EyeColorGrid: View {
+    var selected: String?
+    var pick: (String) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Eye colour").font(.caption).foregroundColor(Theme.subtle)
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(18), spacing: 3), count: 13), alignment: .leading, spacing: 3) {
+                ForEach(MHCharacter.eyeColors, id: \.hex) { e in
+                    let c = MHCharacter.color(hex: e.hex) ?? .gray
+                    let on = (selected ?? MHCharacter.defaultEyeHex).uppercased() == e.hex.uppercased()
+                    Circle().fill(Color(nsColor: c)).frame(width: 18, height: 18)
+                        .overlay(Circle().fill(Color.black).frame(width: 6, height: 6))
+                        .overlay(Circle().stroke(on ? Color.accentColor : Color.black.opacity(0.25), lineWidth: on ? 2.5 : 0.5))
+                        .contentShape(Circle())
+                        .onTapGesture { pick(e.hex) }
+                        .help(e.name)
+                }
+            }
+        }
     }
 }

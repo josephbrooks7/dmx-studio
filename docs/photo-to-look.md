@@ -10,7 +10,7 @@ and in the stage's **Choose a character** menu.
 |---|---|
 | Garment types and how they're worn (cap forward/backwards, tucked, open jacket…) | The person's face or identity: looks are never a likeness |
 | Exact colours of each piece, hair colour | Logos, text, brand marks, prints |
-| Skin tone (nearest swatch on the 44-tone scale) | The photo itself (nothing from it is stored) |
+| Skin tone (nearest swatch on the 44-tone scale), eye colour (nearest of 26 iris colours) | The photo itself (nothing from it is stored) |
 | General face traits: a mix of the three heritage face shapes | Names: looks get generic names ("Teal Beanie Tweed") |
 | Build and approximate height, hair length/texture, accessories, pose/energy | Anyone under 18 (adults only) |
 
@@ -62,6 +62,7 @@ and in the stage's **Choose a character** menu.
     "items": ["library piece names or ids; each replaces the automatic choice in its slot"],
     "tints": {"hat": "#066284", "top": "#8A7C74", "hair": "#1A1818"},
     "skinHex": "#854B37",
+    "eyeHex": "#4E363B",
     "ancestry": {"african": 0.9, "caucasian": 0.1}
   }
 }
