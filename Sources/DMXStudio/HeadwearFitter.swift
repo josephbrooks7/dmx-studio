@@ -271,10 +271,17 @@ enum HeadwearFitter {
         let n = HeadFit.directions
         var edge = [Float](repeating: .greatestFiniteMagnitude, count: n)
         var outer = [Float](repeating: 0, count: n)
+        var inner = [Float](repeating: .greatestFiniteMagnitude, count: n)
         func dir(_ x: Float, _ z: Float) -> Int { var a = atan2(x, z); if a < 0 { a += 2 * .pi }; return Int(a / (2 * .pi) * Float(n)) % n }
         for p in hat {
             let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
-            edge[i] = min(edge[i], p.y); outer[i] = max(outer[i], (dx * dx + dz * dz).squareRoot())
+            let r = (dx * dx + dz * dz).squareRoot()
+            inner[i] = min(inner[i], r); outer[i] = max(outer[i], r)
+        }
+        // The edge is where the crown/band meets the head, not a bill's or brim's tip (bangs under a bill stay).
+        for p in hat {
+            let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
+            if (dx * dx + dz * dz).squareRoot() < inner[i] + 0.012 { edge[i] = min(edge[i], p.y) }
         }
         var hidden = Set<Int>()
         for (k, p) in hair.enumerated() {

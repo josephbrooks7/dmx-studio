@@ -394,6 +394,8 @@ enum MHCharacter {
             ?? best(lib, slot: "shoes", sex: sex, want: ["shoes0"], avoid: ["hero", "gogo", "overknee", "botas", "leatherboots", "stiletto"])) }
         picks.append(hair(a.hair, sex: sex, lib: lib))
         switch a.accessory ?? "None" {
+        case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
+        case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
         case "Glasses": picks.append(best(lib, slot: "glasses", sex: sex, want: ["glasses", "round", "classic"], avoid: ["sun", "goggle", "visor"]))
         case "Wings": picks.append(best(lib, slot: "wings", sex: sex, want: ["wing", "fairy", "butterfly", "angel"]))
         default: break
@@ -595,7 +597,7 @@ enum MHCharacter {
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
-        } else if item.slot == "top", let d = item.diffuse {
+        } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), let d = item.diffuse {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
@@ -784,7 +786,7 @@ enum MHCharacter {
             let eyeY: Float
             if let l = bi["eye.L"], let r = bi["eye.R"] { eyeY = (boneHeads[l].y + boneHeads[r].y) / 2 } else { eyeY = top - 0.115 }
             headFit = HeadwearFitter.fit(scalp: bodyMesh.positions, eyeY: eyeY)
-            if a.accessory == "Top Hat" || (a.accessory ?? "").hasPrefix("Baseball Cap"), var f = headFit {
+            if a.accessory == "Top Hat", var f = headFit {
                 let hair = fitted.filter { $0.0.slot == "hair" }.map { $0.1.positions }
                 f.hairLayer = HeadwearFitter.hairLayer(hair, fit: f, curly: a.hair == .curly)
                 headFit = f
@@ -817,12 +819,6 @@ enum MHCharacter {
                         kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
                     }
                     fitted[i].1.triangles = kept
-                }
-                if (a.accessory ?? "").hasPrefix("Baseball Cap") {
-                    for i in fitted.indices where fitted[i].0.slot == "hair" {
-                        let h = HeadwearFitter.pressHairUnderCap(&fitted[i].1.positions, fit: f, backwards: a.accessory == "Baseball Cap (backwards)")
-                        hide(i, h)
-                    }
                 }
                 for hat in hats {
                     for i in fitted.indices where fitted[i].0.slot == "hair" {
@@ -890,12 +886,6 @@ enum MHCharacter {
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
             node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
             boneNodes[n].addChildNode(node)
-        }
-        if (a.accessory ?? "").hasPrefix("Baseball Cap"), let fit = p.headFit, let h = index["head"] {
-            let cap = HeadwearFitter.baseballCap(fit, backwards: a.accessory == "Baseball Cap (backwards)",
-                                                 color: outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)])
-            cap.simdPosition = fit.center - SIMD3(0, HeadwearFitter.CapShape().seatDrop, 0) - boneHeads[h]
-            boneNodes[h].addChildNode(cap)
         }
         if a.accessory == "Top Hat", let fit = p.headFit, let h = index["head"] {
             // Rigid hat on the head bone: follows yaw, pitch and roll exactly, no drift.
