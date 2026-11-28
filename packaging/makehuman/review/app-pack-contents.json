@@ -3238,6 +3238,43 @@
     ],
     "vertices": 5025,
     "transparent": false
+   },
+   {
+    "id": "dmx_baseball_cap",
+    "name": "Baseball Cap",
+    "gender": "any",
+    "styles": [
+     "casual",
+     "sport"
+    ],
+    "license": "CC0",
+    "tags": [
+     "cap",
+     "baseball",
+     "casual",
+     "unisex"
+    ],
+    "vertices": 4032,
+    "transparent": false
+   },
+   {
+    "id": "dmx_baseball_cap_backwards",
+    "name": "Baseball Cap (backwards)",
+    "gender": "any",
+    "styles": [
+     "casual",
+     "sport"
+    ],
+    "license": "CC0",
+    "tags": [
+     "cap",
+     "baseball",
+     "casual",
+     "unisex",
+     "backwards"
+    ],
+    "vertices": 4032,
+    "transparent": false
    }
   ],
   "shoes": [
