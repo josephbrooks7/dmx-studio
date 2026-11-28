@@ -304,7 +304,7 @@ enum HeadwearFitter {
         for (k, p) in hair.enumerated() {
             let dx = p.x - fit.center.x, dz = p.z - fit.center.z, i = dir(dx, dz)
             guard edge[i] < .greatestFiniteMagnitude else { continue }
-            if p.y > edge[i] - 0.002 && (dx * dx + dz * dz).squareRoot() < outer[i] + 0.03 { above[k] = true }
+            if p.y > edge[i] - 0.002 && (dx * dx + dz * dz).squareRoot() < outer[i] + 0.09 { above[k] = true }   // long hair stands well off the head
         }
         var kept: [UInt32] = []; kept.reserveCapacity(triangles.count)
         var used = [Bool](repeating: false, count: hair.count)
