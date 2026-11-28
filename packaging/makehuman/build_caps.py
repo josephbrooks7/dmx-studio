@@ -117,7 +117,7 @@ def build_cap(v, tris, joint, backwards):
     def band_y(az):
         rel = math.cos(az - front_az)              # 1 at the cap's front, -1 at its back
         if not backwards:
-            return eye_y + 0.20 + 0.0 * rel + 0.10 * (rel - 1) / 2 * 2.6
+            return eye_y + 0.34 + 0.10 * (rel - 1) / 2 * 2.6
         # backwards: cap front (bill) at the back of the head, low over the occiput; strap side on the forehead
         rel_head = math.cos(az)                     # 1 at the face
         return eye_y + 0.42 - 0.26 * (1 - rel_head) / 2 * 2.0
@@ -221,7 +221,7 @@ def build_cap(v, tris, joint, backwards):
         direction = fwd * 0.75 + horiz * 0.25
         direction /= np.linalg.norm(direction)
         tip = p + direction * reach
-        drop = 0.17 + 0.24 * t * t                       # pitched down ~13 deg, sides curved down (framing the face)
+        drop = 0.11 + 0.24 * t * t                       # pitched down ~9 deg, sides curved down (framing the face)
         if backwards: drop = 0.20 + 0.24 * t * t
         tip[1] -= drop
         roots.append(p + np.array([0, 0.005, 0])); tips.append(tip)
@@ -254,7 +254,7 @@ def build_cap(v, tris, joint, backwards):
         for i in range(SS + 1):
             az = front_az + math.pi + math.radians(32) * (i / SS * 2 - 1)
             q, d = crown_point(az, 0.34 * j / SR)
-            row.append(add(q - d * (ALLOW * 0.55), (0.99, 0.2), "shadow"))
+            row.append(add(q - d * (ALLOW * 0.2), (0.99, 0.2), "shadow"))
         sh.append(row)
     for j in range(SR):
         for i in range(SS):
