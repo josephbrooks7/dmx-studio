@@ -46,6 +46,8 @@ jobs:
           set -euo pipefail
           pip install --quiet numpy pillow
           python3 packaging/makehuman/build_library.py --mh mh/makehuman/data --packs packs --out lib --only $PACKS
+          # DMX Studio's own CC0 caps, constructed on the base head and bound like MakeHuman clothes
+          python3 packaging/makehuman/build_caps.py --mh mh/makehuman/data --lib lib --preview packaging/makehuman/review
           du -sh lib
       - name: Publish library
         run: |
