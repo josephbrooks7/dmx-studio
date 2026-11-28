@@ -22,6 +22,25 @@ struct HeadFit {
     var hairLayer: Float = 0
     /// Height of the skull's top above the wearing plane (meters).
     var crownTop: Float = 0.1
+    /// Skull radius per direction at heights above the wearing plane (in the plane's pitched frame):
+    /// profileRows rows from 0 to profileTop, row-major [row * directions + dir]. 0 where no skull.
+    var profile: [Float] = []
+    var profileTop: Float = 0.13
+    static let profileRows = 14
+
+    /// Skull radius in direction angle `a` at height `y` above the wearing plane (0 above the skull).
+    func skull(atAngle a: Float, height y: Float) -> Float {
+        guard !profile.isEmpty, y >= 0 else { return radius(atAngle: a) }
+        let n = HeadFit.directions, rows = HeadFit.profileRows
+        var t = a / (2 * .pi) * Float(n); t = t.truncatingRemainder(dividingBy: Float(n)); if t < 0 { t += Float(n) }
+        let i0 = Int(t) % n, i1 = (i0 + 1) % n, fa = t - Float(Int(t))
+        let ry = min(Float(rows - 1), y / profileTop * Float(rows - 1))
+        let r0 = Int(ry), r1 = min(rows - 1, r0 + 1), fr = ry - Float(r0)
+        func at(_ r: Int, _ i: Int) -> Float { profile[r * n + i] }
+        let a0 = at(r0, i0) * (1 - fa) + at(r0, i1) * fa
+        let a1 = at(r1, i0) * (1 - fa) + at(r1, i1) * fa
+        return a0 * (1 - fr) + a1 * fr
+    }
 
     static let directions = 72
     func angle(_ i: Int) -> Float { Float(i) / Float(HeadFit.directions) * 2 * .pi }
@@ -124,6 +143,37 @@ enum HeadwearFitter {
         var fit = HeadFit(center: SIMD3(cx, centerY, cz), pitch: pitch, radii: radii, circumference: 0, width: 0, length: 0, warning: nil)
         fit.crownTop = 0
         for p in scalp where abs(p.x - cx) < 0.12 && abs(p.z - cz) < 0.14 { fit.crownTop = max(fit.crownTop, p.y - centerY) }
+        do {
+            // Outer skull surface per direction and height, measured in the wearing plane's pitched frame.
+            let n = HeadFit.directions, rows = HeadFit.profileRows
+            let toPlane = simd_quatf(angle: pitch, axis: SIMD3(1, 0, 0))
+            let origin = SIMD3<Float>(cx, centerY, cz)
+            var top: Float = 0
+            var pts: [(a: Int, y: Float, r: Float)] = []
+            for p in scalp where abs(p.x - cx) < 0.13 && abs(p.z - cz) < 0.15 {
+                let q = toPlane.act(p - origin)
+                guard q.y >= -0.002 else { continue }
+                var a = atan2(q.x, q.z); if a < 0 { a += 2 * .pi }
+                pts.append((Int(a / (2 * .pi) * Float(n)) % n, q.y, (q.x * q.x + q.z * q.z).squareRoot()))
+                top = max(top, q.y)
+            }
+            fit.profileTop = max(0.06, top)
+            var prof = [Float](repeating: 0, count: rows * n)
+            for p in pts {
+                let r = min(rows - 1, Int((max(0, p.y) / fit.profileTop * Float(rows - 1)).rounded()))
+                prof[r * n + p.a] = max(prof[r * n + p.a], p.r)
+            }
+            // Row 0 is the ring; fill holes from neighbours in the same row, then make each column non-increasing
+            // upward only where the skull really narrows (no gaps from sparse sampling).
+            for i in 0..<n { prof[i] = max(prof[i], fit.radii[i]) }
+            for r in 1..<rows {
+                for i in 0..<n where prof[r * n + i] == 0 {
+                    let l = prof[r * n + (i + n - 1) % n], rr = prof[r * n + (i + 1) % n]
+                    prof[r * n + i] = max(l, rr)
+                }
+            }
+            fit.profile = prof
+        }
         var perimeter: Float = 0, minX: Float = 0, maxX: Float = 0, minZ: Float = 0, maxZ: Float = 0
         for i in 0..<HeadFit.directions {
             let p = fit.point(i), q = fit.point(i + 1)
@@ -292,7 +342,7 @@ enum HeadwearFitter {
     struct CapShape {
         var crownHeight: Float = 0.088
         var roundness: Float = 2.2           // slightly >2: rounded crown that follows the head
-        var billHalfAngle: Float = 0.72      // ±41° of the front
+        var billHalfAngle: Float = 1.05      // ±60° of the front
         var billDepth: Float = 0.072
         var openingHalfAngle: Float = 0.42
         var openingHeight: Float = 0.032
@@ -328,7 +378,10 @@ enum HeadwearFitter {
             let c = pow(cos(phi), e), sn = pow(sin(phi), e)
             for i in 0..<n {
                 let a = fit.angle(i), R = fit.radii[i] + grow
-                pos.append(SIMD3(sin(a) * R * c, H * sn, cos(a) * R * c))
+                let y = H * sn
+                // Never inside the skull (plus pressed hair): the crown follows this head's own shape.
+                let rr = max(R * c, fit.skull(atAngle: a, height: y) > 0 ? fit.skull(atAngle: a, height: y) + grow : 0)
+                pos.append(SIMD3(sin(a) * rr, y, cos(a) * rr))
                 let radialN = cos(phi), upN = sin(phi)
                 nor.append(normalize(SIMD3(sin(a) * radialN, upN * 1.2, cos(a) * radialN)))
             }
@@ -346,6 +399,25 @@ enum HeadwearFitter {
         }
         let cap = SCNNode(); cap.name = "mh_baseball_cap"
         cap.addChildNode(surface(pos, nor, tris, cloth, name: "cap_crown"))
+        // Shadowed inside of the cap behind the rear opening, just above the scalp.
+        do {
+            var lo: [SIMD3<Float>] = [], hi: [SIMD3<Float>] = [], nn: [SIMD3<Float>] = []
+            let steps = 12
+            for k in 0...steps {
+                var a = front + .pi + (Float(k) / Float(steps) * 2 - 1) * (shape.openingHalfAngle + 0.05)
+                if a < 0 { a += 2 * .pi }; a = a.truncatingRemainder(dividingBy: 2 * .pi)
+                let y0: Float = 0.004, y1 = shape.openingHeight + 0.004
+                let r0 = fit.skull(atAngle: a, height: y0 + shape.seatDrop) + 0.0015
+                let r1 = fit.skull(atAngle: a, height: y1 + shape.seatDrop) + 0.0015
+                lo.append(SIMD3(sin(a) * r0, y0, cos(a) * r0)); hi.append(SIMD3(sin(a) * r1, y1, cos(a) * r1))
+                nn.append(SIMD3(sin(a), 0, cos(a)))
+            }
+            var t: [UInt32] = []
+            for i in 0..<steps { let a0 = UInt32(i), a1 = UInt32(i + 1), b0 = UInt32(steps + 1 + i), b1 = UInt32(steps + 2 + i); t += [a0, b0, a1, a1, b0, b1] }
+            let shade = SCNMaterial(); shade.lightingModel = .constant; shade.isDoubleSided = true
+            shade.diffuse.contents = color.blended(withFraction: 0.8, of: .black) ?? NSColor.black
+            cap.addChildNode(surface(lo + hi, nn + nn, t, shade, name: "cap_opening_shadow"))
+        }
         // Adjustable strap across the bottom of the rear opening.
         do {
             var top: [SIMD3<Float>] = [], bot: [SIMD3<Float>] = [], out: [SIMD3<Float>] = []
@@ -374,9 +446,9 @@ enum HeadwearFitter {
             var a = front + t * shape.billHalfAngle; if a < 0 { a += 2 * .pi }
             let R = fit.radius(atAngle: a) + grow
             let base = SIMD3(sin(a) * R, Float(0.003), cos(a) * R)
-            let reach = shape.billDepth * (1 - 0.42 * t * t)
+            let reach = shape.billDepth * (1 - 0.55 * t * t)
             var end = base + fwd * reach + side * (t * 0.012)
-            end.y = 0.003 - 0.022 - 0.014 * t * t              // bill dips over the eyes and curves at the sides
+            end.y = 0.003 - 0.016 - 0.03 * t * t               // dips over the eyes; sides curve down, framing the face
             root.append(base); tip.append(end)
         }
         let thick = SIMD3<Float>(0, -0.0035, 0)
@@ -402,28 +474,31 @@ enum HeadwearFitter {
         let toCap = simd_quatf(angle: shape.pitch(fit, backwards: backwards), axis: SIMD3(1, 0, 0)), toWorld = toCap.inverse
         let origin = fit.center - SIMD3(0, shape.seatDrop, 0)
         let grow = capRing(fit), back: Float = backwards ? 0 : .pi
-        let n = shape.roundness, H = shape.height(fit) - 0.005
+        let n = shape.roundness, H = shape.height(fit)
         func angleDist(_ a: Float, _ b: Float) -> Float { var d = abs(a - b).truncatingRemainder(dividingBy: 2 * .pi); if d > .pi { d = 2 * .pi - d }; return d }
+        func capRadius(_ a: Float, _ y: Float) -> Float {
+            let R = fit.radius(atAngle: a) + grow
+            let yy = min(max(0, y), H)
+            let c = pow(max(0, 1 - pow(yy / H, n)), 1 / n)
+            let sk = fit.skull(atAngle: a, height: y + shape.seatDrop)
+            return max(R * c, sk > 0 ? sk + grow : 0)
+        }
         for i in positions.indices {
             var q = toCap.act(positions[i] - origin)
-            guard q.y > -0.035 else { continue }
+            guard q.y > -0.04 else { continue }
             var a = atan2(q.x, q.z); if a < 0 { a += 2 * .pi }
-            let R = fit.radius(atAngle: a) + grow - 0.005
             let r = (q.x * q.x + q.z * q.z).squareRoot()
-            // Only a ponytail or bun passes through the opening: hair that already sits well outside the head there.
-            let throughOpening = angleDist(a, back) < shape.openingHalfAngle * 0.8 && q.y < shape.openingHeight - 0.004 && r > R * 1.25
+            let ring = fit.radius(atAngle: a) + grow
+            let throughOpening = angleDist(a, back) < shape.openingHalfAngle * 0.8 && q.y < shape.openingHeight - 0.004 && r > ring * 1.25
+            if throughOpening { continue }
+            var limit: Float
             if q.y >= 0 {
-                // Inside the crown: scale toward the center until the point lies within the dome (superellipse).
-                let sCap = pow(pow(r / R, n) + pow(max(0, q.y) / H, n), 1 / n)
-                if sCap > 0.97 && !throughOpening {
-                    let k = 0.97 / sCap
-                    q.x *= k; q.z *= k; q.y *= k
-                }
-            } else if !throughOpening {
-                // Under the band: pressed to the band, fanning back out lower down.
-                let limit = R + 0.006 + (-q.y) * 1.3
-                if r > limit, r > 0 { q.x *= limit / r; q.z *= limit / r }
+                if q.y > H - 0.006 { q.y = H - 0.006 }
+                limit = capRadius(a, q.y) - 0.004                       // inside the crown
+            } else {
+                limit = ring - 0.003 + (-q.y) * 1.3                     // just inside the band, fanning out below
             }
+            if r > limit, r > 0 { q.x *= limit / r; q.z *= limit / r }
             positions[i] = origin + toWorld.act(q)
         }
     }
