@@ -1,29 +1,31 @@
 {
-  "items": 349,
+  "items": 522,
   "skins": 60,
   "targets": 1209,
   "slots": {
     "wings": 7,
     "tail": 4,
-    "outfit": 62,
-    "bottom": 31,
-    "top": 26,
+    "nails": 7,
+    "facialhair": 9,
+    "outfit": 93,
+    "bottom": 57,
+    "top": 46,
     "eyebrows": 26,
     "eyelashes": 9,
-    "glasses": 10,
+    "glasses": 15,
     "gloves": 16,
-    "hair": 35,
+    "hair": 70,
     "hat": 32,
-    "shoes": 53,
+    "shoes": 65,
     "teeth": 6,
     "tongue": 1,
     "eyes": 2,
-    "underwear": 16,
-    "socks": 13
+    "underwear": 42,
+    "socks": 15
   },
   "licenses": {
-    "CC-BY": 113,
-    "CC0": 236
+    "CC-BY": 274,
+    "CC0": 248
   },
   "rig": {
     "file": "rig.json",
