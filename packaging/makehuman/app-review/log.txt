@@ -10,9 +10,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 1.855
+MH_TIME build seconds 2.619
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.052
+MH_TIME rebuild after color change seconds 0.068
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -24,7 +24,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.470
+MH_TIME rebuild after height change seconds 0.607
 MH_RENDER wrote packaging/makehuman/app-review/cap1-man-short.png
 MH_RENDER Body=Feminine Skin=2 Hair=Ponytail HairColor=1 Clothing=Casual Accessory=Baseball Cap Outfit=2 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -38,9 +38,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 2.436
+MH_TIME build seconds 1.896
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.057
+MH_TIME rebuild after color change seconds 0.061
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -52,7 +52,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.270
+MH_TIME rebuild after height change seconds 0.499
 MH_RENDER wrote packaging/makehuman/app-review/cap2-woman-ponytail.png
 MH_RENDER Body=Masculine Skin=4 Hair=Curly HairColor=0 Clothing=Casual Accessory=Baseball Cap Outfit=1 Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=afro01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -66,9 +66,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME build seconds 1.104
+MH_TIME build seconds 1.882
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.038
+MH_TIME rebuild after color change seconds 0.086
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair afro01 vertices 2276 hides 0
@@ -80,7 +80,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.340
+MH_TIME rebuild after height change seconds 0.599
 MH_RENDER wrote packaging/makehuman/app-review/cap3-man-curly.png
 MH_RENDER Body=Feminine Skin=0 Hair=Long HairColor=2 Clothing=Casual Accessory=Baseball Cap Outfit=3 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -94,9 +94,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 1.184
+MH_TIME build seconds 1.622
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.044
+MH_TIME rebuild after color change seconds 0.055
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -108,7 +108,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.435
+MH_TIME rebuild after height change seconds 0.596
 MH_RENDER wrote packaging/makehuman/app-review/cap4-woman-long.png
 MH_RENDER Body=Masculine Skin=3 Hair=Long HairColor=0 Clothing=Rock Jacket Accessory=Baseball Cap (backwards) Outfit=4 Lighting=studio Face=1 -> outfit=male casualsuit05, shoes=Boots Ankle Male, hair=o4saken long01, hat=Baseball Cap (backwards), eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
@@ -122,9 +122,9 @@ MH_BODY triangles kept 16835 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of Boots Ankle Male
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +0.7 deg (cloth 0.208 m, hand 0.239 m)
-MH_TIME build seconds 1.135
+MH_TIME build seconds 1.758
 MH_ARMS L hand clears clothing: +0.7 deg (cloth 0.208 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.042
+MH_TIME rebuild after color change seconds 0.084
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
 MH_ITEM shoes Boots Ankle Male vertices 2530 hides 2246
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -136,7 +136,7 @@ MH_BODY triangles kept 16899 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 572 triangles of Boots Ankle Male
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +0.8 deg (cloth 0.209 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.431
+MH_TIME rebuild after height change seconds 0.922
 MH_RENDER wrote packaging/makehuman/app-review/cap5-backwards.png
 MH_RENDER Body=Feminine Skin=2 Hair=Ponytail HairColor=1 Clothing=Casual Accessory=Baseball Cap Outfit=2 Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -150,9 +150,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 0.915
+MH_TIME build seconds 1.658
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.040
+MH_TIME rebuild after color change seconds 0.053
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -164,7 +164,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.278
+MH_TIME rebuild after height change seconds 0.447
 MH_RENDER wrote packaging/makehuman/app-review/cap6-full.png
 MH_RENDER Body=Masculine Skin=0 Hair=Curly Clothing=Rock Jacket Lighting=studio Accessory=Top Hat Face=1 -> outfit=male casualsuit05, shoes=Boots Ankle Male, hair=afro01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
@@ -177,9 +177,9 @@ MH_BODY triangles kept 16835 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of Boots Ankle Male
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 7.4 mm 
 MH_ARMS L hand clears clothing: +0.7 deg (cloth 0.208 m, hand 0.239 m)
-MH_TIME build seconds 0.921
+MH_TIME build seconds 1.359
 MH_ARMS L hand clears clothing: +0.7 deg (cloth 0.208 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.024
+MH_TIME rebuild after color change seconds 0.036
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
 MH_ITEM shoes Boots Ankle Male vertices 2530 hides 2246
 MH_ITEM hair afro01 vertices 2276 hides 0
@@ -190,7 +190,7 @@ MH_BODY triangles kept 16899 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 572 triangles of Boots Ankle Male
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 7.4 mm 
 MH_ARMS R hand clears clothing: +0.8 deg (cloth 0.209 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.246
+MH_TIME rebuild after height change seconds 0.429
 MH_RENDER wrote packaging/makehuman/app-review/hat1-man-curly.png
 MH_RENDER Body=Feminine Skin=3 Hair=Long Clothing=Formal Lighting=studio Accessory=Top Hat Face=1 -> outfit=elvs long halterdress1, shoes=Booties stiletto, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit elvs long halterdress1 vertices 15755 hides 451
@@ -203,10 +203,10 @@ MH_BODY triangles kept 21544 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 12.8 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.213 m, hand 0.238 m)
 MH_ARMS R hand clears clothing: +3.7 deg (cloth 0.209 m, hand 0.211 m)
-MH_TIME build seconds 1.646
+MH_TIME build seconds 2.205
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.213 m, hand 0.238 m)
 MH_ARMS R hand clears clothing: +3.7 deg (cloth 0.209 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.023
+MH_TIME rebuild after color change seconds 0.039
 MH_ITEM outfit elvs long halterdress1 vertices 15755 hides 451
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -217,7 +217,7 @@ MH_BODY triangles kept 21556 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 12.9 mm 
 MH_ARMS L hand clears clothing: +4.5 deg (cloth 0.219 m, hand 0.213 m)
 MH_ARMS R hand clears clothing: +0.7 deg (cloth 0.209 m, hand 0.240 m)
-MH_TIME rebuild after height change seconds 0.782
+MH_TIME rebuild after height change seconds 1.199
 MH_RENDER wrote packaging/makehuman/app-review/hat3-woman-long.png
 MH_RENDER Look=Black Tie Top Hat Lighting=studio -> outfit=Suit3, shoes=Shoes Oxford male, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -230,9 +230,9 @@ MH_BODY triangles kept 15858 of 26756 height m 1.83
 MH_SHOE under trouser hem: hid 963 triangles of Shoes Oxford male
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
 MH_ARMS R hand clears clothing: +0.7 deg (cloth 0.210 m, hand 0.241 m)
-MH_TIME build seconds 1.407
+MH_TIME build seconds 2.128
 MH_ARMS R hand clears clothing: +0.7 deg (cloth 0.210 m, hand 0.241 m)
-MH_TIME rebuild after color change seconds 0.005
+MH_TIME rebuild after color change seconds 0.008
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -243,7 +243,7 @@ MH_BODY triangles kept 15816 of 26756 height m 1.86
 MH_SHOE under trouser hem: hid 968 triangles of Shoes Oxford male
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
 MH_ARMS L hand clears clothing: +0.9 deg (cloth 0.214 m, hand 0.242 m)
-MH_TIME rebuild after height change seconds 0.305
+MH_TIME rebuild after height change seconds 0.599
 MH_RENDER wrote packaging/makehuman/app-review/look-black-tie-top-hat.png
 MH_RENDER Look=Black Tie Top Hat Lighting=studio Face=1 -> outfit=Suit3, shoes=Shoes Oxford male, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -256,9 +256,9 @@ MH_BODY triangles kept 15858 of 26756 height m 1.83
 MH_SHOE under trouser hem: hid 963 triangles of Shoes Oxford male
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
 MH_ARMS R hand clears clothing: +0.7 deg (cloth 0.210 m, hand 0.241 m)
-MH_TIME build seconds 1.247
+MH_TIME build seconds 1.902
 MH_ARMS R hand clears clothing: +0.7 deg (cloth 0.210 m, hand 0.241 m)
-MH_TIME rebuild after color change seconds 0.005
+MH_TIME rebuild after color change seconds 0.008
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -269,7 +269,7 @@ MH_BODY triangles kept 15816 of 26756 height m 1.86
 MH_SHOE under trouser hem: hid 968 triangles of Shoes Oxford male
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
 MH_ARMS L hand clears clothing: +0.9 deg (cloth 0.214 m, hand 0.242 m)
-MH_TIME rebuild after height change seconds 0.297
+MH_TIME rebuild after height change seconds 0.505
 MH_RENDER wrote packaging/makehuman/app-review/look-black-tie-top-hat-face.png
 MH_RENDER Look=Black Cap White Tee Lighting=studio -> outfit=male casualsuit01, shoes=shoes05, hair=short01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -284,9 +284,9 @@ MH_BODY triangles kept 24213 of 26756 height m 1.8
 MH_SHOE under trouser hem: hid 68 triangles of Sneakers
 MH_HAT ring 567 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.215 m, hand 0.240 m)
-MH_TIME build seconds 1.062
+MH_TIME build seconds 1.626
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.215 m, hand 0.240 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM hat Baseball Cap vertices 5626 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -299,7 +299,7 @@ MH_BODY triangles kept 24212 of 26756 height m 1.83
 MH_SHOE under trouser hem: hid 68 triangles of Sneakers
 MH_HAT ring 566 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.2 deg (cloth 0.215 m, hand 0.241 m)
-MH_TIME rebuild after height change seconds 0.263
+MH_TIME rebuild after height change seconds 0.443
 MH_RENDER wrote packaging/makehuman/app-review/look-black-cap-white-tee.png
 MH_RENDER Look=Black Cap White Tee Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -314,9 +314,9 @@ MH_BODY triangles kept 24213 of 26756 height m 1.8
 MH_SHOE under trouser hem: hid 68 triangles of Sneakers
 MH_HAT ring 567 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.215 m, hand 0.240 m)
-MH_TIME build seconds 1.295
+MH_TIME build seconds 1.700
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.215 m, hand 0.240 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM hat Baseball Cap vertices 5626 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -329,7 +329,7 @@ MH_BODY triangles kept 24212 of 26756 height m 1.83
 MH_SHOE under trouser hem: hid 68 triangles of Sneakers
 MH_HAT ring 566 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.2 deg (cloth 0.215 m, hand 0.241 m)
-MH_TIME rebuild after height change seconds 0.267
+MH_TIME rebuild after height change seconds 0.431
 MH_RENDER wrote packaging/makehuman/app-review/look-black-cap-white-tee-face.png
 MH_RENDER Look=Black Brim Fringe Lighting=studio -> outfit=Dress Shift, shoes=Boots Ankle, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -344,9 +344,9 @@ MH_BODY triangles kept 18011 of 26756 height m 1.66
 MH_SHOE under trouser hem: hid 5848 triangles of Booties stiletto
 MH_HAT ring 529 mm, width 144 mm, length 186 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +3.3 deg (cloth 0.198 m, hand 0.207 m)
-MH_TIME build seconds 1.594
+MH_TIME build seconds 2.863
 MH_ARMS R hand clears clothing: +3.3 deg (cloth 0.198 m, hand 0.207 m)
-MH_TIME rebuild after color change seconds 0.005
+MH_TIME rebuild after color change seconds 0.006
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
@@ -359,7 +359,7 @@ MH_BODY triangles kept 17991 of 26756 height m 1.69
 MH_SHOE under trouser hem: hid 5848 triangles of Booties stiletto
 MH_HAT ring 530 mm, width 144 mm, length 185 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +3.0 deg (cloth 0.197 m, hand 0.208 m)
-MH_TIME rebuild after height change seconds 0.745
+MH_TIME rebuild after height change seconds 1.310
 MH_RENDER wrote packaging/makehuman/app-review/look-black-brim-fringe.png
 MH_RENDER Look=Black Brim Fringe Lighting=studio Face=1 -> outfit=Dress Shift, shoes=Boots Ankle, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -374,9 +374,9 @@ MH_BODY triangles kept 18011 of 26756 height m 1.66
 MH_SHOE under trouser hem: hid 5848 triangles of Booties stiletto
 MH_HAT ring 529 mm, width 144 mm, length 186 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +3.3 deg (cloth 0.198 m, hand 0.207 m)
-MH_TIME build seconds 1.730
+MH_TIME build seconds 2.696
 MH_ARMS R hand clears clothing: +3.3 deg (cloth 0.198 m, hand 0.207 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
@@ -389,7 +389,7 @@ MH_BODY triangles kept 17991 of 26756 height m 1.69
 MH_SHOE under trouser hem: hid 5848 triangles of Booties stiletto
 MH_HAT ring 530 mm, width 144 mm, length 185 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +3.0 deg (cloth 0.197 m, hand 0.208 m)
-MH_TIME rebuild after height change seconds 0.745
+MH_TIME rebuild after height change seconds 1.160
 MH_RENDER wrote packaging/makehuman/app-review/look-black-brim-fringe-face.png
 MH_RENDER Look=Teal Beanie Tweed Lighting=studio -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -405,9 +405,9 @@ MH_BODY triangles kept 15279 of 26756 height m 1.82
 MH_SHOE under trouser hem: hid 1992 triangles of Shoes Oxford male
 MH_HAT ring 544 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.3 deg (cloth 0.213 m, hand 0.238 m)
-MH_TIME build seconds 1.367
+MH_TIME build seconds 1.989
 MH_ARMS L hand clears clothing: +1.3 deg (cloth 0.213 m, hand 0.238 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.006
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -421,7 +421,7 @@ MH_BODY triangles kept 15273 of 26756 height m 1.85
 MH_SHOE under trouser hem: hid 1988 triangles of Shoes Oxford male
 MH_HAT ring 545 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.215 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.449
+MH_TIME rebuild after height change seconds 0.692
 MH_RENDER wrote packaging/makehuman/app-review/look-teal-beanie-tweed.png
 MH_RENDER Look=Teal Beanie Tweed Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -437,9 +437,9 @@ MH_BODY triangles kept 15279 of 26756 height m 1.82
 MH_SHOE under trouser hem: hid 1992 triangles of Shoes Oxford male
 MH_HAT ring 544 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.3 deg (cloth 0.213 m, hand 0.238 m)
-MH_TIME build seconds 1.277
+MH_TIME build seconds 2.370
 MH_ARMS L hand clears clothing: +1.3 deg (cloth 0.213 m, hand 0.238 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.006
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -453,7 +453,7 @@ MH_BODY triangles kept 15273 of 26756 height m 1.85
 MH_SHOE under trouser hem: hid 1988 triangles of Shoes Oxford male
 MH_HAT ring 545 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.215 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.404
+MH_TIME rebuild after height change seconds 0.614
 MH_RENDER wrote packaging/makehuman/app-review/look-teal-beanie-tweed-face.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#F6EDE4 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -466,7 +466,7 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 1.241
+MH_TIME build seconds 1.324
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
 MH_TIME rebuild after color change seconds 0.004
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -479,7 +479,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.222
+MH_TIME rebuild after height change seconds 0.352
 MH_RENDER wrote packaging/makehuman/app-review/skin-F6EDE4.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#D7BD96 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -492,9 +492,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 0.983
+MH_TIME build seconds 1.429
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.003
+MH_TIME rebuild after color change seconds 0.004
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -505,7 +505,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.223
+MH_TIME rebuild after height change seconds 0.430
 MH_RENDER wrote packaging/makehuman/app-review/skin-D7BD96.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#A07E56 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -518,9 +518,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 1.051
+MH_TIME build seconds 1.272
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.003
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -531,7 +531,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.226
+MH_TIME rebuild after height change seconds 0.392
 MH_RENDER wrote packaging/makehuman/app-review/skin-A07E56.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#604134 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -544,7 +544,7 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 0.980
+MH_TIME build seconds 1.668
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
 MH_TIME rebuild after color change seconds 0.004
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -557,7 +557,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.249
+MH_TIME rebuild after height change seconds 0.358
 MH_RENDER wrote packaging/makehuman/app-review/skin-604134.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#292420 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -570,9 +570,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 1.269
+MH_TIME build seconds 1.470
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.003
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -583,7 +583,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.229
+MH_TIME rebuild after height change seconds 0.373
 MH_RENDER wrote packaging/makehuman/app-review/skin-292420.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#DA9D76 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -596,9 +596,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 0.971
+MH_TIME build seconds 1.457
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.003
+MH_TIME rebuild after color change seconds 0.004
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -609,7 +609,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.226
+MH_TIME rebuild after height change seconds 0.373
 MH_RENDER wrote packaging/makehuman/app-review/skin-DA9D76.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#854B37 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -622,9 +622,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 0.870
+MH_TIME build seconds 1.267
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.003
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -635,7 +635,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.221
+MH_TIME rebuild after height change seconds 0.340
 MH_RENDER wrote packaging/makehuman/app-review/skin-854B37.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#B6CDDC SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -648,9 +648,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 0.959
+MH_TIME build seconds 1.662
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -661,7 +661,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.305
+MH_TIME rebuild after height change seconds 0.496
 MH_RENDER wrote packaging/makehuman/app-review/eye-B6CDDC.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#898988 SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -674,9 +674,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 0.955
+MH_TIME build seconds 1.529
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -687,7 +687,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.305
+MH_TIME rebuild after height change seconds 0.496
 MH_RENDER wrote packaging/makehuman/app-review/eye-898988.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#827A54 SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -700,9 +700,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 0.982
+MH_TIME build seconds 1.547
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.003
+MH_TIME rebuild after color change seconds 0.004
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -713,7 +713,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.313
+MH_TIME rebuild after height change seconds 0.513
 MH_RENDER wrote packaging/makehuman/app-review/eye-827A54.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#8E6747 SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -726,9 +726,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 0.964
+MH_TIME build seconds 1.463
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.006
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -739,7 +739,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.335
+MH_TIME rebuild after height change seconds 0.528
 MH_RENDER wrote packaging/makehuman/app-review/eye-8E6747.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#5B3C3E SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -752,9 +752,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 0.961
+MH_TIME build seconds 1.575
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.004
+MH_TIME rebuild after color change seconds 0.005
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -765,7 +765,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.304
+MH_TIME rebuild after height change seconds 0.512
 MH_RENDER wrote packaging/makehuman/app-review/eye-5B3C3E.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -778,9 +778,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 1.070
+MH_TIME build seconds 1.490
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.021
+MH_TIME rebuild after color change seconds 0.032
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -791,7 +791,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.294
+MH_TIME rebuild after height change seconds 0.487
 MH_RENDER wrote packaging/makehuman/app-review/hands-man.png
 MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -804,9 +804,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 1.170
+MH_TIME build seconds 1.699
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.022
+MH_TIME rebuild after color change seconds 0.030
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -817,7 +817,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.358
+MH_TIME rebuild after height change seconds 0.625
 MH_RENDER wrote packaging/makehuman/app-review/hands-woman.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Lighting=studio -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -830,9 +830,9 @@ MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME build seconds 1.586
+MH_TIME build seconds 1.551
 MH_ARMS R hand clears clothing: +1.3 deg (cloth 0.214 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.027
+MH_TIME rebuild after color change seconds 0.035
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -843,7 +843,7 @@ MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 592 triangles of shoes05
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.359
+MH_TIME rebuild after height change seconds 0.523
 MH_RENDER wrote packaging/makehuman/app-review/idle-man.png
 MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -856,9 +856,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 1.252
+MH_TIME build seconds 1.466
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.023
+MH_TIME rebuild after color change seconds 0.031
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -869,7 +869,7 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.340
+MH_TIME rebuild after height change seconds 0.515
 MH_RENDER wrote packaging/makehuman/app-review/idle-woman.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Glam Stance=Performance Lighting=studio -> outfit=frill partydress1, shoes=Booties stiletto, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit frill partydress1 vertices 16698 hides 197
@@ -881,9 +881,9 @@ MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 21895 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.2 deg (cloth 0.194 m, hand 0.211 m)
-MH_TIME build seconds 1.245
+MH_TIME build seconds 1.894
 MH_ARMS R hand clears clothing: +2.2 deg (cloth 0.194 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.021
+MH_TIME rebuild after color change seconds 0.040
 MH_ITEM outfit frill partydress1 vertices 16698 hides 197
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -893,7 +893,7 @@ MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 21895 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.9 deg (cloth 0.193 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.605
+MH_TIME rebuild after height change seconds 1.141
 MH_RENDER wrote packaging/makehuman/app-review/idle-woman-dress.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102 TrouserHem=Auto Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -906,9 +906,9 @@ MH_BODY triangles kept 23917 of 26756 height m 1.75
 MH_SHOE trousers tucked into boots: hid 1026 triangles of F Trousers 01
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.6 deg (cloth 0.188 m, hand 0.211 m)
-MH_TIME build seconds 1.107
+MH_TIME build seconds 1.399
 MH_ARMS L hand clears clothing: +1.6 deg (cloth 0.188 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.023
+MH_TIME rebuild after color change seconds 0.048
 MH_ITEM hair ponytail01 vertices 4049 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -919,7 +919,7 @@ MH_BODY triangles kept 23926 of 26756 height m 1.78
 MH_SHOE trousers tucked into boots: hid 1024 triangles of F Trousers 01
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.8 deg (cloth 0.192 m, hand 0.212 m)
-MH_TIME rebuild after height change seconds 0.247
+MH_TIME rebuild after height change seconds 0.482
 MH_RENDER wrote packaging/makehuman/app-review/boots-tall-Auto.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102 TrouserHem=Tucked Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -932,9 +932,9 @@ MH_BODY triangles kept 23917 of 26756 height m 1.75
 MH_SHOE trousers tucked into boots: hid 1026 triangles of F Trousers 01
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.0 deg (cloth 0.192 m, hand 0.211 m)
-MH_TIME build seconds 1.205
+MH_TIME build seconds 1.472
 MH_ARMS R hand clears clothing: +2.0 deg (cloth 0.192 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.025
+MH_TIME rebuild after color change seconds 0.035
 MH_ITEM hair ponytail01 vertices 4049 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -945,7 +945,7 @@ MH_BODY triangles kept 23926 of 26756 height m 1.78
 MH_SHOE trousers tucked into boots: hid 1024 triangles of F Trousers 01
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.273
+MH_TIME rebuild after height change seconds 0.410
 MH_RENDER wrote packaging/makehuman/app-review/boots-tall-Tucked.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102 TrouserHem=Over Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -958,9 +958,9 @@ MH_BODY triangles kept 23917 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 4144 triangles of Botas 102
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.0 deg (cloth 0.192 m, hand 0.211 m)
-MH_TIME build seconds 0.976
+MH_TIME build seconds 1.474
 MH_ARMS R hand clears clothing: +2.0 deg (cloth 0.192 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.024
+MH_TIME rebuild after color change seconds 0.043
 MH_ITEM hair ponytail01 vertices 4049 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -971,7 +971,7 @@ MH_BODY triangles kept 23926 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 4144 triangles of Botas 102
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.281
+MH_TIME rebuild after height change seconds 0.390
 MH_RENDER wrote packaging/makehuman/app-review/boots-tall-Over.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_gogo_boots Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -984,9 +984,9 @@ MH_BODY triangles kept 19680 of 26756 height m 1.75
 MH_SHOE trousers tucked into boots: hid 1358 triangles of Tightjeans
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.5 deg (cloth 0.197 m, hand 0.211 m)
-MH_TIME build seconds 1.109
+MH_TIME build seconds 1.936
 MH_ARMS R hand clears clothing: +2.5 deg (cloth 0.197 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.031
+MH_TIME rebuild after color change seconds 0.033
 MH_ITEM hair ponytail01 vertices 4049 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -997,7 +997,7 @@ MH_BODY triangles kept 19680 of 26756 height m 1.78
 MH_SHOE trousers tucked into boots: hid 1358 triangles of Tightjeans
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +2.3 deg (cloth 0.198 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.295
+MH_TIME rebuild after height change seconds 0.443
 MH_RENDER wrote packaging/makehuman/app-review/boots-gogo-auto.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_boots_ankle Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -1010,9 +1010,9 @@ MH_BODY triangles kept 19680 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 484 triangles of Boots Ankle
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +2.5 deg (cloth 0.197 m, hand 0.211 m)
-MH_TIME build seconds 1.196
+MH_TIME build seconds 1.332
 MH_ARMS L hand clears clothing: +2.5 deg (cloth 0.197 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.021
+MH_TIME rebuild after color change seconds 0.032
 MH_ITEM hair ponytail01 vertices 4049 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -1023,7 +1023,7 @@ MH_BODY triangles kept 19680 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 484 triangles of Boots Ankle
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.3 deg (cloth 0.198 m, hand 0.212 m)
-MH_TIME rebuild after height change seconds 0.226
+MH_TIME rebuild after height change seconds 0.357
 MH_RENDER wrote packaging/makehuman/app-review/boots-ankle-auto.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Base Lighting=studio -> hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -1032,15 +1032,15 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.996
-MH_TIME rebuild after color change seconds 0.023
+MH_TIME build seconds 1.258
+MH_TIME rebuild after color change seconds 0.053
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.151
+MH_TIME rebuild after height change seconds 0.279
 MH_RENDER wrote packaging/makehuman/app-review/base-man-start.png
 MH_RENDER Body=Feminine Hair=Long Clothing=Base Lighting=studio -> hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -1049,15 +1049,15 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 1.132
-MH_TIME rebuild after color change seconds 0.022
+MH_TIME build seconds 1.435
+MH_TIME rebuild after color change seconds 0.040
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.273
+MH_TIME rebuild after height change seconds 0.431
 MH_RENDER wrote packaging/makehuman/app-review/base-woman-start.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Base UnderwearBottom=Briefs Lighting=studio -> underwear=Briefs, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM underwear Briefs vertices 342 hides 0
@@ -1067,8 +1067,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.778
-MH_TIME rebuild after color change seconds 0.034
+MH_TIME build seconds 1.442
+MH_TIME rebuild after color change seconds 0.067
 MH_ITEM underwear Briefs vertices 342 hides 0
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -1076,7 +1076,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.136
+MH_TIME rebuild after height change seconds 0.239
 MH_RENDER wrote packaging/makehuman/app-review/base-man-briefs.png
 MH_RENDER Body=Masculine Hair=Curly Clothing=Base UnderwearBottom=Knit boxers Lighting=studio -> underwear=Knit boxers, hair=afro01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM underwear Knit boxers vertices 570 hides 0
@@ -1087,9 +1087,9 @@ MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.0 deg (cloth 0.221 m, hand 0.239 m)
-MH_TIME build seconds 0.810
+MH_TIME build seconds 1.221
 MH_ARMS R hand clears clothing: +2.0 deg (cloth 0.221 m, hand 0.239 m)
-MH_TIME rebuild after color change seconds 0.045
+MH_TIME rebuild after color change seconds 0.054
 MH_ITEM underwear Knit boxers vertices 570 hides 0
 MH_ITEM hair afro01 vertices 2276 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -1098,7 +1098,7 @@ MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26756 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.9 deg (cloth 0.221 m, hand 0.239 m)
-MH_TIME rebuild after height change seconds 0.133
+MH_TIME rebuild after height change seconds 0.272
 MH_RENDER wrote packaging/makehuman/app-review/base-man-boxers.png
 MH_RENDER Body=Feminine Hair=Long Clothing=Base UnderwearBottom=panties UnderwearTop=wolgade_female_top Lighting=studio -> underwear=female panties 01, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM underwear female panties 01 vertices 996 hides 28
@@ -1108,8 +1108,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26658 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.972
-MH_TIME rebuild after color change seconds 0.022
+MH_TIME build seconds 1.307
+MH_TIME rebuild after color change seconds 0.029
 MH_ITEM underwear female panties 01 vertices 996 hides 28
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -1117,7 +1117,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26658 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.291
+MH_TIME rebuild after height change seconds 0.420
 MH_RENDER wrote packaging/makehuman/app-review/base-woman-set.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Base UnderwearBottom=panties Lighting=studio -> underwear=female panties 01, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM underwear female panties 01 vertices 996 hides 28
@@ -1127,8 +1127,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26658 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.793
-MH_TIME rebuild after color change seconds 0.022
+MH_TIME build seconds 1.209
+MH_TIME rebuild after color change seconds 0.031
 MH_ITEM underwear female panties 01 vertices 996 hides 28
 MH_ITEM hair ponytail01 vertices 4049 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -1136,7 +1136,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 26658 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.161
+MH_TIME rebuild after height change seconds 0.255
 MH_RENDER wrote packaging/makehuman/app-review/base-woman-bottom-only.png
 MH_RENDER Body=Feminine Hair=Long Clothing=Fantasy Stance=Natural Lighting=studio -> outfit=elvs goddess dress4, shoes=elvs basic elfshoe1, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit elvs goddess dress4 vertices 35916 hides 0
@@ -1150,10 +1150,10 @@ MH_SHOE under trouser hem: hid 1642 triangles of elvs basic elfshoe1
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +4.5 deg (cloth 0.217 m, hand 0.211 m)
 MH_ARMS R hand clears clothing: +2.9 deg (cloth 0.228 m, hand 0.238 m)
-MH_TIME build seconds 1.364
+MH_TIME build seconds 1.952
 MH_ARMS L hand clears clothing: +4.5 deg (cloth 0.217 m, hand 0.211 m)
 MH_ARMS R hand clears clothing: +2.9 deg (cloth 0.228 m, hand 0.238 m)
-MH_TIME rebuild after color change seconds 0.023
+MH_TIME rebuild after color change seconds 0.030
 MH_ITEM outfit elvs goddess dress4 vertices 35916 hides 0
 MH_ITEM shoes elvs basic elfshoe1 vertices 1502 hides 2226
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -1165,7 +1165,7 @@ MH_SHOE under trouser hem: hid 1648 triangles of elvs basic elfshoe1
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.5 deg (cloth 0.217 m, hand 0.240 m)
 MH_ARMS R hand clears clothing: +5.7 deg (cloth 0.231 m, hand 0.212 m)
-MH_TIME rebuild after height change seconds 0.674
+MH_TIME rebuild after height change seconds 1.330
 MH_RENDER wrote packaging/makehuman/app-review/arms-gown.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Glam Stance=Natural Lighting=studio -> outfit=frill partydress1, shoes=Booties stiletto, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit frill partydress1 vertices 16698 hides 197
@@ -1177,9 +1177,9 @@ MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 21895 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +2.2 deg (cloth 0.194 m, hand 0.211 m)
-MH_TIME build seconds 1.467
+MH_TIME build seconds 2.153
 MH_ARMS R hand clears clothing: +2.2 deg (cloth 0.194 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.026
+MH_TIME rebuild after color change seconds 0.044
 MH_ITEM outfit frill partydress1 vertices 16698 hides 197
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -1189,7 +1189,7 @@ MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 21895 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.9 deg (cloth 0.193 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.672
+MH_TIME rebuild after height change seconds 1.024
 MH_RENDER wrote packaging/makehuman/app-review/arms-party.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual Stance=Natural Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -1202,9 +1202,9 @@ MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_SHOE under trouser hem: hid 572 triangles of shoes05
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME build seconds 0.973
+MH_TIME build seconds 1.238
 MH_ARMS R hand clears clothing: +1.7 deg (cloth 0.189 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.034
+MH_TIME rebuild after color change seconds 0.031
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -1215,5 +1215,5 @@ MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_SHOE under trouser hem: hid 566 triangles of shoes05
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
 MH_ARMS L hand clears clothing: +1.4 deg (cloth 0.189 m, hand 0.213 m)
-MH_TIME rebuild after height change seconds 0.250
+MH_TIME rebuild after height change seconds 0.353
 MH_RENDER wrote packaging/makehuman/app-review/arms-jeans.png
