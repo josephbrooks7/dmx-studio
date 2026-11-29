@@ -113,6 +113,7 @@ jobs:
           r socks-lace-booties Body=Feminine Hair=Ponytail Clothing=Glam Socks=SocksLaceFrill Lighting=studio Feet=1
           r socks-fishnet-dress Body=Feminine Hair=Ponytail Clothing=Glam "Socks=stockings fishnet medium" Lighting=studio
           r socks-under-jeans Body=Feminine Hair=Ponytail Clothing=Casual Socks=CrudeHighSocks Lighting=studio Feet=1
+          r socks-over-jeans Body=Feminine Hair=Ponytail Clothing=Casual Socks=CrudeHighSocks SockLayer=Over Lighting=studio Feet=1
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()

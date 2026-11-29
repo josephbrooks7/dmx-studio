@@ -701,6 +701,11 @@ struct StageInspector: View {
                                 Text("None").tag("None")
                                 ForEach(MHLibrary.shared.map { MHCharacter.sockChoices(lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
+                            if appearance.socks != nil {
+                                Picker("Socks and trousers", selection: Binding(get: { appearance.sockLayer ?? "Under" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.sockLayer = v == "Under" ? nil : v; $0.performerAppearance = a } })) {
+                                    Text("Socks under trousers").tag("Under"); Text("Socks pulled over trousers").tag("Over")
+                                }
+                            }
                             Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto").tag("Auto"); Text("Tucked into boots").tag("Tucked"); Text("Over the shoes").tag("Over")
                             }
