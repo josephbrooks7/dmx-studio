@@ -1115,6 +1115,7 @@ enum MHCharacter {
             // Shoes: hide the foot below the shoe's top edge (the foot inside can sit far from a heel's surface),
             // keep the skin above it. Other garments: hide only skin the garment lies over.
             var rim: Float = -.greatestFiniteMagnitude
+            let sole = item.slot == "shoes" ? (mesh.positions.map(\.y).min() ?? 0) : 0
             // the shoe's top edge where it is: a boot back or a cuff can sit well above the front, so one
             // height for the whole shoe cut a see-through gap in the leg above the lower parts of the rim
             var rimAt: [SIMD2<Int32>: Float] = [:]
@@ -1139,7 +1140,9 @@ enum MHCharacter {
                 if item.slot == "shoes" {
                     // the whole foot is inside (toes can't poke through a heel's shape); near the top edge, only
                     // what that part of the edge covers
-                    if q.y < rim - 0.04 || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
+                    // (the foot: up to 9 cm above the sole, and never above 4 cm below the top — a boot's top edge can
+                    // dip several centimetres at the back, where hiding to one height cut a notch in the leg)
+                    if q.y < min(rim - 0.04, sole + 0.09) || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
                     continue
                 }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
