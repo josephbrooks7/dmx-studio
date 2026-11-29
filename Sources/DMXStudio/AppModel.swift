@@ -338,7 +338,7 @@ final class AppModel: ObservableObject {
     func beamTest(_ id: UUID?) {
         if let id { identifyFixtureID = id; testMode = .beamTest } else { testMode = .off }
     }
-    @Published var connected = false
+    @Published var connected = false { didSet { if oldValue && !connected { fog.stopAll() } } }
     @Published var statusMessage = "Not connected"
     @Published var discoveredNodes: [ArtNetNode] = []   // everything seen this session
     @Published var searchingNodes = false
@@ -351,6 +351,12 @@ final class AppModel: ObservableObject {
     }
 
     let engine = DMXEngine()
+    let fog = FogController()
+
+    func updateFog(_ id: UUID, _ change: (inout FogSettings) -> Void) {
+        guard let i = fixtures.firstIndex(where: { $0.id == id }) else { return }
+        var s = fixtures[i].fogSettings; change(&s); fixtures[i].fog = s
+    }
     private var player: AVAudioPlayer?
     private var timer: Timer?
     private var saveWork: DispatchWorkItem?
@@ -3384,6 +3390,7 @@ final class AppModel: ObservableObject {
     static let pausedLevel = 0.25
 
     func stop() {
+        fog.stopAll()
         homePositionUntil = Date().timeIntervalSinceReferenceDate + 1.0
         finishCrossfade()
         resumeFromPause()
@@ -3730,6 +3737,21 @@ final class AppModel: ObservableObject {
             if !group.contains(where: { fixtures[$0].isOn }) { wire[i] = dark(rendered[i]) }
         }
         for i in fixtures.indices where i < rendered.count && !fixtures[i].isOn { rendered[i] = dark(rendered[i]) }
+
+        // Fog machines: timer / burst / continuous / music bursts, with warm-up, rests and the fluid estimate
+        if fixtures.contains(where: \.isFogMachine) {
+            var songT: Double? = nil, cues: [Double] = []
+            if isPlaying, let id = playingSongID, let si = index(of: id) {
+                songT = t
+                cues = (songs[si].analysis?.accents ?? []).filter { $0.kind == .blinder }.map(\.start)
+            }
+            let levels = fog.update(fixtures: fixtures, now: wall, songTime: songT, cues: cues,
+                                    live: outputEnabled && connected && !blackout, stopped: !isPlaying)
+            for i in fixtures.indices where i < wire.count {
+                let v = levels[fixtures[i].id] ?? 0
+                wire[i].fog = v; if i < rendered.count { rendered[i].fog = v }
+            }
+        }
 
         // One DMX frame per output device
         var frames: [String: [UInt8]] = [:]

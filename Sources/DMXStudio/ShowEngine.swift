@@ -398,6 +398,7 @@ struct RenderedFixture: Equatable {
     var pan: Double = 0.5
     var tilt: Double = 0.5
     var strobe: Double = 0   // 0 = off
+    var fog: Double = 0      // fog machines: output 0…1 (set by FogController)
 }
 
 struct ShowRenderer {
@@ -1572,6 +1573,7 @@ enum DMXMapper {
                     case .panFine: out[addr] = UInt8(clamping: Int(rf.pan * 65535) & 0xFF)
                     case .tiltFine: out[addr] = UInt8(clamping: Int(rf.tilt * 65535) & 0xFF)
                     case .speed: out[addr] = UInt8(clamping: Int(fx.tiltSpeed ?? 0))   // set per light (Tilt Speed + Tilt Test)
+                    case .fog: out[addr] = blackout ? 0 : byte(rf.fog)        // not dimmed by the lighting master
                     }
                 }
             }
