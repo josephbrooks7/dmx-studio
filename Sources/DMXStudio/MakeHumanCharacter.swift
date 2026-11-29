@@ -992,8 +992,13 @@ enum MHCharacter {
                 return w.max() ?? 0
             }
             let trouserW = width(["bottom", "outfit"], near: shoeTop), shaftW = width(["shoes"], near: shoeTop)
-            let fits = shaftW > 0 && trouserW <= shaftW * 1.35
-            let tucked = (a.trouserHem ?? "Auto") == "Tucked" || ((a.trouserHem ?? "Auto") == "Auto" && tall && fits)
+            // Auto follows common boot-and-jeans styling (docs/boots-and-trousers.md): tucking is a deliberate look,
+            // so trousers go over boots unless the leg is slim enough to sit inside a tall shaft. Men: over (tuck only
+            // when chosen, e.g. riding/work). Women, tall boots: skinny inside; straight, bootcut, wide over.
+            // Ankle boots / booties: never tucked automatically.
+            let slim = shaftW > 0 && trouserW <= shaftW * 1.05
+            let auto = tall && slim && shape.female >= 0.5
+            let tucked = (a.trouserHem ?? "Auto") == "Tucked" || ((a.trouserHem ?? "Auto") == "Auto" && auto)
             if covers && tucked {
                 // Trousers inside the boots: the trouser leg below each boot top is hidden (inside the shaft).
                 for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
