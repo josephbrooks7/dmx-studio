@@ -1529,6 +1529,15 @@ struct CharacterModelPreview: NSViewRepresentable {
 
     final class Coordinator {
         var appearance: PerformerAppearance?
+        // Mouse orbit: drag circles the character (yaw) and tilts (pitch); scroll / pinch zooms.
+        var yaw: CGFloat = 0, pitch: CGFloat = 0, zoom: CGFloat = 1
+        var target = SCNVector3(0, 1, 0), baseDistance: CGFloat = 3
+        func placeCamera() {
+            guard let cam = camera else { return }
+            let d = baseDistance * zoom
+            cam.position = SCNVector3(target.x + d * sin(yaw) * cos(pitch), target.y + d * sin(pitch), target.z + d * cos(yaw) * cos(pitch))
+            cam.look(at: target)
+        }
         var closeup: Bool?
         var framedHeight: Double?
         var framedAspect: CGFloat?
@@ -1537,17 +1546,24 @@ struct CharacterModelPreview: NSViewRepresentable {
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeNSView(context: Context) -> SCNView {
-        let view = SCNView(frame: .zero)
+        let view = CharacterPreviewSCNView(frame: .zero)
         let scene = SCNScene()
         view.scene = scene
         view.backgroundColor = NSColor(white: 0.12, alpha: 1)
-        view.allowsCameraControl = true
-        // Turntable orbit: dragging circles the character and tilts up/down a little, never rolls or flips.
-        view.defaultCameraController.interactionMode = .orbitTurntable
-        view.defaultCameraController.inertiaEnabled = true
-        view.defaultCameraController.maximumVerticalAngle = 70
-        view.defaultCameraController.minimumVerticalAngle = -35
-        view.defaultCameraController.worldUp = SCNVector3(0, 1, 0)
+        // Our own turntable orbit (SceneKit's built-in control was reset by every refresh): drag anywhere to
+        // circle the character and tilt, scroll or pinch to zoom, double-click to reset.
+        view.allowsCameraControl = false
+        let co = context.coordinator
+        view.onOrbit = { dx, dy in
+            co.yaw -= dx * 0.012
+            co.pitch = min(1.2, max(-0.45, co.pitch + dy * 0.008))
+            co.placeCamera()
+        }
+        view.onZoom = { amount in
+            co.zoom = min(2.5, max(0.25, co.zoom * exp(-amount * 0.01)))
+            co.placeCamera()
+        }
+        view.onReset = { co.yaw = 0; co.pitch = 0; co.zoom = 1; co.placeCamera() }
         view.antialiasingMode = .multisampling2X
         let camera = SCNNode(); camera.camera = SCNCamera()
         camera.camera?.fieldOfView = 37
@@ -1572,18 +1588,22 @@ struct CharacterModelPreview: NSViewRepresentable {
             light.light?.intensity = intensity; light.position = SCNVector3(x,y,z)
             if x == 2 {
                 light.light?.type = .spot
-                light.light?.spotInnerAngle = 30
-                light.light?.spotOuterAngle = 65
+                light.light?.spotInnerAngle = 55       // wide and soft: no bright ring on the floor
+                light.light?.spotOuterAngle = 110
                 light.light?.castsShadow = true
                 light.light?.shadowMapSize = CGSize(width: 1024, height: 1024)
-                light.light?.shadowRadius = 4
-                light.light?.shadowColor = NSColor(white: 0, alpha: 0.55)
+                light.light?.shadowRadius = 8
+                light.light?.shadowSampleCount = 8
+                light.light?.shadowColor = NSColor(white: 0, alpha: 0.4)
                 light.look(at: SCNVector3(0, 0.9, 0))
             }
             scene.rootNode.addChildNode(light)
         }
+        // Seamless studio backdrop: one even tone behind and under the character; the floor only shows the
+        // character's soft shadow (a lit floor against a dark background read as a hard bright split + hot spot).
+        view.backgroundColor = NSColor(white: 0.17, alpha: 1)
         let floor = SCNFloor(); floor.reflectivity = 0
-        let floorMaterial = SCNMaterial(); floorMaterial.diffuse.contents = NSColor(white: 0.16, alpha: 1); floorMaterial.lightingModel = .physicallyBased; floorMaterial.roughness.contents = 0.85; floorMaterial.metalness.contents = 0.0
+        let floorMaterial = SCNMaterial(); floorMaterial.lightingModel = .shadowOnly; floorMaterial.diffuse.contents = NSColor.white
         floor.materials = [floorMaterial]
         scene.rootNode.addChildNode(SCNNode(geometry: floor))
         updateNSView(view, context: context)
@@ -1660,24 +1680,47 @@ struct CharacterModelPreview: NSViewRepresentable {
                     }
                 }
             }
+            if !faceCloseup, skin != nil {
+                // Full body: frame on the character's real height (feet on the floor), not on mesh bounds that can
+                // include hidden helper geometry and made the character tiny.
+                let meters = CGFloat(appearance.body.map { $0.heightCm / 100 } ?? appearance.height)
+                low.y = 0; high.y = meters
+            }
             let span = max(0.01, high.y - low.y)
             let x = (low.x + high.x) / 2
             let y = low.y + span * (faceCloseup && !exactHead ? 0.91 : 0.50)
             let z = (low.z + high.z) / 2
             let halfAngle = CGFloat(37.0 * Double.pi / 360)
-            let vertical = span * (faceCloseup && !exactHead ? 0.16 : 0.65)
+            let vertical = span * (faceCloseup && !exactHead ? 0.16 : (skin != nil && !faceCloseup ? 0.56 : 0.65))
             let horizontal = faceCloseup && !exactHead ? span * 0.13 : (skin != nil && !faceCloseup ? span * 0.22 : (high.x - low.x) * 0.65)
             let distance = max(vertical / tan(halfAngle), horizontal / (tan(halfAngle) * aspect)) + (high.z - low.z) / 2
             let target = SCNVector3(x,y,z)
-            c.camera?.position = SCNVector3(x,y,z + distance)
-            c.camera?.look(at: target)
+            if c.closeup != faceCloseup { c.zoom = 1; c.pitch = 0 }   // switching full body / face starts framed
+            c.target = target; c.baseDistance = distance
+            c.placeCamera()
             view.pointOfView = c.camera
-            view.defaultCameraController.target = target
             c.framedHeight = appearance.height
             c.framedAspect = aspect
             c.closeup = faceCloseup
         }
     }
+}
+
+/// Character Studio preview: mouse orbit around the character (drag), zoom (scroll / pinch), reset (double-click).
+final class CharacterPreviewSCNView: SCNView {
+    var onOrbit: ((CGFloat, CGFloat) -> Void)?
+    var onZoom: ((CGFloat) -> Void)?
+    var onReset: (() -> Void)?
+    override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { if event.clickCount == 2 { onReset?() } }
+    override func mouseDragged(with event: NSEvent) { onOrbit?(event.deltaX, event.deltaY) }
+    override func rightMouseDragged(with event: NSEvent) { onOrbit?(event.deltaX, event.deltaY) }
+    override func scrollWheel(with event: NSEvent) {
+        let dy = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 8
+        onZoom?(dy)
+    }
+    override func magnify(with event: NSEvent) { onZoom?(-event.magnification * 300) }
 }
 
 // MARK: - The SceneKit view (orbit camera + click/drag editing)

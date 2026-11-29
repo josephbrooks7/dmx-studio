@@ -470,7 +470,7 @@ enum MHCharacter {
         } else {
             let avoid = ["tucked", "crop", "camisole", "tank", "tube", "bodice", "halter", "keyhole"]
             picks.append(best(lib, slot: "top", sex: sex, want: ["shirt", "tee", "t-shirt", "polo"], avoid: avoid))
-            picks.append(best(lib, slot: "bottom", sex: sex, want: ["pants", "jean", "trouser", "cargo"], avoid: ["short", "harem", "jacket"]))
+            picks.append(best(lib, slot: "bottom", sex: sex, want: ["pants", "jean", "trouser", "cargo"], avoid: ["short", "harem", "jacket", "elv jeans"]))
         }
         let shoeNames = shoesByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style != "Base" { picks.append(named(lib, slot: "shoes", shoeNames)
@@ -1209,6 +1209,7 @@ enum MHRenderCLI {
     static var studio = false
     static var face = false
     static var feet = false
+    static var hands = false
     static func appearance(_ args: [String]) -> PerformerAppearance {
         var a = PerformerAppearance()
         a.pose = "Natural"
@@ -1239,6 +1240,8 @@ enum MHRenderCLI {
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
             case "Feet": MHRenderCLI.feet = v == "1"
+            case "Hands": MHRenderCLI.hands = v == "1"
+            case "Stance": a.pose = v
             default: break
             }
         }
@@ -1297,7 +1300,7 @@ enum MHRenderCLI {
             scene.rootNode.addChildNode(ambient)
             for (x, y, z, i) in [(CGFloat(2), CGFloat(3), CGFloat(4), CGFloat(135)), (-3, 2, 2, 70), (1, 3, -3, 95)] {
                 let l = SCNNode(); l.light = SCNLight(); l.light?.type = x == 2 ? .spot : .omni; l.light?.intensity = i
-                if x == 2 { l.light?.spotInnerAngle = 30; l.light?.spotOuterAngle = 65 }
+                if x == 2 { l.light?.spotInnerAngle = 55; l.light?.spotOuterAngle = 110 }
                 l.position = SCNVector3(x, y, z); scene.rootNode.addChildNode(l)
                 if x == 2 { l.look(at: SCNVector3(0, 0.9, 0)) }
             }
@@ -1311,14 +1314,14 @@ enum MHRenderCLI {
         }
         let h = max(height, 1.4) * 1.08
         camera.camera?.usesOrthographicProjection = true
-        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : h * 0.55))
+        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : (hands ? h * 0.2 : h * 0.55)))
         camera.camera?.zNear = 0.01; camera.camera?.zFar = 50
         scene.rootNode.addChildNode(camera)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = scene
         renderer.pointOfView = camera
         let r = angle * Double.pi / 180
-        let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : h * 0.5)
+        let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : (hands ? max(height, 1.4) * 0.5 : h * 0.5))
         camera.position = SCNVector3(CGFloat(sin(r)) * 6, target, CGFloat(cos(r)) * 6)
         camera.look(at: SCNVector3(0, target, 0))
         let image = renderer.snapshot(atTime: 1, with: size, antialiasingMode: .multisampling4X)

@@ -263,7 +263,7 @@ struct StageScreen: View {
                                 }.buttonStyle(PillButtonStyle())
                                 HStack { Text("Rotate preview"); Slider(value: $studioAngle, in: -180...180); Button("Reset") { studioAngle = 0 } }
                                 .onChange(of: studioFace) { isFace in if isFace { studioAngle = 0 } }
-                                Text("Drag to orbit · scroll to zoom").font(.caption).foregroundColor(Theme.subtle)
+                                Text("Drag to look around · scroll or pinch to zoom · double-click to reset").font(.caption).foregroundColor(Theme.subtle)
                             }
                         }
                         StageInspector(characterOnly: true).frame(width: 340)
