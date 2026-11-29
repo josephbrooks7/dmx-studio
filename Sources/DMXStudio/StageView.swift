@@ -702,7 +702,7 @@ struct StageInspector: View {
                             Picker("Hair", selection: Binding(get: { appearance.hair }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hair = v; $0.performerAppearance = a } })) {
                                 ForEach(PerformerHair.allCases) { Text($0.rawValue).tag($0) }
                             }
-                            Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? "eyebrow001" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
+                            Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? ((appearance.bodyStyle ?? "Masculine") == "Feminine" ? "Mind Eyebrows 09" : "Mind Eyebrows 08") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
                                 ForEach(MHLibrary.shared.map { MHCharacter.choices("eyebrows", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
                             Picker("Eyelashes", selection: Binding(get: { appearance.eyelashes ?? "Eyelashes01" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyelashes = v; $0.performerAppearance = a } })) {
