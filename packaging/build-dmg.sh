@@ -201,7 +201,12 @@ else echo "High Quality model not bundled"; fi
 if curl -sfL -o /tmp/DemucsVox.zip "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/DemucsVox.mlmodelc.zip"; then
   ditto -x -k /tmp/DemucsVox.zip "$APP/Contents/Resources/Models/" && echo "bundled vocals specialist model"
 else echo "vocals specialist model not bundled"; fi
-for n in DemucsDrums DemucsBass Karaoke; do
+# the lead/backing model ships only once its build check passed (Core ML matching the original through a song)
+KARA=""
+if curl -sfL -o /tmp/checkKaraoke.json "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/checkKaraoke.json" && \
+   python3 -c "import json,sys; d=json.load(open('/tmp/checkKaraoke.json')); sys.exit(0 if d.get('coreml_vs_onnx_db',0) >= 30 else 1)"; then KARA=Karaoke
+else echo "lead/backing model not bundled (its check hasn't passed)"; fi
+for n in DemucsDrums DemucsBass $KARA; do
   if curl -sfL -o /tmp/$n.zip "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/$n.mlmodelc.zip"; then
     ditto -x -k /tmp/$n.zip "$APP/Contents/Resources/Models/" && echo "bundled $n model"
   else echo "$n model not bundled"; fi

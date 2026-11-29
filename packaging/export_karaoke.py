@@ -35,7 +35,12 @@ def db(r, e): return float(10 * np.log10((r ** 2).sum() / (((r - e) ** 2).sum() 
 print("torch vs onnxruntime: %.1f dB" % db(ref, tout))
 
 traced = torch.jit.trace(tm, torch.from_numpy(x), check_trace=False)
+FORMAT = os.environ.get("KARAOKE_FORMAT", "mlprogram")
 def convert(p):
+    if FORMAT == "neuralnetwork":
+        # the older Core ML format (32-bit throughout on the CPU)
+        return ct.convert(traced, convert_to="neuralnetwork", minimum_deployment_target=ct.target.macOS12,
+                          inputs=[ct.TensorType(name="input", shape=x.shape)], outputs=[ct.TensorType(name="output")])
     return ct.convert(traced, convert_to="mlprogram", minimum_deployment_target=ct.target.macOS12,
                       inputs=[ct.TensorType(name="input", shape=x.shape)], outputs=[ct.TensorType(name="output")],
                       compute_precision=p)
@@ -48,7 +53,7 @@ print("32-bit: matches onnxruntime %.1f dB" % m16)
 print("converted in %.0f s" % (time.time() - t0))
 ml.short_description = ("UVR MDX-Net Karaoke 2 (Ultimate Vocal Remover, Anjok07 & aufr33; MIT, credit UVR): "
                         "splits the lead vocal from backing vocals")
-ml.save(os.path.join(out_dir, "Karaoke.mlpackage"))
+ml.save(os.path.join(out_dir, "Karaoke.mlpackage" if FORMAT == "mlprogram" else "Karaoke.mlmodel"))
 meta = {"n_fft": dsp.N_FFT, "hop": dsp.HOP, "dim_f": dsp.DIM_F, "dim_t": dsp.DIM_T, "compensate": dsp.COMPENSATE,
         "source": URL, "sha256": SHA256, "credit": "Ultimate Vocal Remover (Anjok07 & aufr33)"}
 json.dump(meta, open(os.path.join(out_dir, "Karaoke.json"), "w"), indent=1)
@@ -61,7 +66,7 @@ if len(sys.argv) > 2:
     voc = read(sys.argv[2])
     t0 = time.time()
     # which chip runs it faithfully: the Neural Engine computes in 16-bit, which this network doesn't survive
-    saved = os.path.join(out_dir, "Karaoke.mlpackage")
+    saved = os.path.join(out_dir, "Karaoke.mlpackage" if FORMAT == "mlprogram" else "Karaoke.mlmodel")
     units = {}
     for u in ("CPU_ONLY", "CPU_AND_GPU", "ALL"):
         mu = ct.models.MLModel(saved, compute_units=getattr(ct.ComputeUnit, u))
@@ -91,6 +96,6 @@ if len(sys.argv) > 2:
     print("our steps + ONNX network vs audio-separator: %.1f dB (gain %.3f)" % (dsp_match, g))
     print("our steps + Core ML network vs audio-separator: %.1f dB; Core ML vs ONNX through our steps: %.1f dB" % (full_match, net))
     json.dump({"steps_vs_audio_separator_db": dsp_match, "coreml_vs_audio_separator_db": full_match,
-               "coreml_vs_onnx_db": net, "per_compute_unit_db": per_unit, "network_match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
+               "coreml_vs_onnx_db": net, "format": FORMAT, "per_compute_unit_db": per_unit, "network_match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
     assert dsp_match >= 30, "our karaoke steps don't match audio-separator"
     assert net >= 30, "the Core ML network drifts from the original through a whole song"

@@ -22,12 +22,13 @@ jobs:
         run: |
           mkdir -p /tmp/v
           python packaging/make_verify_song.py /tmp/v/verify.wav --parts
-          python packaging/export_karaoke.py /tmp/kara /tmp/v/verify.vocals.wav
+          python packaging/export_karaoke.py /tmp/kara /tmp/v/verify.vocals.wav || \
+            { echo "ML Program format drifts: trying the older neural network format"; rm -rf /tmp/kara/Karaoke.mlpackage; KARAOKE_FORMAT=neuralnetwork python packaging/export_karaoke.py /tmp/kara /tmp/v/verify.vocals.wav; }
       - name: Compile and publish
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           cd /tmp/kara
-          xcrun coremlcompiler compile Karaoke.mlpackage .
+          if [ -d Karaoke.mlpackage ]; then xcrun coremlcompiler compile Karaoke.mlpackage .; else xcrun coremlcompiler compile Karaoke.mlmodel .; fi
           ditto -c -k --keepParent Karaoke.mlmodelc Karaoke.mlmodelc.zip
           du -sh Karaoke.mlmodelc
           gh release upload hq-model-1 -R "$GITHUB_REPOSITORY" Karaoke.mlmodelc.zip Karaoke.json checkKaraoke.json --clobber
