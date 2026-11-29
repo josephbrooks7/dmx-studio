@@ -971,7 +971,7 @@ enum MHCharacter {
                 while t + 2 < tri.count {
                     let a0 = Int(tri[t]), a1 = Int(tri[t + 1]), a2 = Int(tri[t + 2]); t += 3
                     guard a0 < pos.count, a1 < pos.count, a2 < pos.count else { continue }
-                    if [a0, a1, a2].filter(hidden).count >= 2 { removed += 1; continue }
+                    if [a0, a1, a2].allSatisfy(hidden) { removed += 1; continue }   // only fully covered: edge stays under the outer layer
                     kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
                 }
                 fitted[i].1.triangles = kept
