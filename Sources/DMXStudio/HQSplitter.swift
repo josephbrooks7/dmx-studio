@@ -101,16 +101,21 @@ enum HQSplitter {
         // "Vocals focus" (default, about twice as fast): just the vocals specialist, which also gives drums,
         // bass and other. "Full 6 parts" adds the 6-part model for guitar + piano (two models: slower).
         let haveVox = FileManager.default.fileExists(atPath: voxURL.appendingPathComponent("coremldata.bin").path)
-        let full = UserDefaults.standard.bool(forKey: "hqSixParts") || !haveVox
-        let model = try MLModel(contentsOf: full ? modelURL : voxURL, configuration: cfg)
-        let voxModel = full && haveVox ? try? MLModel(contentsOf: voxURL, configuration: cfg) : nil
-        // drums + bass specialists: used in both modes when installed (htdemucs_ft parts: drums 0, bass 1)
-        var rhythm: [(part: String, index: Int, model: MLModel)] = []
-        if installed(drumsURL), installed(bassURL),
+        let wantSix = UserDefaults.standard.bool(forKey: "hqSixParts")
+        // Best recipe (measured in packaging/eval_stems.py, ideas from Ultimate Vocal Remover): the 6-part model
+        // and the fine-tuned drums / bass / vocals specialists together — vocals from the specialist, drums from
+        // "Min Spec" of both (the quieter per frequency: cleaner hits), bass from "Max Spec" (fuller low end)
+        var rhythm: [(part: String, index: Int, model: MLModel, smaller: Bool)] = []
+        if haveVox, installed(drumsURL), installed(bassURL),
            let d = try? MLModel(contentsOf: drumsURL, configuration: cfg), let b = try? MLModel(contentsOf: bassURL, configuration: cfg) {
-            rhythm = [("drums", 0, d), ("bass", 1, b)]
+            rhythm = [("drums", 0, d, true), ("bass", 1, b, false)]
         }
         let haveRhythm = !rhythm.isEmpty
+        // guitar + piano go back into "other" at the end unless 6 parts were asked for
+        let mergeExtras = haveRhythm && !wantSix
+        let full = wantSix || !haveVox || haveRhythm
+        let model = try MLModel(contentsOf: full ? modelURL : voxURL, configuration: cfg)
+        let voxModel = full && haveVox ? try? MLModel(contentsOf: voxURL, configuration: cfg) : nil
         let sources = full ? HQSplitter.sources : ["drums", "bass", "other", "vocals"]
         let voxIndex = 3    // htdemucs_ft parts: drums, bass, other, vocals
         let (left, right) = try StemSplitter.loadStereo(url: url)
@@ -274,7 +279,7 @@ enum HQSplitter {
             // same time (like StemgenRT's parallel workers), each on its own thread
             final class Results { var outs: [MLFeatureProvider?]; var error: Error?; let lock = NSLock()
                 init(_ n: Int) { outs = [MLFeatureProvider?](repeating: nil, count: n) } }
-            let jobs: [MLModel?] = [needed ? model : nil] + rhythm.map { $0.model }
+            let jobs: [MLModel?] = [needed ? model : nil] + rhythm.map { $0.model } + [haveRhythm ? voxModel : nil]
             let results = Results(jobs.count)
             DispatchQueue.concurrentPerform(iterations: jobs.count) { j in
                 guard let m = jobs[j] else { return }
@@ -299,23 +304,21 @@ enum HQSplitter {
             let mixPower = power(Array(seg[0][0..<n])) + power(Array(seg[1][0..<n]))
             let hasSinging = vocalPower > 0.0005 * mixPower
             if hasSinging, let vox = voxModel, let vi = sources.firstIndex(of: "vocals"), let oi = sources.firstIndex(of: "other") {
-                let vout = try vox.prediction(from: inp)
+                let vout = try results.outs.last.flatMap { $0 } ?? vox.prediction(from: inp)
                 for c in 0..<2 {
                     let better = try render(vout, voxIndex, c)
                     for i in 0..<n { parts[oi][c][i] += parts[vi][c][i] - better[i] }
                     parts[vi][c] = better
                 }
             }
-            // Drums + bass from their specialists (what the lights follow most); whatever they hear
-            // differently moves into "other", so the parts still add up to the song
-            if let oi = sources.firstIndex(of: "other") {
-                for (ri, r) in rhythm.enumerated() {
-                    guard let pi = sources.firstIndex(of: r.part), let rout = results.outs[1 + ri] else { continue }
-                    for c in 0..<2 {
-                        let better = try render(rout, r.index, c)
-                        for i in 0..<n { parts[oi][c][i] += parts[pi][c][i] - better[i] }
-                        parts[pi][c] = better
-                    }
+            // Drums + bass: combine the 6-part model's part with the specialist's, frequency by frequency
+            // (Min Spec for drums, Max Spec for bass). "Other" stays the 6-part model's own: taking the song
+            // minus the specialists measured much worse (their small errors all pile up there).
+            for (ri, r) in rhythm.enumerated() {
+                guard let pi = sources.firstIndex(of: r.part), let rout = results.outs[1 + ri] else { continue }
+                for c in 0..<2 {
+                    let spec = try render(rout, r.index, c)
+                    parts[pi][c] = specPick(parts[pi][c], spec, smaller: r.smaller, fft: fft)
                 }
             }
             for s in 0..<ns { for c in 0..<2 { for i in 0..<n { acc[s][c][i] += parts[s][c][i] * weight[i] } } }
@@ -336,6 +339,23 @@ enum HQSplitter {
         }
         if peakFill > 0 { for s in 0..<ns { wave[s].append(peakCur[s]) } }
         files.removeAll()
+        if mergeExtras, let oi = sources.firstIndex(of: "other") {
+            // 4 parts asked for: guitar and piano belong to "other"
+            let u = { (n: String) in outDir.appendingPathComponent("\(n).m4a") }
+            let tmp = outDir.appendingPathComponent("other-all.m4a")
+            try mixFiles([u("other"), u("guitar"), u("piano")], to: tmp)
+            for n in ["other", "guitar", "piano"] { try? FileManager.default.removeItem(at: u(n)) }
+            try FileManager.default.moveItem(at: tmp, to: u("other"))
+            if let lr = try? StemSplitter.loadStereo(url: u("other")) {
+                var pk: [Float] = []; var i = 0
+                while i < lr.0.count {
+                    let e = min(lr.0.count, i + peakWin); var p: Float = 0
+                    for j in i..<e { p = max(p, abs(lr.0[j]), abs(lr.1[j])) }
+                    pk.append(p); i = e
+                }
+                wave[oi] = pk
+            }
+        }
         // Vocals focus without the drums/bass specialists: the vocals specialist's drums/bass are rough — split the
         // instrumental (everything but the vocals) with the quick splitter instead (seconds)
         if !full && !haveRhythm {
@@ -393,7 +413,10 @@ enum HQSplitter {
         // Lead vocal vs background vocals: the lead sits in the centre, backing vocals / doubles / stacks
         // are spread wider. Split the vocal part into vocals (lead) + backing.
         var names = sources
-        if let vi = sources.firstIndex(of: "vocals"), let lb = try? splitLeadBacking(outDir) {
+        if mergeExtras {
+            for n in ["piano", "guitar"] { if let k = names.firstIndex(of: n) { names.remove(at: k); wave.remove(at: k) } }
+        }
+        if let vi = names.firstIndex(of: "vocals"), let lb = try? splitLeadBacking(outDir) {
             wave[vi] = lb.0
             wave.append(lb.1)
             names.append("backing")
@@ -403,6 +426,40 @@ enum HQSplitter {
         for (s, name) in names.enumerated() where s < wave.count { overview[name] = wave[s].map { (($0 / top) * 1000).rounded() / 1000 } }
         try JSONEncoder().encode(StemOverview(perSecond: StemSplitter.peaksPerSecond, peaks: overview))
             .write(to: outDir.appendingPathComponent("overview.json"))
+    }
+
+    /// UVR's "Min Spec" / "Max Spec" ensembling of two estimates of one part: frame by frame and frequency by
+    /// frequency, keep the quieter (smaller: cleaner, less bleed) or the louder (fuller) of the two.
+    static func specPick(_ a: [Float], _ b: [Float], smaller: Bool, fft: FFT) -> [Float] {
+        let n = min(a.count, b.count), N = fft.n, H = N / 4, half = N / 2
+        guard n > 0 else { return a }
+        let padded = N / 2 + n + N
+        var pa = [Float](repeating: 0, count: padded), pb = pa
+        for i in 0..<n { pa[N / 2 + i] = a[i]; pb[N / 2 + i] = b[i] }
+        var out = [Float](repeating: 0, count: padded), ws = out
+        var ra = [Float](repeating: 0, count: half), ia = ra, rb = ra, ib = ra, frame = [Float](repeating: 0, count: N)
+        let frames = (padded - N) / H + 1
+        pa.withUnsafeBufferPointer { ap in pb.withUnsafeBufferPointer { bp in
+            for t in 0..<frames {
+                fft.forward(ap.baseAddress! + t * H, &ra, &ia)
+                fft.forward(bp.baseAddress! + t * H, &rb, &ib)
+                // packed: re[0] = DC, im[0] = Nyquist
+                if (abs(ra[0]) <= abs(rb[0])) != smaller { ra[0] = rb[0] }
+                if (abs(ia[0]) <= abs(ib[0])) != smaller { ia[0] = ib[0] }
+                for k in 1..<half {
+                    let ma = ra[k] * ra[k] + ia[k] * ia[k], mb = rb[k] * rb[k] + ib[k] * ib[k]
+                    if (ma <= mb) != smaller { ra[k] = rb[k]; ia[k] = ib[k] }
+                }
+                fft.inverse(&ra, &ia, &frame)        // = windowed frame
+                for j in 0..<N {
+                    let w = fft.windowValue(j)
+                    out[t * H + j] += frame[j] * w; ws[t * H + j] += w * w
+                }
+            }
+        } }
+        var r = [Float](repeating: 0, count: a.count)
+        for i in 0..<n { let w = ws[N / 2 + i]; r[i] = w > 1e-6 ? out[N / 2 + i] / w : a[i] }
+        return r
     }
 
     /// Splits vocals.m4a into the lead (written back as vocals.m4a) and the backing vocals (backing.m4a).

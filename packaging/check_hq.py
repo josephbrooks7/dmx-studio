@@ -1,4 +1,5 @@
-"""The app's High Quality split. Default "vocals focus": vocals from Demucs' vocals specialist (must beat the
+"""The app's High Quality split. RHYTHM=1: 6-part model + drums/bass/vocals specialists combined (UVR Min/Max Spec).
+ Default "vocals focus": vocals from Demucs' vocals specialist (must beat the
 6-part reference), drums/bass/other from the quick splitter on the instrumental. VOX unset: 6-part parity."""
 import json, os, subprocess, sys, wave
 import numpy as np
@@ -24,7 +25,8 @@ def check(cond, msg):
     print(("PASS " if cond else "FAIL ") + msg); ok = ok and cond
 if vox:
     # specialists: drums and bass must at least match the 6-part model (the quick splitter managed ~2 dB on drums)
-    dneed = ref["drums"] - 0.5 if rhythm else 2.0
+    # with the specialists, drums (Min Spec) must beat the 6-part model clearly (measured +3 dB on this song)
+    dneed = ref["drums"] + 1.0 if rhythm else 2.0
     bneed = ref["bass"] - 0.5 if rhythm else 8.0
     for name, need in (("vocals", ref["vocals"] + 1.0), ("drums", dneed), ("bass", bneed)):
         v = sdr(name); check(v >= need, f"{name}: {v:.1f} dB (need {need:.1f}; 6-part model gives {ref.get(name, 0):.1f})")
