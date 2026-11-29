@@ -752,7 +752,7 @@ enum MHCharacter {
         /// Neck surface distance from `neck.center` in 48 directions around it (a choker hugs this shape).
         var neckProfile: [Float] = []
         /// Rolled trouser cuffs: per leg, the new hem height, leg centre and outline (24 directions), fold height.
-        var cuffs: [(side: Int, y: Float, center: SIMD2<Float>, profile: [Float], fold: Float, thick: Float)] = []
+        var cuffs: [(side: Int, y: Float, center: SIMD2<Float>, profile: [Float], fold: Float, thick: Float, uv: SIMD2<Float>)] = []
         /// Scalp ring at the hat wearing line (HeadwearFitter).
         var headFit: HeadFit? = nil
         /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
@@ -902,7 +902,7 @@ enum MHCharacter {
     /// Cuff styles: how much higher the hem ends, the folded band's height and thickness (metres).
     static let cuffRoll: [String: (raise: Float, fold: Float, thick: Float)] = [
         "None": (0, 0, 0), "Micro cuff": (0.015, 0.012, 0.003), "Single cuff": (0.03, 0.025, 0.004),
-        "Double cuff": (0.06, 0.04, 0.006), "High roll": (0.11, 0.05, 0.007)]
+        "Double cuff": (0.06, 0.04, 0.005), "High roll": (0.11, 0.05, 0.005)]
 
     /// Shoes whose model includes a sock (texture area, OBJ uv: u above uMin, v below vMax).
     static let builtInSockUV: [String: (uMin: Float, vMax: Float)] = ["makehuman_system_assets_shoes05": (0.76, 0.17)]
@@ -1190,7 +1190,7 @@ enum MHCharacter {
         var fitWarnings: [String] = []
         // Trousers and shoes are a style choice (docs: fashion references): trousers tucked into tall boots show the
         // whole boot; trousers over shoes hide the collar. Auto: boots whose shaft reaches mid-calf are tucked.
-        var cuffs: [(side: Int, y: Float, center: SIMD2<Float>, profile: [Float], fold: Float, thick: Float)] = []
+        var cuffs: [(side: Int, y: Float, center: SIMD2<Float>, profile: [Float], fold: Float, thick: Float, uv: SIMD2<Float>)] = []
         do {
             func dropTriangles(_ i: Int, where hidden: (Int) -> Bool) -> Int {
                 let pos = fitted[i].1.positions, tri = fitted[i].1.triangles
@@ -1217,8 +1217,13 @@ enum MHCharacter {
             if let roll = cuffRoll[a.trouserCuff ?? "None"], roll.raise > 0 {
                 for (item, mesh) in fitted where (item.slot == "bottom" || item.slot == "outfit") && hasTwoLegs(mesh.positions) {
                     for side in 0..<2 where hem[side] < .greatestFiniteMagnitude {
-                        let ring = mesh.positions.filter { ($0.x >= 0 ? 0 : 1) == side && $0.y >= hem[side] && $0.y < hem[side] + 0.03 }
+                        let ringIdx = mesh.positions.indices.filter { let p = mesh.positions[$0]; return (p.x >= 0 ? 0 : 1) == side && p.y >= hem[side] && p.y < hem[side] + 0.03 }
+                        let ring = ringIdx.map { mesh.positions[$0] }
                         guard ring.count > 6 else { continue }
+                        // the fabric right at the hem (the band shows that part of the texture, not the whole atlas)
+                        var uvSum = SIMD2<Float>(0, 0), uvN: Float = 0
+                        for v in ringIdx where v * 2 + 1 < mesh.uvs.count { uvSum += SIMD2(mesh.uvs[v * 2], mesh.uvs[v * 2 + 1]); uvN += 1 }
+                        let uvc = uvN > 0 ? uvSum / uvN : SIMD2<Float>(0.5, 0.5)
                         let c = ring.reduce(SIMD2<Float>(0, 0)) { $0 + SIMD2($1.x, $1.z) } / Float(ring.count)
                         var prof = [Float](repeating: 0, count: 24)
                         for p in ring {
@@ -1229,7 +1234,7 @@ enum MHCharacter {
                         let mean = prof.filter { $0 > 0 }.reduce(0, +) / Float(max(1, prof.filter { $0 > 0 }.count))
                         prof = prof.map { $0 > 0 ? $0 : mean }
                         prof = (0..<24).map { k in (prof[(k + 23) % 24] + 2 * prof[k] + prof[(k + 1) % 24]) / 4 }
-                        cuffs.append((side, hem[side], c, prof, roll.fold, roll.thick))
+                        cuffs.append((side, hem[side], c, prof, roll.fold, roll.thick, uvc))
                     }
                     break
                 }
@@ -1413,7 +1418,7 @@ enum MHCharacter {
     }
 
     /// A rolled trouser cuff: a thick band from the hem up `fold`, a little outside the leg outline.
-    static func cuffBand(_ profile: [Float], fold: Float, thick: Float) -> SCNGeometry {
+    static func cuffBand(_ profile: [Float], fold: Float, thick: Float, uv uvc: SIMD2<Float> = SIMD2(0.5, 0.5)) -> SCNGeometry {
         let n = 48
         var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], uv: [CGPoint] = [], idx: [UInt32] = []
         func r(_ a: Float) -> Float { neckRadius(profile, a) }
@@ -1427,7 +1432,9 @@ enum MHCharacter {
                 pos.append(SCNVector3(CGFloat(d.x * rr), CGFloat(row.y), CGFloat(d.y * rr)))
                 let nv = simd_normalize(SIMD3<Float>(d.x, row.ny, d.y))
                 nrm.append(SCNVector3(CGFloat(nv.x), CGFloat(nv.y), CGFloat(nv.z)))
-                uv.append(CGPoint(x: CGFloat(Float(i) / Float(n) * 3), y: CGFloat(0.55 + Float(ri) * 0.02)))
+                // a small patch of the hem's fabric (OBJ v is bottom-up; SceneKit's top-down)
+                let u = uvc.x + (Float(i) / Float(n) - 0.5) * 0.06, vv = uvc.y + Float(ri) * 0.004
+                uv.append(CGPoint(x: CGFloat(u), y: CGFloat(1 - vv)))
             }
         }
         let w = UInt32(n + 1)
@@ -1743,7 +1750,7 @@ enum MHCharacter {
             mat.isDoubleSided = true
             for cf in p.cuffs {
                 guard let b = index[cf.side == 0 ? "lowerleg02.L" : "lowerleg02.R"] ?? index[cf.side == 0 ? "lowerleg01.L" : "lowerleg01.R"] else { continue }
-                let g = cuffBand(cf.profile, fold: cf.fold, thick: cf.thick)
+                let g = cuffBand(cf.profile, fold: cf.fold, thick: cf.thick, uv: cf.uv)
                 g.materials = [mat]
                 let node = SCNNode(geometry: g); node.name = "mh_cuff"
                 node.simdPosition = SIMD3(cf.center.x, cf.y, cf.center.y) - boneHeads[b]
