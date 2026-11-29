@@ -120,8 +120,15 @@ for i in items:
         if bg.mean() < 0.02 or bg.mean() > 0.97:
             continue
         src_bad = ndimage.binary_dilation(bg, iterations=4)          # skip the soft halo at island edges
-        idx = ndimage.distance_transform_edt(src_bad, return_distances=False, return_indices=True)
-        filled = rgb[idx[0], idx[1]]
+        # Smooth local fabric average (normalized blur of the island pixels), so thin stitch rows at an island's edge
+        # don't streak outward; far-away background takes the nearest averaged colour.
+        keep = (~src_bad).astype(np.float32)
+        num = np.stack([ndimage.gaussian_filter(rgb[..., c].astype(np.float32) * keep, 14) for c in range(3)], -1)
+        den = ndimage.gaussian_filter(keep, 14)[..., None]
+        avg = num / np.maximum(den, 1e-4)
+        weak = den[..., 0] < 0.02
+        idx = ndimage.distance_transform_edt(weak, return_distances=False, return_indices=True)
+        filled = avg[idx[0], idx[1]]
         out_rgb = np.where(src_bad[..., None], filled, rgb).astype(np.uint8)   # halo ring too
         res = Image.fromarray(out_rgb, "RGB")
         if mode in ("RGBA", "LA", "P"):
