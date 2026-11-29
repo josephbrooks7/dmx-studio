@@ -670,7 +670,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
@@ -1314,31 +1314,82 @@ enum MHCharacter {
         m.transparencyMode = .aOne; m.blendMode = .alpha; m.writesToDepthBuffer = true
         g.materials = [m]
         let node = SCNNode(geometry: g)
-        // heart charm: front of the neck is +z
-        let front = Float.pi / 2
-        let r = neckRadius(profile, front) + gap
-        let heart = NSBezierPath()
-        heart.move(to: NSPoint(x: 0, y: -0.0055))
-        heart.curve(to: NSPoint(x: -0.0055, y: 0.0015), controlPoint1: NSPoint(x: -0.0025, y: -0.0030), controlPoint2: NSPoint(x: -0.0055, y: -0.0012))
-        heart.curve(to: NSPoint(x: 0, y: 0.0025), controlPoint1: NSPoint(x: -0.0055, y: 0.0045), controlPoint2: NSPoint(x: -0.0010, y: 0.0050))
-        heart.curve(to: NSPoint(x: 0.0055, y: 0.0015), controlPoint1: NSPoint(x: 0.0010, y: 0.0050), controlPoint2: NSPoint(x: 0.0055, y: 0.0045))
-        heart.curve(to: NSPoint(x: 0, y: -0.0055), controlPoint1: NSPoint(x: 0.0055, y: -0.0012), controlPoint2: NSPoint(x: 0.0025, y: -0.0030))
-        heart.close(); heart.flatness = 0.0002
-        let shape = SCNShape(path: heart, extrusionDepth: 0.0015)
-        shape.chamferRadius = 0.0004
-        let enamel = SCNMaterial(); enamel.lightingModel = .physicallyBased
-        enamel.diffuse.contents = NSColor(white: 0.02, alpha: 1); enamel.roughness.contents = 0.15
+        return node
+    }
+
+    /// Thin strand of small pink glass beads `drop` metres below the band, a little looser than the neck.
+    static func beadStrand(_ profile: [Float], drop: Float) -> SCNNode {
+        let node = SCNNode()
+        let bead = SCNSphere(radius: 0.0016); bead.segmentCount = 8
+        let m = SCNMaterial(); m.lightingModel = .physicallyBased
+        m.diffuse.contents = NSColor(red: 0.93, green: 0.72, blue: 0.82, alpha: 1); m.roughness.contents = 0.2; m.metalness.contents = 0.1
+        bead.materials = [m]
+        let count = 110
+        for i in 0..<count {
+            let a = Float(i) / Float(count) * 2 * .pi
+            // hangs lower at the front than at the back
+            let sag = 0.006 * max(0, sin(a))
+            let r = neckRadius(profile, a) + 0.004 + 0.004 * max(0, sin(a))
+            let b = SCNNode(geometry: bead)
+            b.position = SCNVector3(CGFloat(cos(a) * r), CGFloat(-drop - sag), CGFloat(sin(a) * r))
+            node.addChildNode(b)
+        }
+        return node
+    }
+
+    /// Small charm hanging from the front of a choker: Heart (black enamel, gold rim), Crystal (clear quartz
+    /// point in a gold cap) or Gem (round stone in a silver bezel, like on a velvet ribbon).
+    static func chokerCharm(_ kind: String) -> SCNNode? {
         let gold = SCNMaterial(); gold.lightingModel = .physicallyBased
         gold.diffuse.contents = NSColor(red: 0.85, green: 0.68, blue: 0.32, alpha: 1); gold.metalness.contents = 1.0; gold.roughness.contents = 0.3
-        shape.materials = [enamel, enamel, gold]          // front, back, sides (the rim)
-        let charm = SCNNode(geometry: shape)
-        charm.position = SCNVector3(0, CGFloat(-half - 0.0085), CGFloat(r + 0.003))
-        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.0014, pipeRadius: 0.0003))
-        ring.geometry?.materials = [gold]
-        ring.eulerAngles.x = .pi / 2
-        ring.position = SCNVector3(0, CGFloat(-half - 0.0018), CGFloat(r + 0.0022))
-        node.addChildNode(charm); node.addChildNode(ring)
-        return node
+        let silver = SCNMaterial(); silver.lightingModel = .physicallyBased
+        silver.diffuse.contents = NSColor(white: 0.8, alpha: 1); silver.metalness.contents = 1.0; silver.roughness.contents = 0.25
+        let root = SCNNode()
+        let jump = SCNNode(geometry: SCNTorus(ringRadius: 0.0014, pipeRadius: 0.0003))
+        jump.eulerAngles.x = .pi / 2
+        root.addChildNode(jump)
+        switch kind {
+        case "Heart":
+            jump.geometry?.materials = [gold]
+            let heart = NSBezierPath()
+            heart.move(to: NSPoint(x: 0, y: -0.0055))
+            heart.curve(to: NSPoint(x: -0.0055, y: 0.0015), controlPoint1: NSPoint(x: -0.0025, y: -0.0030), controlPoint2: NSPoint(x: -0.0055, y: -0.0012))
+            heart.curve(to: NSPoint(x: 0, y: 0.0025), controlPoint1: NSPoint(x: -0.0055, y: 0.0045), controlPoint2: NSPoint(x: -0.0010, y: 0.0050))
+            heart.curve(to: NSPoint(x: 0.0055, y: 0.0015), controlPoint1: NSPoint(x: 0.0010, y: 0.0050), controlPoint2: NSPoint(x: 0.0055, y: 0.0045))
+            heart.curve(to: NSPoint(x: 0, y: -0.0055), controlPoint1: NSPoint(x: 0.0055, y: -0.0012), controlPoint2: NSPoint(x: 0.0025, y: -0.0030))
+            heart.close(); heart.flatness = 0.0002
+            let shape = SCNShape(path: heart, extrusionDepth: 0.0015)
+            shape.chamferRadius = 0.0004
+            let enamel = SCNMaterial(); enamel.lightingModel = .physicallyBased
+            enamel.diffuse.contents = NSColor(white: 0.02, alpha: 1); enamel.roughness.contents = 0.15
+            shape.materials = [enamel, enamel, gold, gold, gold]
+            let h = SCNNode(geometry: shape); h.position = SCNVector3(0, -0.0068, 0)
+            root.addChildNode(h)
+        case "Crystal":
+            jump.geometry?.materials = [gold]
+            let quartz = SCNMaterial(); quartz.lightingModel = .physicallyBased
+            quartz.diffuse.contents = NSColor(white: 0.95, alpha: 0.55); quartz.roughness.contents = 0.05
+            quartz.transparencyMode = .dualLayer; quartz.isDoubleSided = true
+            let body = SCNCylinder(radius: 0.0028, height: 0.012); body.radialSegmentCount = 6; body.materials = [quartz]
+            let tip = SCNCone(topRadius: 0, bottomRadius: 0.0028, height: 0.0055); tip.radialSegmentCount = 6; tip.materials = [quartz]
+            let cap = SCNCylinder(radius: 0.0031, height: 0.003); cap.radialSegmentCount = 6; cap.materials = [gold]
+            let c = SCNNode(geometry: cap); c.position = SCNVector3(0, -0.0028, 0)
+            let b = SCNNode(geometry: body); b.position = SCNVector3(0, -0.0098, 0)
+            let t = SCNNode(geometry: tip); t.eulerAngles.z = .pi; t.position = SCNVector3(0, -0.0183, 0)
+            [c, b, t].forEach(root.addChildNode)
+        case "Gem":
+            jump.geometry?.materials = [silver]
+            let bezel = SCNCylinder(radius: 0.0034, height: 0.0016); bezel.materials = [silver]
+            let stone = SCNSphere(radius: 0.0027); stone.segmentCount = 16
+            let sm = SCNMaterial(); sm.lightingModel = .physicallyBased
+            sm.diffuse.contents = NSColor(red: 0.55, green: 0.62, blue: 0.72, alpha: 1); sm.roughness.contents = 0.05; sm.metalness.contents = 0.3
+            stone.materials = [sm]
+            let bz = SCNNode(geometry: bezel); bz.eulerAngles.x = .pi / 2; bz.position = SCNVector3(0, -0.0048, 0)
+            let st = SCNNode(geometry: stone); st.scale = SCNVector3(1, 1, 0.55); st.position = SCNVector3(0, -0.0048, 0.0008)
+            [bz, st].forEach(root.addChildNode)
+        default: return nil
+        }
+        return root
     }
 
     /// A flat velvet-style band (about 1.5 cm tall, 3 mm thick) that follows the neck's own outline.
@@ -1407,12 +1458,22 @@ enum MHCharacter {
 
         var index: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { index[b.name] = i }
-        if let style = a.accessory, ["Choker", "Tattoo Choker", "Lace Choker"].contains(style), let n = index["neck01"] {
+        if let style = a.accessory, ["Choker", "Tattoo Choker", "Lace Choker", "Layered Chokers"].contains(style), let n = index["neck01"] {
             let profile = p.neckProfile.isEmpty ? [Float](repeating: p.neck.radius, count: 48) : p.neckProfile
             let node: SCNNode
+            var bandHalf: Float = 0.0075
             switch style {
-            case "Tattoo Choker": node = SCNNode(geometry: tattooChoker(profile))
-            case "Lace Choker": node = laceChoker(profile)
+            case "Tattoo Choker": node = SCNNode(geometry: tattooChoker(profile)); bandHalf = 0.0055
+            case "Lace Choker": node = laceChoker(profile); bandHalf = 0.0125
+            case "Layered Chokers":
+                // velvet band plus a thin beaded strand lower on the neck (90s layering)
+                let ring = chokerBand(profile)
+                let m = SCNMaterial(); m.lightingModel = .physicallyBased
+                m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.6
+                m.isDoubleSided = true
+                ring.materials = [m]
+                node = SCNNode(geometry: ring)
+                node.addChildNode(beadStrand(profile, drop: 0.016))
             default:
                 let ring = chokerBand(profile)
                 let m = SCNMaterial(); m.lightingModel = .physicallyBased
@@ -1422,6 +1483,13 @@ enum MHCharacter {
                 node = SCNNode(geometry: ring)
             }
             node.name = "mh_choker"
+            let charm = a.chokerCharm ?? (style == "Lace Choker" ? "Heart" : "None")
+            if let c = chokerCharm(charm) {
+                // front of the neck is +z
+                let r = neckRadius(profile, .pi / 2)
+                c.position = SCNVector3(0, CGFloat(-bandHalf - 0.0016), CGFloat(r + 0.0045))
+                node.addChildNode(c)
+            }
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
             node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
             boneNodes[n].addChildNode(node)
@@ -1804,6 +1872,7 @@ enum MHRenderCLI {
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
             case "Socks": a.socks = v
+            case "Charm": a.chokerCharm = v
             case "UnderwearBottom": a.underwearBottom = v
             case "UnderwearTop": a.underwearTop = v
             default: break

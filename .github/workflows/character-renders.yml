@@ -98,6 +98,9 @@ jobs:
           r choker-face-man Body=Masculine Hair=Short Clothing=Glam Accessory=Choker Lighting=studio Face=1
           r choker-tattoo-face Body=Feminine Hair=Long Clothing=Casual "Accessory=Tattoo Choker" Lighting=studio Face=1
           r choker-lace-face Body=Feminine Hair=Ponytail Clothing=Glam "Accessory=Lace Choker" Lighting=studio Face=1
+          r choker-tattoo-crystal Body=Feminine Hair=Long Clothing=Casual "Accessory=Tattoo Choker" Charm=Crystal Lighting=studio Face=1
+          r choker-velvet-gem Body=Feminine Hair=Swept Clothing=Glam Accessory=Choker Charm=Gem Lighting=studio Face=1
+          r choker-layered Body=Feminine Hair=Ponytail Clothing=Casual "Accessory=Layered Chokers" Lighting=studio Face=1
           # Socks: above low shoes, peeking from boots, hidden under trousers.
           r socks-high-shoes Body=Masculine Hair=Short Clothing=Casual Items=shirts01_polo_t_shirt,makehuman_system_assets_shoes05 Socks=CrudeHighSocks Lighting=studio Feet=1
           r socks-lace-booties Body=Feminine Hair=Ponytail Clothing=Glam Socks=SocksLaceFrill Lighting=studio Feet=1
