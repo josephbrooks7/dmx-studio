@@ -79,6 +79,11 @@ jobs:
           done
           r boots-gogo-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_gogo_boots Lighting=studio
           r boots-ankle-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_boots_ankle Lighting=studio
+          # Base layer from scratch: underwear pieces chosen one by one.
+          r base-man-briefs Body=Masculine Hair=Short Clothing=Base Lighting=studio
+          r base-man-boxers Body=Masculine Hair=Curly Clothing=Base "UnderwearBottom=Knit boxers" Lighting=studio
+          r base-woman-default Body=Feminine Hair=Long Clothing=Base Lighting=studio
+          r base-woman-no-top Body=Feminine Hair=Ponytail Clothing=Base UnderwearTop=None Lighting=studio
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()
