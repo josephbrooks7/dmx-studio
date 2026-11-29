@@ -303,7 +303,9 @@ enum HQSplitter {
             let vocalPower = power(parts[vi0][0]) + power(parts[vi0][1])
             let mixPower = power(Array(seg[0][0..<n])) + power(Array(seg[1][0..<n]))
             let hasSinging = vocalPower > 0.0005 * mixPower
-            if hasSinging, let vox = voxModel, let vi = sources.firstIndex(of: "vocals"), let oi = sources.firstIndex(of: "other") {
+            // (with the specialists the vocals model already ran for this window: always use it — the 6-part model
+            // misses quiet singing, so its "no singing here" can't be trusted to skip the better model)
+            if hasSinging || haveRhythm, let vox = voxModel, let vi = sources.firstIndex(of: "vocals"), let oi = sources.firstIndex(of: "other") {
                 let vout = try results.outs.last.flatMap { $0 } ?? vox.prediction(from: inp)
                 for c in 0..<2 {
                     let better = try render(vout, voxIndex, c)
