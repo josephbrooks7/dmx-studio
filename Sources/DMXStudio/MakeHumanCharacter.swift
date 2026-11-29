@@ -987,7 +987,9 @@ enum MHCharacter {
             // Matte: hair cards seen edge-on catch bright reflections that the hair color can't tint.
             m.lightingModel = .lambert
         }
-        if hairLike || item.transparent {
+        // Glasses: the lens is see-through in the texture's alpha but the packs don't mark it transparent, so the
+        // clear lens wrote depth and hid the eyes behind it (eyes looked shut / pink behind the frames).
+        if hairLike || item.transparent || item.slot == "glasses" {
             m.isDoubleSided = true
             m.transparencyMode = .aOne
             m.blendMode = .alpha
@@ -1743,7 +1745,7 @@ enum MHCharacter {
         for part in p.parts {
             let material = part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib)
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
-            if let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" { node.renderingOrder = 10 }
+            if let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
             if unlit { node.geometry?.materials.forEach { $0.lightingModel = .constant } }
             rigRoot.addChildNode(node)
         }
