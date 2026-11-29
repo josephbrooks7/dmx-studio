@@ -39,7 +39,7 @@ FORMAT = os.environ.get("KARAOKE_FORMAT", "mlprogram")
 def convert(p):
     if FORMAT == "neuralnetwork":
         # the older Core ML format (32-bit throughout on the CPU)
-        return ct.convert(traced, convert_to="neuralnetwork", minimum_deployment_target=ct.target.macOS12,
+        return ct.convert(traced, convert_to="neuralnetwork", minimum_deployment_target=ct.target.macOS11,
                           inputs=[ct.TensorType(name="input", shape=x.shape)], outputs=[ct.TensorType(name="output")])
     return ct.convert(traced, convert_to="mlprogram", minimum_deployment_target=ct.target.macOS12,
                       inputs=[ct.TensorType(name="input", shape=x.shape)], outputs=[ct.TensorType(name="output")],

@@ -14,8 +14,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }      # coremltools wheels (the reference for the lead/backing check)
       - name: Build
         run: swift build -c release
       - name: Models
@@ -29,7 +27,7 @@ jobs:
           ls
       - name: High Quality split vs the true parts
         run: |
-          python3 -m pip install --quiet numpy coremltools
+          python3 -m pip install --quiet --break-system-packages numpy coremltools 2>/dev/null || python3 -m pip install --quiet numpy coremltools
           BIN=.build/release/DMXStudio
           mkdir -p /tmp/v
           python3 packaging/make_verify_song.py /tmp/v/verify.wav --parts
