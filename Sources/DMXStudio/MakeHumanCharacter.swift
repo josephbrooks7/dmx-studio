@@ -1121,7 +1121,7 @@ enum MHPose {
         }
     }
 
-    static var palmTwist: Float = 70
+    static var palmTwist: Float = 10      // palms face the thighs, thumbs forward (60–70 turned palms to the front)
     static var fingerCurl: Float = 22      // positive curls toward the palm; -20 bent fingers backward (claw)
 
     static func apply(_ pose: String, bones: [SCNNode], index: [String: Int], heads: [SIMD3<Float>], tails: [SIMD3<Float>]) {
