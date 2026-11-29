@@ -26,63 +26,99 @@ def vertex_normals(v, tris):
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
+def clip_mesh(v, tris, keep_face, fns):
+    """Faces of the body cut cleanly by level functions (keep where f >= 0). Output vertices are weighted
+    combinations of body vertices ({index: weight}), so they bind to the body like other MakeHuman clothes."""
+    polys = [[{int(a): 1.0} for a in t] for t in tris[keep_face]]
+    def val(f, vert):
+        p = sum(v[k] * w for k, w in vert.items())
+        return f(p)
+    for f in fns:
+        out = []
+        for poly in polys:
+            vals = [val(f, q) for q in poly]
+            if all(x >= 0 for x in vals): out.append(poly); continue
+            if all(x < 0 for x in vals): continue
+            res = []
+            for k in range(len(poly)):
+                a, b = poly[k], poly[(k + 1) % len(poly)]; fa, fb = vals[k], vals[(k + 1) % len(poly)]
+                if fa >= 0: res.append(a)
+                if (fa >= 0) != (fb >= 0):
+                    t = fa / (fa - fb); m = {}
+                    for kk, ww in a.items(): m[kk] = m.get(kk, 0) + ww * (1 - t)
+                    for kk, ww in b.items(): m[kk] = m.get(kk, 0) + ww * t
+                    res.append(m)
+            if len(res) >= 3: out.append(res)
+        polys = out
+    # Weld identical vertices, triangulate (fan).
+    key = lambda m: tuple(sorted((k, round(w, 4)) for k, w in m.items() if w > 1e-5))
+    verts, index, faces = [], {}, []
+    for poly in polys:
+        ids = []
+        for q in poly:
+            kq = key(q)
+            if kq not in index: index[kq] = len(verts); verts.append(dict(kq))
+            ids.append(index[kq])
+        for k in range(1, len(ids) - 1):
+            if len({ids[0], ids[k], ids[k + 1]}) == 3: faces.append([ids[0], ids[k], ids[k + 1]])
+    return verts, np.array(faces, np.int64)
+
+
+def bind_arrays(v, normals, verts, offset_fn):
+    P, I, W, O = [], [], [], []
+    for m in verts:
+        items = sorted(m.items(), key=lambda kv: -kv[1])[:3]
+        tot = sum(w for _, w in items)
+        idx = [k for k, _ in items] + [items[0][0]] * (3 - len(items))
+        wt = [w / tot for _, w in items] + [0.0] * (3 - len(items))
+        base = sum(v[k] * w for k, w in zip(idx, wt))
+        n = sum(normals[k] * w for k, w in zip(idx, wt)); n = n / max(np.linalg.norm(n), 1e-9)
+        off = offset_fn(base, n)
+        P.append(base + off); I.append(idx); W.append(wt); O.append(off)
+    return np.array(P), np.array(I, np.uint32), np.array(W, np.float32), np.array(O, np.float32)
+
+
 def build_briefs(v, tris, joint):
     hip_y = (joint["joint-l-upper-leg"][1] + joint["joint-r-upper-leg"][1]) / 2
-    pelvis = joint["joint-pelvis"]
-    top = pelvis[1] + 0.55            # waistband ~5.5 cm above the pelvis joint (below the navel)
-    leg = hip_y - 0.95                # leg openings ~9.5 cm below the hip joints (upper thigh)
+    top = joint["joint-pelvis"][1] + 0.55        # waistband ~5.5 cm above the pelvis joint (below the navel)
+    leg = hip_y - 0.95                           # leg openings ~9.5 cm below the hip joints (upper thigh)
     half_width = abs(joint["joint-l-upper-leg"][0] - joint["joint-r-upper-leg"][0]) / 2 + 1.0
-    in_band = (v[:, 1] <= top) & (v[:, 1] >= leg) & (np.abs(v[:, 0]) < half_width)
-    keep = in_band[tris].all(1)
-    # Leg openings angle up toward the hip (brief cut), lower at the inner thigh.
-    cen = v[tris].mean(1)
-    side = np.abs(cen[:, 0]) / half_width
-    keep &= cen[:, 1] >= leg + 0.35 * np.clip(side - 0.35, 0, 1)
-    ft = tris[keep]
-    used = np.unique(ft)
-    remap = -np.ones(len(v), np.int64); remap[used] = np.arange(len(used))
-    faces = remap[ft]
-    n = vertex_normals(v, tris)[used]
-    pos = v[used] + n * OFFSET
-    # UVs: around the body (u) and up the band (v); waistband in the top 14 %.
-    ang = np.arctan2(v[used][:, 0], v[used][:, 2])
-    uvs = np.stack([(ang / (2 * math.pi) + 0.5), (v[used][:, 1] - leg) / (top - leg)], 1).astype(np.float32)
-    idx = np.stack([used, used, used], 1).astype(np.uint32)
-    w = np.tile(np.array([1.0, 0.0, 0.0], np.float32), (len(used), 1))
-    off = (n * OFFSET).astype(np.float32)
-    return pos, uvs, faces, idx, w, off, used
+    near = (np.abs(v[:, 0]) < half_width) & (v[:, 1] < top + 0.3) & (v[:, 1] > leg - 0.6)
+    verts, faces = clip_mesh(v, tris, near[tris].all(1), [
+        lambda p: top - p[1],
+        lambda p: p[1] - (leg + 0.35 * min(max(abs(p[0]) / half_width - 0.35, 0), 1))])   # brief cut rises at the hip
+    n = vertex_normals(v, tris)
+    P, I, W, O = bind_arrays(v, n, verts, lambda base, nn: nn * OFFSET)
+    base = P - O
+    ang = np.arctan2(base[:, 0], base[:, 2])
+    uvs = np.stack([(ang / (2 * math.pi) + 0.5), (base[:, 1] - leg) / (top - leg)], 1).astype(np.float32)
+    used = np.unique(I)
+    return P, uvs, faces, I, W, O, used
 
 
 def build_boxers(v, tris, joint):
     """Loose knit boxers: waist to mid-thigh, legs hanging away from the thigh, wide waistband (CC0)."""
     hl, hr = joint["joint-l-upper-leg"], joint["joint-r-upper-leg"]
     hip_y = (hl[1] + hr[1]) / 2
-    pelvis = joint["joint-pelvis"]
-    top = pelvis[1] + 0.6
-    bottom = hip_y - 2.3                       # mid-thigh
+    top = joint["joint-pelvis"][1] + 0.6
+    bottom = hip_y - 2.3                         # mid-thigh
     half_width = abs(hl[0] - hr[0]) / 2 + 1.0
-    in_band = (v[:, 1] <= top) & (v[:, 1] >= bottom) & (np.abs(v[:, 0]) < half_width)
-    ft = tris[in_band[tris].all(1)]
-    used = np.unique(ft)
-    remap = -np.ones(len(v), np.int64); remap[used] = np.arange(len(used))
-    faces = remap[ft]
-    n = vertex_normals(v, tris)[used]
-    p = v[used]
-    off = n * 0.04
-    # Below the hips the fabric hangs off the thigh, more toward the hem; little toward the other leg.
-    t = np.clip((hip_y - p[:, 1]) / (hip_y - bottom), 0, 1)[:, None]
-    leg_c = np.where(p[:, :1] >= 0, hl[0], hr[0])
-    radial = np.stack([p[:, 0] - leg_c[:, 0], np.zeros(len(p)), p[:, 2] - (hl[2] + hr[2]) / 2], 1)
-    radial /= np.maximum(np.linalg.norm(radial, axis=1, keepdims=True), 1e-6)
-    inward = np.sign(p[:, 0]) * radial[:, 0] < 0                          # pointing toward the other leg
-    amount = np.where(inward, 0.02, 0.16)[:, None] * t
-    off = off + radial * amount
-    pos = p + off
-    ang = np.arctan2(p[:, 0], p[:, 2])
-    uvs = np.stack([(ang / (2 * math.pi) + 0.5), (p[:, 1] - bottom) / (top - bottom)], 1).astype(np.float32)
-    idx = np.stack([used, used, used], 1).astype(np.uint32)
-    w = np.tile(np.array([1.0, 0.0, 0.0], np.float32), (len(used), 1))
-    return pos, uvs, faces, idx, w, off.astype(np.float32), used
+    near = (np.abs(v[:, 0]) < half_width) & (v[:, 1] < top + 0.3) & (v[:, 1] > bottom - 0.6)
+    verts, faces = clip_mesh(v, tris, near[tris].all(1), [lambda p: top - p[1], lambda p: p[1] - bottom])
+    n = vertex_normals(v, tris)
+    zc = (hl[2] + hr[2]) / 2
+    def offset(p, nn):
+        # Below the hips the fabric hangs off the thigh, more toward the hem; little toward the other leg.
+        t = min(max((hip_y - p[1]) / (hip_y - bottom), 0), 1)
+        lc = hl[0] if p[0] >= 0 else hr[0]
+        r = np.array([p[0] - lc, 0, p[2] - zc]); r = r / max(np.linalg.norm(r), 1e-6)
+        inward = np.sign(p[0]) * r[0] < 0
+        return nn * 0.04 + r * (0.02 if inward else 0.16) * t
+    P, I, W, O = bind_arrays(v, n, verts, offset)
+    base = P - O
+    ang = np.arctan2(base[:, 0], base[:, 2])
+    uvs = np.stack([(ang / (2 * math.pi) + 0.5), (base[:, 1] - bottom) / (top - bottom)], 1).astype(np.float32)
+    return P, uvs, faces, I, W, O, np.unique(I)
 
 
 def boxer_texture(path):
@@ -140,7 +176,8 @@ def main():
             tex(idir / "diffuse.png")
             write_bin(idir / "item.bin", {"kind": "item", "id": iid, "scales": scales(v, U), "zDepth": 30},
                       {"positions": P.astype(np.float32), "uvs": UV, "triangles": F.astype(np.uint32).reshape(-1),
-                       "bindIndex": I.reshape(-1), "bindWeight": Wt.reshape(-1), "bindOffset": O.reshape(-1),
+                       "bindIndex": I.astype(np.uint32).reshape(-1), "bindWeight": Wt.astype(np.float32).reshape(-1),
+                       "bindOffset": O.astype(np.float32).reshape(-1),
                        "deleteVerts": np.zeros(0, np.uint32)})
             made.append({"id": iid, "name": name, "slot": "underwear", "pack": "dmx-studio", "license": "CC0",
                          "author": "DMX Studio (Red Velvet Studios)", "tags": tags, "styles": ["base"], "gender": "male",

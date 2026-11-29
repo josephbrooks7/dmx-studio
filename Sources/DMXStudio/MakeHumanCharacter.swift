@@ -777,7 +777,7 @@ enum MHCharacter {
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
-        } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), let d = item.diffuse {
+        } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), item.slot != "underwear", let d = item.diffuse {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
@@ -1220,7 +1220,7 @@ extension MHCharacter {
 // MARK: - Underwear as a layer
 
 extension MHCharacter {
-    static let underwearTopWords = ["bra", "top", "bralette", "bandeau", "camisole"]
+    static let underwearTopWords = ["bra", "top", "bralette", "bandeau", "bandeu", "camisole"]
 
     /// Readable picker label from a library item name ("wolgade_female_panties_01" -> "Female panties 01").
     static func displayName(_ name: String) -> String {

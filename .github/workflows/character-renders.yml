@@ -85,8 +85,8 @@ jobs:
           r base-woman-start Body=Feminine Hair=Long Clothing=Base Lighting=studio
           r base-man-briefs Body=Masculine Hair=Short Clothing=Base UnderwearBottom=Briefs Lighting=studio
           r base-man-boxers Body=Masculine Hair=Curly Clothing=Base "UnderwearBottom=Knit boxers" Lighting=studio
-          r base-woman-set Body=Feminine Hair=Long Clothing=Base UnderwearBottom=panties UnderwearTop=wolgade_female_top Lighting=studio
-          r base-woman-bottom-only Body=Feminine Hair=Ponytail Clothing=Base UnderwearBottom=panties Lighting=studio
+          r base-woman-set Body=Feminine Hair=Long Clothing=Base "UnderwearBottom=female panties 01" "UnderwearTop=female top 01" Lighting=studio
+          r base-woman-bottom-only Body=Feminine Hair=Ponytail Clothing=Base "UnderwearBottom=female panties 01" Lighting=studio
           # Hands rest according to the clothes: wide gown vs skinny jeans.
           r arms-gown Body=Feminine Hair=Long Clothing=Fantasy Stance=Natural Lighting=studio
           r arms-party Body=Feminine Hair=Ponytail Clothing=Glam Stance=Natural Lighting=studio
