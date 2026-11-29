@@ -2467,9 +2467,14 @@ struct Stage3DView: NSViewRepresentable {
         }
 
         /// Puts one moment of the show on the 3D lights (the Stage view, or a frame of an exported video).
+        /// Fog machines fill the room: extra haze builds while one runs and clears slowly afterwards.
+        var fogFill = 0.0, fogLast: Double?
         func applyFrame(_ preview: [RenderedFixture], now: Double, master: Double) {
             updateBackdrop()
-            let haze = model.haze
+            let fogOut = preview.map(\.fog).max() ?? 0
+            let dt = min(0.5, max(0, now - (fogLast ?? now))); fogLast = now
+            fogFill = fogOut > 0 ? min(0.8, fogFill + fogOut * 0.12 * dt) : max(0, fogFill - 0.012 * dt)
+            let haze = min(1, model.haze + fogFill)
             let performer = model.stage.items.first { $0.prop == .performer } ?? model.stage.items.first { $0.prop == .micStand }
             let aim = performer.map { SCNVector3($0.x, $0.y + 1.3, $0.z) } ?? SCNVector3(0, 1.8, -1)
 
