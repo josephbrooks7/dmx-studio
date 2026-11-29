@@ -38,8 +38,11 @@ jobs:
           echo "high quality split + learn took $(( $(date +%s) - START )) s for a 60 s song"
           ls -la /tmp/v/hqstems
           python3 packaging/check_hq.py /tmp/v/verify.wav /tmp/v/hqstems /tmp/hq/check.json
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }      # coremltools that can load compiled models (the reference)
       - name: Lead / backing vocals vs the reference pipeline
         run: |
+          python -m pip install --quiet numpy coremltools
           [ -d /tmp/hq/Karaoke.mlmodelc ] || { echo "karaoke model not published yet: skipped"; exit 0; }
           BIN=.build/release/DMXStudio
           python3 packaging/check_karaoke.py make /tmp/v/verify.vocals.wav /tmp/v/karaoke-test.wav

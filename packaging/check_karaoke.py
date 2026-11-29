@@ -11,8 +11,13 @@ sys.path.insert(0, os.path.dirname(__file__))
 def read(p):
     if not p.endswith(".wav"):
         subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16", p, "/tmp/_k.wav"], check=True); p = "/tmp/_k.wav"
-    w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768
-    a = a.reshape(-1, w.getnchannels()).T
+    try:
+        w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768
+        a = a.reshape(-1, w.getnchannels()).T
+    except wave.Error:
+        # WAVE_FORMAT_EXTENSIBLE (afconvert's stereo output on some Pythons): read the 16-bit data chunk directly
+        b = open(p, "rb").read(); i = b.index(b"data"); n = int.from_bytes(b[i + 4:i + 8], "little")
+        a = np.frombuffer(b[i + 8:i + 8 + n], dtype="<i2").astype(np.float64).reshape(-1, 2).T / 32768
     return np.repeat(a, 2, 0) if a.shape[0] == 1 else a
 
 def write(p, x):
