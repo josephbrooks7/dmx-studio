@@ -946,6 +946,34 @@ enum MHCharacter {
         let boneHeads = heads.map { $0 + shift }
         let boneTails = tails.map { $0 + shift }
 
+        // Trousers over shoes: a shoe collar that rises above a trouser hem would poke through the leg (jagged light
+        // patches on skinny jeans), so the part of each shoe above that leg's hem is hidden (it is inside the leg).
+        do {
+            var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
+            for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
+                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
+            }
+            for i in fitted.indices where fitted[i].0.slot == "shoes" {
+                let pos = fitted[i].1.positions
+                let top = pos.map(\.y).max() ?? 0
+                func hidden(_ v: Int) -> Bool {
+                    let p = pos[v], h = hem[p.x >= 0 ? 0 : 1]
+                    return h < top - 0.01 && p.y > h + 0.004
+                }
+                let tri = fitted[i].1.triangles
+                var kept: [UInt32] = []; kept.reserveCapacity(tri.count)
+                var t = 0, removed = 0
+                while t + 2 < tri.count {
+                    let a0 = Int(tri[t]), a1 = Int(tri[t + 1]), a2 = Int(tri[t + 2]); t += 3
+                    guard a0 < pos.count, a1 < pos.count, a2 < pos.count else { continue }
+                    if [a0, a1, a2].filter(hidden).count >= 2 { removed += 1; continue }
+                    kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
+                }
+                fitted[i].1.triangles = kept
+                if debugLog, removed > 0 { print("MH_SHOE under trouser hem: hid", removed, "triangles of", fitted[i].0.name) }
+            }
+        }
+
         // Hat wearing ring measured on this head (mid-forehead, just above the ears); hair tucked under a hat.
         var headFit: HeadFit? = nil
         do {
