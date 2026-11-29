@@ -1466,7 +1466,7 @@ enum MHCharacter {
     /// Stretchy "tattoo" choker: two black nylon strands looping around each other in a chain of little
     /// overlapping circles (a trochoid that rolls around the neck).
     static func tattooChoker(_ profile: [Float]) -> SCNGeometry {
-        let loops = 30, steps = loops * 16
+        let loops = 34, steps = loops * 16          // about 34 loops around, like the product photo
         var all: (pos: [SCNVector3], nrm: [SCNVector3], idx: [UInt32]) = ([], [], [])
         for strand in 0..<2 {
             var path: [SIMD3<Float>] = []
