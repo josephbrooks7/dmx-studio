@@ -1064,12 +1064,78 @@ enum MHCharacter {
             hat.simdPosition = fit.center - boneHeads[h]        // bone frame = world frame before posing
             boneNodes[h].addChildNode(hat)
         }
-        MHPose.apply(a.pose ?? "Natural", bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
-        MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
+        let stance = a.pose ?? "Natural"
+        if stance != "Wide", let clip = MHClip.idleNatural {
+            // Authored natural stance + breathing / weight-shift / head drift (packaging/animations/natural_idle.py).
+            clip.apply(to: boneNodes, index: index, seed: a.hashValue)
+        } else {
+            MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
+            MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
+        }
 
         let root = SCNNode()
         root.addChildNode(rigRoot)
         return root
+    }
+}
+
+// MARK: - Clips
+
+/// A looping bone clip for the MakeHuman rig: local quaternions (x, y, z, w) per bone and frame on top of the
+/// identity rest (bone frame = world frame before posing), plus a root offset in meters.
+struct MHClip: Decodable {
+    var name: String
+    var fps: Double
+    var frames: Int
+    var bones: [String: [[Float]]]
+    var root: [[Float]]?
+
+    static let idleNatural: MHClip? = load("idle-natural")
+
+    static func load(_ name: String) -> MHClip? {
+        var urls: [URL] = []
+        if let u = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: "CharacterReference") { urls.append(u) }
+        urls.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("packaging/character-reference/\(name).json"))
+        for u in urls {
+            guard let data = try? Data(contentsOf: u) else { continue }
+            if let clip = try? JSONDecoder().decode(MHClip.self, from: data), clip.frames > 1 { return clip }
+        }
+        return nil
+    }
+
+    private static func vec(_ q: [Float]) -> SCNVector4 {
+        SCNVector4(CGFloat(q.count > 0 ? q[0] : 0), CGFloat(q.count > 1 ? q[1] : 0), CGFloat(q.count > 2 ? q[2] : 0), CGFloat(q.count > 3 ? q[3] : 1))
+    }
+
+    /// Pose every bone at the first frame, then loop the clip (each performer at its own phase so a band never
+    /// breathes in unison). Restarting is never needed: the animation keeps running across view changes.
+    func apply(to nodes: [SCNNode], index: [String: Int], seed: Int) {
+        let duration = Double(frames) / max(fps, 1)
+        let phase = Double(abs(seed % 997)) / 997 * duration
+        for (name, keys) in self.bones {
+            guard let i = index[name], let first = keys.first else { continue }
+            nodes[i].orientation = Self.vec(first)
+            let anim = CAKeyframeAnimation(keyPath: "orientation")
+            anim.values = keys.map { NSValue(scnVector4: Self.vec($0)) }
+            anim.duration = duration
+            anim.repeatCount = .infinity
+            anim.calculationMode = .linear
+            let s = SCNAnimation(caAnimation: anim)
+            s.timeOffset = phase
+            s.isRemovedOnCompletion = false
+            nodes[i].addAnimation(s, forKey: "mh_idle")
+        }
+        if let root = root, root.count == frames, let ri = index["root"] {
+            let base = nodes[ri].position
+            let anim = CAKeyframeAnimation(keyPath: "position")
+            anim.values = root.map { NSValue(scnVector3: SCNVector3(base.x + CGFloat($0[0]), base.y + CGFloat($0[1]), base.z + CGFloat($0[2]))) }
+            anim.duration = duration
+            anim.repeatCount = .infinity
+            let s = SCNAnimation(caAnimation: anim)
+            s.timeOffset = phase
+            s.isRemovedOnCompletion = false
+            nodes[ri].addAnimation(s, forKey: "mh_idle_root")
+        }
     }
 }
 

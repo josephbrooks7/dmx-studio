@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Natural standing idle for the MakeHuman rig: an authored relaxed pose + subtle motion taken from a CC0 clip.
+
+  python3 natural_idle.py --pack <app pack> --mannequin KinemIQ_Mannequin.glb --clip Idle_relaxed.glb \
+      --out idle-natural.json [--preview out.png]
+
+Pose (authored, body-independent rules on the rig's own joint positions):
+  legs under the hips, knees soft; upper arms hang with a little space from the thighs, elbows bent ~12 degrees;
+  forearm turned so the palm faces the thigh, slightly back; wrist relaxed; fingers loosely together with more curl
+  toward the tips (index least, little finger most); thumb resting beside the index finger.
+Motion (from the clip, upper body only): each frame's local rotation relative to the clip's average, for the spine,
+neck, head and shoulders (breathing, weight shift, head drift), plus a damped hip sway. The clip's own stance,
+arms and fists are not used (KinemIQ idles are game "ready" stances).
+
+Output: same format as retarget_clip.py (local quaternions x,y,z,w per bone and frame; root offset in meters).
+"""
+import argparse, json, math
+from pathlib import Path
+import numpy as np
+import retarget_clip as R
+
+UPPER = ["spine05", "spine04", "spine03", "spine02", "spine01", "neck01", "neck02", "neck03", "head",
+         "clavicle.L", "clavicle.R", "shoulder01.L", "shoulder01.R"]
+
+
+def fk(mh, L):
+    n = len(mh["names"]); W = [None] * n
+    for b in range(n):
+        p = mh["parent"][b]
+        W[b] = L[b] if p < 0 else R.qmul(W[p], L[b])
+    return W
+
+
+def qaxis(axis, deg):
+    axis = np.asarray(axis, float); axis = axis / np.linalg.norm(axis); h = math.radians(deg) / 2
+    return np.array([*(axis * math.sin(h)), math.cos(h)])
+
+
+class Poser:
+    """Sets bones in world terms on top of identity rest (DMX Studio's bone convention)."""
+    def __init__(self, mh):
+        self.mh = mh; n = len(mh["names"])
+        self.L = [np.array([0, 0, 0, 1.0]) for _ in range(n)]
+
+    def i(self, name): return self.mh["idx"][name]
+    def W(self): return fk(self.mh, self.L)
+
+    def rest_dir(self, b, end=None):
+        h = self.mh["heads"]
+        return (h[self.i(end)] if end else self.mh["tails"][b]) - h[b]
+
+    def world_rotate(self, name, q):
+        """Pre-multiply the bone's world rotation by q (children follow)."""
+        b = self.i(name); W = self.W(); p = self.mh["parent"][b]
+        Wb = R.qmul(q, W[b])
+        self.L[b] = Wb if p < 0 else R.qmul(R.qinv(W[p]), Wb)
+
+    def cur_dir(self, name, end=None):
+        b = self.i(name); return R.qrot(self.W()[b], self.rest_dir(b, end))
+
+    def aim(self, name, direction, end=None):
+        self.world_rotate(name, R.qarc(self.cur_dir(name, end), np.asarray(direction, float)))
+
+    def twist_to(self, name, axis_end, normal_now, want):
+        """Turn about the bone's own axis so `normal_now` (world) lines up with `want` projected off the axis."""
+        ax = self.cur_dir(name, axis_end); ax = ax / np.linalg.norm(ax)
+        a = normal_now - ax * np.dot(normal_now, ax); b = want - ax * np.dot(want, ax)
+        a /= np.linalg.norm(a); b /= np.linalg.norm(b)
+        ang = math.degrees(math.atan2(np.dot(np.cross(a, b), ax), np.dot(a, b)))
+        self.world_rotate(name, qaxis(ax, ang))
+        return ang
+
+
+def palm_frame(P, side):
+    """World palm normal (points out of the palm), finger direction and knuckle line for a hand."""
+    h = P.mh["heads"]; W = P.W()
+    def pos(name):  # posed head position
+        out = h[P.i(name)].copy(); b = P.i(name); chain = []
+        while b >= 0: chain.append(b); b = P.mh["parent"][b]
+        chain = chain[::-1]; x = h[chain[0]].copy()
+        for k in range(1, len(chain)):
+            x = x + R.qrot(W[chain[k - 1]], h[chain[k]] - h[chain[k - 1]])
+        return x
+    wrist = pos(f"wrist.{side}"); idx = pos(f"finger2-1.{side}"); pinky = pos(f"finger5-1.{side}"); mid = pos(f"finger3-1.{side}")
+    fingers = mid - wrist; across = idx - pinky
+    normal = np.cross(fingers, across) if side == "L" else np.cross(across, fingers)
+    return normal / np.linalg.norm(normal), fingers / np.linalg.norm(fingers), across / np.linalg.norm(across), pos
+
+
+def author_pose(mh, curl=0.8):
+    P = Poser(mh)
+    for side, sx in (("L", 1.0), ("R", -1.0)):
+        # Legs: straight down under the hip joint, knee a touch soft (thigh slightly forward, shin slightly back).
+        P.aim(f"upperleg01.{side}", [0.035 * sx, -1, 0.025], end=f"lowerleg01.{side}")
+        P.aim(f"lowerleg01.{side}", [0.015 * sx, -1, -0.03], end=f"foot.{side}")
+        # Arms: hang with a hand's width from the thigh, elbow softly bent, forearm a little forward.
+        P.aim(f"upperarm01.{side}", [0.17 * sx, -1, -0.04], end=f"lowerarm01.{side}")
+        P.aim(f"lowerarm01.{side}", [0.07 * sx, -1, 0.20], end=f"wrist.{side}")
+        P.aim(f"wrist.{side}", P.cur_dir(f"lowerarm01.{side}", f"wrist.{side}"), end=f"finger3-1.{side}")
+        # Palm toward the thigh and a little back: split the turn over the two forearm bones.
+        n, _, _, _ = palm_frame(P, side)
+        want = np.array([-1.0 * sx, 0, -0.35])
+        ang = P.twist_to(f"lowerarm01.{side}", f"wrist.{side}", n, want)
+        # (twist_to applied the whole turn to lowerarm01; move 60 % of it to lowerarm02 to avoid a pinch)
+        ax = P.cur_dir(f"lowerarm01.{side}", f"wrist.{side}")
+        P.world_rotate(f"lowerarm01.{side}", qaxis(ax, -ang * 0.6))
+        P.world_rotate(f"lowerarm02.{side}", qaxis(ax, ang * 0.6))
+        # Wrist: relaxed, a few degrees toward the palm.
+        n, f, across, _ = palm_frame(P, side)
+        P.world_rotate(f"wrist.{side}", qaxis(np.cross(f, n), 8))
+        # Fingers: loosely together (toward the middle finger), curl increasing to the tips.
+        n, f, across, pos = palm_frame(P, side)
+        mid_dir = pos(f"finger3-2.{side}") - pos(f"finger3-1.{side}")
+        for k, close in ((2, 0.6), (4, 0.6), (5, 0.75)):
+            fd = pos(f"finger{k}-2.{side}") - pos(f"finger{k}-1.{side}")
+            a = fd - n * np.dot(fd, n); b = mid_dir - n * np.dot(mid_dir, n)
+            ang = math.degrees(math.atan2(np.dot(np.cross(a, b), n), np.dot(a, b)))
+            P.world_rotate(f"finger{k}-1.{side}", qaxis(n, ang * close))
+        bend = {2: (14, 24, 16), 3: (18, 30, 20), 4: (22, 34, 22), 5: (26, 38, 24)}
+        for k, degs in bend.items():
+            for j, d in enumerate(degs, start=1):
+                n, f, across, _ = palm_frame(P, side)
+                axis = np.cross(P.cur_dir(f"finger{k}-{j}.{side}"), n)     # rotating about d x n bends d toward the palm
+                P.world_rotate(f"finger{k}-{j}.{side}", qaxis(axis, d * curl))
+        # Thumb: toward the index finger and slightly into the palm, gently bent.
+        n, f, across, pos = palm_frame(P, side)
+        t = pos(f"finger1-2.{side}") - pos(f"finger1-1.{side}")
+        ix = pos(f"finger2-2.{side}") - pos(f"finger2-1.{side}")
+        axis = np.cross(t, ix)
+        if np.linalg.norm(axis) > 1e-6:
+            ang = math.degrees(math.acos(np.clip(np.dot(t, ix) / np.linalg.norm(t) / np.linalg.norm(ix), -1, 1)))
+            P.world_rotate(f"finger1-1.{side}", qaxis(axis, ang * 0.5))
+        for j, d in ((2, 12), (3, 16)):
+            n, f, across, _ = palm_frame(P, side)
+            axis = np.cross(P.cur_dir(f"finger1-{j}.{side}"), n)
+            P.world_rotate(f"finger1-{j}.{side}", qaxis(axis, d * curl))
+    return P.L
+
+
+def motion_layer(pack, mannequin, clip):
+    """Upper-body local rotations per frame relative to the clip average, and hip sway."""
+    out, mh, W_all = R.retarget(pack, mannequin, clip)
+    n = len(mh["names"]); F = len(W_all)
+    L_all = []
+    for W in W_all:
+        L_all.append([W[b] if mh["parent"][b] < 0 else R.qmul(R.qinv(W[mh["parent"][b]]), W[b]) for b in range(n)])
+    deltas = {}
+    for name in UPPER + ["root"]:
+        b = mh["idx"][name]
+        qs = np.array([L_all[f][b] * (1 if np.dot(L_all[f][b], L_all[0][b]) >= 0 else -1) for f in range(F)])
+        mean = qs.mean(0); mean /= np.linalg.norm(mean)
+        deltas[b] = [R.qmul(R.qinv(mean), q) for q in qs]
+    root = np.array(out["root"]); root = root - root.mean(0)
+    return mh, deltas, root, out["fps"], F
+
+
+def compose(pack, mannequin, clip, motion=1.0, sway=0.35):
+    mh, deltas, root, fps, F = motion_layer(pack, mannequin, clip)
+    base = author_pose(mh)
+    n = len(mh["names"]); frames = []
+    for f in range(F):
+        L = [q.copy() for q in base]
+        for b, ds in deltas.items():
+            d = ds[f]
+            if motion != 1.0:  # scale the rotation angle
+                ang = 2 * math.acos(np.clip(d[3], -1, 1)); ax = d[:3] / max(np.linalg.norm(d[:3]), 1e-9)
+                d = qaxis(ax, math.degrees(ang) * motion) if ang > 1e-6 else d
+            if b == mh["idx"]["root"]: d = qaxis(d[:3] / max(np.linalg.norm(d[:3]), 1e-9), math.degrees(2 * math.acos(np.clip(d[3], -1, 1))) * sway) if abs(d[3]) < 1 else d
+            L[b] = R.qmul(L[b], d)
+        frames.append(L)
+    out = {"name": "Idle natural", "fps": fps, "frames": F, "loop": True,
+           "source": f"Pose authored for DMX Studio; upper-body motion from {Path(clip).name} (KinemIQ / Quaternius, CC0)",
+           "bones": {}, "root": [[round(float(x) * sway, 5) for x in r] for r in root]}
+    for b, name in enumerate(mh["names"]):
+        seq = []
+        for L in frames:
+            q = L[b] / np.linalg.norm(L[b]); q = -q if q[3] < 0 else q
+            seq.append([round(float(x), 5) for x in q])
+        if any(abs(q[3] - 1) > 1e-4 for q in seq): out["bones"][name] = seq
+    return out, mh, frames
+
+
+def preview(mh, frames, root, path):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "makehuman"))
+    from build_caps import raster, rotate_y
+    from PIL import Image
+    faces = mh["unweld"][mh["tris"].reshape(-1)].reshape(-1, 3)
+    rows = []
+    for f in (0, len(frames) // 2):
+        W = fk(mh, frames[f]); V = R.skin_pose(mh, W, np.array(root[f])); about = V.mean(0)
+        rows.append(np.hstack([raster([(rotate_y(V, d, about), faces, (0.82, 0.66, 0.56))], 420) for d in (0, 90, 35)]))
+    # Hands close-up (front and side), first frame.
+    W = fk(mh, frames[0]); V = R.skin_pose(mh, W, np.array(root[0]))
+    sel = V[:, 1] < (V[:, 1].min() + (V[:, 1].max() - V[:, 1].min()) * 0.62)
+    sel &= V[:, 1] > (V[:, 1].min() + (V[:, 1].max() - V[:, 1].min()) * 0.30)
+    keep = sel[faces].all(1); about = V.mean(0)
+    rows.append(np.hstack([raster([(rotate_y(V, d, about), faces[keep], (0.82, 0.66, 0.56))], 420) for d in (0, 90, 25)]))
+    Image.fromarray((np.vstack(rows) * 255).clip(0, 255).astype(np.uint8)).save(path)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pack", required=True); ap.add_argument("--mannequin", required=True); ap.add_argument("--clip", required=True)
+    ap.add_argument("--out", required=True); ap.add_argument("--preview")
+    a = ap.parse_args()
+    out, mh, frames = compose(a.pack, a.mannequin, a.clip)
+    json.dump(out, open(a.out, "w"), separators=(",", ":"))
+    print(out["name"], out["frames"], "frames,", len(out["bones"]), "bones")
+    if a.preview: preview(mh, frames, out["root"], a.preview)

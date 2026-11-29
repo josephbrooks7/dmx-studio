@@ -12,6 +12,7 @@ on:
       - 'Sources/DMXStudio/Models.swift'
       - 'packaging/character-reference/looks.json'
       - 'packaging/character-reference/eye-colors.json'
+      - 'packaging/character-reference/idle-natural.json'
       - '.github/workflows/character-renders.yml'
   workflow_dispatch:
 permissions:
@@ -69,6 +70,9 @@ jobs:
           # Hands at rest with the default pose.
           r hands-man Body=Masculine Hair=Short Clothing=Casual Stance=Natural Lighting=studio Hands=1
           r hands-woman Body=Feminine Hair=Long Clothing=Casual Stance=Natural Lighting=studio Hands=1
+          r idle-man Body=Masculine Hair=Short Clothing=Casual Stance=Natural Lighting=studio
+          r idle-woman Body=Feminine Hair=Long Clothing=Casual Stance=Natural Lighting=studio
+          r idle-woman-dress Body=Feminine Hair=Ponytail Clothing=Glam Stance=Performance Lighting=studio
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()
