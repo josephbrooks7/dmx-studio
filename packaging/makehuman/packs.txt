@@ -37,6 +37,8 @@ asset_packs/suits03/suits03_cc-by.zip CC-BY thematic suits
 asset_packs/shoes01/shoes01_cc0.zip CC0 shoes and boots
 asset_packs/shoes02/shoes02_ccby.zip CC-BY low shoes, sneakers, sandals
 asset_packs/shoes03/shoes03_ccby.zip CC-BY boots
+asset_packs/underwear01/underwear01_cc0.zip CC0 female underwear (panties, top), stockings, arm sleeves
+asset_packs/underwear03/underwear03_cc-by.zip CC-BY underwear and swimwear (plain bra, bikinis, swimsuits)
 asset_packs/underwear04/underwear04_cc0.zip CC0 socks
 asset_packs/hats01/hats01_cc0.zip CC0 hats and caps
 asset_packs/hats03/hats03_cc-by.zip CC-BY hats and caps
