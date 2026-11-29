@@ -998,6 +998,12 @@ struct PerformerAppearance: Codable, Hashable {
     var facialHair: String? = nil
     /// A specific hairstyle from the library (nil = picked from the Hair style above)
     var hairItem: String? = nil
+    /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
+    var shapeSliders: [String: Double]? = nil
+    /// Body-shape preset (hourglass, apple, …), nil = none
+    var bodyShape: String? = nil
+    /// Small anatomical details from the Nose / Ears / Arms / Hands packs (nil = on)
+    var realisticDetails: Bool? = nil
     var nails: String? = nil
     var outfitItem: String? = nil
     var skinTexture: String? = nil
@@ -1043,6 +1049,8 @@ struct PerformerAppearance: Codable, Hashable {
     var socks: String? = nil
     /// "Over": socks pulled over the trousers / leggings; nil = under (trousers cover them where they reach).
     var sockLayer: String? = nil
+    /// Rolled trouser cuff: "Micro cuff", "Single cuff", "Double cuff", "High roll" (nil = none)
+    var trouserCuff: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {

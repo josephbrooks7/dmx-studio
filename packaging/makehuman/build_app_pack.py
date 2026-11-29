@@ -40,7 +40,43 @@ for r in header["targets"]:
     idx_all.append(arrays["index"][s:s + c]); d_all.append(arrays["delta"][s:s + c])
     ranges.append({"name": r["name"], "start": n, "count": c, "license": r["license"], "source": r["source"]})
     n += c
-write_bin(out / "targets.bin", {"kind": "targets", "group": "adult-macro", "targets": ranges},
+# ---- face & body shape sliders (Character Studio), body-shape presets and the realistic detail packs
+# (Nose 01, Ears 01, Cheek 01, Arms 01, Hands 01). Only these named adjustments ship, not whole groups.
+SLIDER_GROUPS = {
+    "head": ["head-scale-horiz-decr", "head-scale-horiz-incr", "head-scale-vert-decr", "head-scale-vert-incr", "head-age-decr", "head-age-incr"],
+    "chin": ["chin-width-decr", "chin-width-incr", "chin-prominent-decr", "chin-prominent-incr"],
+    "cheek": ["l-cheek-bones-decr", "l-cheek-bones-incr", "r-cheek-bones-decr", "r-cheek-bones-incr",
+              "l-cheek-volume-decr", "l-cheek-volume-incr", "r-cheek-volume-decr", "r-cheek-volume-incr"],
+    "nose": ["nose-volume-decr", "nose-volume-incr", "nose-scale-horiz-decr", "nose-scale-horiz-incr", "nose-scale-vert-decr",
+             "nose-scale-vert-incr", "nose-hump-decr", "nose-hump-incr", "nose-point-down", "nose-point-up"],
+    "mouth": ["mouth-upperlip-volume-decr", "mouth-upperlip-volume-incr", "mouth-lowerlip-volume-decr", "mouth-lowerlip-volume-incr",
+              "mouth-scale-horiz-decr", "mouth-scale-horiz-incr"],
+    "eyes": ["l-eye-scale-decr", "l-eye-scale-incr", "r-eye-scale-decr", "r-eye-scale-incr"],
+    "eyebrows": ["eyebrows-trans-down", "eyebrows-trans-up"],
+    "ears": ["l-ear-scale-decr", "l-ear-scale-incr", "r-ear-scale-decr", "r-ear-scale-incr", "l-ear-wing-decr", "l-ear-wing-incr",
+             "r-ear-wing-decr", "r-ear-wing-incr"],
+    "neck": ["neck-scale-vert-decr", "neck-scale-vert-incr"],
+    "torso": ["torso-vshape-decr", "torso-vshape-incr"],
+    "buttocks": ["buttocks-volume-decr", "buttocks-volume-incr"],
+    "measure": [f"measure-{m}-{d}" for m in ("shoulder-dist", "bust-circ", "waist-circ", "hips-circ", "neck-circ", "upperarm-circ",
+                                              "thigh-circ", "calf-circ") for d in ("decr", "incr")],
+    "armslegs": ["upperlegs-height-decr", "upperlegs-height-incr", "lowerlegs-height-decr", "lowerlegs-height-incr"],
+    "bodyshapes": None,      # presets (hourglass, apple, …): all of the group
+    "nose01": None, "ears01": None, "cheek01": None, "arms01": None, "hands01": None,
+}
+for g in cat["targets"]:
+    if g["group"] not in SLIDER_GROUPS: continue
+    want = SLIDER_GROUPS[g["group"]]
+    h, arr = read_bin(lib / g["file"])
+    for r in h["targets"]:
+        short = r["name"].split("/", 1)[1]
+        if want is not None and short not in want: continue
+        if banned.search(r["name"]): continue
+        s0, c = r["start"], r["count"]
+        idx_all.append(arr["index"][s0:s0 + c]); d_all.append(arr["delta"][s0:s0 + c])
+        ranges.append({"name": r["name"], "start": n, "count": c, "license": r.get("license", ""), "source": r.get("source", "")})
+        n += c
+write_bin(out / "targets.bin", {"kind": "targets", "group": "adult-macro+sliders", "targets": ranges},
           {"index": np.concatenate(idx_all), "delta": np.concatenate(d_all).astype(np.float32)})
 print("targets:", len(ranges))
 

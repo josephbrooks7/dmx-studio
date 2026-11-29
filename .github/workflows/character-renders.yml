@@ -123,6 +123,14 @@ jobs:
           r new-hair03 Body=Masculine Clothing=Casual "HairItem=$H3" Lighting=studio Face=1
           r new-skin-old Body=Masculine Hair=Short Clothing=Casual "SkinTexture=$SKO" Lighting=studio Face=1
           r new-skin-alien Body=Feminine Hair=Bald Clothing=Fantasy "SkinTexture=$SKA" Lighting=studio
+          # Face & body shape sliders, body-shape presets, realistic details off / on, rolled cuffs
+          r shape-face-a Body=Feminine Hair=Ponytail Clothing=Casual Shape.nose-size=-0.7 Shape.lips=0.8 Shape.cheekbones=0.9 Shape.jaw=-0.6 Shape.eyes=0.5 Lighting=studio Face=1
+          r shape-face-b Body=Masculine Hair=Short Clothing=Casual Shape.nose-size=0.8 Shape.nose-bridge=0.9 Shape.jaw=0.9 Shape.chin=0.8 Shape.ears-out=0.7 Lighting=studio Face=1
+          r shape-face-plain Body=Masculine Hair=Short Clothing=Casual Details=0 Lighting=studio Face=1
+          r shape-body-hourglass Body=Feminine Hair=Ponytail Clothing=Base BodyShape=hourglass Shape.body-shape-amount=0.8 Lighting=studio
+          r shape-body-vshape Body=Masculine Hair=Short Clothing=Base Shape.shoulders=0.8 Shape.vshape=0.9 Shape.waist=-0.5 Shape.legs=0.5 Lighting=studio
+          r cuff-double-socks Body=Feminine Hair=Ponytail Clothing=Casual Cuff=Double\ cuff Socks=CrudeHighSocks Lighting=studio Feet=1
+          r cuff-high-man Body=Masculine Hair=Short Clothing=Casual "Cuff=High roll" Lighting=studio Feet=1
           # Every eyebrow shape and eyelash set (to name them and pick good defaults)
           for B in "Mind Eyebrows 01" "Mind Eyebrows 02" "Mind Eyebrows 03" "Mind Eyebrows 04" "Mind Eyebrows 05" "Mind Eyebrows 06" "Mind Eyebrows 07" "Mind Eyebrows 08" "Mind Eyebrows 09" "Mind Eyebrows 10" "Mind Eyebrows 11" "Mind Eyebrows 12" "Mind Eyebrows 13" "Mind Eyebrows 14" eyebrow001 eyebrow002 eyebrow003 eyebrow004 eyebrow005 eyebrow006 eyebrow007 eyebrow008 eyebrow009 eyebrow010 eyebrow011 eyebrow012; do
             r "brow-$(echo $B | tr ' ' '-')" Body=Feminine Hair=Ponytail Clothing=Casual "Eyebrows=$B" Lighting=studio Face=1

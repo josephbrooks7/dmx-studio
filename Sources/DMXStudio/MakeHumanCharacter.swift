@@ -374,6 +374,8 @@ final class MHLibrary {
 
 enum MHCharacter {
     struct Shape {
+        /// face & body sliders, body-shape preset and realistic details: target name → weight
+        var extra: [String: Float] = [:]
         var female: Float = 0          // 0 male … 1 female (0.5 = androgynous)
         var muscle: Float = 0.5        // 0 … 1, 0.5 average
         var weight: Float = 0.5
@@ -403,6 +405,88 @@ enum MHCharacter {
                 }
             }
         }
+        for (k, v) in s.extra where v != 0 { t[k, default: 0] += v }
+        return t
+    }
+
+    /// One face / body slider: −1 … 1 blends the "minus" adjustments in below 0 and the "plus" ones above.
+    struct Slider { let key: String; let label: String; let face: Bool; let minus: [String]; let plus: [String] }
+    static let sliders: [Slider] = {
+        func lr(_ g: String, _ base: String, _ lo: String, _ hi: String) -> ([String], [String]) {
+            (["\(g)/l-\(base)-\(lo)", "\(g)/r-\(base)-\(lo)"], ["\(g)/l-\(base)-\(hi)", "\(g)/r-\(base)-\(hi)"])
+        }
+        func one(_ g: String, _ base: String, _ lo: String = "decr", _ hi: String = "incr") -> ([String], [String]) {
+            (["\(g)/\(base)-\(lo)"], ["\(g)/\(base)-\(hi)"])
+        }
+        func s(_ key: String, _ label: String, _ face: Bool, _ p: ([String], [String])) -> Slider { Slider(key: key, label: label, face: face, minus: p.0, plus: p.1) }
+        let lips = (["mouth/mouth-upperlip-volume-decr", "mouth/mouth-lowerlip-volume-decr"], ["mouth/mouth-upperlip-volume-incr", "mouth/mouth-lowerlip-volume-incr"])
+        let legs = (["armslegs/upperlegs-height-decr", "armslegs/lowerlegs-height-decr"], ["armslegs/upperlegs-height-incr", "armslegs/lowerlegs-height-incr"])
+        return [
+            s("face-width", "Face width", true, one("head", "head-scale-horiz")),
+            s("face-length", "Face length", true, one("head", "head-scale-vert")),
+            s("face-age", "Face age (younger ↔ older)", true, one("head", "head-age")),
+            s("jaw", "Jaw width", true, one("chin", "chin-width")),
+            s("chin", "Chin", true, one("chin", "chin-prominent")),
+            s("cheekbones", "Cheekbones", true, lr("cheek", "cheek-bones", "decr", "incr")),
+            s("cheeks", "Cheek fullness", true, lr("cheek", "cheek-volume", "decr", "incr")),
+            s("nose-size", "Nose size", true, one("nose", "nose-volume")),
+            s("nose-width", "Nose width", true, one("nose", "nose-scale-horiz")),
+            s("nose-length", "Nose length", true, one("nose", "nose-scale-vert")),
+            s("nose-bridge", "Nose bridge (straight ↔ hump)", true, one("nose", "nose-hump")),
+            s("nose-tip", "Nose tip (down ↔ up)", true, one("nose", "nose-point", "down", "up")),
+            s("lips", "Lip fullness", true, lips),
+            s("mouth-width", "Mouth width", true, one("mouth", "mouth-scale-horiz")),
+            s("eyes", "Eye size", true, lr("eyes", "eye-scale", "decr", "incr")),
+            s("brows", "Brow height", true, one("eyebrows", "eyebrows-trans", "down", "up")),
+            s("ears", "Ear size", true, lr("ears", "ear-scale", "decr", "incr")),
+            s("ears-out", "Ears stick out", true, lr("ears", "ear-wing", "decr", "incr")),
+            s("neck-length", "Neck length", false, one("neck", "neck-scale-vert")),
+            s("neck", "Neck thickness", false, one("measure", "measure-neck-circ")),
+            s("shoulders", "Shoulder width", false, one("measure", "measure-shoulder-dist")),
+            s("vshape", "V-shaped back", false, one("torso", "torso-vshape")),
+            s("chest", "Chest / bust", false, one("measure", "measure-bust-circ")),
+            s("waist", "Waist", false, one("measure", "measure-waist-circ")),
+            s("hips", "Hips", false, one("measure", "measure-hips-circ")),
+            s("buttocks", "Seat", false, one("buttocks", "buttocks-volume")),
+            s("arms", "Arm thickness", false, one("measure", "measure-upperarm-circ")),
+            s("thighs", "Thighs", false, one("measure", "measure-thigh-circ")),
+            s("calves", "Calves", false, one("measure", "measure-calf-circ")),
+            s("legs", "Leg length", false, legs),
+        ]
+    }()
+    /// Extra face shapes from the Cheek 01 pack (0 … 1).
+    static let cheekShapes: [(key: String, label: String, target: String)] = [
+        ("sunken", "Sunken cheeks", "pack/cheek01/elvs_sunken_cheeks_1"),
+        ("high-cheekbones", "High full cheekbones", "pack/cheek01/elvs_high_chubby_cheekbones_1"),
+        ("jowls", "Jowls", "pack/cheek01/elvs_jowls_1")]
+    /// Body-shape presets (Bodyshapes pack): label → female / male version.
+    static let bodyShapes: [(key: String, label: String, fem: String?, man: String?)] = [
+        ("hourglass", "Hourglass", "fem-full-hourglass", nil), ("neat-hourglass", "Neat hourglass", "fem-neat-hourglass", nil),
+        ("apple", "Apple", "fem-apple", "man-apple"), ("diamond", "Diamond", "fem-diamond", nil),
+        ("inverted-triangle", "Inverted triangle", "fem-invert-triangle", "man-invert-triangle"),
+        ("lean-column", "Lean column", "fem-lean-column", "man-lean-column"), ("rectangle", "Rectangle", "fem-rectangle", "man-rectangle"),
+        ("triangle", "Triangle", "fem-triangle", "man-triangle"), ("trapezoid", "Trapezoid", nil, "man-trapezoid")]
+    /// Realistic details (Nose 01, Ears 01, Arms 01, Hands 01 packs): small anatomical corrections, on by default.
+    static let detailTargets: [(String, Float)] = [
+        ("pack/nose01/mindfront_nose_alar_crease", 0.6), ("pack/nose01/jujube_nostril_deepen", 0.5), ("pack/nose01/mindfront_nose_hole_center", 0.5),
+        ("pack/ears01/mindfront_ear_details", 0.8), ("pack/ears01/jujube_ear_canal", 0.7),
+        ("pack/arms01/mindfront_arm_upper_shape", 0.6), ("pack/arms01/mindfront_arm_lower_shape", 0.6), ("pack/arms01/mindfront_arm_wrist_ulna", 0.6),
+        ("pack/arms01/mindfront_armpit", 0.6), ("pack/hands01/mindfront_hand_fingers_correction", 0.8), ("pack/hands01/mindfront_hand_thenar_eminence", 0.6),
+        ("pack/hands01/mindfront_hand_hypothenar", 0.6)]
+
+    static func extraTargets(_ a: PerformerAppearance, female: Float) -> [String: Float] {
+        var t: [String: Float] = [:]
+        for sl in sliders {
+            let v = Float(max(-1, min(1, a.shapeSliders?[sl.key] ?? 0)))
+            if v < 0 { for n in sl.minus { t[n, default: 0] += -v } } else if v > 0 { for n in sl.plus { t[n, default: 0] += v } }
+        }
+        for c in cheekShapes { let v = Float(max(0, min(1, a.shapeSliders?[c.key] ?? 0))); if v > 0 { t[c.target] = v } }
+        if let k = a.bodyShape, let b = bodyShapes.first(where: { $0.key == k }) {
+            let amount = Float(max(0, min(1, a.shapeSliders?["body-shape-amount"] ?? 0.6)))
+            let pick = female >= 0.5 ? (b.fem ?? b.man) : (b.man ?? b.fem)
+            if let p = pick { t["bodyshapes/bodyshapes-elvs-\(p)"] = amount }
+        }
+        if a.realisticDetails ?? true { for (n, w) in detailTargets { t[n, default: 0] += w } }
         return t
     }
 
@@ -431,6 +515,7 @@ enum MHCharacter {
             let total = m.values.reduce(0, +)
             if total > 0.001 { s.ancestry = m.mapValues { $0 / total } }
         }
+        s.extra = extraTargets(a, female: s.female)
         return s
     }
 
@@ -666,6 +751,8 @@ enum MHCharacter {
         var neck: (center: SIMD3<Float>, radius: Float) = (.zero, 0.055)
         /// Neck surface distance from `neck.center` in 48 directions around it (a choker hugs this shape).
         var neckProfile: [Float] = []
+        /// Rolled trouser cuffs: per leg, the new hem height, leg centre and outline (24 directions), fold height.
+        var cuffs: [(side: Int, y: Float, center: SIMD2<Float>, profile: [Float], fold: Float, thick: Float)] = []
         /// Scalp ring at the hat wearing line (HeadwearFitter).
         var headFit: HeadFit? = nil
         /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
@@ -693,8 +780,10 @@ enum MHCharacter {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
                 a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
-                a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "",
+                a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
+                (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
+                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "",
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
 
@@ -802,6 +891,11 @@ enum MHCharacter {
 
     /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
     /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
+    /// Cuff styles: how much higher the hem ends, the folded band's height and thickness (metres).
+    static let cuffRoll: [String: (raise: Float, fold: Float, thick: Float)] = [
+        "None": (0, 0, 0), "Micro cuff": (0.015, 0.012, 0.003), "Single cuff": (0.03, 0.025, 0.004),
+        "Double cuff": (0.06, 0.04, 0.006), "High roll": (0.11, 0.05, 0.007)]
+
     /// Shoes whose model includes a sock (texture area, OBJ uv: u above uMin, v below vMax).
     static let builtInSockUV: [String: (uMin: Float, vMax: Float)] = ["makehuman_system_assets_shoes05": (0.76, 0.17)]
 
@@ -970,6 +1064,28 @@ enum MHCharacter {
                 if total == 0 { weights[0] = 1 }
                 mesh.influences.append((bones, weights))
             }
+            // Rolled cuffs (docs/socks-and-pants-reference.md §5): the trouser leg ends higher by the roll, the
+            // skin below shows again, and a folded band is added at the new hem (assemble).
+            if item.slot == "bottom", let roll = cuffRoll[a.trouserCuff ?? "None"], roll.raise > 0 {
+                var low: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]
+                let bottomY = mesh.positions.map(\.y).min() ?? 0
+                for p in mesh.positions where p.y < bottomY + 0.5 { let s = p.x >= 0 ? 0 : 1; low[s] = min(low[s], p.y) }
+                let cut = [low[0] + roll.raise, low[1] + roll.raise]
+                var kept: [UInt32] = []; var used = Set<Int>()
+                var t = 0
+                while t + 2 < mesh.triangles.count {
+                    let tri = [Int(mesh.triangles[t]), Int(mesh.triangles[t + 1]), Int(mesh.triangles[t + 2])]; t += 3
+                    if tri.allSatisfy({ let p = mesh.positions[$0]; return p.y < cut[p.x >= 0 ? 0 : 1] }) { continue }
+                    kept += tri.map(UInt32.init); used.formUnion(tri)
+                }
+                mesh.triangles = kept
+                // unused vertices up to the new hem: they no longer hide the leg below it
+                for v in mesh.positions.indices where !used.contains(v) {
+                    let s = mesh.positions[v].x >= 0 ? 0 : 1
+                    mesh.positions[v].y = max(mesh.positions[v].y, cut[s] + 0.001)
+                }
+                if debugLog { print("MH_CUFF", a.trouserCuff ?? "", "raised the hem by", roll.raise, "on", item.name) }
+            }
             // Shoes made with a sock built in (MakeHuman's trainers carry a 23 cm ribbed sock): when socks are
             // chosen, the shoe's own sock goes, so the chosen pair shows instead of being covered by it
             if item.slot == "shoes", let c = a.socks, c != "None", !c.isEmpty, let region = builtInSockUV[item.id] {
@@ -1084,6 +1200,27 @@ enum MHCharacter {
             var shoeTop: [Float] = [0, 0]
             for (item, mesh) in fitted where item.slot == "shoes" {
                 for p in mesh.positions { let s = p.x >= 0 ? 0 : 1; shoeTop[s] = max(shoeTop[s], p.y) }
+            }
+            // cuff bands: the leg outline just above the (raised) hem
+            if let roll = cuffRoll[a.trouserCuff ?? "None"], roll.raise > 0 {
+                for (item, mesh) in fitted where item.slot == "bottom" {
+                    for side in 0..<2 where hem[side] < .greatestFiniteMagnitude {
+                        let ring = mesh.positions.filter { ($0.x >= 0 ? 0 : 1) == side && $0.y >= hem[side] && $0.y < hem[side] + 0.03 }
+                        guard ring.count > 6 else { continue }
+                        let c = ring.reduce(SIMD2<Float>(0, 0)) { $0 + SIMD2($1.x, $1.z) } / Float(ring.count)
+                        var prof = [Float](repeating: 0, count: 24)
+                        for p in ring {
+                            var ang = atan2(p.z - c.y, p.x - c.x); if ang < 0 { ang += 2 * .pi }
+                            let k = min(23, Int(ang / (2 * .pi) * 24))
+                            prof[k] = max(prof[k], simd_length(SIMD2(p.x, p.z) - c))
+                        }
+                        let mean = prof.filter { $0 > 0 }.reduce(0, +) / Float(max(1, prof.filter { $0 > 0 }.count))
+                        prof = prof.map { $0 > 0 ? $0 : mean }
+                        prof = (0..<24).map { k in (prof[(k + 23) % 24] + 2 * prof[k] + prof[(k + 1) % 24]) / 4 }
+                        prepared.cuffs.append((side, hem[side], c, prof, roll.fold, roll.thick))
+                    }
+                    break
+                }
             }
             let covers = hem[0] < shoeTop[0] - 0.01 || hem[1] < shoeTop[1] - 0.01      // trousers reach into the shoes
             let height = Float(a.body.map { $0.heightCm / 100 } ?? a.height)
@@ -1260,6 +1397,33 @@ enum MHCharacter {
             }
         }
         return prepared
+    }
+
+    /// A rolled trouser cuff: a thick band from the hem up `fold`, a little outside the leg outline.
+    static func cuffBand(_ profile: [Float], fold: Float, thick: Float) -> SCNGeometry {
+        let n = 48
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], uv: [CGPoint] = [], idx: [UInt32] = []
+        func r(_ a: Float) -> Float { neckRadius(profile, a) }
+        // outside (bulging a little in the middle, like rolled fabric), then the top lip and the bottom lip
+        let rows: [(y: Float, out: Float, ny: Float)] = [(-0.002, 0.6, -0.6), (0, 1, -0.2), (fold * 0.5, 1.15, 0), (fold, 1, 0.3), (fold + 0.002, 0.4, 0.7)]
+        for (ri, row) in rows.enumerated() {
+            for i in 0...n {
+                let a = Float(i) / Float(n) * 2 * .pi
+                let d = SIMD2<Float>(cos(a), sin(a))
+                let rr = r(a) + thick * row.out
+                pos.append(SCNVector3(CGFloat(d.x * rr), CGFloat(row.y), CGFloat(d.y * rr)))
+                let nv = simd_normalize(SIMD3<Float>(d.x, row.ny, d.y))
+                nrm.append(SCNVector3(CGFloat(nv.x), CGFloat(nv.y), CGFloat(nv.z)))
+                uv.append(CGPoint(x: CGFloat(Float(i) / Float(n) * 3), y: CGFloat(0.55 + Float(ri) * 0.02)))
+            }
+        }
+        let w = UInt32(n + 1)
+        for ri in 0..<UInt32(rows.count - 1) { for i in 0..<UInt32(n) {
+            let a0 = ri * w + i, a1 = a0 + 1, b0 = a0 + w, b1 = b0 + 1
+            idx += [a0, a1, b0, b0, a1, b1]
+        } }
+        return SCNGeometry(sources: [SCNGeometrySource(vertices: pos), SCNGeometrySource(normals: nrm), SCNGeometrySource(textureCoordinates: uv)],
+                           elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
     }
 
     /// Neck outline radius at any angle (linear between the 48 measured directions).
@@ -1559,6 +1723,19 @@ enum MHCharacter {
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
             node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
             boneNodes[n].addChildNode(node)
+        }
+        // rolled cuffs: a folded band of the trouser fabric at each hem, on the shin bone
+        if !p.cuffs.isEmpty, let trousers = p.parts.compactMap(\.item).first(where: { $0.slot == "bottom" }) {
+            let mat = itemMaterial(trousers, a, lib: lib)
+            mat.isDoubleSided = true
+            for cf in p.cuffs {
+                guard let b = index[cf.side == 0 ? "lowerleg02.L" : "lowerleg02.R"] ?? index[cf.side == 0 ? "lowerleg01.L" : "lowerleg01.R"] else { continue }
+                let g = cuffBand(cf.profile, fold: cf.fold, thick: cf.thick)
+                g.materials = [mat]
+                let node = SCNNode(geometry: g); node.name = "mh_cuff"
+                node.simdPosition = SIMD3(cf.center.x, cf.y, cf.center.y) - boneHeads[b]
+                boneNodes[b].addChildNode(node)
+            }
         }
         if a.accessory == "Top Hat", let fit = p.headFit, let h = index["head"] {
             // Rigid hat on the head bone: follows yaw, pitch and roll exactly, no drift.
@@ -1971,12 +2148,17 @@ enum MHRenderCLI {
             case "TrouserHem": a.trouserHem = v
             case "Socks": a.socks = v
             case "SockLayer": a.sockLayer = v
+            case "Cuff": a.trouserCuff = v
             case "Charm": a.chokerCharm = v
             case "Eyebrows": a.eyebrows = v
             case "Eyelashes": a.eyelashes = v
             case "UnderwearBottom": a.underwearBottom = v
             case "FacialHair": a.facialHair = v
             case "HairItem": a.hairItem = v
+            case "BodyShape": a.bodyShape = v
+            case "Details": a.realisticDetails = v != "0"
+            case let k where k.hasPrefix("Shape."):
+                var d = a.shapeSliders ?? [:]; d[String(k.dropFirst(6))] = Double(v) ?? 0; a.shapeSliders = d
             case "Nails": a.nails = v
             case "NailColor": var t = a.tints ?? [:]; t["nails"] = v; a.tints = t
             case "OutfitItem": a.outfitItem = v
