@@ -621,6 +621,10 @@ enum MHCharacter {
         var neck: (center: SIMD3<Float>, radius: Float) = (.zero, 0.055)
         /// Scalp ring at the hat wearing line (HeadwearFitter).
         var headFit: HeadFit? = nil
+        /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
+        /// stay outside of (a ball gown's skirt is much wider than skinny jeans).
+        var clothWidth: [[Float]] = [[], []]
+        static let bandHeight: Float = 0.02
         init(parts: [Part], heads: [SIMD3<Float>], tails: [SIMD3<Float>], female: Float) {
             self.parts = parts; self.heads = heads; self.tails = tails; self.female = female
         }
@@ -1064,6 +1068,18 @@ enum MHCharacter {
         for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
         prepared.headFit = headFit
+        do {
+            // Clearance for resting hands: outermost garment (or thigh) surface beside the legs, per height band.
+            let bands = Int(1.3 / Prepared.bandHeight)
+            var w: [[Float]] = [[Float](repeating: 0, count: bands), [Float](repeating: 0, count: bands)]
+            func add(_ p: SIMD3<Float>) {
+                guard abs(p.z) < 0.16, p.y > 0 else { return }
+                let b = Int(p.y / Prepared.bandHeight); guard b < bands else { return }
+                let s = p.x >= 0 ? 0 : 1; w[s][b] = max(w[s][b], abs(p.x))
+            }
+            for (item, mesh) in fitted where ["outfit", "bottom", "top", "underwear"].contains(item.slot) { mesh.positions.forEach(add) }
+            prepared.clothWidth = w
+        }
         // Neck ring for a choker: a third of the way from the neck base to the head joint.
         var bi: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { bi[b.name] = i }
@@ -1134,6 +1150,9 @@ enum MHCharacter {
             let clip = MHClip.idleNatural[Int(seed % UInt64(MHClip.idleNatural.count))]
             // Authored natural stance + breathing / weight-shift / head drift (packaging/animations/natural_idle.py).
             clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8))
+            // Then measure where the hands rest and swing the arms out if the clothes are in the way.
+            let extra = armClearance(p, bones: boneNodes, index: index, heads: boneHeads)
+            if !extra.isEmpty { clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8), extra: extra) }
             supportBust(a, female: p.female, bones: boneNodes, index: index)
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
@@ -1144,6 +1163,34 @@ enum MHCharacter {
         let root = SCNNode()
         root.addChildNode(rigRoot)
         return root
+    }
+}
+
+// MARK: - Hands clear of the clothes
+
+extension MHCharacter {
+    /// Swing each arm out from the shoulder just enough that the resting hand clears the clothing beside it
+    /// (2 cm + hand half-thickness), capped at 35 degrees. Returns local extra rotations for the upper arms.
+    static func armClearance(_ p: Prepared, bones: [SCNNode], index: [String: Int], heads: [SIMD3<Float>]) -> [String: simd_quatf] {
+        var out: [String: simd_quatf] = [:]
+        for (side, s, sx) in [("L", 0, Float(1)), ("R", 1, Float(-1))] {
+            guard let ua = index["upperarm01.\(side)"], let wr = index["wrist.\(side)"], let mid = index["finger3-1.\(side)"] else { continue }
+            let shoulder = bones[ua].simdWorldPosition
+            let hand = (bones[wr].simdWorldPosition + bones[mid].simdWorldPosition) / 2
+            let b0 = max(0, Int((hand.y - 0.08) / Prepared.bandHeight)), b1 = Int((hand.y + 0.06) / Prepared.bandHeight)
+            guard b1 < p.clothWidth[s].count, b0 <= b1 else { continue }
+            let cloth = p.clothWidth[s][b0...b1].max() ?? 0
+            let need = cloth + 0.02 + 0.018 - abs(hand.x)          // clearance + half a hand's thickness
+            guard need > 0.004 else { continue }
+            let arm = max(0.3, simd_length(hand - shoulder))
+            let angle = min(35 * Float.pi / 180, asin(min(1, need / arm)))
+            // World rotation about the forward axis through the shoulder, outward for this side.
+            let world = simd_quatf(angle: sx * angle, axis: SIMD3(0, 0, 1))
+            let W = bones[ua].simdWorldOrientation
+            out["upperarm01.\(side)"] = W.inverse * world * W
+            if debugLog { print("MH_ARMS", side, String(format: "hand clears clothing: +%.1f deg (cloth %.3f m, hand %.3f m)", angle * 180 / .pi, cloth, abs(hand.x))) }
+        }
+        return out
     }
 }
 
@@ -1181,14 +1228,16 @@ extension MHCharacter {
         return (lib.items.first(where: { $0.id == "dmx_briefs" }), nil)
     }
 
+    /// Only the pieces actually chosen: a character starts with no underwear (any body type).
     static func underwear(_ a: PerformerAppearance, sex: String, lib: MHLibrary) -> [MHItem] {
-        let d = defaultUnderwear(sex: sex, lib: lib)
-        func pick(_ choice: String?, _ fallback: MHItem?) -> MHItem? {
-            guard let c = choice else { return fallback }
-            if c == "None" { return nil }
-            return lib.items.first(where: { $0.slot == "underwear" && ($0.name == c || $0.id == c) }) ?? fallback
+        func pick(_ choice: String?) -> MHItem? {
+            guard let c = choice, c != "None", !c.isEmpty else { return nil }
+            let low = c.lowercased()
+            let pool = lib.items.filter { $0.slot == "underwear" }
+            return pool.first(where: { $0.name == c || $0.id == c })
+                ?? pool.first(where: { $0.name.lowercased().contains(low) || $0.id.lowercased().contains(low) })
         }
-        return [pick(a.underwearBottom, d.bottom), pick(a.underwearTop, d.top)].compactMap { $0 }
+        return [pick(a.underwearBottom), pick(a.underwearTop)].compactMap { $0 }
     }
 
     static func wearsUnderwearTop(_ a: PerformerAppearance, female: Float, lib: MHLibrary) -> Bool {
@@ -1242,14 +1291,23 @@ struct MHClip: Decodable {
 
     /// Pose every bone at the first frame, then loop the clip (each performer at its own phase so a band never
     /// breathes in unison). Restarting is never needed: the animation keeps running across view changes.
-    func apply(to nodes: [SCNNode], index: [String: Int], seed: Int) {
+    func apply(to nodes: [SCNNode], index: [String: Int], seed: Int, extra: [String: simd_quatf] = [:]) {
         let duration = Double(frames) / max(fps, 1)
         let phase = Double(abs(seed % 997)) / 997 * duration
         for (name, keys) in self.bones {
-            guard let i = index[name], let first = keys.first else { continue }
+            guard let i = index[name], var first = keys.first else { continue }
+            var frames = keys
+            if let e = extra[name] {
+                // Extra local rotation (e.g. arms out to clear a wide skirt), composed onto every frame.
+                frames = keys.map { k in
+                    let q = simd_quatf(ix: k[0], iy: k[1], iz: k[2], r: k[3]) * e
+                    return [q.imag.x, q.imag.y, q.imag.z, q.real]
+                }
+                first = frames[0]
+            }
             nodes[i].orientation = Self.vec(first)
             let anim = CAKeyframeAnimation(keyPath: "orientation")
-            anim.values = keys.map { NSValue(scnVector4: Self.vec($0)) }
+            anim.values = frames.map { NSValue(scnVector4: Self.vec($0)) }
             anim.duration = duration
             anim.repeatCount = .infinity
             anim.calculationMode = .linear

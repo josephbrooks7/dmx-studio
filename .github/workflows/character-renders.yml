@@ -80,10 +80,16 @@ jobs:
           r boots-gogo-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_gogo_boots Lighting=studio
           r boots-ankle-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_boots_ankle Lighting=studio
           # Base layer from scratch: underwear pieces chosen one by one.
-          r base-man-briefs Body=Masculine Hair=Short Clothing=Base Lighting=studio
+          r base-man-start Body=Masculine Hair=Short Clothing=Base Lighting=studio
+          r base-woman-start Body=Feminine Hair=Long Clothing=Base Lighting=studio
+          r base-man-briefs Body=Masculine Hair=Short Clothing=Base UnderwearBottom=Briefs Lighting=studio
           r base-man-boxers Body=Masculine Hair=Curly Clothing=Base "UnderwearBottom=Knit boxers" Lighting=studio
-          r base-woman-default Body=Feminine Hair=Long Clothing=Base Lighting=studio
-          r base-woman-no-top Body=Feminine Hair=Ponytail Clothing=Base UnderwearTop=None Lighting=studio
+          r base-woman-set Body=Feminine Hair=Long Clothing=Base UnderwearBottom=panties UnderwearTop=wolgade_female_top Lighting=studio
+          r base-woman-bottom-only Body=Feminine Hair=Ponytail Clothing=Base UnderwearBottom=panties Lighting=studio
+          # Hands rest according to the clothes: wide gown vs skinny jeans.
+          r arms-gown Body=Feminine Hair=Long Clothing=Fantasy Stance=Natural Lighting=studio
+          r arms-party Body=Feminine Hair=Ponytail Clothing=Glam Stance=Natural Lighting=studio
+          r arms-jeans Body=Feminine Hair=Ponytail Clothing=Casual Stance=Natural Lighting=studio
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()

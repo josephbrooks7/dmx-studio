@@ -665,12 +665,12 @@ struct StageInspector: View {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Wings"], id: \.self) { Text($0).tag($0) }
                             }
                             let uw = MHLibrary.shared.map { MHCharacter.underwearChoices(lib: $0) } ?? (bottoms: [], tops: [])
-                            Picker("Underwear bottom", selection: Binding(get: { appearance.underwearBottom ?? "Default" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearBottom = v == "Default" ? nil : v; $0.performerAppearance = a } })) {
-                                Text("Default").tag("Default"); Text("None").tag("None")
+                            Picker("Underwear bottom", selection: Binding(get: { appearance.underwearBottom ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearBottom = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
                                 ForEach(uw.bottoms, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
-                            Picker("Underwear top", selection: Binding(get: { appearance.underwearTop ?? "Default" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearTop = v == "Default" ? nil : v; $0.performerAppearance = a } })) {
-                                Text("Default").tag("Default"); Text("None").tag("None")
+                            Picker("Underwear top", selection: Binding(get: { appearance.underwearTop ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearTop = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
                                 ForEach(uw.tops, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
                             Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {

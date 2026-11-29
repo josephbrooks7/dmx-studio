@@ -999,9 +999,9 @@ struct PerformerAppearance: Codable, Hashable {
     /// Style choice for trousers with shoes/boots: "Tucked" (trousers inside the boots, full boot shows),
     /// "Over" (trousers over the shoes), nil = Auto (tall boots tucked, shorter shoes under the trousers).
     var trouserHem: String? = nil
-    /// Underwear, piece by piece (never required): library item name, "None", or nil = the default for the body
-    /// (women: panties + top, men: briefs, no top). Shown when nothing covers it; a top/bra lifts and rounds the bust
-    /// under clothes, without one the bust sits naturally.
+    /// Underwear, piece by piece (never required): library item name, or nil / "None" = not worn (the starting
+    /// state for every body type). Shown when nothing covers it; a top/bra lifts and rounds the bust under clothes,
+    /// without one the bust sits naturally.
     var underwearBottom: String? = nil
     var underwearTop: String? = nil
 }
