@@ -813,7 +813,7 @@ enum MHCharacter {
         m.name = "mh_" + item.slot
         m.lightingModel = .physicallyBased
         m.metalness.contents = 0.0
-        let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes"
+        let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes" || item.slot == "facialhair"
         m.roughness.contents = item.slot == "eyes" ? 0.15 : (hairLike ? 0.7 : 0.82)
         let tintSpec = a.tints?[item.id] ?? a.tints?[item.slot]
         let keepWhites = tintSpec?.lowercased().contains("keep-white") ?? false
@@ -833,7 +833,8 @@ enum MHCharacter {
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
             }
-        } else if item.slot == "hair", let d = item.diffuse {
+        } else if item.slot == "hair" || item.slot == "facialhair", let d = item.diffuse {
+            // beards and moustaches take the hair colour (their textures are blond or ginger)
             let c = exact ?? (hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.black
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
@@ -1977,7 +1978,7 @@ enum MHRenderCLI {
             case "HairItem": a.hairItem = v
             case "Nails": a.nails = v
             case "NailColor": var t = a.tints ?? [:]; t["nails"] = v; a.tints = t
-            case "Outfit": a.outfitItem = v
+            case "OutfitItem": a.outfitItem = v
             case "SkinTexture": a.skinTexture = v
             case "UnderwearTop": a.underwearTop = v
             default: break

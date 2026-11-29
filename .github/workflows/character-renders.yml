@@ -118,7 +118,7 @@ jobs:
           r new-beard Body=Masculine Hair=Short Clothing=Casual "FacialHair=$B1" Lighting=studio Face=1
           r new-beard2 Body=Masculine Hair=Short Clothing=Casual "FacialHair=$B2" Lighting=studio Face=1
           r new-nails Body=Feminine Hair=Ponytail Clothing=Casual "Nails=$N1" NailColor=#9E0B1F Lighting=studio Hands=1
-          r new-dress03 Body=Feminine Hair=Long Clothing=Glam "Outfit=$D3" Lighting=studio
+          r new-dress03 Body=Feminine Hair=Long Clothing=Glam "OutfitItem=$D3" Lighting=studio
           r new-hair02 Body=Feminine Clothing=Casual "HairItem=$H2" Lighting=studio Face=1
           r new-hair03 Body=Masculine Clothing=Casual "HairItem=$H3" Lighting=studio Face=1
           r new-skin-old Body=Masculine Hair=Short Clothing=Casual "SkinTexture=$SKO" Lighting=studio Face=1
