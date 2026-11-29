@@ -203,7 +203,8 @@ if curl -sfL -o /tmp/DemucsVox.zip "https://github.com/josephbrooks7/dmx-studio/
 else echo "vocals specialist model not bundled"; fi
 # the lead/backing model ships only once its build check passed (Core ML matching the original through a song)
 KARA=""
-if curl -sfL -o /tmp/checkKaraoke.json "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/checkKaraoke.json" && \
+# and only once the app's own pipeline has been checked against it too (packaging/karaoke-approved)
+if [ -f packaging/karaoke-approved ] && curl -sfL -o /tmp/checkKaraoke.json "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/checkKaraoke.json" && \
    python3 -c "import json,sys; d=json.load(open('/tmp/checkKaraoke.json')); sys.exit(0 if d.get('coreml_vs_onnx_db',0) >= 30 else 1)"; then KARA=Karaoke
 else echo "lead/backing model not bundled (its check hasn't passed)"; fi
 for n in DemucsDrums DemucsBass $KARA; do

@@ -124,7 +124,7 @@ jobs:
             if gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "DemucsDrums.mlmodelc.zip" -p "DemucsBass.mlmodelc.zip" -D /tmp/hq 2>/dev/null; then
               (cd /tmp/hq && ditto -x -k DemucsDrums.mlmodelc.zip . && ditto -x -k DemucsBass.mlmodelc.zip .); export RHYTHM=1; echo "with the drums + bass specialists"
             fi
-            if gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "Karaoke.mlmodelc.zip" -p "checkKaraoke.json" -D /tmp/hq 2>/dev/null && \
+            if [ -f packaging/karaoke-approved ] && gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "Karaoke.mlmodelc.zip" -p "checkKaraoke.json" -D /tmp/hq 2>/dev/null && \
                python3 -c "import json,sys; d=json.load(open('/tmp/hq/checkKaraoke.json')); sys.exit(0 if d.get('coreml_vs_onnx_db',0) >= 30 else 1)"; then
               (cd /tmp/hq && ditto -x -k Karaoke.mlmodelc.zip .); echo "with the lead/backing vocal model"
               python3 -m pip install --quiet coremltools 2>/dev/null || python3 -m pip install --quiet --break-system-packages coremltools
