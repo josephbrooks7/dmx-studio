@@ -245,7 +245,7 @@ struct StageScreen: View {
                                                     $0.performerAppearance = a
                                                 }
                                             } label: {
-                                                Label(style == "Masculine" ? "Male" : (style == "Feminine" ? "Female" : "Androgynous"), systemImage: "person.crop.rectangle")
+                                                Label(style == "Androgynous" ? "Gender-neutral" : style, systemImage: "person.crop.rectangle")
                                                     .frame(maxWidth: .infinity)
                                             }
                                             .buttonStyle(PillButtonStyle(active: (performer.performerAppearance?.bodyStyle ?? "Masculine") == style))
@@ -449,7 +449,7 @@ struct StageInspector: View {
                                                     TextField("Character name", text: Binding(get: { current.performerName ?? "" }, set: { v in model.updateStageItem(id) { $0.performerName = v } }))
                                                     if a.modelPath == nil {
                                                         Picker("Body style", selection: Binding(get: { a.bodyStyle ?? "Masculine" }, set: { v in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.bodyStyle = v; $0.performerAppearance = p } })) {
-                                                            ForEach(["Masculine", "Feminine", "Androgynous"], id: \.self) { Text($0).tag($0) }
+                                                            ForEach(["Masculine", "Feminine", "Androgynous"], id: \.self) { Text($0 == "Androgynous" ? "Gender-neutral" : $0).tag($0) }
                                                         }
                                                         SkinToneGrid(selected: a.skinHex) { hex in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.skinHex = hex; $0.performerAppearance = p } }
                                                         EyeColorGrid(selected: a.eyeHex) { hex in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.eyeHex = hex; $0.performerAppearance = p } }
@@ -652,7 +652,7 @@ struct StageInspector: View {
                             Divider()
                             Text("Body & proportions").font(.headline)
                             Picker("Body shape", selection: Binding(get: { appearance.bodyStyle ?? "Masculine" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.bodyStyle = v; $0.performerAppearance = a } })) {
-                                ForEach(["Masculine","Feminine","Androgynous"], id: \.self) { Text($0).tag($0) }
+                                ForEach(["Masculine","Feminine","Androgynous"], id: \.self) { Text($0 == "Androgynous" ? "Gender-neutral" : $0).tag($0) }
                             }
 
     }
