@@ -22,6 +22,7 @@ fi
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp packaging/import-asset.py packaging/export-character.py "$APP/Contents/Resources/"
+cp THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/"
 python3 packaging/fetch-materials.py "$APP/Contents/Resources/Materials" || echo "WARNING: wood texture download incomplete; renderer uses fallback materials"
 cp "$BIN" "$APP/Contents/MacOS/DMXStudio"
 # Textured human meshes, converted to native SceneKit-readable USDZ offline.
@@ -200,10 +201,10 @@ else echo "High Quality model not bundled"; fi
 if curl -sfL -o /tmp/DemucsVox.zip "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/DemucsVox.mlmodelc.zip"; then
   ditto -x -k /tmp/DemucsVox.zip "$APP/Contents/Resources/Models/" && echo "bundled vocals specialist model"
 else echo "vocals specialist model not bundled"; fi
-for n in DemucsDrums DemucsBass; do
+for n in DemucsDrums DemucsBass Karaoke; do
   if curl -sfL -o /tmp/$n.zip "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/$n.mlmodelc.zip"; then
-    ditto -x -k /tmp/$n.zip "$APP/Contents/Resources/Models/" && echo "bundled $n specialist model"
-  else echo "$n specialist model not bundled"; fi
+    ditto -x -k /tmp/$n.zip "$APP/Contents/Resources/Models/" && echo "bundled $n model"
+  else echo "$n model not bundled"; fi
 done
 codesign --force --deep --sign - "$APP"
 

@@ -121,6 +121,23 @@ struct DMXStudioApp: App {
             FileHandle.standardOutput.write((try? JSONEncoder().encode(nodes)) ?? Data("[]".utf8))
             exit(0)
         }
+        // Test: lead / backing split of a vocal file into a folder (vocals.m4a = lead, backing.m4a)
+        if let i = args.firstIndex(of: "--lead-backing"), i + 2 < args.count {
+            CrashGuard.install(writeToStderr: true)
+            if let k = args.firstIndex(of: "--karaoke-model"), k + 1 < args.count { HQSplitter.karaokeOverride = URL(fileURLWithPath: args[k + 1]) }
+            let out = URL(fileURLWithPath: args[i + 2])
+            try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+            do {
+                let t0 = Date()
+                _ = try HQSplitter.splitLeadBacking(out, source: URL(fileURLWithPath: args[i + 1]))
+                print(String(format: "lead/backing split in %.1f s (%@)", Date().timeIntervalSince(t0),
+                             HQSplitter.installed(HQSplitter.karaokeOverride ?? HQSplitter.karaokeURL) ? "karaoke model" : "stereo width"))
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data(error.localizedDescription.utf8))
+                exit(3)
+            }
+        }
         // Helper: separate a song's vocal (for listening to lyrics): writes the parts into a folder
         if let i = args.firstIndex(of: "--vocals"), i + 2 < args.count {
             CrashGuard.install(writeToStderr: true)
@@ -168,6 +185,7 @@ struct DMXStudioApp: App {
             let stems = args.firstIndex(of: "--stems").flatMap { $0 + 1 < args.count ? URL(fileURLWithPath: args[$0 + 1]) : nil }
             let hqModel = args.firstIndex(of: "--hq-model").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
             if let hqModel { HQSplitter.overrideModel = URL(fileURLWithPath: hqModel) }
+            if let k = args.firstIndex(of: "--karaoke-model"), k + 1 < args.count { HQSplitter.karaokeOverride = URL(fileURLWithPath: args[k + 1]) }
             let a = try AudioAnalyzer.analyze(url: url, stemsDir: stems, highQuality: hqModel != nil) { _ in }
             let show = ShowGenerator.generateShaped(a, style: a.suggestedStyle, variation: 1, design: nil)
             let g = a.groove

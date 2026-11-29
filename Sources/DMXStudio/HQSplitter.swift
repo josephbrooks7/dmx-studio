@@ -44,6 +44,9 @@ enum HQSplitter {
     /// drums and bass specialists (much cleaner drum hits and bass lines than the 6-part model)
     static var drumsURL: URL { specialistURL("DemucsDrums") }
     static var bassURL: URL { specialistURL("DemucsBass") }
+    /// Lead vs backing vocals: UVR's MDX-Net Karaoke 2 (Ultimate Vocal Remover, Anjok07 & aufr33; MIT, credit UVR)
+    static var karaokeURL: URL { specialistURL("Karaoke") }
+    static var karaokeOverride: URL?
     static var isInstalled: Bool { FileManager.default.fileExists(atPath: modelURL.appendingPathComponent("coremldata.bin").path) }
 
     // MARK: Download (once)
@@ -390,12 +393,22 @@ enum HQSplitter {
             .write(to: outDir.appendingPathComponent("overview.json"))
     }
 
-    /// Splits vocals.m4a into the centred lead (written back as vocals.m4a) and the wider backing vocals
-    /// (backing.m4a). Returns their waveform overviews (peaks per 1/20 s).
-    static func splitLeadBacking(_ dir: URL) throws -> ([Float], [Float]) {
-        let src = dir.appendingPathComponent("vocals.m4a")
+    /// Splits vocals.m4a into the lead (written back as vocals.m4a) and the backing vocals (backing.m4a).
+    /// With the karaoke model installed it listens for the lead voice; otherwise the lead is taken as what's
+    /// in the centre and backing vocals as what's spread wider. Returns their waveform overviews (peaks per 1/20 s).
+    static func splitLeadBacking(_ dir: URL, source: URL? = nil) throws -> ([Float], [Float]) {
+        let src = source ?? dir.appendingPathComponent("vocals.m4a")
         let (l, r) = try StemSplitter.loadStereo(url: src)
         let count = l.count
+        let kURL = karaokeOverride ?? karaokeURL
+        if installed(kURL) {
+            do {
+                let (lead, backing) = try KaraokeSplitter.split(l, r, model: kURL)
+                return try writeLeadBacking(dir, lead: lead, backing: backing, count: count)
+            } catch {
+                // fall back to the stereo-width split below
+            }
+        }
         let n = 2048, hop = 1024, bins = 1024
         guard count > n, let fft = FFT(n: n) else { throw AudioAnalyzer.AnalyzeError.tooShort }
         var L = l; L.append(contentsOf: [Float](repeating: 0, count: n))
@@ -433,6 +446,12 @@ enum HQSplitter {
                 }
             }
         }
+        return try writeLeadBacking(dir, lead: out[0], backing: out[1], count: count)
+    }
+
+    /// Writes vocals.m4a (lead) and backing.m4a; returns their waveform overviews.
+    static func writeLeadBacking(_ dir: URL, lead: [[Float]], backing: [[Float]], count: Int) throws -> ([Float], [Float]) {
+        let out = [lead, backing]
         let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: StemSplitter.rate,
                                        AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 192_000]
         var peaks: [[Float]] = [[], []]
