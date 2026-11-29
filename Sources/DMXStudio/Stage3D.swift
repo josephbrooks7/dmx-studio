@@ -1537,7 +1537,9 @@ struct CharacterModelPreview: NSViewRepresentable {
             guard let cam = camera else { return }
             let d = baseDistance * zoom
             cam.position = SCNVector3(target.x + d * sin(yaw) * cos(pitch), target.y + d * sin(pitch), target.z + d * cos(yaw) * cos(pitch))
-            cam.look(at: target)
+            // Up pinned to world vertical on every move: the short look(at:) keeps the camera's current up, so each
+            // drag added a little roll until the view was sideways or upside down.
+            cam.look(at: target, up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
         }
         var closeup: Bool?
         var framedHeight: Double?
