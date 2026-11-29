@@ -74,6 +74,9 @@ struct MHSkin {
     let texture: String
     let sex: String
     let ancestry: String
+    /// Offered in the Skin texture picker only (never picked automatically); "natural" or "fantasy".
+    var extra = false
+    var kind = "natural"
 }
 
 struct MHBone {
@@ -174,7 +177,8 @@ final class MHLibrary {
         items = itemList
         skins = ((catalog["skins"] as? [[String: Any]]) ?? []).compactMap { s in
             guard let t = s["texture"] as? String else { return nil }
-            return MHSkin(name: s["name"] as? String ?? t, texture: t, sex: s["sex"] as? String ?? "", ancestry: s["ancestry"] as? String ?? "")
+            return MHSkin(name: s["name"] as? String ?? t, texture: t, sex: s["sex"] as? String ?? "", ancestry: s["ancestry"] as? String ?? "",
+                          extra: s["extra"] as? Bool ?? false, kind: s["kind"] as? String ?? "natural")
         }
     }
 
@@ -483,6 +487,9 @@ enum MHCharacter {
         if style == "Base" {
             // From scratch: the underwear pieces chosen (or none), barefoot.
             picks += underwear(a, sex: sex, lib: lib)
+        } else if let pick = a.outfitItem, let outfit = lib.items.first(where: { $0.slot == "outfit" && ($0.name == pick || $0.id == pick) }) {
+            // a dress / gown / suit picked by name
+            picks.append(outfit)
         } else if let outfit = named(lib, slot: "outfit", outfitNames) {
             picks.append(outfit)
         } else {
@@ -493,6 +500,9 @@ enum MHCharacter {
         let shoeNames = shoesByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style != "Base" { picks.append(named(lib, slot: "shoes", shoeNames)
             ?? best(lib, slot: "shoes", sex: sex, want: ["shoes0"], avoid: ["hero", "gogo", "overknee", "botas", "leatherboots", "stiletto"])) }
+        for (slot, choice) in [("facialhair", a.facialHair), ("nails", a.nails)] {
+            if let c = choice, c != "None", !c.isEmpty { picks.append(lib.items.first { $0.slot == slot && ($0.name == c || $0.id == c) }) }
+        }
         if let c = a.socks, c != "None", !c.isEmpty {
             let pool = lib.items.filter { $0.slot == "socks" }
             picks.append(pool.first(where: { $0.name == c || $0.id == c })
@@ -675,7 +685,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
@@ -746,9 +756,15 @@ enum MHCharacter {
         let sex = female >= 0.5 ? "female" : "male"
         // The "caucasian male detailed" texture is a painted sci-fi bodysuit (grey with orange piping), not skin:
         // never use it; a light male skin uses the light asian male texture instead (colour comes from the tone).
-        let usable = lib.skins.filter { !$0.texture.lowercased().contains("detailed") }
+        let usable = lib.skins.filter { !$0.texture.lowercased().contains("detailed") && !$0.extra }
         let wantAncestry = (sex == "male" && tone.ancestry == "caucasian") ? "asian" : tone.ancestry
-        let skin = usable.first(where: { $0.sex == sex && $0.ancestry == wantAncestry })
+        let chosen = a.skinTexture.flatMap { n in lib.skins.first { $0.name == n } }
+        if let c = chosen, c.kind == "fantasy" {
+            // fantasy skins (alien, zombie, orc …) keep their own colours: the tone swatch would muddy them
+            m.diffuse.contents = lib.tinted(c.texture, r: 0.85, g: 0.85, b: 0.85, neutral: false)
+            return m
+        }
+        let skin = chosen ?? usable.first(where: { $0.sex == sex && $0.ancestry == wantAncestry })
             ?? usable.first(where: { $0.ancestry == tone.ancestry }) ?? usable.first ?? lib.skins.first
         // Slightly below full albedo: skin textures are bright and read white under the studio reflections.
         let level = tone.tint * 0.8
@@ -1887,6 +1903,11 @@ enum MHRenderCLI {
             case "Eyebrows": a.eyebrows = v
             case "Eyelashes": a.eyelashes = v
             case "UnderwearBottom": a.underwearBottom = v
+            case "FacialHair": a.facialHair = v
+            case "Nails": a.nails = v
+            case "NailColor": var t = a.tints ?? [:]; t["nails"] = v; a.tints = t
+            case "Outfit": a.outfitItem = v
+            case "SkinTexture": a.skinTexture = v
             case "UnderwearTop": a.underwearTop = v
             default: break
             }

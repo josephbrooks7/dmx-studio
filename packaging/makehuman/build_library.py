@@ -122,6 +122,7 @@ def guess_slot(pack, rel, name, tags):
     if top in SLOT_BY_DIR: return SLOT_BY_DIR[top]
     n, t = name.lower(), {x.lower() for x in tags}
     pk = pack.lower()
+    if pk.startswith("bodyparts04") or "nail" in n: return "nails"
     if pk.startswith(("bodyparts05", "bodyparts06")) or "beard" in n or "moustache" in n or "mustache" in n: return "facialhair"
     if pk.startswith("bodyparts03"): return "wings" if "wing" in n else "tail"
     if pk.startswith("glasses") or "glasses" in t or "glass" in n: return "glasses"

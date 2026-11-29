@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Character pack
         run: |
-          gh release download character-library-1 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D /tmp
+          gh release download character-library-2 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D /tmp
           mkdir -p /tmp/mhpack && unzip -q /tmp/character-app-pack.zip -d /tmp/mhpack && du -sh /tmp/mhpack
       - name: Build
         run: |

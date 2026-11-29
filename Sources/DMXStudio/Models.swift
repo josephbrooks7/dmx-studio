@@ -972,6 +972,12 @@ struct PerformerAppearance: Codable, Hashable {
     var bodyStyle: String? = nil
     var clothingStyle: String? = nil
     var accessory: String? = nil
+    /// Library pieces picked by name (nil = none / automatic): beard or moustache, nails, a specific dress /
+    /// gown / suit, and a skin texture (older natural skins, fantasy skins).
+    var facialHair: String? = nil
+    var nails: String? = nil
+    var outfitItem: String? = nil
+    var skinTexture: String? = nil
     /// Charm hanging from a choker: "None", "Heart", "Crystal", "Gem" (nil = the style's own default).
     var chokerCharm: String? = nil
     /// Eyebrow shape / eyelash set (library item name), nil = default.
