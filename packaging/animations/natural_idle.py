@@ -137,6 +137,25 @@ def author_pose(mh, curl=0.8):
     return P.L
 
 
+def posture_report(mh, L):
+    """Standing-posture check (HSS posture guidance): feet about hip-width, knees over the ankles but not locked,
+    neutral pelvis, head back over the shoulders, shoulders not rounded forward. Side view is z (+ = front)."""
+    P = Poser(mh); P.L = L
+    _, _, _, pos = palm_frame(P, "L")
+    head, sh, hip, knee, ank = (pos(n) for n in ("head", "upperarm01.L", "upperleg01.L", "lowerleg01.L", "foot.L"))
+    checks = {
+        "head over shoulder (cm)": (head[2] - sh[2]) * 100, "shoulder over hip (cm)": (sh[2] - hip[2]) * 100,
+        "hip over ankle (cm)": (hip[2] - ank[2]) * 100, "knee ahead of ankle (cm)": (knee[2] - ank[2]) * 100,
+        "ankle width vs hip joints": ank[0] / hip[0],
+    }
+    ok = (abs(checks["head over shoulder (cm)"]) < 3 and abs(checks["shoulder over hip (cm)"]) < 3 and
+          abs(checks["hip over ankle (cm)"]) < 3 and 0.2 < checks["knee ahead of ankle (cm)"] < 3 and
+          0.9 < checks["ankle width vs hip joints"] < 1.4)
+    for k, v in checks.items(): print(f"  posture {k}: {v:.2f}")
+    print("  posture", "OK" if ok else "CHECK")
+    return ok
+
+
 def motion_layer(pack, mannequin, clip):
     """Upper-body local rotations per frame relative to the clip average, and hip sway."""
     out, mh, W_all = R.retarget(pack, mannequin, clip)
@@ -205,6 +224,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True); ap.add_argument("--preview")
     a = ap.parse_args()
     out, mh, frames = compose(a.pack, a.mannequin, a.clip)
+    posture_report(mh, frames[0])
     json.dump(out, open(a.out, "w"), separators=(",", ":"))
     print(out["name"], out["frames"], "frames,", len(out["bones"]), "bones")
     if a.preview: preview(mh, frames, out["root"], a.preview)
