@@ -2,7 +2,7 @@
 bass, guitar, piano, other) converted to Core ML. The network runs in Core ML; the app does the
 spectrogram steps itself (demucs_dsp.py shows the same math in numpy).
 
-Usage: export_demucs.py out_dir [verify.wav]
+Usage: export_demucs.py out_dir [verify.wav] [--part drums|bass|vocals] [--half]
 Writes out_dir/DemucsHQ.mlpackage and, with a test song, checks that the converted pipeline matches Demucs."""
 import json, math, os, sys, time, wave
 import numpy as np
@@ -15,16 +15,30 @@ import demucs_dsp as dsp
 
 out_dir = sys.argv[1]
 os.makedirs(out_dir, exist_ok=True)
-# --vocals: the fine-tuned vocals specialist from htdemucs_ft (best Demucs model for singing)
-VOX = "--vocals" in sys.argv
-sys.argv = [a for a in sys.argv if a != "--vocals"]
-NAME = "DemucsVox" if VOX else "DemucsHQ"
+# --vocals / --part drums|bass|vocals: one of htdemucs_ft's fine-tuned specialists (each is the best
+# Demucs model for its own part; htdemucs_ft is a bag of 4, one per part). --half: 16-bit weights if the
+# result still matches Demucs (half the download, faster on Apple chips), else 32-bit.
+PART = None
+if "--vocals" in sys.argv: PART = "vocals"
+if "--part" in sys.argv: PART = sys.argv[sys.argv.index("--part") + 1]
+HALF = "--half" in sys.argv
+args = []
+skip = False
+for a in sys.argv:
+    if skip: skip = False; continue
+    if a == "--part": skip = True; continue
+    if a in ("--vocals", "--half"): continue
+    args.append(a)
+sys.argv = args
+VOX = PART is not None
+NAME = {"vocals": "DemucsVox", "drums": "DemucsDrums", "bass": "DemucsBass"}.get(PART, "DemucsHQ")
+CHECK = {"vocals": "checkVox", "drums": "checkDrums", "bass": "checkBass"}.get(PART, "check")
 bag = get_model("htdemucs_ft" if VOX else "htdemucs_6s")
 if VOX:
-    vi = bag.sources.index("vocals")
+    vi = bag.sources.index(PART)
     k = max(range(len(bag.models)), key=lambda j: float(bag.weights[j][vi]) if bag.weights is not None else 0)
     m = bag.models[k]
-    print("vocals specialist: model", k, "of", len(bag.models), "weights", bag.weights[k] if bag.weights is not None else None)
+    print(PART, "specialist: model", k, "of", len(bag.models), "weights", bag.weights[k] if bag.weights is not None else None)
 else:
     m = bag.models[0] if hasattr(bag, "models") else bag
 m.eval()
@@ -114,12 +128,24 @@ import coremltools as ct
 if hasattr(torch.backends, "mha"): torch.backends.mha.set_fastpath_enabled(False)
 # (traced with gradients on: PyTorch only takes the fused attention shortcut when they're off)
 traced = torch.jit.trace(core, (torch.from_numpy(test)[None], torch.from_numpy(mag)), check_trace=False)
+def convert(precision):
+    return ct.convert(traced, convert_to="mlprogram", minimum_deployment_target=ct.target.macOS12,
+                      inputs=[ct.TensorType(name="mix", shape=(1, 2, SEG)), ct.TensorType(name="mag", shape=mag.shape)],
+                      outputs=[ct.TensorType(name="spec"), ct.TensorType(name="wave")],
+                      compute_precision=precision)
+def match_db(ml):
+    p = ml.predict({"mix": test[None], "mag": mag})
+    y = dsp.ispec(dsp.uncac(p["spec"][0].astype(np.float64)), SEG) + p["wave"][0]
+    return 10 * np.log10((ref ** 2).sum() / (((ref - y) ** 2).sum() + 1e-12))
 t0 = time.time()
-ml = ct.convert(traced, convert_to="mlprogram", minimum_deployment_target=ct.target.macOS12,
-                inputs=[ct.TensorType(name="mix", shape=(1, 2, SEG)), ct.TensorType(name="mag", shape=mag.shape)],
-                outputs=[ct.TensorType(name="spec"), ct.TensorType(name="wave")],
-                compute_precision=ct.precision.FLOAT32)
-ml.short_description = ("Demucs htdemucs_ft vocals specialist (Meta, MIT license)" if VOX else
+ml = None
+if HALF:
+    ml = convert(ct.precision.FLOAT16)
+    db = match_db(ml)
+    print("16-bit: matches demucs %.1f dB" % db)
+    if db < 35: print("16-bit drifts too far: using 32-bit"); ml = None
+if ml is None: ml = convert(ct.precision.FLOAT32)
+ml.short_description = (f"Demucs htdemucs_ft {PART} specialist (Meta, MIT license)" if VOX else
                         "Demucs htdemucs_6s (Meta, MIT license): vocals, drums, bass, guitar, piano, other")
 ml.user_defined_metadata["sources"] = ",".join(m.sources)
 ml.user_defined_metadata["segment"] = str(SEG)
@@ -169,4 +195,4 @@ if len(sys.argv) > 2:
             line += f", vs true part: ours {sdr(r, outp[k]):.1f} dB, demucs {sdr(r, dm[k]):.1f} dB"
             res[name] = sdr(r, outp[k])
         print(line)
-    json.dump(res, open(os.path.join(out_dir, ("checkVox" if VOX else "check") + ".json"), "w"))
+    json.dump(res, open(os.path.join(out_dir, CHECK + ".json"), "w"))

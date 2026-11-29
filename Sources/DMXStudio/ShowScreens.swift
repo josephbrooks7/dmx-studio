@@ -1226,6 +1226,7 @@ struct LiveScreen: View {
                         LiveHoldPad(title: "Blackout", icon: "lightbulb.slash.fill", color: .red, isHeld: $model.blackout)
                         LivePad(title: "Stop Look", icon: "stop.fill", colors: [Color.gray, Color.black], active: false) { model.activePresetID = nil }
                     }
+                    FogPanel(fog: model.fog)
                 }
                 .padding(.trailing, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)

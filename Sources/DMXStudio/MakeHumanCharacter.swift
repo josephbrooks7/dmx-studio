@@ -74,6 +74,9 @@ struct MHSkin {
     let texture: String
     let sex: String
     let ancestry: String
+    /// Offered in the Skin texture picker only (never picked automatically); "natural" or "fantasy".
+    var extra = false
+    var kind = "natural"
 }
 
 struct MHBone {
@@ -174,7 +177,8 @@ final class MHLibrary {
         items = itemList
         skins = ((catalog["skins"] as? [[String: Any]]) ?? []).compactMap { s in
             guard let t = s["texture"] as? String else { return nil }
-            return MHSkin(name: s["name"] as? String ?? t, texture: t, sex: s["sex"] as? String ?? "", ancestry: s["ancestry"] as? String ?? "")
+            return MHSkin(name: s["name"] as? String ?? t, texture: t, sex: s["sex"] as? String ?? "", ancestry: s["ancestry"] as? String ?? "",
+                          extra: s["extra"] as? Bool ?? false, kind: s["kind"] as? String ?? "natural")
         }
     }
 
@@ -303,6 +307,24 @@ final class MHLibrary {
         cacheLock.lock(); averageCache[relative] = c; cacheLock.unlock()
         return c
     }
+    /// Texture with one area painted over (unit rect, origin top-left), cached.
+    func painted(_ relative: String, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        let key = "paint|" + relative + "|\(rect)"
+        cacheLock.lock()
+        if let c = irisCache[key] { cacheLock.unlock(); return c }
+        cacheLock.unlock()
+        guard let src = NSImage(contentsOf: url(relative))?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let ctx = CGContext(data: nil, width: src.width, height: src.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let w = CGFloat(src.width), h = CGFloat(src.height)
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(red: r, green: g, blue: b, alpha: 1))
+        ctx.fill(CGRect(x: rect.minX * w, y: (1 - rect.maxY) * h, width: rect.width * w, height: rect.height * h))
+        guard let out = ctx.makeImage() else { return nil }
+        cacheLock.lock(); irisCache[key] = out; cacheLock.unlock()
+        return out
+    }
+
     func tinted(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat, neutral: Bool) -> CGImage? {
         let key = relative + String(format: "|%.3f|%.3f|%.3f|%d", r, g, b, neutral ? 1 : 0)
         cacheLock.lock()
@@ -422,9 +444,14 @@ enum MHCharacter {
         return s
     }
 
+    /// Packs the automatic choices come from (the library grew; new packs are offered in the pickers, but an
+    /// existing character's automatic hair, glasses, shoes or clothes never change because of them).
+    static let autoPacks = ["makehuman_", "hair01_", "glasses01_", "shoes01_", "shoes02_", "shirts01_", "shirts02_", "pants01_", "pants02_",
+                            "skirts01_", "dress01_", "dress02_", "suits01_", "suits02_", "hats01_", "hats03_", "dmx_", "underwear01_",
+                            "underwear03_", "underwear04_", "eyebrows01_", "eyelashes01_", "bodyparts03_", "gloves01_"]
     static func best(_ lib: MHLibrary, slot: String, sex: String, want: [String], avoid: [String] = [], minimum: Int = Int.min, mismatch: Int = 6) -> MHItem? {
         var top: (MHItem, Int)? = nil
-        for item in lib.items where item.slot == slot {
+        for item in lib.items where item.slot == slot && autoPacks.contains(where: { item.id.hasPrefix($0) }) {
             let s = score(item, sex: sex, want: want, avoid: avoid, mismatch: mismatch)
             if s < minimum { continue }
             if top == nil || s > top!.1 || (s == top!.1 && item.id < top!.0.id) { top = (item, s) }
@@ -465,6 +492,9 @@ enum MHCharacter {
         if style == "Base" {
             // From scratch: the underwear pieces chosen (or none), barefoot.
             picks += underwear(a, sex: sex, lib: lib)
+        } else if let pick = a.outfitItem, let outfit = lib.items.first(where: { $0.slot == "outfit" && ($0.name == pick || $0.id == pick) }) {
+            // a dress / gown / suit picked by name
+            picks.append(outfit)
         } else if let outfit = named(lib, slot: "outfit", outfitNames) {
             picks.append(outfit)
         } else {
@@ -475,7 +505,15 @@ enum MHCharacter {
         let shoeNames = shoesByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style != "Base" { picks.append(named(lib, slot: "shoes", shoeNames)
             ?? best(lib, slot: "shoes", sex: sex, want: ["shoes0"], avoid: ["hero", "gogo", "overknee", "botas", "leatherboots", "stiletto"])) }
-        picks.append(hair(a.hair, sex: sex, lib: lib))
+        for (slot, choice) in [("facialhair", a.facialHair), ("nails", a.nails)] {
+            if let c = choice, c != "None", !c.isEmpty { picks.append(lib.items.first { $0.slot == slot && ($0.name == c || $0.id == c) }) }
+        }
+        if let c = a.socks, c != "None", !c.isEmpty {
+            let pool = lib.items.filter { $0.slot == "socks" }
+            picks.append(pool.first(where: { $0.name == c || $0.id == c })
+                ?? pool.first(where: { $0.name.lowercased().contains(c.lowercased()) }))
+        }
+        picks.append(a.hairItem.flatMap { h in lib.items.first { $0.slot == "hair" && ($0.name == h || $0.id == h) } } ?? hair(a.hair, sex: sex, lib: lib))
         switch a.accessory ?? "None" {
         case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
         case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
@@ -484,8 +522,15 @@ enum MHCharacter {
         default: break
         }
         picks.append(best(lib, slot: "eyes", sex: sex, want: ["highpoly"]))
-        picks.append(named(lib, slot: "eyebrows", ["eyebrow001"]) ?? best(lib, slot: "eyebrows", sex: sex, want: ["eyebrow"]))
-        picks.append(named(lib, slot: "eyelashes", ["Eyelashes01"]) ?? best(lib, slot: "eyelashes", sex: sex, want: ["eyelash"]))
+        // eyebrows / eyelashes: the chosen shape (26 brow shapes, 9 lash sets in the library), else the defaults
+        func chosen(_ slot: String, _ c: String?) -> MHItem? {
+            guard let c, !c.isEmpty else { return nil }
+            return lib.items.first { $0.slot == slot && ($0.name == c || $0.id == c) }
+        }
+        // default brows: a defined arch for women, full natural for men (the old default was the faintest of all)
+        let browDefault = sex == "female" ? ["Mind Eyebrows 09", "eyebrow003"] : ["Mind Eyebrows 08", "eyebrow009"]
+        picks.append(chosen("eyebrows", a.eyebrows) ?? named(lib, slot: "eyebrows", browDefault) ?? named(lib, slot: "eyebrows", ["eyebrow001"]) ?? best(lib, slot: "eyebrows", sex: sex, want: ["eyebrow"]))
+        picks.append(chosen("eyelashes", a.eyelashes) ?? named(lib, slot: "eyelashes", ["Eyelashes01"]) ?? best(lib, slot: "eyelashes", sex: sex, want: ["eyelash"]))
         return picks.compactMap { $0 }
     }
 
@@ -619,6 +664,8 @@ enum MHCharacter {
         let tails: [SIMD3<Float>]
         let female: Float
         var neck: (center: SIMD3<Float>, radius: Float) = (.zero, 0.055)
+        /// Neck surface distance from `neck.center` in 48 directions around it (a choker hugs this shape).
+        var neckProfile: [Float] = []
         /// Scalp ring at the hat wearing line (HeadwearFitter).
         var headFit: HeadFit? = nil
         /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
@@ -645,8 +692,8 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
-                a.underwearBottom ?? "", a.underwearTop ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
@@ -716,9 +763,15 @@ enum MHCharacter {
         let sex = female >= 0.5 ? "female" : "male"
         // The "caucasian male detailed" texture is a painted sci-fi bodysuit (grey with orange piping), not skin:
         // never use it; a light male skin uses the light asian male texture instead (colour comes from the tone).
-        let usable = lib.skins.filter { !$0.texture.lowercased().contains("detailed") }
+        let usable = lib.skins.filter { !$0.texture.lowercased().contains("detailed") && !$0.extra }
         let wantAncestry = (sex == "male" && tone.ancestry == "caucasian") ? "asian" : tone.ancestry
-        let skin = usable.first(where: { $0.sex == sex && $0.ancestry == wantAncestry })
+        let chosen = a.skinTexture.flatMap { n in lib.skins.first { $0.name == n } }
+        if let c = chosen, c.kind == "fantasy" {
+            // fantasy skins (alien, zombie, orc …) keep their own colours: the tone swatch would muddy them
+            m.diffuse.contents = lib.tinted(c.texture, r: 0.85, g: 0.85, b: 0.85, neutral: false)
+            return m
+        }
+        let skin = chosen ?? usable.first(where: { $0.sex == sex && $0.ancestry == wantAncestry })
             ?? usable.first(where: { $0.ancestry == tone.ancestry }) ?? usable.first ?? lib.skins.first
         // Slightly below full albedo: skin textures are bright and read white under the studio reflections.
         let level = tone.tint * 0.8
@@ -747,12 +800,20 @@ enum MHCharacter {
         return NSColor(deviceRed: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
     }
 
+    /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
+    /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
+    /// Shoes whose model includes a sock (texture area, OBJ uv: u above uMin, v below vMax).
+    static let builtInSockUV: [String: (uMin: Float, vMax: Float)] = ["makehuman_system_assets_shoes05": (0.76, 0.17)]
+
+    static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
+        "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
+
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
         let m = SCNMaterial()
         m.name = "mh_" + item.slot
         m.lightingModel = .physicallyBased
         m.metalness.contents = 0.0
-        let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes"
+        let hairLike = item.slot == "hair" || item.slot == "eyebrows" || item.slot == "eyelashes" || item.slot == "facialhair"
         m.roughness.contents = item.slot == "eyes" ? 0.15 : (hairLike ? 0.7 : 0.82)
         let tintSpec = a.tints?[item.id] ?? a.tints?[item.slot]
         let keepWhites = tintSpec?.lowercased().contains("keep-white") ?? false
@@ -772,7 +833,8 @@ enum MHCharacter {
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
             }
-        } else if item.slot == "hair", let d = item.diffuse {
+        } else if item.slot == "hair" || item.slot == "facialhair", let d = item.diffuse {
+            // beards and moustaches take the hair colour (their textures are blond or ginger)
             let c = exact ?? (hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.black
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
@@ -781,6 +843,9 @@ enum MHCharacter {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
+        } else if let d = item.diffuse, let fix = textureFixes[item.id],
+                  let img = lib.painted(d, rect: fix.rect, r: fix.color.0, g: fix.color.1, b: fix.color.2) {
+            m.diffuse.contents = img
         } else if let d = item.diffuse, let img = lib.image(d) {
             m.diffuse.contents = img
         } else {
@@ -905,6 +970,23 @@ enum MHCharacter {
                 if total == 0 { weights[0] = 1 }
                 mesh.influences.append((bones, weights))
             }
+            // Shoes made with a sock built in (MakeHuman's trainers carry a 23 cm ribbed sock): when socks are
+            // chosen, the shoe's own sock goes, so the chosen pair shows instead of being covered by it
+            if item.slot == "shoes", let c = a.socks, c != "None", !c.isEmpty, let region = builtInSockUV[item.id] {
+                func inRegion(_ v: Int) -> Bool { v * 2 + 1 < mesh.uvs.count && mesh.uvs[v * 2] > region.uMin && mesh.uvs[v * 2 + 1] < region.vMax }
+                var kept: [UInt32] = []; var used = Set<Int>()
+                var t = 0
+                while t + 2 < mesh.triangles.count {
+                    let a0 = Int(mesh.triangles[t]), a1 = Int(mesh.triangles[t + 1]), a2 = Int(mesh.triangles[t + 2]); t += 3
+                    if inRegion(a0) && inRegion(a1) && inRegion(a2) { continue }
+                    kept += [UInt32(a0), UInt32(a1), UInt32(a2)]; used.formUnion([a0, a1, a2])
+                }
+                mesh.triangles = kept
+                // unused vertices to the sole, so the shoe's height measurements ignore the removed sock
+                let sole = mesh.positions.map(\.y).min() ?? 0
+                for v in mesh.positions.indices where !used.contains(v) { mesh.positions[v].y = sole }
+                if debugLog { print("MH_SOCKS removed the sock built into", item.name) }
+            }
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
             let removes = bin.uints("deleteVerts")
@@ -917,13 +999,31 @@ enum MHCharacter {
             // Shoes: hide the foot below the shoe's top edge (the foot inside can sit far from a heel's surface),
             // keep the skin above it. Other garments: hide only skin the garment lies over.
             var rim: Float = -.greatestFiniteMagnitude
-            if item.slot == "shoes" { for q in mesh.positions { rim = max(rim, q.y) } }
+            // the shoe's top edge where it is: a boot back or a cuff can sit well above the front, so one
+            // height for the whole shoe cut a see-through gap in the leg above the lower parts of the rim
+            var rimAt: [SIMD2<Int32>: Float] = [:]
+            let rimCell: Float = 0.015
+            if item.slot == "shoes" {
+                for q in mesh.positions {
+                    rim = max(rim, q.y)
+                    let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
+                    rimAt[c] = max(rimAt[c] ?? -.greatestFiniteMagnitude, q.y)
+                }
+            }
+            func localRim(_ q: SIMD3<Float>) -> Float {
+                let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
+                var top: Float = -.greatestFiniteMagnitude
+                for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
+                return top > -.greatestFiniteMagnitude ? top : rim
+            }
             for d in removes {
                 let vi = Int(d)
                 guard vi < body.count else { continue }
                 let q = body[vi] * k
                 if item.slot == "shoes" {
-                    if q.y < rim - 0.008 { deleted.insert(vi) }
+                    // the whole foot is inside (toes can't poke through a heel's shape); near the top edge, only
+                    // what that part of the edge covers
+                    if q.y < rim - 0.04 || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
                     continue
                 }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
@@ -1007,8 +1107,8 @@ enum MHCharacter {
             // A manual choice is kept even when the pieces fight it; a warning explains why and offers options.
             let goesOver = shaftW > 0 && trouserW >= shaftW * 1.05
             let mode = a.trouserHem ?? "Auto"
-            let tucked = mode == "Tucked" || (mode == "Auto" && !goesOver)
-            _ = tall
+            // only boots with a real shaft can take a tucked trouser: low shoes and trainers always go under the hem
+            let tucked = tall && (mode == "Tucked" || (mode == "Auto" && !goesOver))
             if covers && mode == "Over" && !goesOver {
                 fitWarnings.append("These trousers are narrower than the boot shaft, so going over means a lot of stretch. Try Tucked into boots, wider trousers or a slimmer boot.")
             }
@@ -1029,6 +1129,29 @@ enum MHCharacter {
                     let n = dropTriangles(i) { v in let p = pos[v]; return p.y > hem[p.x >= 0 ? 0 : 1] + 0.004 }
                     if debugLog, n > 0 { print("MH_SHOE under trouser hem: hid", n, "triangles of", fitted[i].0.name) }
                 }
+            }
+            // Socks are the innermost layer: hidden inside the shoes (a sock can poke through a heel or a slim
+            // shoe) and under trouser legs; they show between the shoe top and the hem or bare leg.
+            // Layer order (docs/socks-and-pants-reference.md §10): normally skin → socks → trousers; "Over" pulls the
+            // socks over the trousers or leggings (athletic style), so the trouser leg inside the sock is hidden.
+            let hasShoes = fitted.contains { $0.0.slot == "shoes" }
+            let socksOver = a.sockLayer == "Over"
+            var sockTop: [Float] = [-.greatestFiniteMagnitude, -.greatestFiniteMagnitude]
+            for (item, mesh) in fitted where item.slot == "socks" { for p in mesh.positions { let s = p.x >= 0 ? 0 : 1; sockTop[s] = max(sockTop[s], p.y) } }
+            if socksOver {
+                for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
+                    let pos = fitted[i].1.positions
+                    let n = dropTriangles(i) { v in let p = pos[v]; return p.y < sockTop[p.x >= 0 ? 0 : 1] - 0.012 }
+                    if debugLog, n > 0 { print("MH_SOCKS pulled over the trousers: hid", n, "triangles of", fitted[i].0.name) }
+                }
+            }
+            for i in fitted.indices where fitted[i].0.slot == "socks" {
+                let pos = fitted[i].1.positions
+                let n = dropTriangles(i) { v in
+                    let p = pos[v], s = p.x >= 0 ? 0 : 1
+                    return (hasShoes && p.y < shoeTop[s] - 0.012) || (!socksOver && p.y > hem[s] + 0.004)
+                }
+                if debugLog, n > 0 { print("MH_SOCKS hidden inside shoes / under trousers:", n, "triangles of", fitted[i].0.name) }
             }
         }
 
@@ -1113,8 +1236,261 @@ enum MHCharacter {
                 sum += length(SIMD2(p.x - center.x, p.z - center.z)); count += 1
             }
             prepared.neck = (center, count > 0 ? sum / count : 0.055)
+            // The neck isn't round: measure its outline (furthest skin in each of 48 directions), so a choker
+            // follows it instead of floating off the sides like a hoop
+            let sectors = 48
+            var prof = [Float](repeating: 0, count: sectors)
+            for p in bodyMesh.positions where abs(p.y - center.y) < 0.012 && abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.09 {
+                let dx = p.x - center.x, dz = p.z - center.z
+                var a = atan2(dz, dx); if a < 0 { a += 2 * .pi }
+                let k = min(sectors - 1, Int(a / (2 * .pi) * Float(sectors)))
+                prof[k] = max(prof[k], (dx * dx + dz * dz).squareRoot())
+            }
+            if prof.contains(where: { $0 > 0 }) {
+                // fill directions with no skin sample from their neighbours
+                for _ in 0..<sectors { for k in 0..<sectors where prof[k] == 0 {
+                    let a = prof[(k + sectors - 1) % sectors], b = prof[(k + 1) % sectors]
+                    if a > 0 || b > 0 { prof[k] = a > 0 && b > 0 ? (a + b) / 2 : max(a, b) }
+                } }
+                // smooth (a band can't follow every skin vertex)
+                for _ in 0..<2 {
+                    prof = (0..<sectors).map { k in (prof[(k + sectors - 1) % sectors] + 2 * prof[k] + prof[(k + 1) % sectors]) / 4 }
+                }
+                prepared.neckProfile = prof
+            }
         }
         return prepared
+    }
+
+    /// Neck outline radius at any angle (linear between the 48 measured directions).
+    static func neckRadius(_ profile: [Float], _ angle: Float) -> Float {
+        let n = profile.count
+        var a = angle.truncatingRemainder(dividingBy: 2 * .pi); if a < 0 { a += 2 * .pi }
+        let f = a / (2 * .pi) * Float(n), i = Int(f) % n, t = f - Float(Int(f))
+        return profile[i] * (1 - t) + profile[(i + 1) % n] * t
+    }
+
+    /// Swept round tube along a path (closed loop).
+    static func tube(_ path: [SIMD3<Float>], radius: Float, sides: Int = 6) -> (pos: [SCNVector3], nrm: [SCNVector3], idx: [UInt32]) {
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], idx: [UInt32] = []
+        let m = path.count
+        for i in 0..<m {
+            let p = path[i], t = simd_normalize(path[(i + 1) % m] - path[(i + m - 1) % m])
+            var u = simd_cross(t, SIMD3<Float>(0, 1, 0)); if simd_length(u) < 1e-4 { u = SIMD3(1, 0, 0) }
+            u = simd_normalize(u); let v = simd_cross(u, t)
+            for k in 0..<sides {
+                let a = Float(k) / Float(sides) * 2 * .pi
+                let d = u * cos(a) + v * sin(a)
+                let q = p + d * radius
+                pos.append(SCNVector3(CGFloat(q.x), CGFloat(q.y), CGFloat(q.z)))
+                nrm.append(SCNVector3(CGFloat(d.x), CGFloat(d.y), CGFloat(d.z)))
+            }
+        }
+        for i in 0..<m { for k in 0..<sides {
+            let a0 = UInt32(i * sides + k), a1 = UInt32(i * sides + (k + 1) % sides)
+            let b0 = UInt32(((i + 1) % m) * sides + k), b1 = UInt32(((i + 1) % m) * sides + (k + 1) % sides)
+            idx += [a0, b0, a1, a1, b0, b1]
+        } }
+        return (pos, nrm, idx)
+    }
+
+    /// Stretchy "tattoo" choker: two black nylon strands looping around each other in a chain of little
+    /// overlapping circles (a trochoid that rolls around the neck).
+    static func tattooChoker(_ profile: [Float]) -> SCNGeometry {
+        let loops = 30, steps = loops * 16
+        var all: (pos: [SCNVector3], nrm: [SCNVector3], idx: [UInt32]) = ([], [], [])
+        for strand in 0..<2 {
+            var path: [SIMD3<Float>] = []
+            for i in 0..<steps {
+                let th = Float(i) / Float(steps) * 2 * .pi
+                let phi = th * Float(loops) + Float(strand) * .pi
+                let r0 = neckRadius(profile, th) + 0.0035
+                let dir = SIMD3<Float>(cos(th), 0, sin(th)), tan = SIMD3<Float>(-sin(th), 0, cos(th))
+                // circle of 5 mm in the tangent / vertical plane, pushed a little outward on the front of each loop
+                let q = dir * (r0 + 0.0012 * (1 + cos(phi)) + Float(strand) * 0.0006)
+                    + tan * (0.0042 * cos(phi)) + SIMD3<Float>(0, 0.0048 * sin(phi), 0)
+                path.append(q)
+            }
+            let t = tube(path, radius: 0.00115, sides: 6)
+            let base = UInt32(all.pos.count)
+            all.pos += t.pos; all.nrm += t.nrm; all.idx += t.idx.map { $0 + base }
+        }
+        let g = SCNGeometry(sources: [SCNGeometrySource(vertices: all.pos), SCNGeometrySource(normals: all.nrm)],
+                            elements: [SCNGeometryElement(indices: all.idx, primitiveType: .triangles)])
+        let m = SCNMaterial(); m.lightingModel = .physicallyBased
+        m.diffuse.contents = NSColor(white: 0.02, alpha: 1); m.roughness.contents = 0.3; m.metalness.contents = 0.0
+        g.materials = [m]
+        return g
+    }
+
+    /// Lace pattern: scalloped edges and a lattice of diamonds, see-through between the threads.
+    static let lacePattern: CGImage? = {
+        let w = 128, h = 64
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setStrokeColor(CGColor(red: 0.02, green: 0.02, blue: 0.02, alpha: 1)); ctx.setLineCap(.round)
+        // two solid rails
+        ctx.setLineWidth(8)
+        for y in [CGFloat(15), CGFloat(49)] { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: CGFloat(w), y: y)) }
+        ctx.strokePath()
+        // lattice: diagonal threads crossing between the rails (one tile repeats every 32 px)
+        ctx.setLineWidth(6)
+        for x0i in stride(from: -64, through: 192, by: 16) {
+            let x0 = CGFloat(x0i)
+            ctx.move(to: CGPoint(x: x0, y: 15)); ctx.addLine(to: CGPoint(x: x0 + 34, y: 49))
+            ctx.move(to: CGPoint(x: x0 + 34, y: 15)); ctx.addLine(to: CGPoint(x: x0, y: 49))
+        }
+        ctx.strokePath()
+        // scalloped picot edges
+        ctx.setLineWidth(5)
+        for x in stride(from: 0, to: w, by: 8) {
+            ctx.addArc(center: CGPoint(x: CGFloat(x) + 4, y: 11), radius: 4, startAngle: .pi * 0.05, endAngle: .pi * 0.95, clockwise: true)
+            ctx.strokePath()
+            ctx.addArc(center: CGPoint(x: CGFloat(x) + 4, y: 53), radius: 4, startAngle: -.pi * 0.05, endAngle: -.pi * 0.95, clockwise: false)
+            ctx.strokePath()
+        }
+        return ctx.makeImage()
+    }()
+
+    /// Flat lace choker (about 2.5 cm) following the neck, with a small enamel heart charm at the front.
+    static func laceChoker(_ profile: [Float]) -> SCNNode {
+        let n = 96, half: Float = 0.0125, gap: Float = 0.0015
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], uv: [CGPoint] = [], idx: [UInt32] = []
+        let repeats: Float = 12
+        for i in 0...n {
+            let a = Float(i) / Float(n) * 2 * .pi
+            let r = neckRadius(profile, a) + gap
+            let d = SIMD3<Float>(cos(a), 0, sin(a))
+            for (k, y) in [-half, half].enumerated() {
+                let q = d * r + SIMD3<Float>(0, y, 0)
+                pos.append(SCNVector3(CGFloat(q.x), CGFloat(q.y), CGFloat(q.z)))
+                nrm.append(SCNVector3(CGFloat(d.x), 0, CGFloat(d.z)))
+                uv.append(CGPoint(x: CGFloat(Float(i) / Float(n) * repeats), y: CGFloat(k == 0 ? 1 : 0)))
+            }
+        }
+        for i in 0..<UInt32(n) { let a0 = i * 2, a1 = a0 + 1, b0 = a0 + 2, b1 = a0 + 3; idx += [a0, b0, a1, a1, b0, b1] }
+        let g = SCNGeometry(sources: [SCNGeometrySource(vertices: pos), SCNGeometrySource(normals: nrm), SCNGeometrySource(textureCoordinates: uv)],
+                            elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
+        let m = SCNMaterial(); m.lightingModel = .physicallyBased
+        m.diffuse.contents = lacePattern; m.diffuse.wrapS = .repeat; m.diffuse.wrapT = .clamp
+        m.roughness.contents = 0.85; m.isDoubleSided = true
+        m.transparencyMode = .aOne; m.blendMode = .alpha; m.writesToDepthBuffer = true
+        g.materials = [m]
+        let node = SCNNode(geometry: g)
+        return node
+    }
+
+    /// Thin strand of small pink glass beads `drop` metres below the band, a little looser than the neck.
+    static func beadStrand(_ profile: [Float], drop: Float) -> SCNNode {
+        let node = SCNNode()
+        let bead = SCNSphere(radius: 0.0016); bead.segmentCount = 8
+        let m = SCNMaterial(); m.lightingModel = .physicallyBased
+        m.diffuse.contents = NSColor(red: 0.93, green: 0.72, blue: 0.82, alpha: 1); m.roughness.contents = 0.2; m.metalness.contents = 0.1
+        bead.materials = [m]
+        let count = 110
+        for i in 0..<count {
+            let a = Float(i) / Float(count) * 2 * .pi
+            // hangs lower at the front than at the back
+            let sag = 0.006 * max(0, sin(a))
+            let r = neckRadius(profile, a) + 0.004 + 0.004 * max(0, sin(a))
+            let b = SCNNode(geometry: bead)
+            b.position = SCNVector3(CGFloat(cos(a) * r), CGFloat(-drop - sag), CGFloat(sin(a) * r))
+            node.addChildNode(b)
+        }
+        return node
+    }
+
+    /// Small charm hanging from the front of a choker: Heart (black enamel, gold rim), Crystal (clear quartz
+    /// point in a gold cap) or Gem (round stone in a silver bezel, like on a velvet ribbon).
+    static func chokerCharm(_ kind: String) -> SCNNode? {
+        let gold = SCNMaterial(); gold.lightingModel = .physicallyBased
+        gold.diffuse.contents = NSColor(red: 0.85, green: 0.68, blue: 0.32, alpha: 1); gold.metalness.contents = 1.0; gold.roughness.contents = 0.3
+        let silver = SCNMaterial(); silver.lightingModel = .physicallyBased
+        silver.diffuse.contents = NSColor(white: 0.8, alpha: 1); silver.metalness.contents = 1.0; silver.roughness.contents = 0.25
+        let root = SCNNode()
+        let jump = SCNNode(geometry: SCNTorus(ringRadius: 0.0014, pipeRadius: 0.0003))
+        jump.eulerAngles.x = .pi / 2
+        root.addChildNode(jump)
+        switch kind {
+        case "Heart":
+            jump.geometry?.materials = [gold]
+            // drawn in millimetres and scaled down: SceneKit tessellates tiny paths into nothing
+            let heart = NSBezierPath()
+            heart.move(to: NSPoint(x: 0, y: -5.5))
+            heart.curve(to: NSPoint(x: -5.5, y: 1.5), controlPoint1: NSPoint(x: -2.5, y: -3.0), controlPoint2: NSPoint(x: -5.5, y: -1.2))
+            heart.curve(to: NSPoint(x: 0, y: 2.5), controlPoint1: NSPoint(x: -5.5, y: 4.5), controlPoint2: NSPoint(x: -1.0, y: 5.0))
+            heart.curve(to: NSPoint(x: 5.5, y: 1.5), controlPoint1: NSPoint(x: 1.0, y: 5.0), controlPoint2: NSPoint(x: 5.5, y: 4.5))
+            heart.curve(to: NSPoint(x: 0, y: -5.5), controlPoint1: NSPoint(x: 5.5, y: -1.2), controlPoint2: NSPoint(x: 2.5, y: -3.0))
+            heart.close(); heart.flatness = 0.2
+            let shape = SCNShape(path: heart, extrusionDepth: 1.5)
+            shape.chamferRadius = 0.4
+            let enamel = SCNMaterial(); enamel.lightingModel = .physicallyBased
+            enamel.diffuse.contents = NSColor(white: 0.02, alpha: 1); enamel.roughness.contents = 0.15
+            shape.materials = [enamel, enamel, gold, gold, gold]
+            let h = SCNNode(geometry: shape); h.scale = SCNVector3(0.001, 0.001, 0.001); h.position = SCNVector3(0, -0.0068, 0)
+            root.addChildNode(h)
+        case "Crystal":
+            jump.geometry?.materials = [gold]
+            let quartz = SCNMaterial(); quartz.lightingModel = .physicallyBased
+            quartz.diffuse.contents = NSColor(white: 0.95, alpha: 0.55); quartz.roughness.contents = 0.05
+            quartz.transparencyMode = .dualLayer; quartz.isDoubleSided = true
+            let body = SCNCylinder(radius: 0.0028, height: 0.012); body.radialSegmentCount = 6; body.materials = [quartz]
+            let tip = SCNCone(topRadius: 0, bottomRadius: 0.0028, height: 0.0055); tip.radialSegmentCount = 6; tip.materials = [quartz]
+            let cap = SCNCylinder(radius: 0.0031, height: 0.003); cap.radialSegmentCount = 6; cap.materials = [gold]
+            let c = SCNNode(geometry: cap); c.position = SCNVector3(0, -0.0028, 0)
+            let b = SCNNode(geometry: body); b.position = SCNVector3(0, -0.0098, 0)
+            let t = SCNNode(geometry: tip); t.eulerAngles.z = .pi; t.position = SCNVector3(0, -0.0183, 0)
+            [c, b, t].forEach(root.addChildNode)
+        case "Gem":
+            jump.geometry?.materials = [silver]
+            let bezel = SCNCylinder(radius: 0.0034, height: 0.0016); bezel.materials = [silver]
+            let stone = SCNSphere(radius: 0.0027); stone.segmentCount = 16
+            let sm = SCNMaterial(); sm.lightingModel = .physicallyBased
+            sm.diffuse.contents = NSColor(red: 0.55, green: 0.62, blue: 0.72, alpha: 1); sm.roughness.contents = 0.05; sm.metalness.contents = 0.3
+            stone.materials = [sm]
+            let bz = SCNNode(geometry: bezel); bz.eulerAngles.x = .pi / 2; bz.position = SCNVector3(0, -0.0048, 0)
+            let st = SCNNode(geometry: stone); st.scale = SCNVector3(1, 1, 0.55); st.position = SCNVector3(0, -0.0048, 0.0008)
+            [bz, st].forEach(root.addChildNode)
+        default: return nil
+        }
+        return root
+    }
+
+    /// A flat velvet-style band (about 1.5 cm tall, 3 mm thick) that follows the neck's own outline.
+    static func chokerBand(_ profile: [Float]) -> SCNGeometry {
+        let n = profile.count
+        let half: Float = 0.0075, gap: Float = 0.0012, thick: Float = 0.003
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], idx: [UInt32] = []
+        // 4 faces (outside, top, inside, bottom), each a strip of n quads with its own normals for crisp edges
+        for face in 0..<4 {
+            let base = UInt32(pos.count)
+            for i in 0...n {
+                let a = Float(i % n) / Float(n) * 2 * .pi
+                let d = SIMD2<Float>(cos(a), sin(a))
+                let rIn = profile[i % n] + gap, rOut = rIn + thick
+                let (r0, y0, r1, y1, normal): (Float, Float, Float, Float, SIMD3<Float>) = {
+                    switch face {
+                    case 0: return (rOut, -half, rOut, half, SIMD3(d.x, 0, d.y))
+                    case 1: return (rOut, half, rIn, half, SIMD3(0, 1, 0))
+                    case 2: return (rIn, half, rIn, -half, SIMD3(-d.x, 0, -d.y))
+                    default: return (rIn, -half, rOut, -half, SIMD3(0, -1, 0))
+                    }
+                }()
+                pos.append(SCNVector3(CGFloat(d.x * r0), CGFloat(y0), CGFloat(d.y * r0)))
+                pos.append(SCNVector3(CGFloat(d.x * r1), CGFloat(y1), CGFloat(d.y * r1)))
+                let nv = SCNVector3(CGFloat(normal.x), CGFloat(normal.y), CGFloat(normal.z))
+                nrm.append(nv); nrm.append(nv)
+            }
+            for i in 0..<UInt32(n) {
+                let a0 = base + i * 2, a1 = a0 + 1, b0 = a0 + 2, b1 = a0 + 3
+                idx += [a0, b0, a1, a1, b0, b1]
+            }
+        }
+        // (winding checked from outside: angle grows toward +z; both sides drawn, so a flip can't hide it)
+        let g = SCNGeometry(sources: [SCNGeometrySource(vertices: pos), SCNGeometrySource(normals: nrm)],
+                            elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
+        return g
     }
 
     static func assemble(_ p: Prepared, _ a: PerformerAppearance, lib: MHLibrary) -> SCNNode {
@@ -1147,13 +1523,39 @@ enum MHCharacter {
 
         var index: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { index[b.name] = i }
-        if a.accessory == "Choker", let n = index["neck01"] {
-            let ring = SCNTorus(ringRadius: CGFloat(p.neck.radius + 0.006), pipeRadius: 0.0065)
-            let m = SCNMaterial(); m.lightingModel = .physicallyBased
-            m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.35; m.metalness.contents = 0.2
-            ring.materials = [m]
-            let node = SCNNode(geometry: ring)
+        if let style = a.accessory, ["Choker", "Tattoo Choker", "Lace Choker", "Layered Chokers"].contains(style), let n = index["neck01"] {
+            let profile = p.neckProfile.isEmpty ? [Float](repeating: p.neck.radius, count: 48) : p.neckProfile
+            let node: SCNNode
+            var bandHalf: Float = 0.0075
+            switch style {
+            case "Tattoo Choker": node = SCNNode(geometry: tattooChoker(profile)); bandHalf = 0.0055
+            case "Lace Choker": node = laceChoker(profile); bandHalf = 0.0125
+            case "Layered Chokers":
+                // velvet band plus a thin beaded strand lower on the neck (90s layering)
+                let ring = chokerBand(profile)
+                let m = SCNMaterial(); m.lightingModel = .physicallyBased
+                m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.6
+                m.isDoubleSided = true
+                ring.materials = [m]
+                node = SCNNode(geometry: ring)
+                node.addChildNode(beadStrand(profile, drop: 0.016))
+            default:
+                let ring = chokerBand(profile)
+                let m = SCNMaterial(); m.lightingModel = .physicallyBased
+                m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.35; m.metalness.contents = 0.2
+                m.isDoubleSided = true
+                ring.materials = [m]
+                node = SCNNode(geometry: ring)
+            }
             node.name = "mh_choker"
+            let charm = a.chokerCharm ?? (style == "Lace Choker" ? "Heart" : "None")
+            if let c = chokerCharm(charm) {
+                // front of the neck is +z
+                let r = neckRadius(profile, .pi / 2)
+                c.position = SCNVector3(0, CGFloat(-bandHalf - 0.0016), CGFloat(r + 0.0045))
+                c.scale = SCNVector3(1.5, 1.5, 1.5)          // charms read at stage distance
+                node.addChildNode(c)
+            }
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
             node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
             boneNodes[n].addChildNode(node)
@@ -1223,7 +1625,41 @@ extension MHCharacter {
     static let underwearTopWords = ["bra", "top", "bralette", "bandeau", "bandeu", "camisole"]
 
     /// Readable picker label from a library item name ("wolgade_female_panties_01" -> "Female panties 01").
+    static let friendlyNames: [String: String] = [
+        "crudehighsocks": "High socks", "crudelowsocks": "Ankle socks", "sockslacefrill": "Lace frill socks",
+        "leg warmer socks": "Leg warmers", "stocking01": "Sheer stockings", "stocking02": "Sheer stockings 2",
+        "stockings white s": "White stockings (S)", "stockings white m": "White stockings (M)", "stockings white l": "White stockings (L)",
+        "stockings fishnet small": "Fishnets (S)", "stockings fishnet medium": "Fishnets (M)", "stockings fishnet large": "Fishnets (L)",
+        "pantyhose01": "Pantyhose",
+        // eyebrow shapes, named from close-up renders of each (packaging/makehuman/app-review/brow-*.png)
+        "mind eyebrows 01": "Soft thin",
+        "mind eyebrows 02": "Thin natural",
+        "mind eyebrows 03": "Soft straight",
+        "mind eyebrows 04": "Light natural",
+        "mind eyebrows 05": "Full straight",
+        "mind eyebrows 06": "Thick bold",
+        "mind eyebrows 07": "Bushy",
+        "mind eyebrows 08": "Full natural",
+        "mind eyebrows 09": "Defined arch",
+        "mind eyebrows 10": "Bold arch",
+        "mind eyebrows 11": "Bold angled",
+        "mind eyebrows 12": "Full arched",
+        "mind eyebrows 13": "Fluffy",
+        "mind eyebrows 14": "Straight bold",
+        "eyebrow001": "Faint thin",
+        "eyebrow002": "Thin high arch",
+        "eyebrow003": "Groomed arch",
+        "eyebrow004": "Straight angled",
+        "eyebrow005": "Thin arch",
+        "eyebrow006": "Very thin",
+        "eyebrow007": "Thin angled",
+        "eyebrow008": "Soft feathered",
+        "eyebrow009": "Brushed full",
+        "eyebrow010": "Thin rounded",
+        "eyebrow011": "Thin soft arch",
+        "eyebrow012": "Feathered arch"]
     static func displayName(_ name: String) -> String {
+        if let f = friendlyNames[name.lowercased()] { return f }
         var words = name.replacingOccurrences(of: "_", with: " ").split(separator: " ").map(String.init)
         let authors: Set<String> = ["wolgade", "punkduck", "elvs", "joepal", "mindfront", "kwnet", "at", "marco", "105", "v0rt3x"]
         while words.count > 1, authors.contains(words[0].lowercased()) { words.removeFirst() }
@@ -1234,6 +1670,16 @@ extension MHCharacter {
     static func isUnderwearTop(_ item: MHItem) -> Bool {
         let n = item.name.lowercased()
         return underwearTopWords.contains { n.contains($0) } && !n.contains("bikini")
+    }
+
+    /// Library eyebrow shapes / eyelash sets (names for the pickers).
+    static func choices(_ slot: String, lib: MHLibrary) -> [String] {
+        lib.items.filter { $0.slot == slot }.map(\.name).sorted { displayName($0) < displayName($1) }
+    }
+
+    /// Library socks, stockings and pantyhose (names for the picker).
+    static func sockChoices(lib: MHLibrary) -> [String] {
+        lib.items.filter { $0.slot == "socks" }.map(\.name).sorted { displayName($0) < displayName($1) }
     }
 
     /// Library underwear pieces split into bottoms and tops (names for the pickers).
@@ -1523,7 +1969,18 @@ enum MHRenderCLI {
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
+            case "Socks": a.socks = v
+            case "SockLayer": a.sockLayer = v
+            case "Charm": a.chokerCharm = v
+            case "Eyebrows": a.eyebrows = v
+            case "Eyelashes": a.eyelashes = v
             case "UnderwearBottom": a.underwearBottom = v
+            case "FacialHair": a.facialHair = v
+            case "HairItem": a.hairItem = v
+            case "Nails": a.nails = v
+            case "NailColor": var t = a.tints ?? [:]; t["nails"] = v; a.tints = t
+            case "OutfitItem": a.outfitItem = v
+            case "SkinTexture": a.skinTexture = v
             case "UnderwearTop": a.underwearTop = v
             default: break
             }

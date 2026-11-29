@@ -1,0 +1,4 @@
+Approved 2026-11-29: UVR MDX-Net Karaoke 2 in Core ML (neural network format) matches the original ONNX
+network to 109 dB through a whole song on every compute unit; the app's Swift pipeline matches the
+reference to 49 dB (lead) / 37.5 dB (backing) (Stem splitter checks run 46244660281). Real-song check
+on separated vocals: lead stays lead in verses, harmonies move to backing in choruses.

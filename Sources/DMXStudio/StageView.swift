@@ -254,6 +254,7 @@ struct StageScreen: View {
                                 }
                                 CharacterModelPreview(appearance: performer.performerAppearance ?? PerformerAppearance(), faceCloseup: studioFace, rotation: studioAngle)
                                     .frame(minWidth: 340, minHeight: 420)
+                                    .overlay(alignment: .bottomTrailing) { CharacterPreviewNavPad() }
                                 Picker("View", selection: $studioFace) { Text("Full body").tag(false); Text("Face").tag(true) }.pickerStyle(.segmented)
                                 HStack {
                                     Button("Front") { studioAngle = 0 }
@@ -263,7 +264,7 @@ struct StageScreen: View {
                                 }.buttonStyle(PillButtonStyle())
                                 HStack { Text("Rotate preview"); Slider(value: $studioAngle, in: -180...180); Button("Reset") { studioAngle = 0 } }
                                 .onChange(of: studioFace) { isFace in if isFace { studioAngle = 0 } }
-                                Text("Drag to look around · scroll or pinch to zoom · double-click to reset").font(.caption).foregroundColor(Theme.subtle)
+                                Text("Drag to turn and tilt · right-drag, Shift-drag or two fingers to move up and down · scroll or pinch to zoom · double-click to reset").font(.caption).foregroundColor(Theme.subtle)
                             }
                         }
                         StageInspector(characterOnly: true).frame(width: 340)
@@ -431,6 +432,7 @@ struct StageInspector: View {
                                             VStack {
                                                 CharacterModelPreview(appearance: current.performerAppearance ?? PerformerAppearance(), faceCloseup: characterFaceCloseup, rotation: characterPreviewAngle)
                                                     .frame(minWidth: 420, minHeight: 420)
+                                                    .overlay(alignment: .bottomTrailing) { CharacterPreviewNavPad() }
                                                 HStack {
                                                     Button("Front") { characterPreviewAngle = 0 }
                                                     Button("Left") { characterPreviewAngle = -90 }
@@ -661,8 +663,17 @@ struct StageInspector: View {
                             Picker("Clothing", selection: Binding(get: { appearance.clothingStyle ?? "Casual" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.clothingStyle = v; $0.performerAppearance = a } })) {
                                 ForEach(["Base","Casual","Rock Jacket","Punk","Glam","Formal","Fantasy"], id: \.self) { Text($0).tag($0) }
                             }
+                            Picker("Dress / suit", selection: Binding(get: { appearance.outfitItem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.outfitItem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Auto (from the clothing style)").tag("Auto")
+                                ForEach(MHLibrary.shared.map { MHCharacter.choices("outfit", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
-                                ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Wings"], id: \.self) { Text($0).tag($0) }
+                                ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Tattoo Choker","Lace Choker","Layered Chokers","Wings"], id: \.self) { Text($0).tag($0) }
+                            }
+                            if (appearance.accessory ?? "").contains("Choker") {
+                                Picker("Charm", selection: Binding(get: { appearance.chokerCharm ?? (appearance.accessory == "Lace Choker" ? "Heart" : "None") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.chokerCharm = v; $0.performerAppearance = a } })) {
+                                    ForEach(["None","Heart","Crystal","Gem"], id: \.self) { Text($0).tag($0) }
+                                }
                             }
                             let uw = MHLibrary.shared.map { MHCharacter.underwearChoices(lib: $0) } ?? (bottoms: [], tops: [])
                             Picker("Underwear bottom", selection: Binding(get: { appearance.underwearBottom ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearBottom = v == "None" ? nil : v; $0.performerAppearance = a } })) {
@@ -672,6 +683,28 @@ struct StageInspector: View {
                             Picker("Underwear top", selection: Binding(get: { appearance.underwearTop ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearTop = v == "None" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("None").tag("None")
                                 ForEach(uw.tops, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Facial hair", selection: Binding(get: { appearance.facialHair ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.facialHair = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
+                                ForEach(MHLibrary.shared.map { MHCharacter.choices("facialhair", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Nails", selection: Binding(get: { appearance.nails ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.nails = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
+                                ForEach(MHLibrary.shared.map { MHCharacter.choices("nails", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            if appearance.nails != nil {
+                                Picker("Nail colour", selection: Binding(get: { appearance.tints?["nails"] ?? "Natural" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); var t = a.tints ?? [:]; t["nails"] = v == "Natural" ? nil : v; a.tints = t; $0.performerAppearance = a } })) {
+                                    ForEach([("Natural", "Natural"), ("#0B0B0D", "Black"), ("#9E0B1F", "Red"), ("#5A0F2E", "Burgundy"), ("#E8B4C0", "Pink"), ("#F2EEE8", "White"), ("#2B3A8C", "Blue"), ("#C0C4CC", "Silver"), ("#C9A24B", "Gold")], id: \.0) { Text($0.1).tag($0.0) }
+                                }
+                            }
+                            Picker("Socks", selection: Binding(get: { appearance.socks ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.socks = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
+                                ForEach(MHLibrary.shared.map { MHCharacter.sockChoices(lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            if appearance.socks != nil {
+                                Picker("Socks and trousers", selection: Binding(get: { appearance.sockLayer ?? "Under" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.sockLayer = v == "Under" ? nil : v; $0.performerAppearance = a } })) {
+                                    Text("Socks under trousers").tag("Under"); Text("Socks pulled over trousers").tag("Over")
+                                }
                             }
                             Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto").tag("Auto"); Text("Tucked into boots").tag("Tucked"); Text("Over the shoes").tag("Over")
@@ -690,6 +723,20 @@ struct StageInspector: View {
                             Text("Hair & complexion").font(.headline)
                             Picker("Hair", selection: Binding(get: { appearance.hair }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hair = v; $0.performerAppearance = a } })) {
                                 ForEach(PerformerHair.allCases) { Text($0.rawValue).tag($0) }
+                            }
+                            Picker("Hairstyle", selection: Binding(get: { appearance.hairItem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairItem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Auto (from Hair)").tag("Auto")
+                                ForEach(MHLibrary.shared.map { MHCharacter.choices("hair", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? ((appearance.bodyStyle ?? "Masculine") == "Feminine" ? "Mind Eyebrows 09" : "Mind Eyebrows 08") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
+                                ForEach(MHLibrary.shared.map { MHCharacter.choices("eyebrows", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Eyelashes", selection: Binding(get: { appearance.eyelashes ?? "Eyelashes01" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyelashes = v; $0.performerAppearance = a } })) {
+                                ForEach(MHLibrary.shared.map { MHCharacter.choices("eyelashes", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Skin texture", selection: Binding(get: { appearance.skinTexture ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.skinTexture = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Auto (matches the tone)").tag("Auto")
+                                ForEach(MHLibrary.shared.map { $0.skins.filter(\.extra).map(\.name) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
                             SkinToneGrid(selected: appearance.skinHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.skinHex = hex; $0.performerAppearance = a } }
                             EyeColorGrid(selected: appearance.eyeHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyeHex = hex; $0.performerAppearance = a } }

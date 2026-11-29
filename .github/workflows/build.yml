@@ -34,7 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download character-library-1 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D packaging
+          gh release download character-library-2 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D packaging
           ls -la packaging/character-app-pack.zip
       - name: Build universal app + DMG (Intel and Apple Silicon, macOS 12+)
         run: |
@@ -120,6 +120,18 @@ jobs:
             (cd /tmp/hq && ditto -x -k DemucsHQ.mlmodelc.zip .)
             if gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "DemucsVox.mlmodelc.zip" -D /tmp/hq 2>/dev/null; then
               (cd /tmp/hq && ditto -x -k DemucsVox.mlmodelc.zip .); export VOX=1; echo "with the vocals specialist"
+            fi
+            if gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "DemucsDrums.mlmodelc.zip" -p "DemucsBass.mlmodelc.zip" -D /tmp/hq 2>/dev/null; then
+              (cd /tmp/hq && ditto -x -k DemucsDrums.mlmodelc.zip . && ditto -x -k DemucsBass.mlmodelc.zip .); export RHYTHM=1; echo "with the drums + bass specialists"
+            fi
+            if [ -f packaging/karaoke-approved ] && gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "Karaoke.mlmodelc.zip" -p "checkKaraoke.json" -D /tmp/hq 2>/dev/null && \
+               python3 -c "import json,sys; d=json.load(open('/tmp/hq/checkKaraoke.json')); sys.exit(0 if d.get('coreml_vs_onnx_db',0) >= 30 else 1)"; then
+              (cd /tmp/hq && ditto -x -k Karaoke.mlmodelc.zip .); echo "with the lead/backing vocal model"
+              # the exact comparison with the reference runs in "Stem splitter checks" (needs a newer Python);
+              # here: the built app splits lead / backing with the model and writes both parts
+              python3 packaging/check_karaoke.py make /tmp/v/verify.vocals.wav /tmp/v/karaoke-test.wav
+              "$BIN" --lead-backing /tmp/v/karaoke-test.wav /tmp/v/kara --karaoke-model /tmp/hq/Karaoke.mlmodelc | tee /tmp/v/kara.txt
+              grep -q "karaoke model" /tmp/v/kara.txt && [ -s /tmp/v/kara/vocals.m4a ] && [ -s /tmp/v/kara/backing.m4a ] && echo "PASS lead/backing with the model"
             fi
             START=$(date +%s)
             "$BIN" --analyze /tmp/v/verify.wav --stems /tmp/v/hqstems --hq-model /tmp/hq/DemucsHQ.mlmodelc | grep -E "kicks=|vocalPhrases|stems="

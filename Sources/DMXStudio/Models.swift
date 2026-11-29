@@ -96,6 +96,7 @@ struct Palette: Identifiable, Hashable {
 enum ChannelRole: String, CaseIterable, Codable {
     case dimmer = "D", red = "R", green = "G", blue = "B", white = "W", amber = "A", uv = "UV"
     case strobe = "S", pan = "P", tilt = "T", panFine = "PF", tiltFine = "TF", speed = "SPD"
+    case fog = "FOG"
 
     var label: String {
         switch self {
@@ -112,6 +113,7 @@ enum ChannelRole: String, CaseIterable, Codable {
         case .panFine: return "Pan fine"
         case .tiltFine: return "Tilt fine"
         case .speed: return "Pan/Tilt speed"
+        case .fog: return "Fog"
         }
     }
 }
@@ -228,7 +230,17 @@ struct FixtureProfile: Identifiable, Hashable {
         FixtureProfile(name: "Generic Dimmer + RGBW + Strobe (6ch)", layout: "D,R,G,B,W,S", setupTip: ""),
         FixtureProfile(name: "Generic RGBWA+UV Par (6ch)", layout: "R,G,B,W,A,UV", setupTip: ""),
         FixtureProfile(name: "Generic Strobe (2ch)", layout: "D,S", setupTip: ""),
+        fogDMX, fogRelay,
     ]
+
+    static let fogDMX = FixtureProfile(
+        name: "Fog machine — DMX (1ch)",
+        layout: "FOG",
+        setupTip: "On the fog machine, set DMX mode and the address shown here (check its manual: often a small menu or DIP switches). Channel value = fog output. Fill the tank and tap “Tank is full” in Live Control.")
+    static let fogRelay = FixtureProfile(
+        name: "Fog machine — on/off relay (1ch)",
+        layout: "FOG",
+        setupTip: "For a fogger without DMX: a DMX relay or switch pack closes the fog button contact (on at full, off at zero). Many cheap foggers carry mains voltage on their remote wires: have a qualified person wire it.")
 
     static func named(_ name: String) -> FixtureProfile? { all.first { $0.name == name } }
 }
@@ -249,6 +261,15 @@ struct Fixture: Identifiable, Codable, Hashable {
     var off: Bool? = nil                // switched off in the app (sends dark), nil/false = on
     var tiltSpeed: Double? = nil        // raw value for the light's tilt-speed channel (SHEHDS ch 2), nil = 0
     var moveLeadMs: Double? = nil       // send moves this early so the motor lands on the hit (nil = 300 ms)
+    var fog: FogSettings? = nil         // fog machines: timer, tank, safety (nil = defaults)
+
+    var isFogMachine: Bool { channels.contains { if case .role(.fog, _) = $0 { return true }; return false } }
+    /// Fog settings with the connection type taken from the profile when not set yet.
+    var fogSettings: FogSettings {
+        if let f = fog { return f }
+        var f = FogSettings(); if profileName == FixtureProfile.fogRelay.name { f.output = "onOff" }
+        return f
+    }
 
     /// Spotlights (color-wheel lights) default to Stationary; everything else to Sequence.
     var isOn: Bool { off != true }
@@ -972,6 +993,19 @@ struct PerformerAppearance: Codable, Hashable {
     var bodyStyle: String? = nil
     var clothingStyle: String? = nil
     var accessory: String? = nil
+    /// Library pieces picked by name (nil = none / automatic): beard or moustache, nails, a specific dress /
+    /// gown / suit, and a skin texture (older natural skins, fantasy skins).
+    var facialHair: String? = nil
+    /// A specific hairstyle from the library (nil = picked from the Hair style above)
+    var hairItem: String? = nil
+    var nails: String? = nil
+    var outfitItem: String? = nil
+    var skinTexture: String? = nil
+    /// Charm hanging from a choker: "None", "Heart", "Crystal", "Gem" (nil = the style's own default).
+    var chokerCharm: String? = nil
+    /// Eyebrow shape / eyelash set (library item name), nil = default.
+    var eyebrows: String? = nil
+    var eyelashes: String? = nil
     var pose: String? = nil
     var role: PerformerRole = .vocalist
     var skin: Int = 2
@@ -1004,6 +1038,11 @@ struct PerformerAppearance: Codable, Hashable {
     /// without one the bust sits naturally.
     var underwearBottom: String? = nil
     var underwearTop: String? = nil
+    /// Socks / stockings / pantyhose (library item name), nil = bare legs. Show above low shoes and boot tops,
+    /// hidden inside shoes and under trousers.
+    var socks: String? = nil
+    /// "Over": socks pulled over the trousers / leggings; nil = under (trousers cover them where they reach).
+    var sockLayer: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {
