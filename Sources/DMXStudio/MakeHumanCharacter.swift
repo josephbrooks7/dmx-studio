@@ -950,13 +950,29 @@ enum MHCharacter {
             // Shoes: hide the foot below the shoe's top edge (the foot inside can sit far from a heel's surface),
             // keep the skin above it. Other garments: hide only skin the garment lies over.
             var rim: Float = -.greatestFiniteMagnitude
-            if item.slot == "shoes" { for q in mesh.positions { rim = max(rim, q.y) } }
+            // the shoe's top edge where it is: a boot back or a cuff can sit well above the front, so one
+            // height for the whole shoe cut a see-through gap in the leg above the lower parts of the rim
+            var rimAt: [SIMD2<Int32>: Float] = [:]
+            let rimCell: Float = 0.015
+            if item.slot == "shoes" {
+                for q in mesh.positions {
+                    rim = max(rim, q.y)
+                    let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
+                    rimAt[c] = max(rimAt[c] ?? -.greatestFiniteMagnitude, q.y)
+                }
+            }
+            func localRim(_ q: SIMD3<Float>) -> Float {
+                let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
+                var top: Float = -.greatestFiniteMagnitude
+                for dx in Int32(-2)...2 { for dz in Int32(-2)...2 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
+                return top > -.greatestFiniteMagnitude ? top : rim
+            }
             for d in removes {
                 let vi = Int(d)
                 guard vi < body.count else { continue }
                 let q = body[vi] * k
                 if item.slot == "shoes" {
-                    if q.y < rim - 0.008 { deleted.insert(vi) }
+                    if q.y < localRim(q) - 0.008 { deleted.insert(vi) }
                     continue
                 }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
