@@ -891,6 +891,14 @@ enum MHCharacter {
 
     /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
     /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
+    /// Trouser legs (not a skirt or gown): at shin height, nothing of the garment crosses between the legs.
+    static func hasTwoLegs(_ pos: [SIMD3<Float>]) -> Bool {
+        guard let low = pos.map(\.y).min() else { return false }
+        let shin = pos.filter { $0.y > low + 0.1 && $0.y < low + 0.3 }
+        guard shin.count > 20 else { return false }
+        return !shin.contains { abs($0.x) < 0.015 }
+    }
+
     /// Cuff styles: how much higher the hem ends, the folded band's height and thickness (metres).
     static let cuffRoll: [String: (raise: Float, fold: Float, thick: Float)] = [
         "None": (0, 0, 0), "Micro cuff": (0.015, 0.012, 0.003), "Single cuff": (0.03, 0.025, 0.004),
@@ -1066,7 +1074,7 @@ enum MHCharacter {
             }
             // Rolled cuffs (docs/socks-and-pants-reference.md §5): the trouser leg ends higher by the roll, the
             // skin below shows again, and a folded band is added at the new hem (assemble).
-            if item.slot == "bottom", let roll = cuffRoll[a.trouserCuff ?? "None"], roll.raise > 0 {
+            if item.slot == "bottom" || item.slot == "outfit", let roll = cuffRoll[a.trouserCuff ?? "None"], roll.raise > 0, hasTwoLegs(mesh.positions) {
                 var low: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]
                 let bottomY = mesh.positions.map(\.y).min() ?? 0
                 for p in mesh.positions where p.y < bottomY + 0.5 { let s = p.x >= 0 ? 0 : 1; low[s] = min(low[s], p.y) }
@@ -1115,7 +1123,6 @@ enum MHCharacter {
             // Shoes: hide the foot below the shoe's top edge (the foot inside can sit far from a heel's surface),
             // keep the skin above it. Other garments: hide only skin the garment lies over.
             var rim: Float = -.greatestFiniteMagnitude
-            let sole = item.slot == "shoes" ? (mesh.positions.map(\.y).min() ?? 0) : 0
             // the shoe's top edge where it is: a boot back or a cuff can sit well above the front, so one
             // height for the whole shoe cut a see-through gap in the leg above the lower parts of the rim
             var rimAt: [SIMD2<Int32>: Float] = [:]
@@ -1129,6 +1136,9 @@ enum MHCharacter {
             }
             func localRim(_ q: SIMD3<Float>) -> Float {
                 let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
+                // the edge right here when the shoe passes through this spot (a dip at the back of a boot stays a dip),
+                // else the nearest edge around it
+                if let here = rimAt[c] { return here }
                 var top: Float = -.greatestFiniteMagnitude
                 for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
                 return top > -.greatestFiniteMagnitude ? top : rim
@@ -1140,9 +1150,7 @@ enum MHCharacter {
                 if item.slot == "shoes" {
                     // the whole foot is inside (toes can't poke through a heel's shape); near the top edge, only
                     // what that part of the edge covers
-                    // (the foot: up to 9 cm above the sole, and never above 4 cm below the top — a boot's top edge can
-                    // dip several centimetres at the back, where hiding to one height cut a notch in the leg)
-                    if q.y < min(rim - 0.04, sole + 0.09) || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
+                    if q.y < rim - 0.04 || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
                     continue
                 }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
@@ -1207,7 +1215,7 @@ enum MHCharacter {
             }
             // cuff bands: the leg outline just above the (raised) hem
             if let roll = cuffRoll[a.trouserCuff ?? "None"], roll.raise > 0 {
-                for (item, mesh) in fitted where item.slot == "bottom" {
+                for (item, mesh) in fitted where (item.slot == "bottom" || item.slot == "outfit") && hasTwoLegs(mesh.positions) {
                     for side in 0..<2 where hem[side] < .greatestFiniteMagnitude {
                         let ring = mesh.positions.filter { ($0.x >= 0 ? 0 : 1) == side && $0.y >= hem[side] && $0.y < hem[side] + 0.03 }
                         guard ring.count > 6 else { continue }
@@ -1730,7 +1738,7 @@ enum MHCharacter {
             boneNodes[n].addChildNode(node)
         }
         // rolled cuffs: a folded band of the trouser fabric at each hem, on the shin bone
-        if !p.cuffs.isEmpty, let trousers = p.parts.compactMap(\.item).first(where: { $0.slot == "bottom" }) {
+        if !p.cuffs.isEmpty, let trousers = p.parts.compactMap(\.item).first(where: { $0.slot == "bottom" }) ?? p.parts.compactMap(\.item).first(where: { $0.slot == "outfit" }) {
             let mat = itemMaterial(trousers, a, lib: lib)
             mat.isDoubleSided = true
             for cf in p.cuffs {
