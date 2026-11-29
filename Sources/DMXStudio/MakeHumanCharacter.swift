@@ -470,7 +470,7 @@ enum MHCharacter {
         } else {
             let avoid = ["tucked", "crop", "camisole", "tank", "tube", "bodice", "halter", "keyhole"]
             picks.append(best(lib, slot: "top", sex: sex, want: ["shirt", "tee", "t-shirt", "polo"], avoid: avoid))
-            picks.append(best(lib, slot: "bottom", sex: sex, want: ["pants", "jean", "trouser", "cargo"], avoid: ["short", "harem", "jacket"]))
+            picks.append(best(lib, slot: "bottom", sex: sex, want: ["pants", "jean", "trouser", "cargo"], avoid: ["short", "harem", "jacket", "elv jeans"]))
         }
         let shoeNames = shoesByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style != "Base" { picks.append(named(lib, slot: "shoes", shoeNames)
@@ -946,6 +946,34 @@ enum MHCharacter {
         let boneHeads = heads.map { $0 + shift }
         let boneTails = tails.map { $0 + shift }
 
+        // Trousers over shoes: a shoe collar that rises above a trouser hem would poke through the leg (jagged light
+        // patches on skinny jeans), so the part of each shoe above that leg's hem is hidden (it is inside the leg).
+        do {
+            var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
+            for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
+                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
+            }
+            for i in fitted.indices where fitted[i].0.slot == "shoes" {
+                let pos = fitted[i].1.positions
+                let top = pos.map(\.y).max() ?? 0
+                func hidden(_ v: Int) -> Bool {
+                    let p = pos[v], h = hem[p.x >= 0 ? 0 : 1]
+                    return h < top - 0.01 && p.y > h + 0.004
+                }
+                let tri = fitted[i].1.triangles
+                var kept: [UInt32] = []; kept.reserveCapacity(tri.count)
+                var t = 0, removed = 0
+                while t + 2 < tri.count {
+                    let a0 = Int(tri[t]), a1 = Int(tri[t + 1]), a2 = Int(tri[t + 2]); t += 3
+                    guard a0 < pos.count, a1 < pos.count, a2 < pos.count else { continue }
+                    if [a0, a1, a2].filter(hidden).count >= 2 { removed += 1; continue }
+                    kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
+                }
+                fitted[i].1.triangles = kept
+                if debugLog, removed > 0 { print("MH_SHOE under trouser hem: hid", removed, "triangles of", fitted[i].0.name) }
+            }
+        }
+
         // Hat wearing ring measured on this head (mid-forehead, just above the ears); hair tucked under a hat.
         var headFit: HeadFit? = nil
         do {
@@ -1064,12 +1092,84 @@ enum MHCharacter {
             hat.simdPosition = fit.center - boneHeads[h]        // bone frame = world frame before posing
             boneNodes[h].addChildNode(hat)
         }
-        MHPose.apply(a.pose ?? "Natural", bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
-        MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
+        let stance = a.pose ?? "Natural"
+        if stance != "Wide", !MHClip.idleNatural.isEmpty {
+            // Each performer keeps its own support side (seeded), never mirrored with the rest of the band.
+            // Stable across launches (Swift's hashValue is re-seeded every run): same look, same side and timing.
+            var seed: UInt64 = 1469598103934665603
+            for byte in cacheKey(a).utf8 { seed = (seed ^ UInt64(byte)) &* 1099511628211 }
+            let clip = MHClip.idleNatural[Int(seed % UInt64(MHClip.idleNatural.count))]
+            // Authored natural stance + breathing / weight-shift / head drift (packaging/animations/natural_idle.py).
+            clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8))
+        } else {
+            MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
+            MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
+        }
 
         let root = SCNNode()
         root.addChildNode(rigRoot)
         return root
+    }
+}
+
+// MARK: - Clips
+
+/// A looping bone clip for the MakeHuman rig: local quaternions (x, y, z, w) per bone and frame on top of the
+/// identity rest (bone frame = world frame before posing), plus a root offset in meters.
+struct MHClip: Decodable {
+    var name: String
+    var fps: Double
+    var frames: Int
+    var bones: [String: [[Float]]]
+    var root: [[Float]]?
+
+    /// Relaxed asymmetric stance, weight on the right or the left leg (feet planted, see natural_idle.py).
+    static let idleNatural: [MHClip] = ["idle-natural-right", "idle-natural-left"].compactMap { load($0) }
+
+    static func load(_ name: String) -> MHClip? {
+        var urls: [URL] = []
+        if let u = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: "CharacterReference") { urls.append(u) }
+        urls.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("packaging/character-reference/\(name).json"))
+        for u in urls {
+            guard let data = try? Data(contentsOf: u) else { continue }
+            if let clip = try? JSONDecoder().decode(MHClip.self, from: data), clip.frames > 1 { return clip }
+        }
+        return nil
+    }
+
+    private static func vec(_ q: [Float]) -> SCNVector4 {
+        SCNVector4(CGFloat(q.count > 0 ? q[0] : 0), CGFloat(q.count > 1 ? q[1] : 0), CGFloat(q.count > 2 ? q[2] : 0), CGFloat(q.count > 3 ? q[3] : 1))
+    }
+
+    /// Pose every bone at the first frame, then loop the clip (each performer at its own phase so a band never
+    /// breathes in unison). Restarting is never needed: the animation keeps running across view changes.
+    func apply(to nodes: [SCNNode], index: [String: Int], seed: Int) {
+        let duration = Double(frames) / max(fps, 1)
+        let phase = Double(abs(seed % 997)) / 997 * duration
+        for (name, keys) in self.bones {
+            guard let i = index[name], let first = keys.first else { continue }
+            nodes[i].orientation = Self.vec(first)
+            let anim = CAKeyframeAnimation(keyPath: "orientation")
+            anim.values = keys.map { NSValue(scnVector4: Self.vec($0)) }
+            anim.duration = duration
+            anim.repeatCount = .infinity
+            anim.calculationMode = .linear
+            let s = SCNAnimation(caAnimation: anim)
+            s.timeOffset = phase
+            s.isRemovedOnCompletion = false
+            nodes[i].addAnimation(s, forKey: "mh_idle")
+        }
+        if let root = root, root.count == frames, let ri = index["root"] {
+            let base = nodes[ri].position
+            let anim = CAKeyframeAnimation(keyPath: "position")
+            anim.values = root.map { NSValue(scnVector3: SCNVector3(base.x + CGFloat($0[0]), base.y + CGFloat($0[1]), base.z + CGFloat($0[2]))) }
+            anim.duration = duration
+            anim.repeatCount = .infinity
+            let s = SCNAnimation(caAnimation: anim)
+            s.timeOffset = phase
+            s.isRemovedOnCompletion = false
+            nodes[ri].addAnimation(s, forKey: "mh_idle_root")
+        }
     }
 }
 
@@ -1121,8 +1221,8 @@ enum MHPose {
         }
     }
 
-    static var palmTwist: Float = 60
-    static var fingerCurl: Float = -20
+    static var palmTwist: Float = 10      // palms face the thighs, thumbs forward (60–70 turned palms to the front)
+    static var fingerCurl: Float = 22      // positive curls toward the palm; -20 bent fingers backward (claw)
 
     static func apply(_ pose: String, bones: [SCNNode], index: [String: Int], heads: [SIMD3<Float>], tails: [SIMD3<Float>]) {
         // Arms down from MakeHuman's rest pose (arms angled out, forearms forward), elbows softly bent.
@@ -1209,6 +1309,7 @@ enum MHRenderCLI {
     static var studio = false
     static var face = false
     static var feet = false
+    static var hands = false
     static func appearance(_ args: [String]) -> PerformerAppearance {
         var a = PerformerAppearance()
         a.pose = "Natural"
@@ -1235,10 +1336,12 @@ enum MHRenderCLI {
             case "Pose": a.pose = v
             case "Accessory": a.accessory = v
             case "Twist": MHPose.palmTwist = Float(v) ?? 0
-            case "Curl": MHPose.fingerCurl = Float(v) ?? -20
+            case "Curl": MHPose.fingerCurl = Float(v) ?? 22
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
             case "Feet": MHRenderCLI.feet = v == "1"
+            case "Hands": MHRenderCLI.hands = v == "1"
+            case "Stance": a.pose = v
             default: break
             }
         }
@@ -1297,7 +1400,7 @@ enum MHRenderCLI {
             scene.rootNode.addChildNode(ambient)
             for (x, y, z, i) in [(CGFloat(2), CGFloat(3), CGFloat(4), CGFloat(135)), (-3, 2, 2, 70), (1, 3, -3, 95)] {
                 let l = SCNNode(); l.light = SCNLight(); l.light?.type = x == 2 ? .spot : .omni; l.light?.intensity = i
-                if x == 2 { l.light?.spotInnerAngle = 30; l.light?.spotOuterAngle = 65 }
+                if x == 2 { l.light?.spotInnerAngle = 55; l.light?.spotOuterAngle = 110 }
                 l.position = SCNVector3(x, y, z); scene.rootNode.addChildNode(l)
                 if x == 2 { l.look(at: SCNVector3(0, 0.9, 0)) }
             }
@@ -1311,14 +1414,14 @@ enum MHRenderCLI {
         }
         let h = max(height, 1.4) * 1.08
         camera.camera?.usesOrthographicProjection = true
-        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : h * 0.55))
+        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : (hands ? h * 0.28 : h * 0.55)))
         camera.camera?.zNear = 0.01; camera.camera?.zFar = 50
         scene.rootNode.addChildNode(camera)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = scene
         renderer.pointOfView = camera
         let r = angle * Double.pi / 180
-        let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : h * 0.5)
+        let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : (hands ? max(height, 1.4) * 0.5 : h * 0.5))
         camera.position = SCNVector3(CGFloat(sin(r)) * 6, target, CGFloat(cos(r)) * 6)
         camera.look(at: SCNVector3(0, target, 0))
         let image = renderer.snapshot(atTime: 1, with: size, antialiasingMode: .multisampling4X)

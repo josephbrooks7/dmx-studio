@@ -93,6 +93,8 @@ for img in list(out.rglob("*.png")) + list(out.rglob("*.jpg")) + list(out.rglob(
         print("texture skipped", img, e)
 print("textures shrunk:", shrunk)
 
+
+
 app = {"version": 1, "basemesh": cat["basemesh"], "rig": cat.get("rig"), "targets": "targets.bin",
        "skins": skins, "items": items, "licenses": cat["licenses"],
        "credits": [c for c in cat["credits"] if c["id"] in {x["id"] for x in items + skins}]}
