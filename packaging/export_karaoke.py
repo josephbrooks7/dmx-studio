@@ -41,10 +41,10 @@ def convert(p):
                       compute_precision=p)
 def match(ml): return db(ref, ml.predict({"input": x})["output"])
 t0 = time.time()
-ml = convert(ct.precision.FLOAT16); m16 = match(ml)
-print("16-bit: matches onnxruntime %.1f dB" % m16)
-if m16 < 35:
-    ml = convert(ct.precision.FLOAT32); print("using 32-bit: %.1f dB" % match(ml))
+# 32-bit: the 16-bit version matched the network on one chunk (38.9 dB) but drifted to ~21 dB through a
+# whole song; at 48 MB full precision is worth it
+ml = convert(ct.precision.FLOAT32); m16 = match(ml)
+print("32-bit: matches onnxruntime %.1f dB" % m16)
 print("converted in %.0f s" % (time.time() - t0))
 ml.short_description = ("UVR MDX-Net Karaoke 2 (Ultimate Vocal Remover, Anjok07 & aufr33; MIT, credit UVR): "
                         "splits the lead vocal from backing vocals")
@@ -85,3 +85,4 @@ if len(sys.argv) > 2:
     json.dump({"steps_vs_audio_separator_db": dsp_match, "coreml_vs_audio_separator_db": full_match,
                "coreml_vs_onnx_db": net, "network_match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
     assert dsp_match >= 30, "our karaoke steps don't match audio-separator"
+    assert net >= 30, "the Core ML network drifts from the original through a whole song"
