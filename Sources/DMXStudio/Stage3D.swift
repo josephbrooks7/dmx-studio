@@ -1089,7 +1089,7 @@ enum Build {
         case "Glasses":
             for side in [CGFloat(-1),CGFloat(1)] { oval(side*0.044,headY+0.016,0.11,0.040,0.027,0.009,Mat.black) }
             place(box(0.03,0.008,0.012,Mat.black),0,headY+0.016,0.11)
-        case "Choker":
+        case "Choker", "Tattoo Choker", "Lace Choker":
             place(cyl(0.057,0.025,Mat.black),0,shoulder+0.095,0)
         case "Wings":
             for side in [CGFloat(-1),CGFloat(1)] {

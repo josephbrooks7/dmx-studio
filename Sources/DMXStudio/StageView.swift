@@ -664,7 +664,7 @@ struct StageInspector: View {
                                 ForEach(["Base","Casual","Rock Jacket","Punk","Glam","Formal","Fantasy"], id: \.self) { Text($0).tag($0) }
                             }
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
-                                ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Wings"], id: \.self) { Text($0).tag($0) }
+                                ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Tattoo Choker","Lace Choker","Wings"], id: \.self) { Text($0).tag($0) }
                             }
                             let uw = MHLibrary.shared.map { MHCharacter.underwearChoices(lib: $0) } ?? (bottoms: [], tops: [])
                             Picker("Underwear bottom", selection: Binding(get: { appearance.underwearBottom ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearBottom = v == "None" ? nil : v; $0.performerAppearance = a } })) {

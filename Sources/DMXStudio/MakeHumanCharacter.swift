@@ -1199,6 +1199,148 @@ enum MHCharacter {
         return prepared
     }
 
+    /// Neck outline radius at any angle (linear between the 48 measured directions).
+    static func neckRadius(_ profile: [Float], _ angle: Float) -> Float {
+        let n = profile.count
+        var a = angle.truncatingRemainder(dividingBy: 2 * .pi); if a < 0 { a += 2 * .pi }
+        let f = a / (2 * .pi) * Float(n), i = Int(f) % n, t = f - Float(Int(f))
+        return profile[i] * (1 - t) + profile[(i + 1) % n] * t
+    }
+
+    /// Swept round tube along a path (closed loop).
+    static func tube(_ path: [SIMD3<Float>], radius: Float, sides: Int = 6) -> (pos: [SCNVector3], nrm: [SCNVector3], idx: [UInt32]) {
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], idx: [UInt32] = []
+        let m = path.count
+        for i in 0..<m {
+            let p = path[i], t = simd_normalize(path[(i + 1) % m] - path[(i + m - 1) % m])
+            var u = simd_cross(t, SIMD3<Float>(0, 1, 0)); if simd_length(u) < 1e-4 { u = SIMD3(1, 0, 0) }
+            u = simd_normalize(u); let v = simd_cross(u, t)
+            for k in 0..<sides {
+                let a = Float(k) / Float(sides) * 2 * .pi
+                let d = u * cos(a) + v * sin(a)
+                let q = p + d * radius
+                pos.append(SCNVector3(CGFloat(q.x), CGFloat(q.y), CGFloat(q.z)))
+                nrm.append(SCNVector3(CGFloat(d.x), CGFloat(d.y), CGFloat(d.z)))
+            }
+        }
+        for i in 0..<m { for k in 0..<sides {
+            let a0 = UInt32(i * sides + k), a1 = UInt32(i * sides + (k + 1) % sides)
+            let b0 = UInt32(((i + 1) % m) * sides + k), b1 = UInt32(((i + 1) % m) * sides + (k + 1) % sides)
+            idx += [a0, b0, a1, a1, b0, b1]
+        } }
+        return (pos, nrm, idx)
+    }
+
+    /// Stretchy "tattoo" choker: two black nylon strands looping around each other in a chain of little
+    /// overlapping circles (a trochoid that rolls around the neck).
+    static func tattooChoker(_ profile: [Float]) -> SCNGeometry {
+        let loops = 30, steps = loops * 16
+        var all: (pos: [SCNVector3], nrm: [SCNVector3], idx: [UInt32]) = ([], [], [])
+        for strand in 0..<2 {
+            var path: [SIMD3<Float>] = []
+            for i in 0..<steps {
+                let th = Float(i) / Float(steps) * 2 * .pi
+                let phi = th * Float(loops) + Float(strand) * .pi
+                let r0 = neckRadius(profile, th) + 0.0035
+                let dir = SIMD3<Float>(cos(th), 0, sin(th)), tan = SIMD3<Float>(-sin(th), 0, cos(th))
+                // circle of 5 mm in the tangent / vertical plane, pushed a little outward on the front of each loop
+                let q = dir * (r0 + 0.0012 * (1 + cos(phi)) + Float(strand) * 0.0006)
+                    + tan * (0.0042 * cos(phi)) + SIMD3<Float>(0, 0.0048 * sin(phi), 0)
+                path.append(q)
+            }
+            let t = tube(path, radius: 0.00075, sides: 5)
+            let base = UInt32(all.pos.count)
+            all.pos += t.pos; all.nrm += t.nrm; all.idx += t.idx.map { $0 + base }
+        }
+        let g = SCNGeometry(sources: [SCNGeometrySource(vertices: all.pos), SCNGeometrySource(normals: all.nrm)],
+                            elements: [SCNGeometryElement(indices: all.idx, primitiveType: .triangles)])
+        let m = SCNMaterial(); m.lightingModel = .physicallyBased
+        m.diffuse.contents = NSColor(white: 0.02, alpha: 1); m.roughness.contents = 0.3; m.metalness.contents = 0.0
+        g.materials = [m]
+        return g
+    }
+
+    /// Lace pattern: scalloped edges and a lattice of diamonds, see-through between the threads.
+    static let lacePattern: CGImage? = {
+        let w = 128, h = 64
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setStrokeColor(CGColor(red: 0.02, green: 0.02, blue: 0.02, alpha: 1)); ctx.setLineCap(.round)
+        // two solid rails
+        ctx.setLineWidth(3)
+        for y in [CGFloat(15), CGFloat(49)] { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: w, y: y)) }
+        ctx.strokePath()
+        // lattice: diagonal threads crossing between the rails (one tile repeats every 32 px)
+        ctx.setLineWidth(2.2)
+        for x0 in stride(from: -64, through: 192, by: 16) {
+            ctx.move(to: CGPoint(x: x0, y: 15)); ctx.addLine(to: CGPoint(x: x0 + 34, y: 49))
+            ctx.move(to: CGPoint(x: x0 + 34, y: 15)); ctx.addLine(to: CGPoint(x: x0, y: 49))
+        }
+        ctx.strokePath()
+        // scalloped picot edges
+        ctx.setLineWidth(2)
+        for x in stride(from: 0, to: w, by: 8) {
+            ctx.addArc(center: CGPoint(x: CGFloat(x) + 4, y: 11), radius: 4, startAngle: .pi * 0.05, endAngle: .pi * 0.95, clockwise: true)
+            ctx.strokePath()
+            ctx.addArc(center: CGPoint(x: CGFloat(x) + 4, y: 53), radius: 4, startAngle: -.pi * 0.05, endAngle: -.pi * 0.95, clockwise: false)
+            ctx.strokePath()
+        }
+        return ctx.makeImage()
+    }()
+
+    /// Flat lace choker (about 2.5 cm) following the neck, with a small enamel heart charm at the front.
+    static func laceChoker(_ profile: [Float]) -> SCNNode {
+        let n = 96, half: Float = 0.0125, gap: Float = 0.0015
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], uv: [CGPoint] = [], idx: [UInt32] = []
+        let repeats: Float = 18
+        for i in 0...n {
+            let a = Float(i) / Float(n) * 2 * .pi
+            let r = neckRadius(profile, a) + gap
+            let d = SIMD3<Float>(cos(a), 0, sin(a))
+            for (k, y) in [-half, half].enumerated() {
+                let q = d * r + SIMD3<Float>(0, y, 0)
+                pos.append(SCNVector3(CGFloat(q.x), CGFloat(q.y), CGFloat(q.z)))
+                nrm.append(SCNVector3(CGFloat(d.x), 0, CGFloat(d.z)))
+                uv.append(CGPoint(x: CGFloat(Float(i) / Float(n) * repeats), y: CGFloat(k == 0 ? 1 : 0)))
+            }
+        }
+        for i in 0..<UInt32(n) { let a0 = i * 2, a1 = a0 + 1, b0 = a0 + 2, b1 = a0 + 3; idx += [a0, b0, a1, a1, b0, b1] }
+        let g = SCNGeometry(sources: [SCNGeometrySource(vertices: pos), SCNGeometrySource(normals: nrm), SCNGeometrySource(textureCoordinates: uv)],
+                            elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
+        let m = SCNMaterial(); m.lightingModel = .physicallyBased
+        m.diffuse.contents = lacePattern; m.diffuse.wrapS = .repeat; m.diffuse.wrapT = .clamp
+        m.roughness.contents = 0.85; m.isDoubleSided = true
+        m.transparencyMode = .aOne; m.blendMode = .alpha; m.writesToDepthBuffer = true
+        g.materials = [m]
+        let node = SCNNode(geometry: g)
+        // heart charm: front of the neck is +z
+        let front = Float.pi / 2
+        let r = neckRadius(profile, front) + gap
+        let heart = NSBezierPath()
+        heart.move(to: NSPoint(x: 0, y: -0.0055))
+        heart.curve(to: NSPoint(x: -0.0055, y: 0.0015), controlPoint1: NSPoint(x: -0.0025, y: -0.0030), controlPoint2: NSPoint(x: -0.0055, y: -0.0012))
+        heart.curve(to: NSPoint(x: 0, y: 0.0025), controlPoint1: NSPoint(x: -0.0055, y: 0.0045), controlPoint2: NSPoint(x: -0.0010, y: 0.0050))
+        heart.curve(to: NSPoint(x: 0.0055, y: 0.0015), controlPoint1: NSPoint(x: 0.0010, y: 0.0050), controlPoint2: NSPoint(x: 0.0055, y: 0.0045))
+        heart.curve(to: NSPoint(x: 0, y: -0.0055), controlPoint1: NSPoint(x: 0.0055, y: -0.0012), controlPoint2: NSPoint(x: 0.0025, y: -0.0030))
+        heart.close(); heart.flatness = 0.0002
+        let shape = SCNShape(path: heart, extrusionDepth: 0.0015)
+        shape.chamferRadius = 0.0004
+        let enamel = SCNMaterial(); enamel.lightingModel = .physicallyBased
+        enamel.diffuse.contents = NSColor(white: 0.02, alpha: 1); enamel.roughness.contents = 0.15
+        let gold = SCNMaterial(); gold.lightingModel = .physicallyBased
+        gold.diffuse.contents = NSColor(red: 0.85, green: 0.68, blue: 0.32, alpha: 1); gold.metalness.contents = 1.0; gold.roughness.contents = 0.3
+        shape.materials = [enamel, enamel, gold]          // front, back, sides (the rim)
+        let charm = SCNNode(geometry: shape)
+        charm.position = SCNVector3(0, CGFloat(-half - 0.0085), CGFloat(r + 0.003))
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 0.0014, pipeRadius: 0.0003))
+        ring.geometry?.materials = [gold]
+        ring.eulerAngles.x = .pi / 2
+        ring.position = SCNVector3(0, CGFloat(-half - 0.0018), CGFloat(r + 0.0022))
+        node.addChildNode(charm); node.addChildNode(ring)
+        return node
+    }
+
     /// A flat velvet-style band (about 1.5 cm tall, 3 mm thick) that follows the neck's own outline.
     static func chokerBand(_ profile: [Float]) -> SCNGeometry {
         let n = profile.count
@@ -1265,15 +1407,20 @@ enum MHCharacter {
 
         var index: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { index[b.name] = i }
-        if a.accessory == "Choker", let n = index["neck01"] {
-            let ring: SCNGeometry = p.neckProfile.isEmpty
-                ? SCNTorus(ringRadius: CGFloat(p.neck.radius + 0.004), pipeRadius: 0.0055)
-                : chokerBand(p.neckProfile)
-            let m = SCNMaterial(); m.lightingModel = .physicallyBased
-            m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.35; m.metalness.contents = 0.2
-            m.isDoubleSided = true
-            ring.materials = [m]
-            let node = SCNNode(geometry: ring)
+        if let style = a.accessory, ["Choker", "Tattoo Choker", "Lace Choker"].contains(style), let n = index["neck01"] {
+            let profile = p.neckProfile.isEmpty ? [Float](repeating: p.neck.radius, count: 48) : p.neckProfile
+            let node: SCNNode
+            switch style {
+            case "Tattoo Choker": node = SCNNode(geometry: tattooChoker(profile))
+            case "Lace Choker": node = laceChoker(profile)
+            default:
+                let ring = chokerBand(profile)
+                let m = SCNMaterial(); m.lightingModel = .physicallyBased
+                m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.35; m.metalness.contents = 0.2
+                m.isDoubleSided = true
+                ring.materials = [m]
+                node = SCNNode(geometry: ring)
+            }
             node.name = "mh_choker"
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
             node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
