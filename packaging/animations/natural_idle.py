@@ -137,6 +137,19 @@ def author_pose(mh, curl=0.8):
     return P.L
 
 
+def foot_drift(mh, frames, root):
+    """Acceptance check: planted feet move less than 1 cm over the loop."""
+    worst = 0.0
+    for sd in "LR":
+        pts = []
+        for L, off in zip(frames, root):
+            P = Poser(mh); P.L = L; _, _, _, pos = palm_frame(P, "L")
+            pts.append(pos(f"foot.{sd}") + np.array(off))
+        pts = np.array(pts); worst = max(worst, float(np.linalg.norm(pts - pts[0], axis=1).max()))
+    print(f"  feet drift max {worst * 1000:.1f} mm", "OK" if worst < 0.01 else "CHECK")
+    return worst
+
+
 def posture_report(mh, L):
     """Standing-posture check (HSS posture guidance): feet about hip-width, knees over the ankles but not locked,
     neutral pelvis, head back over the shoulders, shoulders not rounded forward. Side view is z (+ = front)."""
@@ -173,10 +186,42 @@ def motion_layer(pack, mannequin, clip):
     return mh, deltas, root, out["fps"], F
 
 
-def compose(pack, mannequin, clip, motion=1.0, sway=0.35):
+def leg_ik(P, side, hip_offset, ankle_target, foot_world):
+    """Two-bone leg IK: hip (moved by the pelvis) to a planted ankle, knee bending forward; foot keeps its world
+    orientation so the sole stays flat."""
+    mh = P.mh; h = mh["heads"]
+    _, _, _, pos = palm_frame(P, "L")
+    hip = pos(f"upperleg01.{side}") + hip_offset
+    a = np.linalg.norm(h[P.i(f"lowerleg01.{side}")] - h[P.i(f"upperleg01.{side}")])
+    b = np.linalg.norm(h[P.i(f"foot.{side}")] - h[P.i(f"lowerleg01.{side}")])
+    d_vec = ankle_target - hip; d = min(np.linalg.norm(d_vec), a + b - 1e-4)
+    u = d_vec / np.linalg.norm(d_vec)
+    alpha = math.acos(np.clip((a * a + d * d - b * b) / (2 * a * d), -1, 1))
+    fwd = np.array([0, 0, 1.0]); v = fwd - u * np.dot(fwd, u); v /= np.linalg.norm(v)
+    knee = hip + a * (u * math.cos(alpha) + v * math.sin(alpha))
+    P.aim(f"upperleg01.{side}", knee - hip, end=f"lowerleg01.{side}")
+    P.aim(f"lowerleg01.{side}", ankle_target - knee, end=f"foot.{side}")
+    fb = P.i(f"foot.{side}"); W = P.W(); par = mh["parent"][fb]
+    P.L[fb] = R.qmul(R.qinv(W[par]), foot_world)
+
+
+def compose(pack, mannequin, clip, motion=1.0, sway=0.35, support="R", load_shift=0.012, pelvis_roll=3.0, slow=1.5):
+    """support: weight-bearing leg ("R" or "L"). Relaxed asymmetric stance (posture reference: 65:35-85:15 load,
+    pelvis lateral 0.005-0.025 H, pelvic obliquity / shoulder tilt 1-6 deg, soft free knee), feet planted by IK."""
     mh, deltas, root, fps, F = motion_layer(pack, mannequin, clip)
     base = author_pose(mh)
     n = len(mh["names"]); frames = []
+    Pb = Poser(mh); Pb.L = [q.copy() for q in base]
+    _, _, _, posb = palm_frame(Pb, "L"); Wb = Pb.W()
+    planted = {s: posb(f"foot.{s}") for s in "LR"}
+    foot_world = {s: Wb[Pb.i(f"foot.{s}")] for s in "LR"}
+    H = mh["heads"][:, 1].max() - mh["heads"][:, 1].min() + 0.12      # joint span plus head top / sole
+    sx = -1.0 if support == "R" else 1.0                               # +x is the character's left
+    shift = np.array([sx * load_shift * H, -0.004, 0.0])               # pelvis over the support leg, a touch lower
+    roll = qaxis([0, 0, 1], sx * pelvis_roll)                          # free-leg hip drops (pelvic obliquity)
+    counter = qaxis([0, 0, 1], -sx * pelvis_roll * 1.5)                # shoulders tilt the other way (contrapposto)
+    level = qaxis([0, 0, 1], sx * pelvis_roll * 0.5)                   # head back near level
+    root_out = []
     for f in range(F):
         L = [q.copy() for q in base]
         for b, ds in deltas.items():
@@ -186,10 +231,18 @@ def compose(pack, mannequin, clip, motion=1.0, sway=0.35):
                 d = qaxis(ax, math.degrees(ang) * motion) if ang > 1e-6 else d
             if b == mh["idx"]["root"]: d = qaxis(d[:3] / max(np.linalg.norm(d[:3]), 1e-9), math.degrees(2 * math.acos(np.clip(d[3], -1, 1))) * sway) if abs(d[3]) < 1 else d
             L[b] = R.qmul(L[b], d)
-        frames.append(L)
-    out = {"name": "Idle natural", "fps": fps, "frames": F, "loop": True,
+        # Asymmetric stance on top of the motion, then re-plant both feet.
+        ri = mh["idx"]["root"]
+        L[ri] = R.qmul(roll, L[ri])
+        L[mh["idx"]["spine03"]] = R.qmul(L[mh["idx"]["spine03"]], counter)
+        L[mh["idx"]["neck01"]] = R.qmul(L[mh["idx"]["neck01"]], level)
+        off = shift + np.array(root[f]) * sway
+        P = Poser(mh); P.L = L
+        for sd in "LR": leg_ik(P, sd, off, planted[sd], foot_world[sd])
+        frames.append(P.L); root_out.append(off)
+    out = {"name": f"Idle natural ({'right' if support == 'R' else 'left'} leg)", "fps": fps / slow, "frames": F, "loop": True,
            "source": f"Pose authored for DMX Studio; upper-body motion from {Path(clip).name} (KinemIQ / Quaternius, CC0)",
-           "bones": {}, "root": [[round(float(x) * sway, 5) for x in r] for r in root]}
+           "bones": {}, "root": [[round(float(x), 5) for x in r] for r in root_out]}
     for b, name in enumerate(mh["names"]):
         seq = []
         for L in frames:
@@ -223,8 +276,10 @@ if __name__ == "__main__":
     ap.add_argument("--pack", required=True); ap.add_argument("--mannequin", required=True); ap.add_argument("--clip", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--preview")
     a = ap.parse_args()
-    out, mh, frames = compose(a.pack, a.mannequin, a.clip)
-    posture_report(mh, frames[0])
-    json.dump(out, open(a.out, "w"), separators=(",", ":"))
-    print(out["name"], out["frames"], "frames,", len(out["bones"]), "bones")
-    if a.preview: preview(mh, frames, out["root"], a.preview)
+    for support in ("R", "L"):
+        out, mh, frames = compose(a.pack, a.mannequin, a.clip, support=support)
+        path = a.out.replace(".json", "-right.json" if support == "R" else "-left.json")
+        json.dump(out, open(path, "w"), separators=(",", ":"))
+        print(out["name"], out["frames"], "frames at", round(out["fps"], 1), "fps,", len(out["bones"]), "bones ->", path)
+        foot_drift(mh, frames, out["root"])
+        if a.preview: preview(mh, frames, out["root"], a.preview.replace(".png", f"-{support}.png"))

@@ -1093,9 +1093,14 @@ enum MHCharacter {
             boneNodes[h].addChildNode(hat)
         }
         let stance = a.pose ?? "Natural"
-        if stance != "Wide", let clip = MHClip.idleNatural {
+        if stance != "Wide", !MHClip.idleNatural.isEmpty {
+            // Each performer keeps its own support side (seeded), never mirrored with the rest of the band.
+            // Stable across launches (Swift's hashValue is re-seeded every run): same look, same side and timing.
+            var seed: UInt64 = 1469598103934665603
+            for byte in cacheKey(a).utf8 { seed = (seed ^ UInt64(byte)) &* 1099511628211 }
+            let clip = MHClip.idleNatural[Int(seed % UInt64(MHClip.idleNatural.count))]
             // Authored natural stance + breathing / weight-shift / head drift (packaging/animations/natural_idle.py).
-            clip.apply(to: boneNodes, index: index, seed: a.hashValue)
+            clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8))
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
             MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
@@ -1118,7 +1123,8 @@ struct MHClip: Decodable {
     var bones: [String: [[Float]]]
     var root: [[Float]]?
 
-    static let idleNatural: MHClip? = load("idle-natural")
+    /// Relaxed asymmetric stance, weight on the right or the left leg (feet planted, see natural_idle.py).
+    static let idleNatural: [MHClip] = ["idle-natural-right", "idle-natural-left"].compactMap { load($0) }
 
     static func load(_ name: String) -> MHClip? {
         var urls: [URL] = []

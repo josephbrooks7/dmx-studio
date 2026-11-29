@@ -12,7 +12,7 @@ on:
       - 'Sources/DMXStudio/Models.swift'
       - 'packaging/character-reference/looks.json'
       - 'packaging/character-reference/eye-colors.json'
-      - 'packaging/character-reference/idle-natural.json'
+      - 'packaging/character-reference/idle-natural-*.json'
       - '.github/workflows/character-renders.yml'
   workflow_dispatch:
 permissions:
