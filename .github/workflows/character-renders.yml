@@ -101,7 +101,7 @@ jobs:
           rm -rf /tmp/app-review && cp -R packaging/makehuman/app-review /tmp/app-review
           for attempt in 1 2 3; do
             git fetch -q origin ${{ github.ref_name }}
-            git checkout -q -B renders-tmp FETCH_HEAD
+            git checkout -q -f -B renders-tmp FETCH_HEAD
             rm -rf packaging/makehuman/app-review && cp -R /tmp/app-review packaging/makehuman/app-review
             git add -A packaging/makehuman/app-review
             git commit -q -m "Character renders (run ${{ github.run_id }})" || { echo "nothing to commit"; break; }
