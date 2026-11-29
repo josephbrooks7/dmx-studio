@@ -985,7 +985,7 @@ enum MHCharacter {
             func localRim(_ q: SIMD3<Float>) -> Float {
                 let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
                 var top: Float = -.greatestFiniteMagnitude
-                for dx in Int32(-2)...2 { for dz in Int32(-2)...2 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
+                for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
                 return top > -.greatestFiniteMagnitude ? top : rim
             }
             for d in removes {
@@ -993,7 +993,9 @@ enum MHCharacter {
                 guard vi < body.count else { continue }
                 let q = body[vi] * k
                 if item.slot == "shoes" {
-                    if q.y < localRim(q) - 0.008 { deleted.insert(vi) }
+                    // the whole foot is inside (toes can't poke through a heel's shape); near the top edge, only
+                    // what that part of the edge covers
+                    if q.y < rim - 0.04 || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
                     continue
                 }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
@@ -1077,8 +1079,8 @@ enum MHCharacter {
             // A manual choice is kept even when the pieces fight it; a warning explains why and offers options.
             let goesOver = shaftW > 0 && trouserW >= shaftW * 1.05
             let mode = a.trouserHem ?? "Auto"
-            let tucked = mode == "Tucked" || (mode == "Auto" && !goesOver)
-            _ = tall
+            // only boots with a real shaft can take a tucked trouser: low shoes and trainers always go under the hem
+            let tucked = tall && (mode == "Tucked" || (mode == "Auto" && !goesOver))
             if covers && mode == "Over" && !goesOver {
                 fitWarnings.append("These trousers are narrower than the boot shaft, so going over means a lot of stretch. Try Tucked into boots, wider trousers or a slimmer boot.")
             }
@@ -1269,7 +1271,7 @@ enum MHCharacter {
                     + tan * (0.0042 * cos(phi)) + SIMD3<Float>(0, 0.0048 * sin(phi), 0)
                 path.append(q)
             }
-            let t = tube(path, radius: 0.00075, sides: 5)
+            let t = tube(path, radius: 0.00115, sides: 6)
             let base = UInt32(all.pos.count)
             all.pos += t.pos; all.nrm += t.nrm; all.idx += t.idx.map { $0 + base }
         }
@@ -1289,11 +1291,11 @@ enum MHCharacter {
         ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
         ctx.setStrokeColor(CGColor(red: 0.02, green: 0.02, blue: 0.02, alpha: 1)); ctx.setLineCap(.round)
         // two solid rails
-        ctx.setLineWidth(3)
+        ctx.setLineWidth(5)
         for y in [CGFloat(15), CGFloat(49)] { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: CGFloat(w), y: y)) }
         ctx.strokePath()
         // lattice: diagonal threads crossing between the rails (one tile repeats every 32 px)
-        ctx.setLineWidth(2.2)
+        ctx.setLineWidth(4)
         for x0i in stride(from: -64, through: 192, by: 16) {
             let x0 = CGFloat(x0i)
             ctx.move(to: CGPoint(x: x0, y: 15)); ctx.addLine(to: CGPoint(x: x0 + 34, y: 49))
@@ -1301,7 +1303,7 @@ enum MHCharacter {
         }
         ctx.strokePath()
         // scalloped picot edges
-        ctx.setLineWidth(2)
+        ctx.setLineWidth(3.5)
         for x in stride(from: 0, to: w, by: 8) {
             ctx.addArc(center: CGPoint(x: CGFloat(x) + 4, y: 11), radius: 4, startAngle: .pi * 0.05, endAngle: .pi * 0.95, clockwise: true)
             ctx.strokePath()
@@ -1315,7 +1317,7 @@ enum MHCharacter {
     static func laceChoker(_ profile: [Float]) -> SCNNode {
         let n = 96, half: Float = 0.0125, gap: Float = 0.0015
         var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], uv: [CGPoint] = [], idx: [UInt32] = []
-        let repeats: Float = 18
+        let repeats: Float = 12
         for i in 0...n {
             let a = Float(i) / Float(n) * 2 * .pi
             let r = neckRadius(profile, a) + gap
@@ -1510,6 +1512,7 @@ enum MHCharacter {
                 // front of the neck is +z
                 let r = neckRadius(profile, .pi / 2)
                 c.position = SCNVector3(0, CGFloat(-bandHalf - 0.0016), CGFloat(r + 0.0045))
+                c.scale = SCNVector3(1.5, 1.5, 1.5)          // charms read at stage distance
                 node.addChildNode(c)
             }
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
