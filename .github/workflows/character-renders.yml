@@ -131,6 +131,11 @@ jobs:
           r shape-body-vshape Body=Masculine Hair=Short Clothing=Base Shape.shoulders=0.8 Shape.vshape=0.9 Shape.waist=-0.5 Shape.legs=0.5 Lighting=studio
           r cuff-double-socks Body=Feminine Hair=Ponytail Clothing=Casual "Cuff=Double cuff" Socks=CrudeHighSocks Lighting=studio Feet=1
           r cuff-high-man Body=Masculine Hair=Short Clothing=Casual "Cuff=High roll" Lighting=studio Feet=1
+          # Items whose textures failed to load before (grey): halter dresses, Elvaerwyn hair; glasses close-up
+          r fix-halter-long Body=Feminine Hair=Long Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio
+          r fix-halter-face Body=Feminine Clothing=Glam "OutfitItem=tieredhalterdress1" "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
+          r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
+          r fix-glasses-man Body=Masculine Hair=Short Clothing=Casual Accessory=Glasses Lighting=studio Face=1
           # Every eyebrow shape and eyelash set (to name them and pick good defaults)
           for B in "Mind Eyebrows 01" "Mind Eyebrows 02" "Mind Eyebrows 03" "Mind Eyebrows 04" "Mind Eyebrows 05" "Mind Eyebrows 06" "Mind Eyebrows 07" "Mind Eyebrows 08" "Mind Eyebrows 09" "Mind Eyebrows 10" "Mind Eyebrows 11" "Mind Eyebrows 12" "Mind Eyebrows 13" "Mind Eyebrows 14" eyebrow001 eyebrow002 eyebrow003 eyebrow004 eyebrow005 eyebrow006 eyebrow007 eyebrow008 eyebrow009 eyebrow010 eyebrow011 eyebrow012; do
             r "brow-$(echo $B | tr ' ' '-')" Body=Feminine Hair=Ponytail Clothing=Casual "Eyebrows=$B" Lighting=studio Face=1
