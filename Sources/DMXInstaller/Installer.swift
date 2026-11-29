@@ -106,7 +106,7 @@ final class Installer: NSObject, ObservableObject, URLSessionDownloadDelegate {
     }
 
     func cancel() {
-        task?.cancel(byProducingResumeData: { [weak self] data in Task { @MainActor in self?.resumeData = data } })
+        task?.cancel(byProducingResumeData: { [weak self] data in Task { @MainActor [weak self] in self?.resumeData = data } })
     }
 
     private func download(_ url: URL) async throws -> URL {
