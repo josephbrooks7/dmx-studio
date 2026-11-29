@@ -60,7 +60,13 @@ if len(sys.argv) > 2:
         return np.repeat(a, 2, 0) if a.shape[0] == 1 else a
     voc = read(sys.argv[2])
     t0 = time.time()
-    ours = dsp.separate(voc, lambda s: ml.predict({"input": s.astype(np.float32)})["output"])
+    # which chip runs it faithfully: the Neural Engine computes in 16-bit, which this network doesn't survive
+    saved = os.path.join(out_dir, "Karaoke.mlpackage")
+    units = {}
+    for u in ("CPU_ONLY", "CPU_AND_GPU", "ALL"):
+        mu = ct.models.MLModel(saved, compute_units=getattr(ct.ComputeUnit, u))
+        units[u] = dsp.separate(voc, lambda s: mu.predict({"input": s.astype(np.float32)})["output"])
+    ours = units["CPU_AND_GPU"]
     print("our pipeline: %.1f s for %.1f s of audio" % (time.time() - t0, voc.shape[1] / 44100))
     # the reference: audio-separator itself, with the same (checked) model file
     from audio_separator.separator import Separator
@@ -80,9 +86,11 @@ if len(sys.argv) > 2:
     dsp_match, g = fit_db(r, ours_onnx)
     full_match, _ = fit_db(r, o)
     net = db(ours_onnx, o)
+    per_unit = {u: db(ours_onnx, v[:, :r.shape[1]]) for u, v in units.items()}
+    print("Core ML vs ONNX through our steps, per chip:", {u: round(v, 1) for u, v in per_unit.items()})
     print("our steps + ONNX network vs audio-separator: %.1f dB (gain %.3f)" % (dsp_match, g))
     print("our steps + Core ML network vs audio-separator: %.1f dB; Core ML vs ONNX through our steps: %.1f dB" % (full_match, net))
     json.dump({"steps_vs_audio_separator_db": dsp_match, "coreml_vs_audio_separator_db": full_match,
-               "coreml_vs_onnx_db": net, "network_match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
+               "coreml_vs_onnx_db": net, "per_compute_unit_db": per_unit, "network_match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
     assert dsp_match >= 30, "our karaoke steps don't match audio-separator"
     assert net >= 30, "the Core ML network drifts from the original through a whole song"

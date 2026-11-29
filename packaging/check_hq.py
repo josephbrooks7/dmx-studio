@@ -13,6 +13,9 @@ def read(p):
     w = wave.open(p); return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float).reshape(-1, w.getnchannels()) / 32768
 def sdr(name):
     est, r = read(os.path.join(stems, name + ".m4a")), read(f"{base}.{name}.wav")
+    if name == "vocals" and os.path.exists(os.path.join(stems, "backing.m4a")):
+        # the vocal part is split into lead + backing: together they are the singing
+        b = read(os.path.join(stems, "backing.m4a")); n = min(len(est), len(b)); est = est[:n] + b[:n]
     n = min(len(est), len(r)); best = -99
     for sh in range(-2400, 2401, 16):
         e = est[max(0, sh):n + min(0, sh)]; q = r[max(0, -sh):n - max(0, sh)]

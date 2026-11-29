@@ -21,7 +21,8 @@ enum KaraokeSplitter {
         #if arch(x86_64)
         cfg.computeUnits = .cpuOnly
         #else
-        cfg.computeUnits = .all
+        // not the Neural Engine: it computes in 16-bit, and this network drifts badly that way (measured)
+        cfg.computeUnits = .cpuAndGPU
         #endif
         let model = try MLModel(contentsOf: url, configuration: cfg)
         guard let dft = RealDFT(n: nfft) else { throw AudioAnalyzer.AnalyzeError.cannotRead("DFT") }
