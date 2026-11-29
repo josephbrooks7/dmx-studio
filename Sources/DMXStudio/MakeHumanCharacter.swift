@@ -1121,8 +1121,8 @@ enum MHPose {
         }
     }
 
-    static var palmTwist: Float = 60
-    static var fingerCurl: Float = -20
+    static var palmTwist: Float = 70
+    static var fingerCurl: Float = 22      // positive curls toward the palm; -20 bent fingers backward (claw)
 
     static func apply(_ pose: String, bones: [SCNNode], index: [String: Int], heads: [SIMD3<Float>], tails: [SIMD3<Float>]) {
         // Arms down from MakeHuman's rest pose (arms angled out, forearms forward), elbows softly bent.
@@ -1236,7 +1236,7 @@ enum MHRenderCLI {
             case "Pose": a.pose = v
             case "Accessory": a.accessory = v
             case "Twist": MHPose.palmTwist = Float(v) ?? 0
-            case "Curl": MHPose.fingerCurl = Float(v) ?? -20
+            case "Curl": MHPose.fingerCurl = Float(v) ?? 22
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
             case "Feet": MHRenderCLI.feet = v == "1"
@@ -1314,7 +1314,7 @@ enum MHRenderCLI {
         }
         let h = max(height, 1.4) * 1.08
         camera.camera?.usesOrthographicProjection = true
-        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : (hands ? h * 0.2 : h * 0.55)))
+        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : (hands ? h * 0.28 : h * 0.55)))
         camera.camera?.zNear = 0.01; camera.camera?.zFar = 50
         scene.rootNode.addChildNode(camera)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)

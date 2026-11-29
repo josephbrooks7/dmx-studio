@@ -66,10 +66,11 @@ jobs:
           for E in B6CDDC 898988 827A54 8E6747 5B3C3E; do
             r eye-$E Body=Masculine Hair=Short Clothing=Casual EyeHex=#$E SkinHex=#D6A78D Lighting=studio Face=1
           done
-          # Hands at rest: palm twist x finger curl grid, both stances (pick the natural one).
-          for S in Natural Performance; do for T in 60 90; do for C in -20 10 25; do
-            r hands-$S-t$T-c$C Body=Masculine Hair=Short Clothing=Casual Stance=$S Twist=$T Curl=$C Lighting=studio Hands=1
-          done; done; done
+          # Hands at rest with the default pose, both stances.
+          for S in Natural Performance; do
+            r hands-$S Body=Masculine Hair=Short Clothing=Casual Stance=$S Lighting=studio Hands=1
+            r hands-$S-f Body=Feminine Hair=Long Clothing=Casual Stance=$S Lighting=studio Hands=1
+          done
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()
