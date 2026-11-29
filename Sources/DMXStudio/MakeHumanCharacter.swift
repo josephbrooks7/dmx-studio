@@ -632,7 +632,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","),
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
@@ -946,21 +946,11 @@ enum MHCharacter {
         let boneHeads = heads.map { $0 + shift }
         let boneTails = tails.map { $0 + shift }
 
-        // Trousers over shoes: a shoe collar that rises above a trouser hem would poke through the leg (jagged light
-        // patches on skinny jeans), so the part of each shoe above that leg's hem is hidden (it is inside the leg).
+        // Trousers and shoes are a style choice (docs: fashion references): trousers tucked into tall boots show the
+        // whole boot; trousers over shoes hide the collar. Auto: boots whose shaft reaches mid-calf are tucked.
         do {
-            var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
-            for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
-                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
-            }
-            for i in fitted.indices where fitted[i].0.slot == "shoes" {
-                let pos = fitted[i].1.positions
-                let top = pos.map(\.y).max() ?? 0
-                func hidden(_ v: Int) -> Bool {
-                    let p = pos[v], h = hem[p.x >= 0 ? 0 : 1]
-                    return h < top - 0.01 && p.y > h + 0.004
-                }
-                let tri = fitted[i].1.triangles
+            func dropTriangles(_ i: Int, where hidden: (Int) -> Bool) -> Int {
+                let pos = fitted[i].1.positions, tri = fitted[i].1.triangles
                 var kept: [UInt32] = []; kept.reserveCapacity(tri.count)
                 var t = 0, removed = 0
                 while t + 2 < tri.count {
@@ -970,7 +960,34 @@ enum MHCharacter {
                     kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
                 }
                 fitted[i].1.triangles = kept
-                if debugLog, removed > 0 { print("MH_SHOE under trouser hem: hid", removed, "triangles of", fitted[i].0.name) }
+                return removed
+            }
+            var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
+            for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
+                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
+            }
+            var shoeTop: [Float] = [0, 0]
+            for (item, mesh) in fitted where item.slot == "shoes" {
+                for p in mesh.positions { let s = p.x >= 0 ? 0 : 1; shoeTop[s] = max(shoeTop[s], p.y) }
+            }
+            let covers = hem[0] < shoeTop[0] - 0.01 || hem[1] < shoeTop[1] - 0.01      // trousers reach into the shoes
+            let height = Float(a.body.map { $0.heightCm / 100 } ?? a.height)
+            let tall = max(shoeTop[0], shoeTop[1]) > height * 0.17                        // shaft at mid-calf or higher
+            let tucked = (a.trouserHem ?? "Auto") == "Tucked" || ((a.trouserHem ?? "Auto") == "Auto" && tall)
+            if covers && tucked {
+                // Trousers inside the boots: the trouser leg below each boot top is hidden (inside the shaft).
+                for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
+                    let pos = fitted[i].1.positions
+                    let n = dropTriangles(i) { v in let p = pos[v]; return p.y < shoeTop[p.x >= 0 ? 0 : 1] - 0.012 }
+                    if debugLog, n > 0 { print("MH_SHOE trousers tucked into", "boots: hid", n, "triangles of", fitted[i].0.name) }
+                }
+            } else if covers {
+                // Trousers over the shoes: a collar rising above the hem would poke through the leg (jagged patches).
+                for i in fitted.indices where fitted[i].0.slot == "shoes" {
+                    let pos = fitted[i].1.positions
+                    let n = dropTriangles(i) { v in let p = pos[v]; return p.y > hem[p.x >= 0 ? 0 : 1] + 0.004 }
+                    if debugLog, n > 0 { print("MH_SHOE under trouser hem: hid", n, "triangles of", fitted[i].0.name) }
+                }
             }
         }
 
@@ -1342,6 +1359,7 @@ enum MHRenderCLI {
             case "Feet": MHRenderCLI.feet = v == "1"
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v
+            case "TrouserHem": a.trouserHem = v
             default: break
             }
         }
