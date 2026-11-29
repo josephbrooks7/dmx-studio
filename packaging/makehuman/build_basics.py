@@ -124,31 +124,31 @@ def build_boxers(v, tris, joint):
 def boxer_texture(path):
     W, H = 512, 512
     rng = np.random.default_rng(5)
-    base = np.full((H, W, 3), 225.0) + rng.normal(0, 4, (H, W, 1))       # heather knit
+    base = np.full((H, W, 3), 158.0) + rng.normal(0, 9, (H, W, 1))       # grey heather knit
     img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     band = int(H * 0.12)
-    d.rectangle([0, 0, W, band], fill=(246, 246, 246))                     # wide elastic waistband
+    d.rectangle([0, 0, W, band], fill=(214, 214, 214))                     # wide elastic waistband
     d.line([(0, band), (W, band)], fill=(190, 190, 190), width=2)
     cx = W // 2                                                            # button fly at the front (u = 0.5)
-    d.rectangle([cx - 10, band, cx + 10, int(H * 0.45)], outline=(185, 185, 185), width=2)
-    d.ellipse([cx - 5, int(H * 0.30), cx + 5, int(H * 0.30) + 10], fill=(240, 240, 235), outline=(160, 160, 160))
-    d.line([(0, H - 6), (W, H - 6)], fill=(195, 195, 195), width=2)        # hem stitch
+    d.rectangle([cx - 10, band, cx + 10, int(H * 0.45)], outline=(128, 128, 128), width=2)
+    d.ellipse([cx - 5, int(H * 0.30), cx + 5, int(H * 0.30) + 10], fill=(225, 225, 220), outline=(110, 110, 110))
+    d.line([(0, H - 6), (W, H - 6)], fill=(132, 132, 132), width=2)        # hem stitch
     img.filter(ImageFilter.GaussianBlur(0.6)).save(path)
 
 
 def texture(path):
     W, H = 512, 512
     rng = np.random.default_rng(3)
-    base = np.full((H, W, 3), 232.0) + rng.normal(0, 3, (H, W, 1))
+    base = np.full((H, W, 3), 62.0) + rng.normal(0, 3, (H, W, 1))          # charcoal knit
     yy, xx = np.mgrid[0:H, 0:W]
     base += (((xx + yy) % 4) < 2)[..., None] * 3.0        # fine knit
     img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     band = int(H * 0.14)
-    d.rectangle([0, 0, W, band], fill=(196, 196, 196))      # waistband (uv v near 1 is the top: image row 0)
+    d.rectangle([0, 0, W, band], fill=(92, 92, 96))         # waistband (uv v near 1 is the top: image row 0)
     for y in (band - 4, 6):
-        for x in range(0, W, 10): d.line([(x, y), (x + 5, y)], fill=(170, 170, 170), width=2)
+        for x in range(0, W, 10): d.line([(x, y), (x + 5, y)], fill=(120, 120, 124), width=2)
     img.filter(ImageFilter.GaussianBlur(0.5)).save(path)
 
 
