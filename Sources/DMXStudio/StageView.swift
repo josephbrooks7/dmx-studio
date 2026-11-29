@@ -664,6 +664,21 @@ struct StageInspector: View {
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Wings"], id: \.self) { Text($0).tag($0) }
                             }
+                            let uw = MHLibrary.shared.map { MHCharacter.underwearChoices(lib: $0) } ?? (bottoms: [], tops: [])
+                            Picker("Underwear bottom", selection: Binding(get: { appearance.underwearBottom ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearBottom = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
+                                ForEach(uw.bottoms, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Underwear top", selection: Binding(get: { appearance.underwearTop ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearTop = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("None").tag("None")
+                                ForEach(uw.tops, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Auto").tag("Auto"); Text("Tucked into boots").tag("Tucked"); Text("Over the shoes").tag("Over")
+                            }
+                            ForEach(MHCharacter.fitWarnings(appearance), id: \.self) { w in
+                                Label(w, systemImage: "exclamationmark.triangle").font(.caption).foregroundColor(.orange)
+                            }
                             Picker("Stance", selection: Binding(get: { appearance.pose ?? "Natural" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.pose = v; $0.performerAppearance = a } })) {
                                 ForEach(["Natural","Wide","Performance"], id: \.self) { Text($0).tag($0) }
                             }

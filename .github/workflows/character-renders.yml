@@ -73,12 +73,38 @@ jobs:
           r idle-man Body=Masculine Hair=Short Clothing=Casual Stance=Natural Lighting=studio
           r idle-woman Body=Feminine Hair=Long Clothing=Casual Stance=Natural Lighting=studio
           r idle-woman-dress Body=Feminine Hair=Ponytail Clothing=Glam Stance=Performance Lighting=studio
+          # Trousers and boots: style choice (Auto / Tucked / Over) with tall and ankle boots.
+          for H in Auto Tucked Over; do
+            r boots-tall-$H Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102,shirts01_crudefemaletshirt TrouserHem=$H Lighting=studio
+          done
+          r boots-tall-auto-man Body=Masculine Hair=Short Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102,shirts01_polo_t_shirt Lighting=studio
+          r boots-gogo-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_gogo_boots,shirts01_crudefemaletshirt Lighting=studio
+          r boots-ankle-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_boots_ankle,shirts01_crudefemaletshirt Lighting=studio
+          # Base layer from scratch: underwear pieces chosen one by one.
+          r base-man-start Body=Masculine Hair=Short Clothing=Base Lighting=studio
+          r base-woman-start Body=Feminine Hair=Long Clothing=Base Lighting=studio
+          r base-man-briefs Body=Masculine Hair=Short Clothing=Base UnderwearBottom=Briefs Lighting=studio
+          r base-man-boxers Body=Masculine Hair=Curly Clothing=Base "UnderwearBottom=Knit boxers" Lighting=studio
+          r base-woman-set Body=Feminine Hair=Long Clothing=Base "UnderwearBottom=female panties 01" "UnderwearTop=female top 01" Lighting=studio
+          r base-woman-bottom-only Body=Feminine Hair=Ponytail Clothing=Base "UnderwearBottom=female panties 01" Lighting=studio
+          # Hands rest according to the clothes: wide gown vs skinny jeans.
+          r arms-gown Body=Feminine Hair=Long Clothing=Fantasy Stance=Natural Lighting=studio
+          r arms-party Body=Feminine Hair=Ponytail Clothing=Glam Stance=Natural Lighting=studio
+          r arms-jeans Body=Feminine Hair=Ponytail Clothing=Casual Stance=Natural Lighting=studio
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add packaging/makehuman/app-review || true
-          git commit -m "Character renders (run ${{ github.run_id }})" || echo "nothing to commit"
-          git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}
+          # Lay this run's renders on top of the newest branch state (other runs may have pushed meanwhile).
+          rm -rf /tmp/app-review && cp -R packaging/makehuman/app-review /tmp/app-review
+          for attempt in 1 2 3; do
+            git fetch -q origin ${{ github.ref_name }}
+            git checkout -q -f -B renders-tmp FETCH_HEAD
+            rm -rf packaging/makehuman/app-review && cp -R /tmp/app-review packaging/makehuman/app-review
+            git add -A packaging/makehuman/app-review
+            git commit -q -m "Character renders (run ${{ github.run_id }})" || { echo "nothing to commit"; break; }
+            git push origin HEAD:${{ github.ref_name }} && break
+            sleep 5
+          done

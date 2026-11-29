@@ -94,6 +94,16 @@ Bodies, skeleton and most assets: MakeHuman (CC0). The following are CC BY 4.0:
 - elvs basic flatshoe2a by see pack shoes02_ccby.zip (shoes02_ccby.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
 - Shoes Oxford male by see pack shoes02_ccby.zip (shoes02_ccby.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
 - TennisShoes by see pack shoes02_ccby.zip (shoes02_ccby.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- vintagesuit1 50selv by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- OnePieceBikini01 by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- Romper by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- StraplessBodySuit by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- elv bandeu gathered top1 by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- elv microshorts1 by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- minibowcamisole by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- plain bra by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- F One-piece Swimsuit 01 by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
+- shapewear by see pack underwear03_cc-by.zip (underwear03_cc-by.zip), CC BY 4.0, https://static.makehumancommunity.org/assets/assetpacks.html
 
 Skin tone swatches: Monk Skin Tone Scale by Dr. Ellis Monk with Google (skintone.google), CC BY 4.0.
 Additional skin tone swatches are colour values sampled from skin-matched portrait backgrounds; no images are included.

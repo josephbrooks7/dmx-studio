@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import retarget_clip as R
 
-UPPER = ["spine05", "spine04", "spine03", "spine02", "spine01", "neck01", "neck02", "neck03", "head",
+UPPER = ["spine03", "spine02", "spine01", "neck01", "neck02", "neck03", "head",
          "clavicle.L", "clavicle.R", "shoulder01.L", "shoulder01.R"]
 
 
@@ -177,7 +177,7 @@ def motion_layer(pack, mannequin, clip):
     for W in W_all:
         L_all.append([W[b] if mh["parent"][b] < 0 else R.qmul(R.qinv(W[mh["parent"][b]]), W[b]) for b in range(n)])
     deltas = {}
-    for name in UPPER + ["root"]:
+    for name in UPPER:
         b = mh["idx"][name]
         qs = np.array([L_all[f][b] * (1 if np.dot(L_all[f][b], L_all[0][b]) >= 0 else -1) for f in range(F)])
         mean = qs.mean(0); mean /= np.linalg.norm(mean)
@@ -209,6 +209,8 @@ def compose(pack, mannequin, clip, motion=1.0, sway=0.35, support="R", load_shif
     """support: weight-bearing leg ("R" or "L"). Relaxed asymmetric stance (posture reference: 65:35-85:15 load,
     pelvis lateral 0.005-0.025 H, pelvic obliquity / shoulder tilt 1-6 deg, soft free knee), feet planted by IK."""
     mh, deltas, root, fps, F = motion_layer(pack, mannequin, clip)
+    breaths, stride = 4, 2                      # 4 breaths (~3.8 s each) per loop, sampled at 10 fps
+    src_F = F
     base = author_pose(mh)
     n = len(mh["names"]); frames = []
     Pb = Poser(mh); Pb.L = [q.copy() for q in base]
@@ -222,25 +224,33 @@ def compose(pack, mannequin, clip, motion=1.0, sway=0.35, support="R", load_shif
     counter = qaxis([0, 0, 1], -sx * pelvis_roll * 1.5)                # shoulders tilt the other way (contrapposto)
     level = qaxis([0, 0, 1], sx * pelvis_roll * 0.5)                   # head back near level
     root_out = []
-    for f in range(F):
+    out_frames = list(range(0, src_F * breaths, stride))
+    for f_out in out_frames:
+        f = f_out % src_F
+        # Weight shift: one slow cycle per loop, holding at each side (smoothstep in, hold, out, hold).
+        phase = f_out / (src_F * breaths)
+        def hold(x):
+            x = (x % 1.0) * 4
+            seg = int(x); u = x - seg; e = u * u * (3 - 2 * u)
+            return [e, 1.0, 1.0 - e, 0.0][seg]
+        w = hold(phase) * 2 - 1                  # -1 .. 1
         L = [q.copy() for q in base]
         for b, ds in deltas.items():
             d = ds[f]
             if motion != 1.0:  # scale the rotation angle
                 ang = 2 * math.acos(np.clip(d[3], -1, 1)); ax = d[:3] / max(np.linalg.norm(d[:3]), 1e-9)
                 d = qaxis(ax, math.degrees(ang) * motion) if ang > 1e-6 else d
-            if b == mh["idx"]["root"]: d = qaxis(d[:3] / max(np.linalg.norm(d[:3]), 1e-9), math.degrees(2 * math.acos(np.clip(d[3], -1, 1))) * sway) if abs(d[3]) < 1 else d
             L[b] = R.qmul(L[b], d)
         # Asymmetric stance on top of the motion, then re-plant both feet.
         ri = mh["idx"]["root"]
         L[ri] = R.qmul(roll, L[ri])
         L[mh["idx"]["spine03"]] = R.qmul(L[mh["idx"]["spine03"]], counter)
         L[mh["idx"]["neck01"]] = R.qmul(L[mh["idx"]["neck01"]], level)
-        off = shift + np.array(root[f]) * sway
+        off = shift + np.array([sx * 0.004 * H * w, -0.0015 * (1 - abs(w)), 0.0])   # gentle, slow; no breathing bob
         P = Poser(mh); P.L = L
         for sd in "LR": leg_ik(P, sd, off, planted[sd], foot_world[sd])
         frames.append(P.L); root_out.append(off)
-    out = {"name": f"Idle natural ({'right' if support == 'R' else 'left'} leg)", "fps": fps / slow, "frames": F, "loop": True,
+    out = {"name": f"Idle natural ({'right' if support == 'R' else 'left'} leg)", "fps": fps / slow / stride, "frames": len(frames), "loop": True,
            "source": f"Pose authored for DMX Studio; upper-body motion from {Path(clip).name} (KinemIQ / Quaternius, CC0)",
            "bones": {}, "root": [[round(float(x), 5) for x in r] for r in root_out]}
     for b, name in enumerate(mh["names"]):

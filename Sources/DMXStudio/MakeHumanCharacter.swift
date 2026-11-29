@@ -463,8 +463,8 @@ enum MHCharacter {
         var picks: [MHItem?] = []
         let outfitNames = outfitByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style == "Base" {
-            // Base layer only: plain shorts (and a sports top for women), barefoot.
-            picks.append(named(lib, slot: "outfit", outfitNames) ?? named(lib, slot: "bottom", ["jean shorts", "cargo pants"]))
+            // From scratch: the underwear pieces chosen (or none), barefoot.
+            picks += underwear(a, sex: sex, lib: lib)
         } else if let outfit = named(lib, slot: "outfit", outfitNames) {
             picks.append(outfit)
         } else {
@@ -621,6 +621,12 @@ enum MHCharacter {
         var neck: (center: SIMD3<Float>, radius: Float) = (.zero, 0.055)
         /// Scalp ring at the hat wearing line (HeadwearFitter).
         var headFit: HeadFit? = nil
+        /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
+        /// stay outside of (a ball gown's skirt is much wider than skinny jeans).
+        var clothWidth: [[Float]] = [[], []]
+        /// Outfit fit conflicts to show in Character Studio (choice kept, never silently changed).
+        var fitWarnings: [String] = []
+        static let bandHeight: Float = 0.02
         init(parts: [Part], heads: [SIMD3<Float>], tails: [SIMD3<Float>], female: Float) {
             self.parts = parts; self.heads = heads; self.tails = tails; self.female = female
         }
@@ -629,10 +635,18 @@ enum MHCharacter {
     private static var cacheOrder: [String] = []
     private static let cacheLock = NSLock()
 
+    /// Fit warnings for an appearance that has been built (empty until then).
+    static func fitWarnings(_ a: PerformerAppearance) -> [String] {
+        let key = cacheKey(a)
+        cacheLock.lock(); defer { cacheLock.unlock() }
+        return cache[key]?.fitWarnings ?? []
+    }
+
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","),
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.underwearBottom ?? "", a.underwearTop ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
@@ -763,7 +777,7 @@ enum MHCharacter {
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
-        } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), let d = item.diffuse {
+        } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), item.slot != "underwear", let d = item.diffuse {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
@@ -946,31 +960,75 @@ enum MHCharacter {
         let boneHeads = heads.map { $0 + shift }
         let boneTails = tails.map { $0 + shift }
 
-        // Trousers over shoes: a shoe collar that rises above a trouser hem would poke through the leg (jagged light
-        // patches on skinny jeans), so the part of each shoe above that leg's hem is hidden (it is inside the leg).
+        var fitWarnings: [String] = []
+        // Trousers and shoes are a style choice (docs: fashion references): trousers tucked into tall boots show the
+        // whole boot; trousers over shoes hide the collar. Auto: boots whose shaft reaches mid-calf are tucked.
         do {
-            var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
-            for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
-                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
-            }
-            for i in fitted.indices where fitted[i].0.slot == "shoes" {
-                let pos = fitted[i].1.positions
-                let top = pos.map(\.y).max() ?? 0
-                func hidden(_ v: Int) -> Bool {
-                    let p = pos[v], h = hem[p.x >= 0 ? 0 : 1]
-                    return h < top - 0.01 && p.y > h + 0.004
-                }
-                let tri = fitted[i].1.triangles
+            func dropTriangles(_ i: Int, where hidden: (Int) -> Bool) -> Int {
+                let pos = fitted[i].1.positions, tri = fitted[i].1.triangles
                 var kept: [UInt32] = []; kept.reserveCapacity(tri.count)
                 var t = 0, removed = 0
                 while t + 2 < tri.count {
                     let a0 = Int(tri[t]), a1 = Int(tri[t + 1]), a2 = Int(tri[t + 2]); t += 3
                     guard a0 < pos.count, a1 < pos.count, a2 < pos.count else { continue }
-                    if [a0, a1, a2].filter(hidden).count >= 2 { removed += 1; continue }
+                    if [a0, a1, a2].allSatisfy(hidden) { removed += 1; continue }   // only fully covered: edge stays under the outer layer
                     kept += [UInt32(a0), UInt32(a1), UInt32(a2)]
                 }
                 fitted[i].1.triangles = kept
-                if debugLog, removed > 0 { print("MH_SHOE under trouser hem: hid", removed, "triangles of", fitted[i].0.name) }
+                return removed
+            }
+            var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
+            for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
+                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
+            }
+            var shoeTop: [Float] = [0, 0]
+            for (item, mesh) in fitted where item.slot == "shoes" {
+                for p in mesh.positions { let s = p.x >= 0 ? 0 : 1; shoeTop[s] = max(shoeTop[s], p.y) }
+            }
+            let covers = hem[0] < shoeTop[0] - 0.01 || hem[1] < shoeTop[1] - 0.01      // trousers reach into the shoes
+            let height = Float(a.body.map { $0.heightCm / 100 } ?? a.height)
+            let tall = max(shoeTop[0], shoeTop[1]) > height * 0.17                        // shaft at mid-calf or higher
+            // Room in the shaft: trousers much wider than the boot opening stay over the boots on Auto.
+            func width(_ slots: Set<String>, near y: [Float]) -> Float {
+                var lo: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude], hi: [Float] = [-.greatestFiniteMagnitude, -.greatestFiniteMagnitude]
+                for (item, mesh) in fitted where slots.contains(item.slot) {
+                    for p in mesh.positions {
+                        let s = p.x >= 0 ? 0 : 1
+                        guard abs(p.y - (y[s] - 0.03)) < 0.025 else { continue }
+                        lo[s] = min(lo[s], p.x); hi[s] = max(hi[s], p.x)
+                    }
+                }
+                let w = (0..<2).map { hi[$0] > lo[$0] ? hi[$0] - lo[$0] : 0 }
+                return w.max() ?? 0
+            }
+            let trouserW = width(["bottom", "outfit"], near: shoeTop), shaftW = width(["shoes"], near: shoeTop)
+            // Auto is a fit recommendation, never a gender rule (docs/pants-boots-layering-guide.pdf): the trouser
+            // opening goes over the boot if it surrounds the shaft with clearance, otherwise it tucks inside.
+            // A manual choice is kept even when the pieces fight it; a warning explains why and offers options.
+            let goesOver = shaftW > 0 && trouserW >= shaftW * 1.05
+            let mode = a.trouserHem ?? "Auto"
+            let tucked = mode == "Tucked" || (mode == "Auto" && !goesOver)
+            _ = tall
+            if covers && mode == "Over" && !goesOver {
+                fitWarnings.append("These trousers are narrower than the boot shaft, so going over means a lot of stretch. Try Tucked into boots, wider trousers or a slimmer boot.")
+            }
+            if covers && mode == "Tucked" && trouserW > shaftW * 1.3 {
+                fitWarnings.append("These trousers are much wider than the boot opening, so a tuck bunches above the rim (a bloused look). For a clean tuck, choose slimmer trousers or a wider-shaft boot.")
+            }
+            if covers && tucked {
+                // Trousers inside the boots: the trouser leg below each boot top is hidden (inside the shaft).
+                for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
+                    let pos = fitted[i].1.positions
+                    let n = dropTriangles(i) { v in let p = pos[v]; return p.y < shoeTop[p.x >= 0 ? 0 : 1] - 0.012 }
+                    if debugLog, n > 0 { print("MH_SHOE trousers tucked into boots: hid", n, "triangles of", fitted[i].0.name) }
+                }
+            } else if covers {
+                // Trousers over the shoes: a collar rising above the hem would poke through the leg (jagged patches).
+                for i in fitted.indices where fitted[i].0.slot == "shoes" {
+                    let pos = fitted[i].1.positions
+                    let n = dropTriangles(i) { v in let p = pos[v]; return p.y > hem[p.x >= 0 ? 0 : 1] + 0.004 }
+                    if debugLog, n > 0 { print("MH_SHOE under trouser hem: hid", n, "triangles of", fitted[i].0.name) }
+                }
             }
         }
 
@@ -1031,6 +1089,20 @@ enum MHCharacter {
         for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
         prepared.headFit = headFit
+        prepared.fitWarnings = fitWarnings
+        if debugLog { for w in fitWarnings { print("MH_FIT warning:", w) } }
+        do {
+            // Clearance for resting hands: outermost garment (or thigh) surface beside the legs, per height band.
+            let bands = Int(1.3 / Prepared.bandHeight)
+            var w: [[Float]] = [[Float](repeating: 0, count: bands), [Float](repeating: 0, count: bands)]
+            func add(_ p: SIMD3<Float>) {
+                guard abs(p.z) < 0.16, p.y > 0 else { return }
+                let b = Int(p.y / Prepared.bandHeight); guard b < bands else { return }
+                let s = p.x >= 0 ? 0 : 1; w[s][b] = max(w[s][b], abs(p.x))
+            }
+            for (item, mesh) in fitted where ["outfit", "bottom", "top", "underwear"].contains(item.slot) { mesh.positions.forEach(add) }
+            prepared.clothWidth = w
+        }
         // Neck ring for a choker: a third of the way from the neck base to the head joint.
         var bi: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { bi[b.name] = i }
@@ -1101,14 +1173,113 @@ enum MHCharacter {
             let clip = MHClip.idleNatural[Int(seed % UInt64(MHClip.idleNatural.count))]
             // Authored natural stance + breathing / weight-shift / head drift (packaging/animations/natural_idle.py).
             clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8))
+            // Then measure where the hands rest and swing the arms out if the clothes are in the way.
+            let extra = armClearance(p, bones: boneNodes, index: index, heads: boneHeads)
+            if !extra.isEmpty { clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8), extra: extra) }
+            supportBust(a, female: p.female, bones: boneNodes, index: index)
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
             MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
+            supportBust(a, female: p.female, bones: boneNodes, index: index)
         }
 
         let root = SCNNode()
         root.addChildNode(rigRoot)
         return root
+    }
+}
+
+// MARK: - Hands clear of the clothes
+
+extension MHCharacter {
+    /// Swing each arm out from the shoulder just enough that the resting hand clears the clothing beside it
+    /// (2 cm + hand half-thickness), capped at 35 degrees. Returns local extra rotations for the upper arms.
+    static func armClearance(_ p: Prepared, bones: [SCNNode], index: [String: Int], heads: [SIMD3<Float>]) -> [String: simd_quatf] {
+        var out: [String: simd_quatf] = [:]
+        for (side, s, sx) in [("L", 0, Float(1)), ("R", 1, Float(-1))] {
+            guard let ua = index["upperarm01.\(side)"], let wr = index["wrist.\(side)"], let mid = index["finger3-1.\(side)"] else { continue }
+            let shoulder = bones[ua].simdWorldPosition
+            let hand = (bones[wr].simdWorldPosition + bones[mid].simdWorldPosition) / 2
+            let b0 = max(0, Int((hand.y - 0.08) / Prepared.bandHeight)), b1 = Int((hand.y + 0.06) / Prepared.bandHeight)
+            guard b1 < p.clothWidth[s].count, b0 <= b1 else { continue }
+            let cloth = p.clothWidth[s][b0...b1].max() ?? 0
+            let need = cloth + 0.02 + 0.018 - abs(hand.x)          // clearance + half a hand's thickness
+            guard need > 0.004 else { continue }
+            let arm = max(0.3, simd_length(hand - shoulder))
+            let angle = min(35 * Float.pi / 180, asin(min(1, need / arm)))
+            // World rotation about the forward axis through the shoulder, outward for this side.
+            let world = simd_quatf(angle: sx * angle, axis: SIMD3(0, 0, 1))
+            let W = bones[ua].simdWorldOrientation
+            out["upperarm01.\(side)"] = W.inverse * world * W
+            if debugLog { print("MH_ARMS", side, String(format: "hand clears clothing: +%.1f deg (cloth %.3f m, hand %.3f m)", angle * 180 / .pi, cloth, abs(hand.x))) }
+        }
+        return out
+    }
+}
+
+// MARK: - Underwear as a layer
+
+extension MHCharacter {
+    static let underwearTopWords = ["bra", "top", "bralette", "bandeau", "bandeu", "camisole"]
+
+    /// Readable picker label from a library item name ("wolgade_female_panties_01" -> "Female panties 01").
+    static func displayName(_ name: String) -> String {
+        var words = name.replacingOccurrences(of: "_", with: " ").split(separator: " ").map(String.init)
+        let authors: Set<String> = ["wolgade", "punkduck", "elvs", "joepal", "mindfront", "kwnet", "at", "marco", "105", "v0rt3x"]
+        while words.count > 1, authors.contains(words[0].lowercased()) { words.removeFirst() }
+        let text = words.joined(separator: " ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    static func isUnderwearTop(_ item: MHItem) -> Bool {
+        let n = item.name.lowercased()
+        return underwearTopWords.contains { n.contains($0) } && !n.contains("bikini")
+    }
+
+    /// Library underwear pieces split into bottoms and tops (names for the pickers).
+    static func underwearChoices(lib: MHLibrary) -> (bottoms: [String], tops: [String]) {
+        let items = lib.items.filter { $0.slot == "underwear" }
+        return (items.filter { !isUnderwearTop($0) }.map(\.name).sorted(), items.filter(isUnderwearTop).map(\.name).sorted())
+    }
+
+    static func defaultUnderwear(sex: String, lib: MHLibrary) -> (bottom: MHItem?, top: MHItem?) {
+        if sex == "female" {
+            return (best(lib, slot: "underwear", sex: sex, want: ["wolgade", "panties"], avoid: ["thong", "strappy", "bikini"], minimum: 2),
+                    best(lib, slot: "underwear", sex: sex, want: ["wolgade", "top"], avoid: ["panties", "thong", "bikini"], minimum: 2)
+                    ?? best(lib, slot: "underwear", sex: sex, want: ["plain", "bra"], minimum: 2))
+        }
+        return (lib.items.first(where: { $0.id == "dmx_briefs" }), nil)
+    }
+
+    /// Only the pieces actually chosen: a character starts with no underwear (any body type).
+    static func underwear(_ a: PerformerAppearance, sex: String, lib: MHLibrary) -> [MHItem] {
+        func pick(_ choice: String?) -> MHItem? {
+            guard let c = choice, c != "None", !c.isEmpty else { return nil }
+            let low = c.lowercased()
+            let pool = lib.items.filter { $0.slot == "underwear" }
+            return pool.first(where: { $0.name == c || $0.id == c })
+                ?? pool.first(where: { $0.name.lowercased().contains(low) || $0.id.lowercased().contains(low) })
+        }
+        return [pick(a.underwearBottom), pick(a.underwearTop)].compactMap { $0 }
+    }
+
+    static func wearsUnderwearTop(_ a: PerformerAppearance, female: Float, lib: MHLibrary) -> Bool {
+        let sex = female >= 0.5 ? "female" : "male"
+        return underwear(a, sex: sex, lib: lib).contains(where: isUnderwearTop)
+    }
+
+    /// A bra lifts and gathers the bust a little; without one it sits slightly lower and wider. Only the breast bones
+    /// move, so clothes fitted over the body follow the same shape.
+    static func supportBust(_ a: PerformerAppearance, female: Float, bones: [SCNNode], index: [String: Int]) {
+        guard female >= 0.5, let lib = MHLibrary.shared else { return }
+        let on = wearsUnderwearTop(a, female: female, lib: lib)
+        let pitch: Float = on ? -4 : 4            // degrees: negative lifts (rotation about +x)
+        let gather: Float = on ? 2.5 : -1.5       // toward (+) or away from (-) the centre line
+        for (side, sx) in [("L", Float(1)), ("R", Float(-1))] {
+            guard let i = index["breast.\(side)"] else { continue }
+            let q = simd_quatf(angle: pitch * .pi / 180, axis: SIMD3(1, 0, 0)) * simd_quatf(angle: -sx * gather * .pi / 180, axis: SIMD3(0, 1, 0))
+            bones[i].simdOrientation = q * bones[i].simdOrientation
+        }
     }
 }
 
@@ -1143,14 +1314,23 @@ struct MHClip: Decodable {
 
     /// Pose every bone at the first frame, then loop the clip (each performer at its own phase so a band never
     /// breathes in unison). Restarting is never needed: the animation keeps running across view changes.
-    func apply(to nodes: [SCNNode], index: [String: Int], seed: Int) {
+    func apply(to nodes: [SCNNode], index: [String: Int], seed: Int, extra: [String: simd_quatf] = [:]) {
         let duration = Double(frames) / max(fps, 1)
         let phase = Double(abs(seed % 997)) / 997 * duration
         for (name, keys) in self.bones {
-            guard let i = index[name], let first = keys.first else { continue }
+            guard let i = index[name], var first = keys.first else { continue }
+            var frames = keys
+            if let e = extra[name] {
+                // Extra local rotation (e.g. arms out to clear a wide skirt), composed onto every frame.
+                frames = keys.map { k in
+                    let q = simd_quatf(ix: k[0], iy: k[1], iz: k[2], r: k[3]) * e
+                    return [q.imag.x, q.imag.y, q.imag.z, q.real]
+                }
+                first = frames[0]
+            }
             nodes[i].orientation = Self.vec(first)
             let anim = CAKeyframeAnimation(keyPath: "orientation")
-            anim.values = keys.map { NSValue(scnVector4: Self.vec($0)) }
+            anim.values = frames.map { NSValue(scnVector4: Self.vec($0)) }
             anim.duration = duration
             anim.repeatCount = .infinity
             anim.calculationMode = .linear
@@ -1342,6 +1522,9 @@ enum MHRenderCLI {
             case "Feet": MHRenderCLI.feet = v == "1"
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v
+            case "TrouserHem": a.trouserHem = v
+            case "UnderwearBottom": a.underwearBottom = v
+            case "UnderwearTop": a.underwearTop = v
             default: break
             }
         }

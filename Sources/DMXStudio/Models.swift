@@ -996,6 +996,14 @@ struct PerformerAppearance: Codable, Hashable {
     var skinHex: String? = nil
     /// Iris colour "#RRGGBB" from the eye colour grid; nil = default brown.
     var eyeHex: String? = nil
+    /// Style choice for trousers with shoes/boots: "Tucked" (trousers inside the boots, full boot shows),
+    /// "Over" (trousers over the shoes), nil = Auto (tall boots tucked, shorter shoes under the trousers).
+    var trouserHem: String? = nil
+    /// Underwear, piece by piece (never required): library item name, or nil / "None" = not worn (the starting
+    /// state for every body type). Shown when nothing covers it; a top/bra lifts and rounds the bust under clothes,
+    /// without one the bust sits naturally.
+    var underwearBottom: String? = nil
+    var underwearTop: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {

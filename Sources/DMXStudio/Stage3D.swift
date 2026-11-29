@@ -1531,12 +1531,15 @@ struct CharacterModelPreview: NSViewRepresentable {
         var appearance: PerformerAppearance?
         // Mouse orbit: drag circles the character (yaw) and tilts (pitch); scroll / pinch zooms.
         var yaw: CGFloat = 0, pitch: CGFloat = 0, zoom: CGFloat = 1
+        var lastRotation: Double?
         var target = SCNVector3(0, 1, 0), baseDistance: CGFloat = 3
         func placeCamera() {
             guard let cam = camera else { return }
             let d = baseDistance * zoom
             cam.position = SCNVector3(target.x + d * sin(yaw) * cos(pitch), target.y + d * sin(pitch), target.z + d * cos(yaw) * cos(pitch))
-            cam.look(at: target)
+            // Up pinned to world vertical on every move: the short look(at:) keeps the camera's current up, so each
+            // drag added a little roll until the view was sideways or upside down.
+            cam.look(at: target, up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
         }
         var closeup: Bool?
         var framedHeight: Double?
@@ -1619,6 +1622,11 @@ struct CharacterModelPreview: NSViewRepresentable {
             c.appearance = appearance
         }
         c.character?.eulerAngles.y = CGFloat(rotation * .pi / 180)
+        if c.lastRotation != rotation {
+            // Front / Left / Right / Back / Reset also straighten the camera (never stuck tilted).
+            if c.lastRotation != nil { c.yaw = 0; c.pitch = 0; c.zoom = 1; c.placeCamera() }
+            c.lastRotation = rotation
+        }
         let aspect = max(0.25, view.bounds.width / max(1, view.bounds.height))
         if modelChanged || c.closeup != faceCloseup || c.framedHeight != appearance.height || c.framedAspect != aspect {
             let height = CGFloat(appearance.height)
