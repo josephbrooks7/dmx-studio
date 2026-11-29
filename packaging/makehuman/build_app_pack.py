@@ -93,52 +93,7 @@ for img in list(out.rglob("*.png")) + list(out.rglob("*.jpg")) + list(out.rglob(
         print("texture skipped", img, e)
 print("textures shrunk:", shrunk)
 
-# Garment colour maps: bleed each piece's own colour into the flat background around the UV islands, so mesh edges
-# that sample just outside an island (jeans hems, cuffs) show fabric instead of grey/white patches.
-import numpy as np
-from scipy import ndimage
-bled = 0
-for i in items:
-    if i["slot"] in ("hair", "eyebrows", "eyelashes", "eyes", "wings") or i.get("transparent"):
-        continue
-    d = (i.get("textures") or {}).get("diffuseTexture")
-    img = out / d if d else None
-    if not img or not img.exists():
-        continue
-    try:
-        im = Image.open(img); mode = im.mode
-        a = np.asarray(im.convert("RGBA")).astype(np.int16)
-        rgb = a[..., :3]; H, W = rgb.shape[:2]
-        corners = np.array([rgb[0, 0], rgb[0, -1], rgb[-1, 0], rgb[-1, -1]])
-        if np.ptp(corners, axis=0).max() > 12:
-            continue                                  # no single flat background colour
-        bg_col = np.median(corners, 0)
-        flat = (np.abs(rgb - bg_col).max(-1) <= 14) | (a[..., 3] < 128)
-        lab, _ = ndimage.label(flat)
-        border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-        bg = np.isin(lab, border[border > 0])
-        if bg.mean() < 0.02 or bg.mean() > 0.97:
-            continue
-        src_bad = ndimage.binary_dilation(bg, iterations=4)          # skip the soft halo at island edges
-        # Smooth local fabric average (normalized blur of the island pixels), so thin stitch rows at an island's edge
-        # don't streak outward; far-away background takes the nearest averaged colour.
-        keep = (~src_bad).astype(np.float32)
-        num = np.stack([ndimage.gaussian_filter(rgb[..., c].astype(np.float32) * keep, 14) for c in range(3)], -1)
-        den = ndimage.gaussian_filter(keep, 14)[..., None]
-        avg = num / np.maximum(den, 1e-4)
-        weak = den[..., 0] < 0.02
-        idx = ndimage.distance_transform_edt(weak, return_distances=False, return_indices=True)
-        filled = avg[idx[0], idx[1]]
-        out_rgb = np.where(src_bad[..., None], filled, rgb).astype(np.uint8)   # halo ring too
-        res = Image.fromarray(out_rgb, "RGB")
-        if mode in ("RGBA", "LA", "P"):
-            res = res.convert("RGBA"); res.putalpha(Image.fromarray(np.where(bg, 255, a[..., 3]).astype(np.uint8)))
-        if img.suffix.lower() in (".jpg", ".jpeg"): res.convert("RGB").save(img, quality=90)
-        else: res.save(img, optimize=True)
-        bled += 1
-    except Exception as e:
-        print("bleed skipped", img, e)
-print("garment textures edge-filled:", bled)
+
 
 app = {"version": 1, "basemesh": cat["basemesh"], "rig": cat.get("rig"), "targets": "targets.bin",
        "skins": skins, "items": items, "licenses": cat["licenses"],
