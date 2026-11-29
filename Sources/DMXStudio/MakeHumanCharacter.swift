@@ -1810,6 +1810,10 @@ extension MHCharacter {
         "stockings fishnet small": "Fishnet thigh-highs (S)", "stockings fishnet medium": "Fishnet thigh-highs (M)", "stockings fishnet large": "Fishnet thigh-highs (L)",
         "stockings": "Thigh-high stockings (81 cm)", "fr stockings": "Lace-top thigh-highs (73 cm)",
         "pantyhose01": "Pantyhose (to the waist)",
+        // eyelash sets, named from close-up renders (packaging/makehuman/app-review/lash-*.png)
+        "eyelashes01": "Natural short lashes", "mind eyelashes 01": "Natural fine lashes", "mind eyelashes 02": "Soft natural lashes",
+        "mind eyelashes 03": "Subtle lashes", "mind eyelashes 04": "Defined lashes", "mind eyelashes 05": "Full lashes",
+        "eyelashes02": "Long curled lashes", "eyelashes03": "Long fluttery lashes", "eyelashes04": "Dramatic lashes",
         // eyebrow shapes, named from close-up renders of each (packaging/makehuman/app-review/brow-*.png)
         "mind eyebrows 01": "Soft thin",
         "mind eyebrows 02": "Thin natural",
