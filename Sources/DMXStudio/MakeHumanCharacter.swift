@@ -1309,11 +1309,11 @@ enum MHCharacter {
         ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
         ctx.setStrokeColor(CGColor(red: 0.02, green: 0.02, blue: 0.02, alpha: 1)); ctx.setLineCap(.round)
         // two solid rails
-        ctx.setLineWidth(5)
+        ctx.setLineWidth(8)
         for y in [CGFloat(15), CGFloat(49)] { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: CGFloat(w), y: y)) }
         ctx.strokePath()
         // lattice: diagonal threads crossing between the rails (one tile repeats every 32 px)
-        ctx.setLineWidth(4)
+        ctx.setLineWidth(6)
         for x0i in stride(from: -64, through: 192, by: 16) {
             let x0 = CGFloat(x0i)
             ctx.move(to: CGPoint(x: x0, y: 15)); ctx.addLine(to: CGPoint(x: x0 + 34, y: 49))
@@ -1321,7 +1321,7 @@ enum MHCharacter {
         }
         ctx.strokePath()
         // scalloped picot edges
-        ctx.setLineWidth(3.5)
+        ctx.setLineWidth(5)
         for x in stride(from: 0, to: w, by: 8) {
             ctx.addArc(center: CGPoint(x: CGFloat(x) + 4, y: 11), radius: 4, startAngle: .pi * 0.05, endAngle: .pi * 0.95, clockwise: true)
             ctx.strokePath()
@@ -1393,19 +1393,20 @@ enum MHCharacter {
         switch kind {
         case "Heart":
             jump.geometry?.materials = [gold]
+            // drawn in millimetres and scaled down: SceneKit tessellates tiny paths into nothing
             let heart = NSBezierPath()
-            heart.move(to: NSPoint(x: 0, y: -0.0055))
-            heart.curve(to: NSPoint(x: -0.0055, y: 0.0015), controlPoint1: NSPoint(x: -0.0025, y: -0.0030), controlPoint2: NSPoint(x: -0.0055, y: -0.0012))
-            heart.curve(to: NSPoint(x: 0, y: 0.0025), controlPoint1: NSPoint(x: -0.0055, y: 0.0045), controlPoint2: NSPoint(x: -0.0010, y: 0.0050))
-            heart.curve(to: NSPoint(x: 0.0055, y: 0.0015), controlPoint1: NSPoint(x: 0.0010, y: 0.0050), controlPoint2: NSPoint(x: 0.0055, y: 0.0045))
-            heart.curve(to: NSPoint(x: 0, y: -0.0055), controlPoint1: NSPoint(x: 0.0055, y: -0.0012), controlPoint2: NSPoint(x: 0.0025, y: -0.0030))
-            heart.close(); heart.flatness = 0.0002
-            let shape = SCNShape(path: heart, extrusionDepth: 0.0015)
-            shape.chamferRadius = 0.0004
+            heart.move(to: NSPoint(x: 0, y: -5.5))
+            heart.curve(to: NSPoint(x: -5.5, y: 1.5), controlPoint1: NSPoint(x: -2.5, y: -3.0), controlPoint2: NSPoint(x: -5.5, y: -1.2))
+            heart.curve(to: NSPoint(x: 0, y: 2.5), controlPoint1: NSPoint(x: -5.5, y: 4.5), controlPoint2: NSPoint(x: -1.0, y: 5.0))
+            heart.curve(to: NSPoint(x: 5.5, y: 1.5), controlPoint1: NSPoint(x: 1.0, y: 5.0), controlPoint2: NSPoint(x: 5.5, y: 4.5))
+            heart.curve(to: NSPoint(x: 0, y: -5.5), controlPoint1: NSPoint(x: 5.5, y: -1.2), controlPoint2: NSPoint(x: 2.5, y: -3.0))
+            heart.close(); heart.flatness = 0.2
+            let shape = SCNShape(path: heart, extrusionDepth: 1.5)
+            shape.chamferRadius = 0.4
             let enamel = SCNMaterial(); enamel.lightingModel = .physicallyBased
             enamel.diffuse.contents = NSColor(white: 0.02, alpha: 1); enamel.roughness.contents = 0.15
             shape.materials = [enamel, enamel, gold, gold, gold]
-            let h = SCNNode(geometry: shape); h.position = SCNVector3(0, -0.0068, 0)
+            let h = SCNNode(geometry: shape); h.scale = SCNVector3(0.001, 0.001, 0.001); h.position = SCNVector3(0, -0.0068, 0)
             root.addChildNode(h)
         case "Crystal":
             jump.geometry?.materials = [gold]
