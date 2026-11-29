@@ -1,0 +1,31 @@
+name: Lead / backing vocal model
+on:
+  push:
+    paths: ["packaging/export_karaoke.py", "packaging/mdx_dsp.py", ".github/workflows/karaoke-model.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  karaoke:
+    # lead / backing vocals: UVR's MDX-Net Karaoke 2 (MIT per UVR, credit UVR) from ONNX to Core ML
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install ONNX + Core ML tools + audio-separator (the reference)
+        run: pip install "torch==2.5.1" "coremltools==8.2" onnx onnx2torch onnxruntime soundfile "audio-separator[cpu]"
+      - name: Convert and check against onnxruntime and audio-separator
+        run: |
+          mkdir -p /tmp/v
+          python packaging/make_verify_song.py /tmp/v/verify.wav --parts
+          python packaging/export_karaoke.py /tmp/kara /tmp/v/verify.vocals.wav
+      - name: Compile and publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd /tmp/kara
+          xcrun coremlcompiler compile Karaoke.mlpackage .
+          ditto -c -k --keepParent Karaoke.mlmodelc Karaoke.mlmodelc.zip
+          du -sh Karaoke.mlmodelc
+          gh release upload hq-model-1 -R "$GITHUB_REPOSITORY" Karaoke.mlmodelc.zip Karaoke.json checkKaraoke.json --clobber

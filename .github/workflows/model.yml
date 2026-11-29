@@ -41,3 +41,4 @@ jobs:
             gh release create hq-model-1 -R "$GITHUB_REPOSITORY" --title "High Quality stem splitter model" \
               --notes "Demucs htdemucs_6s (Meta, MIT license) converted to Core ML for DMX Studio. Downloaded by the app the first time you use High Quality splitting."
           gh release upload hq-model-1 -R "$GITHUB_REPOSITORY" DemucsHQ.mlmodelc.zip DemucsHQ.json check.json DemucsVox.mlmodelc.zip DemucsVox.json checkVox.json DemucsDrums.mlmodelc.zip DemucsDrums.json checkDrums.json DemucsBass.mlmodelc.zip DemucsBass.json checkBass.json eval.json --clobber
+
