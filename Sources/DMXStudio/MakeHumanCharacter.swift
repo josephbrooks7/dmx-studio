@@ -797,6 +797,9 @@ enum MHCharacter {
 
     /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
     /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
+    /// Shoes whose model includes a sock (texture area, OBJ uv: u above uMin, v below vMax).
+    static let builtInSockUV: [String: (uMin: Float, vMax: Float)] = ["makehuman_system_assets_shoes05": (0.76, 0.17)]
+
     static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
         "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
 
@@ -960,6 +963,23 @@ enum MHCharacter {
                 for (q, g) in top.enumerated() { bones[q] = gBones[g]; weights[q] = total > 0 ? gW[g] / total : 0 }
                 if total == 0 { weights[0] = 1 }
                 mesh.influences.append((bones, weights))
+            }
+            // Shoes made with a sock built in (MakeHuman's trainers carry a 23 cm ribbed sock): when socks are
+            // chosen, the shoe's own sock goes, so the chosen pair shows instead of being covered by it
+            if item.slot == "shoes", let c = a.socks, c != "None", !c.isEmpty, let region = builtInSockUV[item.id] {
+                func inRegion(_ v: Int) -> Bool { v * 2 + 1 < mesh.uvs.count && mesh.uvs[v * 2] > region.uMin && mesh.uvs[v * 2 + 1] < region.vMax }
+                var kept: [UInt32] = []; var used = Set<Int>()
+                var t = 0
+                while t + 2 < mesh.triangles.count {
+                    let a0 = Int(mesh.triangles[t]), a1 = Int(mesh.triangles[t + 1]), a2 = Int(mesh.triangles[t + 2]); t += 3
+                    if inRegion(a0) && inRegion(a1) && inRegion(a2) { continue }
+                    kept += [UInt32(a0), UInt32(a1), UInt32(a2)]; used.formUnion([a0, a1, a2])
+                }
+                mesh.triangles = kept
+                // unused vertices to the sole, so the shoe's height measurements ignore the removed sock
+                let sole = mesh.positions.map(\.y).min() ?? 0
+                for v in mesh.positions.indices where !used.contains(v) { mesh.positions[v].y = sole }
+                if debugLog { print("MH_SOCKS removed the sock built into", item.name) }
             }
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
