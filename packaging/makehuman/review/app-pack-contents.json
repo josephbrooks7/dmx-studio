@@ -2464,6 +2464,79 @@
     "tags": [],
     "vertices": 3092,
     "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve_white_l",
+    "name": "armsleeve white l",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 552,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve_fishnet_large",
+    "name": "armsleeve fishnet large",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 552,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve_fishnet_medium",
+    "name": "armsleeve fishnet medium",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 552,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve_white_m",
+    "name": "armsleeve white m",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 552,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve02",
+    "name": "Armsleeve02",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "FGH_Fashion",
+     "Underwear"
+    ],
+    "vertices": 322,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve_white_s",
+    "name": "armsleeve white s",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 552,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_armsleeve_fishnet_small",
+    "name": "armsleeve fishnet small",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 552,
+    "transparent": false
    }
   ],
   "hair": [
@@ -4053,7 +4126,329 @@
     "transparent": true
    }
   ],
+  "underwear": [
+   {
+    "id": "underwear01_female_panties_01",
+    "name": "female panties 01",
+    "gender": "female",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Female",
+     "Underwear",
+     "Panties"
+    ],
+    "vertices": 996,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_strappylacethong",
+    "name": "StrappyLaceThong",
+    "gender": "female",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "female",
+     "lingerie"
+    ],
+    "vertices": 864,
+    "transparent": true
+   },
+   {
+    "id": "underwear01_female_top_01",
+    "name": "female top 01",
+    "gender": "female",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "female"
+    ],
+    "vertices": 1278,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_vintagesuit1_50selv",
+    "name": "vintagesuit1 50selv",
+    "gender": "any",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "one piece",
+     "vintage",
+     "ladies wear",
+     "summer",
+     "swimwear"
+    ],
+    "vertices": 1405,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_onepiecebikini01",
+    "name": "OnePieceBikini01",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "bikini"
+    ],
+    "vertices": 1924,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_romper",
+    "name": "Romper",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Dress"
+    ],
+    "vertices": 1859,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_straplessbodysuit",
+    "name": "StraplessBodySuit",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 1744,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_elv_bandeu_gathered_top1",
+    "name": "elv bandeu gathered top1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "bandeau",
+     "swimwear",
+     "female",
+     "ladiesware",
+     "gathered"
+    ],
+    "vertices": 21850,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_elv_microshorts1",
+    "name": "elv microshorts1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "bandeau",
+     "swimwear",
+     "female",
+     "ladiesware",
+     "gathered"
+    ],
+    "vertices": 4607,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_minibowcamisole",
+    "name": "minibowcamisole",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "camisole",
+     "lingerie",
+     "female",
+     "ladiesware",
+     "scalloped"
+    ],
+    "vertices": 25853,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_plain_bra",
+    "name": "plain bra",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 2664,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_f_one_piece_swimsuit_01",
+    "name": "F One-piece Swimsuit 01",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Swimwear"
+    ],
+    "vertices": 4023,
+    "transparent": false
+   },
+   {
+    "id": "underwear03_shapewear",
+    "name": "shapewear",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 852,
+    "transparent": false
+   },
+   {
+    "id": "dmx_briefs",
+    "name": "Briefs",
+    "gender": "male",
+    "styles": [
+     "base"
+    ],
+    "license": "CC0",
+    "tags": [
+     "underwear",
+     "briefs",
+     "base layer"
+    ],
+    "vertices": 342,
+    "transparent": false
+   },
+   {
+    "id": "dmx_boxers",
+    "name": "Knit boxers",
+    "gender": "male",
+    "styles": [
+     "base"
+    ],
+    "license": "CC0",
+    "tags": [
+     "underwear",
+     "boxers",
+     "base layer",
+     "loungewear"
+    ],
+    "vertices": 570,
+    "transparent": false
+   }
+  ],
   "socks": [
+   {
+    "id": "underwear01_pantyhose01",
+    "name": "pantyhose01",
+    "gender": "female",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Lingerie",
+     "Female",
+     "Underwear"
+    ],
+    "vertices": 2807,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stocking01",
+    "name": "Stocking01",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "FGH_Fashion",
+     "Underwear"
+    ],
+    "vertices": 992,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stocking02",
+    "name": "Stocking02",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "FGH_Fashion",
+     "Underwear"
+    ],
+    "vertices": 1008,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stockings_white_m",
+    "name": "stockings white m",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 1484,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stockings_white_l",
+    "name": "stockings white l",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 1484,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stockings_fishnet_small",
+    "name": "stockings fishnet small",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 1484,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stockings_fishnet_large",
+    "name": "stockings fishnet large",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 1484,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stockings_fishnet_medium",
+    "name": "stockings fishnet medium",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 1484,
+    "transparent": false
+   },
+   {
+    "id": "underwear01_stockings_white_s",
+    "name": "stockings white s",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 1484,
+    "transparent": false
+   },
    {
     "id": "underwear04_crudehighsocks",
     "name": "CrudeHighSocks",
