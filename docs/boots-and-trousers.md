@@ -1,19 +1,24 @@
 # Boots and trousers
 
-Whether trousers go over shoes/boots or are tucked in is a style choice per character
-(Character Studio → Trousers & boots: Auto / Tucked into boots / Over the shoes).
+Spec: `docs/pants-boots-layering-guide.pdf` (Joseph, 2026-11-28). Tucking, covering, cuffing and stacking are
+style choices, never consequences of gender or shoe type.
 
-Auto (from Tecovas' boots-and-jeans guide and Joseph's reference photos, 2026-11-28):
+## Now (Character Studio → Trousers & boots)
 
-| Who | Boots | Trouser cut | Auto |
-|---|---|---|---|
-| Men | any | bootcut / straight / relaxed | over the boots (tuck only for riding or work: choose "Tucked") |
-| Women | tall (shaft at mid-calf or higher) | skinny (fits inside the shaft) | tucked, full boot shows |
-| Women | tall | straight / bootcut / wide | over |
-| Women | ankle boots, booties | full length | over (never tucked into booties) |
+- **Auto** (a fit recommendation): the trouser leg width just under the boot rim is compared with the boot shaft.
+  If the trousers surround the shaft with ~5 % clearance they go over; otherwise they tuck inside.
+- **Tucked into boots** / **Over the shoes**: always kept as chosen. If the pieces fight the choice (skinny over a
+  bulky boot, very wide trousers tucked into a slim shaft) Character Studio shows a warning with options instead of
+  changing the outfit.
+- Tucked: the trouser leg below the rim is hidden (inside the shaft). Over: the part of the footwear above the hem is
+  hidden (inside the trouser leg). Fabric above the rim is never hidden.
 
-Fit is measured, not guessed: the trouser leg width just under the boot top is compared with the boot shaft width;
-"skinny" means the trouser fits inside the shaft (within 5 %). When tucked, the trouser leg inside the shaft is
-hidden; when over, the part of the shoe/boot above the hem is hidden (it is inside the trouser leg).
+## Next (from the guide)
 
-Not yet modelled: cropped or rolled hems, bloused fabric over the boot top, stacking/break at the hem.
+- Per-leg states and asymmetric styling; Cuff (turns), Stack, Blouse (gathered folds above the rim), No overlap.
+- Measured cross-section profiles (ankle, lower calf, widest calf, rim) instead of one width; circumference-based
+  compatibility; protrusions (buckles, laces) as collision.
+- Over-boot drape: expand the trouser leg smoothly over the shaft rather than hiding geometry; hem clears toe/heel/floor.
+- Heel/platform: foot pitch, ankle/knee/pelvis IK; preserve leg length.
+- Acceptance cases from the guide (skinny+tall tuck, bootcut+western over, wide+platform, cargo+combat blouse,
+  body/shoe swap re-fit, dance/seated, save/reload).

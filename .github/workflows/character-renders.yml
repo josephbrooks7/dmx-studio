@@ -77,6 +77,7 @@ jobs:
           for H in Auto Tucked Over; do
             r boots-tall-$H Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102 TrouserHem=$H Lighting=studio
           done
+          r boots-tall-auto-man Body=Masculine Hair=Short Clothing=Casual Items=pants02_f_trousers_01,shoes01_botas_102 Lighting=studio
           r boots-gogo-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_gogo_boots Lighting=studio
           r boots-ankle-auto Body=Feminine Hair=Ponytail Clothing=Casual Items=pants02_tightjeans,shoes01_boots_ankle Lighting=studio
           # Base layer from scratch: underwear pieces chosen one by one.

@@ -676,6 +676,9 @@ struct StageInspector: View {
                             Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto").tag("Auto"); Text("Tucked into boots").tag("Tucked"); Text("Over the shoes").tag("Over")
                             }
+                            ForEach(MHCharacter.fitWarnings(appearance), id: \.self) { w in
+                                Label(w, systemImage: "exclamationmark.triangle").font(.caption).foregroundColor(.orange)
+                            }
                             Picker("Stance", selection: Binding(get: { appearance.pose ?? "Natural" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.pose = v; $0.performerAppearance = a } })) {
                                 ForEach(["Natural","Wide","Performance"], id: \.self) { Text($0).tag($0) }
                             }

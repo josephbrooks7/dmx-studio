@@ -624,6 +624,8 @@ enum MHCharacter {
         /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
         /// stay outside of (a ball gown's skirt is much wider than skinny jeans).
         var clothWidth: [[Float]] = [[], []]
+        /// Outfit fit conflicts to show in Character Studio (choice kept, never silently changed).
+        var fitWarnings: [String] = []
         static let bandHeight: Float = 0.02
         init(parts: [Part], heads: [SIMD3<Float>], tails: [SIMD3<Float>], female: Float) {
             self.parts = parts; self.heads = heads; self.tails = tails; self.female = female
@@ -632,6 +634,13 @@ enum MHCharacter {
     private static var cache: [String: Prepared] = [:]
     private static var cacheOrder: [String] = []
     private static let cacheLock = NSLock()
+
+    /// Fit warnings for an appearance that has been built (empty until then).
+    static func fitWarnings(_ a: PerformerAppearance) -> [String] {
+        let key = cacheKey(a)
+        cacheLock.lock(); defer { cacheLock.unlock() }
+        return cache[key]?.fitWarnings ?? []
+    }
 
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
@@ -951,6 +960,7 @@ enum MHCharacter {
         let boneHeads = heads.map { $0 + shift }
         let boneTails = tails.map { $0 + shift }
 
+        var fitWarnings: [String] = []
         // Trousers and shoes are a style choice (docs: fashion references): trousers tucked into tall boots show the
         // whole boot; trousers over shoes hide the collar. Auto: boots whose shaft reaches mid-calf are tucked.
         do {
@@ -992,19 +1002,25 @@ enum MHCharacter {
                 return w.max() ?? 0
             }
             let trouserW = width(["bottom", "outfit"], near: shoeTop), shaftW = width(["shoes"], near: shoeTop)
-            // Auto follows common boot-and-jeans styling (docs/boots-and-trousers.md): tucking is a deliberate look,
-            // so trousers go over boots unless the leg is slim enough to sit inside a tall shaft. Men: over (tuck only
-            // when chosen, e.g. riding/work). Women, tall boots: skinny inside; straight, bootcut, wide over.
-            // Ankle boots / booties: never tucked automatically.
-            let slim = shaftW > 0 && trouserW <= shaftW * 1.05
-            let auto = tall && slim && shape.female >= 0.5
-            let tucked = (a.trouserHem ?? "Auto") == "Tucked" || ((a.trouserHem ?? "Auto") == "Auto" && auto)
+            // Auto is a fit recommendation, never a gender rule (docs/pants-boots-layering-guide.pdf): the trouser
+            // opening goes over the boot if it surrounds the shaft with clearance, otherwise it tucks inside.
+            // A manual choice is kept even when the pieces fight it; a warning explains why and offers options.
+            let goesOver = shaftW > 0 && trouserW >= shaftW * 1.05
+            let mode = a.trouserHem ?? "Auto"
+            let tucked = mode == "Tucked" || (mode == "Auto" && !goesOver)
+            _ = tall
+            if covers && mode == "Over" && !goesOver {
+                fitWarnings.append("These trousers are narrower than the boot shaft, so going over means a lot of stretch. Try Tucked into boots, wider trousers or a slimmer boot.")
+            }
+            if covers && mode == "Tucked" && trouserW > shaftW * 1.3 {
+                fitWarnings.append("These trousers are much wider than the boot opening, so a tuck bunches above the rim (a bloused look). For a clean tuck, choose slimmer trousers or a wider-shaft boot.")
+            }
             if covers && tucked {
                 // Trousers inside the boots: the trouser leg below each boot top is hidden (inside the shaft).
                 for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
                     let pos = fitted[i].1.positions
                     let n = dropTriangles(i) { v in let p = pos[v]; return p.y < shoeTop[p.x >= 0 ? 0 : 1] - 0.012 }
-                    if debugLog, n > 0 { print("MH_SHOE trousers tucked into", "boots: hid", n, "triangles of", fitted[i].0.name) }
+                    if debugLog, n > 0 { print("MH_SHOE trousers tucked into boots: hid", n, "triangles of", fitted[i].0.name) }
                 }
             } else if covers {
                 // Trousers over the shoes: a collar rising above the hem would poke through the leg (jagged patches).
@@ -1073,6 +1089,8 @@ enum MHCharacter {
         for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
         prepared.headFit = headFit
+        prepared.fitWarnings = fitWarnings
+        if debugLog { for w in fitWarnings { print("MH_FIT warning:", w) } }
         do {
             // Clearance for resting hands: outermost garment (or thigh) surface beside the legs, per height band.
             let bands = Int(1.3 / Prepared.bandHeight)
