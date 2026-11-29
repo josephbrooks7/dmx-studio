@@ -1803,11 +1803,13 @@ extension MHCharacter {
 
     /// Readable picker label from a library item name ("wolgade_female_panties_01" -> "Female panties 01").
     static let friendlyNames: [String: String] = [
-        "crudehighsocks": "High socks", "crudelowsocks": "Ankle socks", "sockslacefrill": "Lace frill socks",
-        "leg warmer socks": "Leg warmers", "stocking01": "Sheer stockings", "stocking02": "Sheer stockings 2",
-        "stockings white s": "White stockings (S)", "stockings white m": "White stockings (M)", "stockings white l": "White stockings (L)",
-        "stockings fishnet small": "Fishnets (S)", "stockings fishnet medium": "Fishnets (M)", "stockings fishnet large": "Fishnets (L)",
-        "pantyhose01": "Pantyhose",
+        // socks by type, measured from each model (heel to top on the default body; docs/socks-and-pants-reference.md §1)
+        "crudehighsocks": "Knee-high socks (41 cm)", "crudelowsocks": "Mini crew socks (17 cm)", "sockslacefrill": "Lace frill quarter socks (14 cm)",
+        "leg warmer socks": "Slouch leg warmers (26 cm)", "stocking01": "Sheer thigh-highs (72 cm)", "stocking02": "Sheer thigh-highs 2 (72 cm)",
+        "stockings white s": "White thigh-highs (S)", "stockings white m": "White thigh-highs (M)", "stockings white l": "White thigh-highs (L)",
+        "stockings fishnet small": "Fishnet thigh-highs (S)", "stockings fishnet medium": "Fishnet thigh-highs (M)", "stockings fishnet large": "Fishnet thigh-highs (L)",
+        "stockings": "Thigh-high stockings (81 cm)", "fr stockings": "Lace-top thigh-highs (73 cm)",
+        "pantyhose01": "Pantyhose (to the waist)",
         // eyebrow shapes, named from close-up renders of each (packaging/makehuman/app-review/brow-*.png)
         "mind eyebrows 01": "Soft thin",
         "mind eyebrows 02": "Thin natural",
