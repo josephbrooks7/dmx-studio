@@ -6,7 +6,42 @@
   "young african female",
   "young caucasian male detailed",
   "young asian male",
-  "young african male"
+  "young african male",
+  "old african female",
+  "middleage asian male",
+  "middleage asian female",
+  "young caucasian female2",
+  "old asian male",
+  "middleage cauasian male",
+  "middleage caucasian female",
+  "middleage african male",
+  "old african male",
+  "old asian female",
+  "old caucasian male",
+  "old caucasian female",
+  "darthfurby caucasian female",
+  "old eurasian female",
+  "creamy female",
+  "summerglow",
+  "Zoey Skin",
+  "Grey Skinned Person",
+  "RedHeadSkin",
+  "young african female",
+  "middleage eurasian female",
+  "young eurasian female",
+  "Caucasion TatooedMale Skin Diffuse",
+  "aksel skin",
+  "skin male african middleage",
+  "viking male",
+  "old eurasian male",
+  "elfskinsohlen",
+  "Green Alien skin",
+  "skin male african middleage",
+  "BlackKameri",
+  "oRKSKIN",
+  "BlueLeopardSkin",
+  "Green Alien skin 002",
+  "Grey Skinned Person"
  ],
  "items": {
   "wings": [
@@ -101,6 +136,210 @@
     "tags": [],
     "vertices": 7472,
     "transparent": true
+   }
+  ],
+  "nails": [
+   {
+    "id": "bodyparts04_longfingernails_bluebutterfly",
+    "name": "LongFingernails-BlueButterfly",
+    "gender": "female",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "fingernails",
+     "female",
+     "fancy"
+    ],
+    "vertices": 1376,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts04_fingernails_elegant",
+    "name": "fingernails elegant",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC0",
+    "tags": [
+     "Nails",
+     "Female"
+    ],
+    "vertices": 778,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts04_female_fingernails",
+    "name": "female fingernails",
+    "gender": "female",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 176,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts04_mind_nails_toes_01",
+    "name": "Mind Nails Toes 01",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Nails"
+    ],
+    "vertices": 852,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts04_mind_nails_01_short",
+    "name": "Mind Nails 01 short",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Nails"
+    ],
+    "vertices": 584,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts04_mind_nails_02_medium",
+    "name": "Mind Nails 02 medium",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Nails"
+    ],
+    "vertices": 584,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts04_mind_nails_03_long",
+    "name": "Mind Nails 03 long",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Nails"
+    ],
+    "vertices": 744,
+    "transparent": false
+   }
+  ],
+  "facialhair": [
+   {
+    "id": "bodyparts05_beardviking",
+    "name": "BeardViking",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Beard",
+     "Viking"
+    ],
+    "vertices": 6564,
+    "transparent": true
+   },
+   {
+    "id": "bodyparts05_scruffy_beard",
+    "name": "Scruffy Beard",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 2300,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts05_moustacheviking",
+    "name": "MoustacheViking",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [
+     "Moustache",
+     "Viking"
+    ],
+    "vertices": 1598,
+    "transparent": true
+   },
+   {
+    "id": "bodyparts05_beard_sigmund",
+    "name": "Beard Sigmund",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 535,
+    "transparent": true
+   },
+   {
+    "id": "bodyparts05_faun_beard",
+    "name": "faun beard",
+    "gender": "any",
+    "styles": [],
+    "license": "CC0",
+    "tags": [],
+    "vertices": 7107,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts06_elvs_beard1_longscruffy3",
+    "name": "elvs beard1 longscruffy3",
+    "gender": "male",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "male",
+     "casual",
+     "leisure",
+     "contemporary",
+     "beard"
+    ],
+    "vertices": 519,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts06_moustache",
+    "name": "Moustache",
+    "gender": "male",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Male",
+     "Beard"
+    ],
+    "vertices": 93,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts06_full_beard",
+    "name": "Full beard",
+    "gender": "male",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Male",
+     "Beard"
+    ],
+    "vertices": 445,
+    "transparent": false
+   },
+   {
+    "id": "bodyparts06_dali_moustache",
+    "name": "dali moustache",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "surrealism",
+     "moustache"
+    ],
+    "vertices": 1181,
+    "transparent": false
    }
   ],
   "outfit": [
@@ -601,6 +840,312 @@
     "transparent": true
    },
    {
+    "id": "dress03_f_dress_02",
+    "name": "F Dress 02",
+    "gender": "female",
+    "styles": [
+     "casual",
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Casual"
+    ],
+    "vertices": 2119,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_06",
+    "name": "F Dress 06",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 2452,
+    "transparent": false
+   },
+   {
+    "id": "dress03_coat",
+    "name": "Coat",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Coat"
+    ],
+    "vertices": 4747,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_03",
+    "name": "F Dress 03",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 12252,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_04",
+    "name": "F Dress 04",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 2003,
+    "transparent": false
+   },
+   {
+    "id": "dress03_ballet_dress_the_swan",
+    "name": "Ballet dress The Swan",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "ballet",
+     "work"
+    ],
+    "vertices": 2637,
+    "transparent": false
+   },
+   {
+    "id": "dress03_qipao",
+    "name": "Qipao",
+    "gender": "any",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Gown"
+    ],
+    "vertices": 4979,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_11",
+    "name": "F Dress 11",
+    "gender": "female",
+    "styles": [
+     "casual",
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Casual"
+    ],
+    "vertices": 1625,
+    "transparent": false
+   },
+   {
+    "id": "dress03_eveninggown",
+    "name": "EveningGown",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "gown"
+    ],
+    "vertices": 3645,
+    "transparent": true
+   },
+   {
+    "id": "dress03_figure_skating_dress",
+    "name": "figure skating dress",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "sport"
+    ],
+    "vertices": 2663,
+    "transparent": true
+   },
+   {
+    "id": "dress03_tubedress",
+    "name": "TubeDress",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Dress"
+    ],
+    "vertices": 1423,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_10",
+    "name": "F Dress 10",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 3558,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_09",
+    "name": "F Dress 09",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 9283,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_08",
+    "name": "F Dress 08",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 922,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_05",
+    "name": "F Dress 05",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 8477,
+    "transparent": false
+   },
+   {
+    "id": "dress03_cocktaildress",
+    "name": "Cocktaildress",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Dress",
+     "Gown"
+    ],
+    "vertices": 1855,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_07",
+    "name": "F Dress 07",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 2089,
+    "transparent": false
+   },
+   {
+    "id": "dress03_medievaldress",
+    "name": "MedievalDress",
+    "gender": "female",
+    "styles": [
+     "fantasy",
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "dress"
+    ],
+    "vertices": 4512,
+    "transparent": false
+   },
+   {
+    "id": "dress03_f_dress_01",
+    "name": "F Dress 01",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "glam"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Elegant"
+    ],
+    "vertices": 2315,
+    "transparent": false
+   },
+   {
     "id": "makehuman_system_assets_male_casualsuit04",
     "name": "male casualsuit04",
     "gender": "male",
@@ -1014,6 +1559,203 @@
     "tags": [],
     "vertices": 7823,
     "transparent": false
+   },
+   {
+    "id": "suits03_elvs_race_suit_female1",
+    "name": "elvs race suit female1",
+    "gender": "female",
+    "styles": [
+     "formal",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "sport",
+     "contemporary",
+     "racing",
+     "fire suit"
+    ],
+    "vertices": 19771,
+    "transparent": false
+   },
+   {
+    "id": "suits03_mars_suit",
+    "name": "Mars-Suit",
+    "gender": "any",
+    "styles": [
+     "fantasy",
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Uniform/Armor"
+    ],
+    "vertices": 2262,
+    "transparent": true
+   },
+   {
+    "id": "suits03_wetsuit",
+    "name": "wetsuit",
+    "gender": "any",
+    "styles": [
+     "formal",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "sport",
+     "swimming",
+     "triathlon"
+    ],
+    "vertices": 3158,
+    "transparent": false
+   },
+   {
+    "id": "suits03_triathlon_suit",
+    "name": "triathlon suit",
+    "gender": "any",
+    "styles": [
+     "formal",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "sport",
+     "triathlon",
+     "bike"
+    ],
+    "vertices": 1755,
+    "transparent": false
+   },
+   {
+    "id": "suits03_elvs_male_mechanics_coverall1a",
+    "name": "elvs male mechanics coverall1a",
+    "gender": "male",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "male",
+     "casual",
+     "profession",
+     "contemporary",
+     "overall"
+    ],
+    "vertices": 32815,
+    "transparent": true
+   },
+   {
+    "id": "suits03_mage_robe",
+    "name": "mage robe",
+    "gender": "any",
+    "styles": [
+     "fantasy"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "robe"
+    ],
+    "vertices": 2260,
+    "transparent": false
+   },
+   {
+    "id": "suits03_m_suit_01",
+    "name": "M Suit 01",
+    "gender": "male",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Male",
+     "Elegant"
+    ],
+    "vertices": 5485,
+    "transparent": false
+   },
+   {
+    "id": "suits03_elvs_race_suit_male1",
+    "name": "elvs race suit male1",
+    "gender": "male",
+    "styles": [
+     "casual",
+     "formal",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "male",
+     "casual",
+     "sport",
+     "contemporary",
+     "racing"
+    ],
+    "vertices": 27228,
+    "transparent": false
+   },
+   {
+    "id": "suits03_diver_suit",
+    "name": "Diver Suit",
+    "gender": "any",
+    "styles": [
+     "formal",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Sport",
+     "Unsorted"
+    ],
+    "vertices": 7516,
+    "transparent": false
+   },
+   {
+    "id": "suits03_bodysuit",
+    "name": "bodysuit",
+    "gender": "any",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Zero Suit"
+    ],
+    "vertices": 9122,
+    "transparent": false
+   },
+   {
+    "id": "suits03_f_ninja",
+    "name": "F Ninja",
+    "gender": "female",
+    "styles": [
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Work",
+     "Sport"
+    ],
+    "vertices": 17291,
+    "transparent": false
+   },
+   {
+    "id": "suits03_tennisdress",
+    "name": "Tennisdress",
+    "gender": "any",
+    "styles": [
+     "formal",
+     "glam",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Sport"
+    ],
+    "vertices": 1637,
+    "transparent": false
    }
   ],
   "bottom": [
@@ -1360,6 +2102,134 @@
     "transparent": false
    },
    {
+    "id": "pants03_m_swimming_trunks_01",
+    "name": "M Swimming trunks 01",
+    "gender": "male",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Male",
+     "Swimwear"
+    ],
+    "vertices": 477,
+    "transparent": false
+   },
+   {
+    "id": "pants03_mens_trouser_short_elv1crf",
+    "name": "mens trouser short elv1crf",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "shorts",
+     "menswear",
+     "fashion",
+     "traditional",
+     "trouser"
+    ],
+    "vertices": 13072,
+    "transparent": false
+   },
+   {
+    "id": "pants03_shortjeans",
+    "name": "ShortJeans",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Jeans",
+     "Pants"
+    ],
+    "vertices": 1444,
+    "transparent": false
+   },
+   {
+    "id": "pants03_m_swimming_trunks_03",
+    "name": "M Swimming trunks 03",
+    "gender": "male",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Male",
+     "Swimwear"
+    ],
+    "vertices": 4867,
+    "transparent": false
+   },
+   {
+    "id": "pants03_retro_girlyshort1",
+    "name": "retro girlyshort1",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "shorts",
+     "ribbon",
+     "vintage",
+     "retro",
+     "ladies ware"
+    ],
+    "vertices": 23911,
+    "transparent": false
+   },
+   {
+    "id": "pants03_mens_trouser_short_nc_elvcrf",
+    "name": "mens trouser short nc elvcrf",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "shorts",
+     "menswear",
+     "fashion",
+     "traditional",
+     "trouser"
+    ],
+    "vertices": 12824,
+    "transparent": false
+   },
+   {
+    "id": "pants03_m_swimming_trunks_02",
+    "name": "M Swimming trunks 02",
+    "gender": "male",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Male",
+     "Swimwear"
+    ],
+    "vertices": 785,
+    "transparent": false
+   },
+   {
+    "id": "pants03_elvs_male_shorts1",
+    "name": "elvs male shorts1",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 599,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_short_tail_camo_tee",
+    "name": "short tail camo tee",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Casual",
+     "Female"
+    ],
+    "vertices": 2606,
+    "transparent": false
+   },
+   {
     "id": "skirts01_skirt_full_long",
     "name": "Skirt Full Long",
     "gender": "any",
@@ -1425,6 +2295,210 @@
     "transparent": false
    },
    {
+    "id": "skirts02_elvs_disco_pencilskirt1",
+    "name": "elvs disco pencilskirt1",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "formal",
+     "festive",
+     "vintage",
+     "skirt",
+     "disco"
+    ],
+    "vertices": 4636,
+    "transparent": true
+   },
+   {
+    "id": "skirts02_polkadotskirt",
+    "name": "PolkadotSkirt",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "skirt",
+     "vintage"
+    ],
+    "vertices": 1127,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_elvs_disco_mini1",
+    "name": "elvs disco mini1",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "formal",
+     "festive",
+     "vintage",
+     "skirt",
+     "disco"
+    ],
+    "vertices": 2693,
+    "transparent": true
+   },
+   {
+    "id": "skirts02_mariaskirt",
+    "name": "mariaskirt",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "skirt",
+     "Sonic"
+    ],
+    "vertices": 1127,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_skirt_mini",
+    "name": "skirt mini",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "skirt"
+    ],
+    "vertices": 240,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_asym_skirt3",
+    "name": "asym skirt3",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 1651,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_low_mini_skirt",
+    "name": "low mini skirt",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Skirt"
+    ],
+    "vertices": 746,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_harvey_pskirt01",
+    "name": "Harvey PSkirt01",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 555,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_miniskirt",
+    "name": "miniskirt",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Skirt"
+    ],
+    "vertices": 779,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_elvs_gored_midiskirt1",
+    "name": "elvs gored midiskirt1",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "formal",
+     "festive",
+     "contemporary",
+     "skirt",
+     "gored"
+    ],
+    "vertices": 10226,
+    "transparent": true
+   },
+   {
+    "id": "skirts02_pleated_miniskirt",
+    "name": "Pleated miniskirt",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Skirt",
+     "Miniskirt",
+     "Pleated"
+    ],
+    "vertices": 3643,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_pleated_skirtelv1",
+    "name": "pleated skirtelv1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "skirt",
+     "ladies ware",
+     "pleated",
+     "short skirt",
+     "female"
+    ],
+    "vertices": 20640,
+    "transparent": false
+   },
+   {
+    "id": "skirts02_jeansskirt",
+    "name": "JeansSkirt",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Skirt",
+     "Jeans"
+    ],
+    "vertices": 916,
+    "transparent": true
+   },
+   {
+    "id": "skirts02_namfashionskirt",
+    "name": "NamFashionSkirt",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Skirt"
+    ],
+    "vertices": 6918,
+    "transparent": false
+   },
+   {
     "id": "suits01_jacket_bowtie_pants",
     "name": "Jacket bowtie Pants",
     "gender": "any",
@@ -1457,6 +2531,48 @@
      "Viking"
     ],
     "vertices": 1410,
+    "transparent": false
+   },
+   {
+    "id": "suits03_halterpantsuit4",
+    "name": "halterpantsuit4",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "pants suit",
+     "ladiesware",
+     "female",
+     "pant",
+     "halter pant"
+    ],
+    "vertices": 9807,
+    "transparent": false
+   },
+   {
+    "id": "suits03_rescueteam_pants_male",
+    "name": "rescueteam-pants-male",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 5032,
+    "transparent": false
+   },
+   {
+    "id": "suits03_shortbodysuit",
+    "name": "shortbodysuit",
+    "gender": "any",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "bodysuit"
+    ],
+    "vertices": 2366,
     "transparent": false
    }
   ],
@@ -1769,6 +2885,250 @@
     "transparent": false
    },
    {
+    "id": "shirts03_tubetop",
+    "name": "TubeTop",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Shirt",
+     "Top"
+    ],
+    "vertices": 982,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_spaghetti_top",
+    "name": "spaghetti-top",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Shirt"
+    ],
+    "vertices": 1126,
+    "transparent": true
+   },
+   {
+    "id": "shirts03_elvs_discotop2",
+    "name": "elvs discotop2",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "formal",
+     "festive",
+     "vintage",
+     "shirt",
+     "disco"
+    ],
+    "vertices": 5869,
+    "transparent": true
+   },
+   {
+    "id": "shirts03_sleevelesscroptop",
+    "name": "SleevelessCropTop",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Top"
+    ],
+    "vertices": 1085,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_vintagetop",
+    "name": "VintageTop",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "top",
+     "vintage"
+    ],
+    "vertices": 1824,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_highneckcroptop",
+    "name": "HighNeckCropTop",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "top"
+    ],
+    "vertices": 1443,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_ladiestank1elv",
+    "name": "ladiestank1elv",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 45457,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_mens_tanks_elvmuscle1f",
+    "name": "mens tanks elvmuscle1f",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "shirt",
+     "menswear",
+     "fashion",
+     "traditional",
+     "sleeveless"
+    ],
+    "vertices": 3405,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_tank_top_01",
+    "name": "Tank Top 01",
+    "gender": "any",
+    "styles": [
+     "casual",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Casual",
+     "Sport"
+    ],
+    "vertices": 1113,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_elvs_lara_top1",
+    "name": "elvs lara top1",
+    "gender": "female",
+    "styles": [
+     "casual",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "casual",
+     "sport",
+     "contemporary",
+     "shirt",
+     "sleeveless"
+    ],
+    "vertices": 1334,
+    "transparent": true
+   },
+   {
+    "id": "shirts03_elvs_butterflydiscotop1",
+    "name": "elvs butterflydiscotop1",
+    "gender": "female",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "formal",
+     "festive",
+     "vintage",
+     "shirt",
+     "disco"
+    ],
+    "vertices": 4923,
+    "transparent": true
+   },
+   {
+    "id": "shirts03_mens_teeshirt1j",
+    "name": "mens teeshirt1j",
+    "gender": "any",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 8964,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_vnecktop",
+    "name": "VNeckTop",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Shirt"
+    ],
+    "vertices": 1225,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_asymmetric_tunic_and_sash",
+    "name": "Asymmetric Tunic and Sash",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Asymmetric",
+     "Female"
+    ],
+    "vertices": 2466,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_sleeveless",
+    "name": "Sleeveless",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Shirt"
+    ],
+    "vertices": 1883,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_mens_tanks_elv1f",
+    "name": "mens tanks elv1f",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "shirt",
+     "menswear",
+     "fashion",
+     "traditional",
+     "sleeveless"
+    ],
+    "vertices": 3092,
+    "transparent": false
+   },
+   {
+    "id": "shirts03_ruffle_sleeve_peasantblouse",
+    "name": "ruffle sleeve peasantblouse",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 1431,
+    "transparent": false
+   },
+   {
     "id": "suits01_suit_dinner_jacket",
     "name": "Suit Dinner Jacket",
     "gender": "any",
@@ -1791,6 +3151,41 @@
      "Viking"
     ],
     "vertices": 3917,
+    "transparent": false
+   },
+   {
+    "id": "suits03_elvs_hoodie_dress_sw1",
+    "name": "elvs hoodie dress sw1",
+    "gender": "female",
+    "styles": [
+     "casual",
+     "formal",
+     "glam",
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "casual",
+     "sport",
+     "contemporary",
+     "dress",
+     "hoodie"
+    ],
+    "vertices": 10860,
+    "transparent": true
+   },
+   {
+    "id": "suits03_rescueteam_jacket_male",
+    "name": "rescueteam-jacket-male",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "jacket",
+     "uniform"
+    ],
+    "vertices": 14012,
     "transparent": false
    }
   ],
@@ -2362,6 +3757,78 @@
     ],
     "vertices": 2530,
     "transparent": false
+   },
+   {
+    "id": "glasses02_elvs_covid_goggles_uni1",
+    "name": "elvs covid goggles uni1",
+    "gender": "any",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "unisex",
+     "casual",
+     "profession",
+     "contemporary",
+     "extension",
+     "glasses"
+    ],
+    "vertices": 1686,
+    "transparent": true
+   },
+   {
+    "id": "glasses02_ladies_sunglass1",
+    "name": "ladies sunglass1",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 30591,
+    "transparent": false
+   },
+   {
+    "id": "glasses02_goggles",
+    "name": "goggles",
+    "gender": "any",
+    "styles": [
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "sport",
+     "swimming",
+     "triathlon"
+    ],
+    "vertices": 1375,
+    "transparent": true
+   },
+   {
+    "id": "glasses02_sport_sunglasses",
+    "name": "Sport-Sunglasses",
+    "gender": "any",
+    "styles": [
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Glasses",
+     "Sport"
+    ],
+    "vertices": 1692,
+    "transparent": true
+   },
+   {
+    "id": "glasses02_glasses",
+    "name": "glasses",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Glasses"
+    ],
+    "vertices": 2651,
+    "transparent": true
    }
   ],
   "gloves": [
@@ -2791,6 +4258,475 @@
     "license": "CC0",
     "tags": [],
     "vertices": 4966,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_daisyhair1",
+    "name": "elvs daisyhair1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "ladies hair",
+     "female",
+     "long hair",
+     "straight hair"
+    ],
+    "vertices": 6721,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_ladies_hippyhair1",
+    "name": "elvs ladies hippyhair1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "female",
+     "long hair",
+     "hippy",
+     "straight hair"
+    ],
+    "vertices": 4418,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_braid_bun_q1",
+    "name": "elvs braid bun q1",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "casual",
+     "contemporary",
+     "hair"
+    ],
+    "vertices": 11029,
+    "transparent": true
+   },
+   {
+    "id": "hair02_maxwell_hair_mh",
+    "name": "maxwell hair mh",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "mens",
+     "mens hair",
+     "fashion hair",
+     "modern"
+    ],
+    "vertices": 1174,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_island_princess1",
+    "name": "elvs island princess1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "female",
+     "long hair",
+     "island",
+     "straight hair"
+    ],
+    "vertices": 7234,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_short_daisyh1",
+    "name": "elvs short daisyh1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "ladies hair",
+     "female",
+     "short hair",
+     "straight hair"
+    ],
+    "vertices": 3673,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elv_50supdo1",
+    "name": "elv 50supdo1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "1950s",
+     "updo",
+     "female",
+     "classic"
+    ],
+    "vertices": 2763,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_adrienne_hair1",
+    "name": "elvs adrienne hair1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "ladies hair",
+     "female",
+     "long hair",
+     "side part"
+    ],
+    "vertices": 9352,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_laracroft_hair1a",
+    "name": "elvs laracroft hair1a",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "casual",
+     "leisure",
+     "contemporary",
+     "hair",
+     "braid"
+    ],
+    "vertices": 17360,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_inverted_curlybob1",
+    "name": "elvs inverted curlybob1",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 2340,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_keylth_hair_m1",
+    "name": "elvs keylth hair m1",
+    "gender": "male",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "male",
+     "casual",
+     "leisure",
+     "hair",
+     "hair"
+    ],
+    "vertices": 3776,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_ashley_mayhair1",
+    "name": "elvs ashley mayhair1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "ladies hair",
+     "female",
+     "short hair",
+     "feathered hair"
+    ],
+    "vertices": 8208,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_mickey_afro",
+    "name": "elvs mickey afro",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "casual",
+     "leisure",
+     "contemporary",
+     "hair",
+     "afro",
+     "buns",
+     "hair"
+    ],
+    "vertices": 1864,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvscurly_bob1",
+    "name": "elvscurly bob1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "haIr",
+     "bob",
+     "curly",
+     "female"
+    ],
+    "vertices": 4914,
+    "transparent": true
+   },
+   {
+    "id": "hair02_witchybob_elv2",
+    "name": "witchybob elv2",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 1679,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_hazel_hair",
+    "name": "elvs hazel hair",
+    "gender": "female",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "casual",
+     "leisure",
+     "contemporary",
+     "hair",
+     "ladies",
+     "long",
+     "wavy"
+    ],
+    "vertices": 4891,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_grumphair",
+    "name": "elvs grumphair",
+    "gender": "male",
+    "styles": [
+     "formal"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "male",
+     "formal",
+     "profession",
+     "contemporary",
+     "hair",
+     "comb_over"
+    ],
+    "vertices": 9522,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_that80sbabe_m1",
+    "name": "elvs that80sbabe m1",
+    "gender": "male",
+    "styles": [
+     "casual"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "male",
+     "casual",
+     "leisure",
+     "traditional",
+     "hair",
+     "long_hair"
+    ],
+    "vertices": 5968,
+    "transparent": true
+   },
+   {
+    "id": "hair02_elvs_katherinehair1",
+    "name": "elvs katherinehair1",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "hair",
+     "ladies hair",
+     "female",
+     "short hair",
+     "asymmetrical"
+    ],
+    "vertices": 5050,
+    "transparent": true
+   },
+   {
+    "id": "hair02_cornrowsofelv5",
+    "name": "cornrowsofelv5",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "quad",
+     "braids",
+     "hair",
+     "beads",
+     "cornrows"
+    ],
+    "vertices": 22988,
+    "transparent": true
+   },
+   {
+    "id": "hair03_hair_08",
+    "name": "hair 08",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 5572,
+    "transparent": true
+   },
+   {
+    "id": "hair03_curly",
+    "name": "curly",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 7061,
+    "transparent": true
+   },
+   {
+    "id": "hair03_hair_02",
+    "name": "hair 02",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 27417,
+    "transparent": true
+   },
+   {
+    "id": "hair03_wig_bow_tie",
+    "name": "wig bow tie",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Hair",
+     "Female"
+    ],
+    "vertices": 727,
+    "transparent": true
+   },
+   {
+    "id": "hair03_curly2",
+    "name": "curly2",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 4068,
+    "transparent": true
+   },
+   {
+    "id": "hair03_hair_01",
+    "name": "hair 01",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 27400,
+    "transparent": true
+   },
+   {
+    "id": "hair03_hair_03",
+    "name": "hair 03",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 35174,
+    "transparent": true
+   },
+   {
+    "id": "hair03_long_alpha7",
+    "name": "long alpha7",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 2348,
+    "transparent": true
+   },
+   {
+    "id": "hair03_wig_bun_blonde",
+    "name": "Wig bun blonde",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Hair",
+     "Wig",
+     "Female"
+    ],
+    "vertices": 3794,
+    "transparent": true
+   },
+   {
+    "id": "hair03_long2_alpha7",
+    "name": "long2 alpha7",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 2586,
+    "transparent": true
+   },
+   {
+    "id": "hair03_hair_07",
+    "name": "hair 07",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 8985,
+    "transparent": true
+   },
+   {
+    "id": "hair03_o4saken_chinesebob01",
+    "name": "o4saken chinesebob01",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "bob"
+    ],
+    "vertices": 12547,
+    "transparent": true
+   },
+   {
+    "id": "hair03_hair_04",
+    "name": "hair 04",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 37075,
     "transparent": true
    },
    {
@@ -3999,6 +5935,162 @@
     "transparent": false
    },
    {
+    "id": "shoes03_halfboots",
+    "name": "HalfBoots",
+    "gender": "any",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "shoes",
+     "boots"
+    ],
+    "vertices": 2858,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_kneeboots",
+    "name": "KneeBoots",
+    "gender": "female",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "shoes",
+     "boots",
+     "Female"
+    ],
+    "vertices": 2281,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_winterboots",
+    "name": "WinterBoots",
+    "gender": "female",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Boots"
+    ],
+    "vertices": 2672,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_shoes_biker_boots_female",
+    "name": "Shoes Biker Boots female",
+    "gender": "female",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Shoes",
+     "Female"
+    ],
+    "vertices": 9256,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_botastaconbajo",
+    "name": "BotasTaconBajo",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 3756,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_leather_boots",
+    "name": "leather boots",
+    "gender": "any",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "boots"
+    ],
+    "vertices": 866,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_exy_leather_boots",
+    "name": "exy leather boots",
+    "gender": "any",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 991,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_riding_boots",
+    "name": "riding boots",
+    "gender": "female",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Riding",
+     "Female"
+    ],
+    "vertices": 2304,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_elvs_heelboot1",
+    "name": "elvs heelboot1",
+    "gender": "any",
+    "styles": [
+     "glam",
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [],
+    "vertices": 56980,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_shoes_biker_boots_male",
+    "name": "Shoes Biker Boots male",
+    "gender": "male",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Shoes",
+     "Male"
+    ],
+    "vertices": 9256,
+    "transparent": false
+   },
+   {
+    "id": "shoes03_medievalboots",
+    "name": "MedievalBoots",
+    "gender": "female",
+    "styles": [
+     "fantasy",
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "female",
+     "boots"
+    ],
+    "vertices": 4114,
+    "transparent": false
+   },
+   {
     "id": "suits02_bootsviking",
     "name": "BootsViking",
     "gender": "any",
@@ -4142,19 +6234,6 @@
     "transparent": false
    },
    {
-    "id": "underwear01_strappylacethong",
-    "name": "StrappyLaceThong",
-    "gender": "female",
-    "styles": [],
-    "license": "CC0",
-    "tags": [
-     "female",
-     "lingerie"
-    ],
-    "vertices": 864,
-    "transparent": true
-   },
-   {
     "id": "underwear01_female_top_01",
     "name": "female top 01",
     "gender": "female",
@@ -4164,6 +6243,314 @@
      "female"
     ],
     "vertices": 1278,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_bikinislip2",
+    "name": "bikinislip2",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini"
+    ],
+    "vertices": 1542,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_babydoll",
+    "name": "Babydoll",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 1297,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_brazbikinibra",
+    "name": "BrazBikiniBra",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini",
+     "Swimwear"
+    ],
+    "vertices": 2925,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_brazbikinislip",
+    "name": "BrazBikiniSlip",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini",
+     "Swimwear"
+    ],
+    "vertices": 1386,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_string5",
+    "name": "String5",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 773,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_sport_briefs01",
+    "name": "sport-briefs01",
+    "gender": "female",
+    "styles": [
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Sport",
+     "Underwear"
+    ],
+    "vertices": 528,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_bandeau_bra",
+    "name": "bandeau bra",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 1111,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_bandbikinibra",
+    "name": "bandbikinibra",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini"
+    ],
+    "vertices": 1176,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_bandbikinislip",
+    "name": "bandbikinislip",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini"
+    ],
+    "vertices": 694,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_mh_bowginch_elv1",
+    "name": "mh bowginch elv1",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "underwear",
+     "fashion",
+     "bow",
+     "ladies",
+     "lingerie"
+    ],
+    "vertices": 4003,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_string3",
+    "name": "String3",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 726,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_mhbow_braelv1",
+    "name": "mhbow braelv1",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "bra",
+     "fashion",
+     "bow",
+     "ladies",
+     "lingerie"
+    ],
+    "vertices": 8936,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_frill_bikini_bottom",
+    "name": "frill-bikini-bottom",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini"
+    ],
+    "vertices": 957,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_scallopundies",
+    "name": "scallopundies",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "panty",
+     "lingerie",
+     "female",
+     "ladiesware",
+     "scalloped"
+    ],
+    "vertices": 6371,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_string2",
+    "name": "String2",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 327,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_frenchbra",
+    "name": "frenchbra",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 1456,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_string4",
+    "name": "String4",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 759,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_frill_bikini_top",
+    "name": "frill-bikini-top",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini"
+    ],
+    "vertices": 916,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_bikinibra2",
+    "name": "bikinibra2",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Bikini"
+    ],
+    "vertices": 2856,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_elvs_bootyshorts2a",
+    "name": "elvs bootyshorts2a",
+    "gender": "any",
+    "styles": [
+     "rock"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "shorts",
+     "pant",
+     "ladies ware",
+     "bootyshort",
+     "fashion"
+    ],
+    "vertices": 316,
+    "transparent": true
+   },
+   {
+    "id": "underwear02_f_bikini_01",
+    "name": "F Bikini 01",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Swimwear"
+    ],
+    "vertices": 2023,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_sport_bra01",
+    "name": "sport-bra01",
+    "gender": "female",
+    "styles": [
+     "sport"
+    ],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Sport",
+     "Underwear"
+    ],
+    "vertices": 1310,
     "transparent": false
    },
    {
@@ -4447,6 +6834,31 @@
     "license": "CC0",
     "tags": [],
     "vertices": 1484,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_stockings",
+    "name": "Stockings",
+    "gender": "any",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "stockings"
+    ],
+    "vertices": 2101,
+    "transparent": false
+   },
+   {
+    "id": "underwear02_fr_stockings",
+    "name": "fr stockings",
+    "gender": "female",
+    "styles": [],
+    "license": "CC-BY",
+    "tags": [
+     "Female",
+     "Lingerie"
+    ],
+    "vertices": 2348,
     "transparent": false
    },
    {

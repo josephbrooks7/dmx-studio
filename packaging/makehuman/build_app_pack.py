@@ -54,6 +54,16 @@ for sex in ("female", "male"):
         if found:
             s = dict(found[0], sex=sex, ancestry=race)
             skins.append(s)
+# extra skins (Skins 01/02/03 packs: natural adult skins of all ages, and fantasy skins) — offered in the
+# Skin texture picker; never chosen automatically (no sex / ancestry), so defaults stay as they are
+NOT_SKIN = ("genital", "suit", "armor", "armour", "annotated", "material", "skin texture", "detailed")
+seen = {s["texture"] for s in skins}
+for s in cat["skins"]:
+    n = s["name"].lower()
+    if s["texture"] in seen or any(k in n for k in NOT_SKIN) or n.strip() in ("material", "mycoolskin"): continue
+    seen.add(s["texture"])
+    kind = "fantasy" if s.get("pack", "").startswith("skins03") or any(k in n for k in ("alien", "zombie", "orc", "elf", "leopard", "grey skinned", "furby")) else "natural"
+    skins.append(dict(s, sex="", ancestry="", extra=True, kind=kind))
 for s in skins:
     (out / "skins").mkdir(exist_ok=True)
     shutil.copy2(lib / s["texture"], out / s["texture"])
@@ -61,11 +71,13 @@ print("skins:", [s["name"] for s in skins])
 
 # ---- wardrobe
 SLOTS = {"hair", "eyebrows", "eyelashes", "eyes", "teeth", "shoes", "top", "bottom", "outfit", "socks", "hat", "facialhair", "underwear",
-         "glasses", "gloves", "wings"}
+         "glasses", "gloves", "wings", "nails"}
 MAX_VERTICES = 60000      # very dense items cost too much per performer
 # Never shipped: copyrighted characters, political merchandise, anything made for children.
 EXCLUDE = ["ayanami", "spider gwen", "spider-gwen", "yoko tsuno", "deathnote", "death note", "maga", "child", "pillow man",
-           "scifi-armor guardian", "scifi-armor jupiter", "uncle joshi"]
+           "scifi-armor guardian", "scifi-armor jupiter", "uncle joshi",
+           # a lighting app's performers: no lingerie made to be see-through or erotic, no genitals on skins
+           "erotic", "transparent", "teddy", "string 2", "string 4", "string 5", "thong", "suspender", "genital"]
 items = [i for i in cat["items"] if i["slot"] in SLOTS and i.get("vertices", 0) <= MAX_VERTICES
          and not any(x in i["name"].lower() for x in EXCLUDE)]
 for i in items:

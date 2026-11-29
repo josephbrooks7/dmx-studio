@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Character pack
         run: |
-          gh release download character-library-1 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D /tmp
+          gh release download character-library-2 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D /tmp
           mkdir -p /tmp/mhpack && unzip -q /tmp/character-app-pack.zip -d /tmp/mhpack && du -sh /tmp/mhpack
       - name: Build
         run: |
@@ -101,6 +101,28 @@ jobs:
           r choker-tattoo-crystal Body=Feminine Hair=Long Clothing=Casual "Accessory=Tattoo Choker" Charm=Crystal Lighting=studio Face=1
           r choker-velvet-gem Body=Feminine Hair=Swept Clothing=Glam Accessory=Choker Charm=Gem Lighting=studio Face=1
           r choker-layered Body=Feminine Hair=Ponytail Clothing=Casual "Accessory=Layered Chokers" Lighting=studio Face=1
+          # New library pieces: beard, nails with polish, a Dress 03 gown, a Hair 02 style, older and fantasy skins
+          python3 - > /tmp/newitems.txt <<'PY'
+          import json
+          c = json.load(open("/tmp/mhpack/catalog.json"))
+          def first(slot, pack):
+              for i in c["items"]:
+                  if i["slot"] == slot and i["id"].startswith(pack): return i["name"]
+              return ""
+          skins = [s["name"] for s in c["skins"] if s.get("extra")]
+          print(first("facialhair", "bodyparts05"), first("facialhair", "bodyparts06"), first("nails", "bodyparts04"), first("outfit", "dress03"), first("hair", "hair02"), first("hair", "hair03"), sep="\n")
+          print(next((s for s in skins if "old" in s.lower()), "")); print(next((s for s in skins if "alien" in s.lower()), ""))
+          PY
+          cat /tmp/newitems.txt
+          { read -r B1; read -r B2; read -r N1; read -r D3; read -r H2; read -r H3; read -r SKO; read -r SKA; } < /tmp/newitems.txt
+          r new-beard Body=Masculine Hair=Short Clothing=Casual "FacialHair=$B1" Lighting=studio Face=1
+          r new-beard2 Body=Masculine Hair=Short Clothing=Casual "FacialHair=$B2" Lighting=studio Face=1
+          r new-nails Body=Feminine Hair=Ponytail Clothing=Casual "Nails=$N1" NailColor=#9E0B1F Lighting=studio Hands=1
+          r new-dress03 Body=Feminine Hair=Long Clothing=Glam "OutfitItem=$D3" Lighting=studio
+          r new-hair02 Body=Feminine Clothing=Casual "HairItem=$H2" Lighting=studio Face=1
+          r new-hair03 Body=Masculine Clothing=Casual "HairItem=$H3" Lighting=studio Face=1
+          r new-skin-old Body=Masculine Hair=Short Clothing=Casual "SkinTexture=$SKO" Lighting=studio Face=1
+          r new-skin-alien Body=Feminine Hair=Bald Clothing=Fantasy "SkinTexture=$SKA" Lighting=studio
           # Every eyebrow shape and eyelash set (to name them and pick good defaults)
           for B in "Mind Eyebrows 01" "Mind Eyebrows 02" "Mind Eyebrows 03" "Mind Eyebrows 04" "Mind Eyebrows 05" "Mind Eyebrows 06" "Mind Eyebrows 07" "Mind Eyebrows 08" "Mind Eyebrows 09" "Mind Eyebrows 10" "Mind Eyebrows 11" "Mind Eyebrows 12" "Mind Eyebrows 13" "Mind Eyebrows 14" eyebrow001 eyebrow002 eyebrow003 eyebrow004 eyebrow005 eyebrow006 eyebrow007 eyebrow008 eyebrow009 eyebrow010 eyebrow011 eyebrow012; do
             r "brow-$(echo $B | tr ' ' '-')" Body=Feminine Hair=Ponytail Clothing=Casual "Eyebrows=$B" Lighting=studio Face=1

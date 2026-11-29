@@ -34,7 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download character-library-1 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D packaging
+          gh release download character-library-2 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D packaging
           ls -la packaging/character-app-pack.zip
       - name: Build universal app + DMG (Intel and Apple Silicon, macOS 12+)
         run: |

@@ -48,3 +48,5 @@ asset_packs/gloves01/gloves01_cc0.zip CC0 gloves
 asset_packs/poses01/poses01_cc0.zip CC0 sitting poses
 asset_packs/poses02/poses02_cc0.zip CC0 sports poses
 functional/faceunits01.zip CC0 ARKit-style face units (expressions)
+asset_packs/bodyparts04/bodyparts04_cc0.zip CC0 nails
+asset_packs/underwear02/underwear02_cc0.zip CC-BY female underwear and bikinis (file says cc0, items are listed CC-BY: treated as CC-BY, credited)
