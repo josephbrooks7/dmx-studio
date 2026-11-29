@@ -1182,6 +1182,7 @@ enum MHCharacter {
         var fitWarnings: [String] = []
         // Trousers and shoes are a style choice (docs: fashion references): trousers tucked into tall boots show the
         // whole boot; trousers over shoes hide the collar. Auto: boots whose shaft reaches mid-calf are tucked.
+        var cuffs: [(side: Int, y: Float, center: SIMD2<Float>, profile: [Float], fold: Float, thick: Float)] = []
         do {
             func dropTriangles(_ i: Int, where hidden: (Int) -> Bool) -> Int {
                 let pos = fitted[i].1.positions, tri = fitted[i].1.triangles
@@ -1220,7 +1221,7 @@ enum MHCharacter {
                         let mean = prof.filter { $0 > 0 }.reduce(0, +) / Float(max(1, prof.filter { $0 > 0 }.count))
                         prof = prof.map { $0 > 0 ? $0 : mean }
                         prof = (0..<24).map { k in (prof[(k + 23) % 24] + 2 * prof[k] + prof[(k + 1) % 24]) / 4 }
-                        prepared.cuffs.append((side, hem[side], c, prof, roll.fold, roll.thick))
+                        cuffs.append((side, hem[side], c, prof, roll.fold, roll.thick))
                     }
                     break
                 }
@@ -1351,6 +1352,7 @@ enum MHCharacter {
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
+        prepared.cuffs = cuffs
         prepared.headFit = headFit
         prepared.fitWarnings = fitWarnings
         if debugLog { for w in fitWarnings { print("MH_FIT warning:", w) } }
