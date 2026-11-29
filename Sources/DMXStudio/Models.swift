@@ -975,6 +975,8 @@ struct PerformerAppearance: Codable, Hashable {
     /// Library pieces picked by name (nil = none / automatic): beard or moustache, nails, a specific dress /
     /// gown / suit, and a skin texture (older natural skins, fantasy skins).
     var facialHair: String? = nil
+    /// A specific hairstyle from the library (nil = picked from the Hair style above)
+    var hairItem: String? = nil
     var nails: String? = nil
     var outfitItem: String? = nil
     var skinTexture: String? = nil

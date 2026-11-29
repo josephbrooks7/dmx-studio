@@ -444,9 +444,14 @@ enum MHCharacter {
         return s
     }
 
+    /// Packs the automatic choices come from (the library grew; new packs are offered in the pickers, but an
+    /// existing character's automatic hair, glasses, shoes or clothes never change because of them).
+    static let autoPacks = ["makehuman_", "hair01_", "glasses01_", "shoes01_", "shoes02_", "shirts01_", "shirts02_", "pants01_", "pants02_",
+                            "skirts01_", "dress01_", "dress02_", "suits01_", "suits02_", "hats01_", "hats03_", "dmx_", "underwear01_",
+                            "underwear03_", "underwear04_", "eyebrows01_", "eyelashes01_", "bodyparts03_", "gloves01_"]
     static func best(_ lib: MHLibrary, slot: String, sex: String, want: [String], avoid: [String] = [], minimum: Int = Int.min, mismatch: Int = 6) -> MHItem? {
         var top: (MHItem, Int)? = nil
-        for item in lib.items where item.slot == slot {
+        for item in lib.items where item.slot == slot && autoPacks.contains(where: { item.id.hasPrefix($0) }) {
             let s = score(item, sex: sex, want: want, avoid: avoid, mismatch: mismatch)
             if s < minimum { continue }
             if top == nil || s > top!.1 || (s == top!.1 && item.id < top!.0.id) { top = (item, s) }
@@ -508,7 +513,7 @@ enum MHCharacter {
             picks.append(pool.first(where: { $0.name == c || $0.id == c })
                 ?? pool.first(where: { $0.name.lowercased().contains(c.lowercased()) }))
         }
-        picks.append(hair(a.hair, sex: sex, lib: lib))
+        picks.append(a.hairItem.flatMap { h in lib.items.first { $0.slot == "hair" && ($0.name == h || $0.id == h) } } ?? hair(a.hair, sex: sex, lib: lib))
         switch a.accessory ?? "None" {
         case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
         case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
@@ -687,7 +692,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
@@ -1969,6 +1974,7 @@ enum MHRenderCLI {
             case "Eyelashes": a.eyelashes = v
             case "UnderwearBottom": a.underwearBottom = v
             case "FacialHair": a.facialHair = v
+            case "HairItem": a.hairItem = v
             case "Nails": a.nails = v
             case "NailColor": var t = a.tints ?? [:]; t["nails"] = v; a.tints = t
             case "Outfit": a.outfitItem = v
