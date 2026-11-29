@@ -134,6 +134,8 @@ jobs:
           # Items whose textures failed to load before (grey): halter dresses, Elvaerwyn hair; glasses close-up
           r fix-halter-long Body=Feminine Hair=Long Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio
           r fix-halter-face Body=Feminine Clothing=Glam "OutfitItem=tieredhalterdress1" "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
+          r fix-halter-side Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Face=1
+          r fix-halter-top-side Body=Feminine Hair=Short Clothing=Casual "OutfitItem=Dress Knee Halter" Lighting=studio Face=1
           r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
           r fix-glasses-man Body=Masculine Hair=Short Clothing=Casual Accessory=Glasses Lighting=studio Face=1
           # Every eyebrow shape and eyelash set (to name them and pick good defaults)

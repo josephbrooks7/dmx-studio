@@ -1027,6 +1027,38 @@ enum MHCharacter {
         return assemble(p, a, lib: lib)
     }
 
+    /// Pull garment vertices in the chest band (underbust to armpit) that stand off the body by 1.2–9 cm back
+    /// to 6 mm above the nearest skin, fading out over the band's top and bottom 3 cm. Returns how many moved.
+    static func hugChest(_ mesh: inout Mesh, body: [SIMD3<Float>], k: Float, lo: Float, hi: Float, lib: MHLibrary) -> Int {
+        let H = hi - lo
+        let y0 = lo + H * 0.66, y1 = lo + H * 0.80, fade: Float = 0.03
+        let cell: Float = 0.03
+        var grid: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+        for vi in Set(lib.unweld) {
+            let q = body[vi] * k
+            guard q.y > y0 - 0.1, q.y < y1 + 0.1 else { continue }
+            grid[SIMD3(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))), default: []].append(q)
+        }
+        var moved = 0
+        for i in mesh.positions.indices {
+            let p = mesh.positions[i]
+            guard p.y > y0, p.y < y1 else { continue }
+            let c = SIMD3<Int32>(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down)))
+            var best: SIMD3<Float>? = nil, bd: Float = .greatestFiniteMagnitude
+            for dx in Int32(-3)...3 { for dy in Int32(-1)...1 { for dz in Int32(-3)...3 {
+                for q in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { let d = simd_length_squared(p - q); if d < bd { bd = d; best = q } }
+            } } }
+            guard let q = best else { continue }
+            let d = sqrt(bd)
+            guard d > 0.012, d < 0.09 else { continue }
+            let w = min(1, min(p.y - y0, y1 - p.y) / fade)
+            let target = q + (p - q) / d * 0.006
+            mesh.positions[i] = p + (target - p) * w
+            moved += 1
+        }
+        return moved
+    }
+
     static func prepare(_ a: PerformerAppearance, lib: MHLibrary) -> Prepared? {
         let shape = shape(for: a)
         let body = lib.body(targets(shape, lib: lib))
@@ -1138,6 +1170,13 @@ enum MHCharacter {
                 let sole = mesh.positions.map(\.y).min() ?? 0
                 for v in mesh.positions.indices where !used.contains(v) { mesh.positions[v].y = sole }
                 if debugLog { print("MH_SOCKS removed the sock built into", item.name) }
+            }
+            // Chest and sides: a garment panel that hangs off the bust (halter and deep-V fronts) left an open gap
+            // at the side where the bare body showed in profile. Fabric there is drawn in to lie on the body
+            // (as fashion tape would hold it); skirts and anything below the waist keep their drape.
+            if item.slot == "outfit" || item.slot == "top", (item.name + " " + item.id).lowercased().contains("halter") {
+                let hugged = hugChest(&mesh, body: body, k: k, lo: lo * k, hi: hi * k, lib: lib)
+                if debugLog && hugged > 0 { print("MH_HUG", item.name, "drew in", hugged, "vertices at the chest and sides") }
             }
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
