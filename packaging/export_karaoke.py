@@ -72,8 +72,16 @@ if len(sys.argv) > 2:
     import soundfile as sf
     r, _ = sf.read(inst if os.path.isabs(inst) else os.path.join(sep_out, inst), always_2d=True)
     r = r.T[:, :ours.shape[1]]; o = ours[:, :r.shape[1]]
-    g = (r * o).sum() / max((o * o).sum(), 1e-12)        # audio-separator rescales its output: compare shapes
-    m = db(r, g * o)
-    print("our pipeline vs audio-separator: %.1f dB (gain %.3f)" % (m, g))
-    json.dump({"pipeline_vs_audio_separator_db": m, "match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
-    assert m >= 25, "our karaoke pipeline doesn't match audio-separator"
+    def fit_db(ref, est):
+        g = (ref * est).sum() / max((est * est).sum(), 1e-12)     # audio-separator rescales its output
+        return db(ref, g * est), g
+    # same steps with the original ONNX network (fp32): isolates our spectrogram / chunking code
+    ours_onnx = dsp.separate(voc, lambda s: sess.run(None, {"input": s.astype(np.float32)})[0])[:, :r.shape[1]]
+    dsp_match, g = fit_db(r, ours_onnx)
+    full_match, _ = fit_db(r, o)
+    net = db(ours_onnx, o)
+    print("our steps + ONNX network vs audio-separator: %.1f dB (gain %.3f)" % (dsp_match, g))
+    print("our steps + Core ML network vs audio-separator: %.1f dB; Core ML vs ONNX through our steps: %.1f dB" % (full_match, net))
+    json.dump({"steps_vs_audio_separator_db": dsp_match, "coreml_vs_audio_separator_db": full_match,
+               "coreml_vs_onnx_db": net, "network_match_onnx_db": m16}, open(os.path.join(out_dir, "checkKaraoke.json"), "w"))
+    assert dsp_match >= 30, "our karaoke steps don't match audio-separator"
