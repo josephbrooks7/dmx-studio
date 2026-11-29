@@ -974,6 +974,9 @@ struct PerformerAppearance: Codable, Hashable {
     var accessory: String? = nil
     /// Charm hanging from a choker: "None", "Heart", "Crystal", "Gem" (nil = the style's own default).
     var chokerCharm: String? = nil
+    /// Eyebrow shape / eyelash set (library item name), nil = default.
+    var eyebrows: String? = nil
+    var eyelashes: String? = nil
     var pose: String? = nil
     var role: PerformerRole = .vocalist
     var skin: Int = 2

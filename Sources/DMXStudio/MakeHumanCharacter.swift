@@ -507,8 +507,13 @@ enum MHCharacter {
         default: break
         }
         picks.append(best(lib, slot: "eyes", sex: sex, want: ["highpoly"]))
-        picks.append(named(lib, slot: "eyebrows", ["eyebrow001"]) ?? best(lib, slot: "eyebrows", sex: sex, want: ["eyebrow"]))
-        picks.append(named(lib, slot: "eyelashes", ["Eyelashes01"]) ?? best(lib, slot: "eyelashes", sex: sex, want: ["eyelash"]))
+        // eyebrows / eyelashes: the chosen shape (26 brow shapes, 9 lash sets in the library), else the defaults
+        func chosen(_ slot: String, _ c: String?) -> MHItem? {
+            guard let c, !c.isEmpty else { return nil }
+            return lib.items.first { $0.slot == slot && ($0.name == c || $0.id == c) }
+        }
+        picks.append(chosen("eyebrows", a.eyebrows) ?? named(lib, slot: "eyebrows", ["eyebrow001"]) ?? best(lib, slot: "eyebrows", sex: sex, want: ["eyebrow"]))
+        picks.append(chosen("eyelashes", a.eyelashes) ?? named(lib, slot: "eyelashes", ["Eyelashes01"]) ?? best(lib, slot: "eyelashes", sex: sex, want: ["eyelash"]))
         return picks.compactMap { $0 }
     }
 
@@ -670,7 +675,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
@@ -1579,6 +1584,11 @@ extension MHCharacter {
         return underwearTopWords.contains { n.contains($0) } && !n.contains("bikini")
     }
 
+    /// Library eyebrow shapes / eyelash sets (names for the pickers).
+    static func choices(_ slot: String, lib: MHLibrary) -> [String] {
+        lib.items.filter { $0.slot == slot }.map(\.name).sorted { displayName($0) < displayName($1) }
+    }
+
     /// Library socks, stockings and pantyhose (names for the picker).
     static func sockChoices(lib: MHLibrary) -> [String] {
         lib.items.filter { $0.slot == "socks" }.map(\.name).sorted { displayName($0) < displayName($1) }
@@ -1873,6 +1883,8 @@ enum MHRenderCLI {
             case "TrouserHem": a.trouserHem = v
             case "Socks": a.socks = v
             case "Charm": a.chokerCharm = v
+            case "Eyebrows": a.eyebrows = v
+            case "Eyelashes": a.eyelashes = v
             case "UnderwearBottom": a.underwearBottom = v
             case "UnderwearTop": a.underwearTop = v
             default: break

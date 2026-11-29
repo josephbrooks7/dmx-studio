@@ -101,6 +101,13 @@ jobs:
           r choker-tattoo-crystal Body=Feminine Hair=Long Clothing=Casual "Accessory=Tattoo Choker" Charm=Crystal Lighting=studio Face=1
           r choker-velvet-gem Body=Feminine Hair=Swept Clothing=Glam Accessory=Choker Charm=Gem Lighting=studio Face=1
           r choker-layered Body=Feminine Hair=Ponytail Clothing=Casual "Accessory=Layered Chokers" Lighting=studio Face=1
+          # Every eyebrow shape and eyelash set (to name them and pick good defaults)
+          for B in "Mind Eyebrows 01" "Mind Eyebrows 02" "Mind Eyebrows 03" "Mind Eyebrows 04" "Mind Eyebrows 05" "Mind Eyebrows 06" "Mind Eyebrows 07" "Mind Eyebrows 08" "Mind Eyebrows 09" "Mind Eyebrows 10" "Mind Eyebrows 11" "Mind Eyebrows 12" "Mind Eyebrows 13" "Mind Eyebrows 14" eyebrow001 eyebrow002 eyebrow003 eyebrow004 eyebrow005 eyebrow006 eyebrow007 eyebrow008 eyebrow009 eyebrow010 eyebrow011 eyebrow012; do
+            r "brow-$(echo $B | tr ' ' '-')" Body=Feminine Hair=Ponytail Clothing=Casual "Eyebrows=$B" Lighting=studio Face=1
+          done
+          for E in "Mind Eyelashes 01" "Mind Eyelashes 02" "Mind Eyelashes 03" "Mind Eyelashes 04" "Mind Eyelashes 05" Eyelashes01 eyelashes02 eyelashes03 eyelashes04; do
+            r "lash-$(echo $E | tr ' ' '-')" Body=Feminine Hair=Ponytail Clothing=Casual "Eyelashes=$E" Lighting=studio Face=1
+          done
           # Socks: above low shoes, peeking from boots, hidden under trousers.
           r socks-high-shoes Body=Masculine Hair=Short Clothing=Casual Items=shirts01_polo_t_shirt,makehuman_system_assets_shoes05 Socks=CrudeHighSocks Lighting=studio Feet=1
           r socks-lace-booties Body=Feminine Hair=Ponytail Clothing=Glam Socks=SocksLaceFrill Lighting=studio Feet=1
