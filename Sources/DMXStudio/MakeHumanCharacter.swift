@@ -493,6 +493,11 @@ enum MHCharacter {
         let shoeNames = shoesByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style != "Base" { picks.append(named(lib, slot: "shoes", shoeNames)
             ?? best(lib, slot: "shoes", sex: sex, want: ["shoes0"], avoid: ["hero", "gogo", "overknee", "botas", "leatherboots", "stiletto"])) }
+        if let c = a.socks, c != "None", !c.isEmpty {
+            let pool = lib.items.filter { $0.slot == "socks" }
+            picks.append(pool.first(where: { $0.name == c || $0.id == c })
+                ?? pool.first(where: { $0.name.lowercased().contains(c.lowercased()) }))
+        }
         picks.append(hair(a.hair, sex: sex, lib: lib))
         switch a.accessory ?? "None" {
         case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
@@ -666,7 +671,7 @@ enum MHCharacter {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
                 a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
-                a.underwearBottom ?? "", a.underwearTop ?? "",
+                a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
@@ -1058,6 +1063,17 @@ enum MHCharacter {
                     if debugLog, n > 0 { print("MH_SHOE under trouser hem: hid", n, "triangles of", fitted[i].0.name) }
                 }
             }
+            // Socks are the innermost layer: hidden inside the shoes (a sock can poke through a heel or a slim
+            // shoe) and under trouser legs; they show between the shoe top and the hem or bare leg.
+            let hasShoes = fitted.contains { $0.0.slot == "shoes" }
+            for i in fitted.indices where fitted[i].0.slot == "socks" {
+                let pos = fitted[i].1.positions
+                let n = dropTriangles(i) { v in
+                    let p = pos[v], s = p.x >= 0 ? 0 : 1
+                    return (hasShoes && p.y < shoeTop[s] - 0.012) || p.y > hem[s] + 0.004
+                }
+                if debugLog, n > 0 { print("MH_SOCKS hidden inside shoes / under trousers:", n, "triangles of", fitted[i].0.name) }
+            }
         }
 
         // Hat wearing ring measured on this head (mid-forehead, just above the ears); hair tucked under a hat.
@@ -1312,7 +1328,14 @@ extension MHCharacter {
     static let underwearTopWords = ["bra", "top", "bralette", "bandeau", "bandeu", "camisole"]
 
     /// Readable picker label from a library item name ("wolgade_female_panties_01" -> "Female panties 01").
+    static let friendlyNames: [String: String] = [
+        "crudehighsocks": "High socks", "crudelowsocks": "Ankle socks", "sockslacefrill": "Lace frill socks",
+        "leg warmer socks": "Leg warmers", "stocking01": "Sheer stockings", "stocking02": "Sheer stockings 2",
+        "stockings white s": "White stockings (S)", "stockings white m": "White stockings (M)", "stockings white l": "White stockings (L)",
+        "stockings fishnet small": "Fishnets (S)", "stockings fishnet medium": "Fishnets (M)", "stockings fishnet large": "Fishnets (L)",
+        "pantyhose01": "Pantyhose"]
     static func displayName(_ name: String) -> String {
+        if let f = friendlyNames[name.lowercased()] { return f }
         var words = name.replacingOccurrences(of: "_", with: " ").split(separator: " ").map(String.init)
         let authors: Set<String> = ["wolgade", "punkduck", "elvs", "joepal", "mindfront", "kwnet", "at", "marco", "105", "v0rt3x"]
         while words.count > 1, authors.contains(words[0].lowercased()) { words.removeFirst() }
@@ -1323,6 +1346,11 @@ extension MHCharacter {
     static func isUnderwearTop(_ item: MHItem) -> Bool {
         let n = item.name.lowercased()
         return underwearTopWords.contains { n.contains($0) } && !n.contains("bikini")
+    }
+
+    /// Library socks, stockings and pantyhose (names for the picker).
+    static func sockChoices(lib: MHLibrary) -> [String] {
+        lib.items.filter { $0.slot == "socks" }.map(\.name).sorted { displayName($0) < displayName($1) }
     }
 
     /// Library underwear pieces split into bottoms and tops (names for the pickers).
@@ -1612,6 +1640,7 @@ enum MHRenderCLI {
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
+            case "Socks": a.socks = v
             case "UnderwearBottom": a.underwearBottom = v
             case "UnderwearTop": a.underwearTop = v
             default: break

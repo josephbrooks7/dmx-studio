@@ -1004,6 +1004,9 @@ struct PerformerAppearance: Codable, Hashable {
     /// without one the bust sits naturally.
     var underwearBottom: String? = nil
     var underwearTop: String? = nil
+    /// Socks / stockings / pantyhose (library item name), nil = bare legs. Show above low shoes and boot tops,
+    /// hidden inside shoes and under trousers.
+    var socks: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {
