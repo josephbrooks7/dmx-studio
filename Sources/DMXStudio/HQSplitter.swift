@@ -270,8 +270,21 @@ enum HQSplitter {
                 progress(Double(segIndex) / Double(max(segCount, 1)))
                 continue
             }
-            if needed {
-                let out = try model.prediction(from: inp)
+            // The main model and the drums / bass specialists don't depend on each other: run them at the
+            // same time (like StemgenRT's parallel workers), each on its own thread
+            final class Results { var outs: [MLFeatureProvider?]; var error: Error?; let lock = NSLock()
+                init(_ n: Int) { outs = [MLFeatureProvider?](repeating: nil, count: n) } }
+            let jobs: [MLModel?] = [needed ? model : nil] + rhythm.map { $0.model }
+            let results = Results(jobs.count)
+            DispatchQueue.concurrentPerform(iterations: jobs.count) { j in
+                guard let m = jobs[j] else { return }
+                do {
+                    let o = try m.prediction(from: inp)
+                    results.lock.lock(); results.outs[j] = o; results.lock.unlock()
+                } catch { results.lock.lock(); results.error = error; results.lock.unlock() }
+            }
+            if let e = results.error { throw e }
+            if needed, let out = results.outs[0] {
                 for s in 0..<ns { for c in 0..<2 { parts[s][c] = try render(out, s, c) } }
             } else if let oi = sources.firstIndex(of: "other") {
                 // nobody sings here: no vocals model, the whole window starts as "other"
@@ -296,9 +309,8 @@ enum HQSplitter {
             // Drums + bass from their specialists (what the lights follow most); whatever they hear
             // differently moves into "other", so the parts still add up to the song
             if let oi = sources.firstIndex(of: "other") {
-                for r in rhythm {
-                    guard let pi = sources.firstIndex(of: r.part) else { continue }
-                    let rout = try r.model.prediction(from: inp)
+                for (ri, r) in rhythm.enumerated() {
+                    guard let pi = sources.firstIndex(of: r.part), let rout = results.outs[1 + ri] else { continue }
                     for c in 0..<2 {
                         let better = try render(rout, r.index, c)
                         for i in 0..<n { parts[oi][c][i] += parts[pi][c][i] - better[i] }
