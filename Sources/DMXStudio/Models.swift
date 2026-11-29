@@ -1012,6 +1012,8 @@ struct PerformerAppearance: Codable, Hashable {
     /// Socks / stockings / pantyhose (library item name), nil = bare legs. Show above low shoes and boot tops,
     /// hidden inside shoes and under trousers.
     var socks: String? = nil
+    /// "Over": socks pulled over the trousers / leggings; nil = under (trousers cover them where they reach).
+    var sockLayer: String? = nil
 }
 
 struct SavedPerformer: Identifiable, Codable, Hashable {

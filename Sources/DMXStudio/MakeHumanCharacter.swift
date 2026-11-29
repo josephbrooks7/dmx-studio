@@ -678,7 +678,7 @@ enum MHCharacter {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
                 a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
-                a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "",
+                a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
@@ -1090,12 +1090,24 @@ enum MHCharacter {
             }
             // Socks are the innermost layer: hidden inside the shoes (a sock can poke through a heel or a slim
             // shoe) and under trouser legs; they show between the shoe top and the hem or bare leg.
+            // Layer order (docs/socks-and-pants-reference.md §10): normally skin → socks → trousers; "Over" pulls the
+            // socks over the trousers or leggings (athletic style), so the trouser leg inside the sock is hidden.
             let hasShoes = fitted.contains { $0.0.slot == "shoes" }
+            let socksOver = a.sockLayer == "Over"
+            var sockTop: [Float] = [-.greatestFiniteMagnitude, -.greatestFiniteMagnitude]
+            for (item, mesh) in fitted where item.slot == "socks" { for p in mesh.positions { let s = p.x >= 0 ? 0 : 1; sockTop[s] = max(sockTop[s], p.y) } }
+            if socksOver {
+                for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
+                    let pos = fitted[i].1.positions
+                    let n = dropTriangles(i) { v in let p = pos[v]; return p.y < sockTop[p.x >= 0 ? 0 : 1] - 0.012 }
+                    if debugLog, n > 0 { print("MH_SOCKS pulled over the trousers: hid", n, "triangles of", fitted[i].0.name) }
+                }
+            }
             for i in fitted.indices where fitted[i].0.slot == "socks" {
                 let pos = fitted[i].1.positions
                 let n = dropTriangles(i) { v in
                     let p = pos[v], s = p.x >= 0 ? 0 : 1
-                    return (hasShoes && p.y < shoeTop[s] - 0.012) || p.y > hem[s] + 0.004
+                    return (hasShoes && p.y < shoeTop[s] - 0.012) || (!socksOver && p.y > hem[s] + 0.004)
                 }
                 if debugLog, n > 0 { print("MH_SOCKS hidden inside shoes / under trousers:", n, "triangles of", fitted[i].0.name) }
             }
@@ -1915,6 +1927,7 @@ enum MHRenderCLI {
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
             case "Socks": a.socks = v
+            case "SockLayer": a.sockLayer = v
             case "Charm": a.chokerCharm = v
             case "Eyebrows": a.eyebrows = v
             case "Eyelashes": a.eyelashes = v
