@@ -5,6 +5,7 @@ import numpy as np
 song, stems, ref = sys.argv[1], sys.argv[2], json.load(open(sys.argv[3]))
 base = song.rsplit(".", 1)[0]
 vox = os.environ.get("VOX") == "1"
+rhythm = os.environ.get("RHYTHM") == "1"     # drums + bass specialists installed
 def read(p):
     if not p.endswith(".wav"):
         subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16", p, "/tmp/_h.wav"], check=True); p = "/tmp/_h.wav"
@@ -22,7 +23,10 @@ def check(cond, msg):
     global ok
     print(("PASS " if cond else "FAIL ") + msg); ok = ok and cond
 if vox:
-    for name, need in (("vocals", ref["vocals"] + 1.0), ("drums", 2.0), ("bass", 8.0)):
+    # specialists: drums and bass must at least match the 6-part model (the quick splitter managed ~2 dB on drums)
+    dneed = ref["drums"] - 0.5 if rhythm else 2.0
+    bneed = ref["bass"] - 0.5 if rhythm else 8.0
+    for name, need in (("vocals", ref["vocals"] + 1.0), ("drums", dneed), ("bass", bneed)):
         v = sdr(name); check(v >= need, f"{name}: {v:.1f} dB (need {need:.1f}; 6-part model gives {ref.get(name, 0):.1f})")
     for name in ("other", "backing"):
         check(os.path.exists(os.path.join(stems, name + ".m4a")), f"{name} written")

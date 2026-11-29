@@ -6,6 +6,8 @@ import CoreML
 /// High Quality stem splitting: Meta's open-source Demucs model (htdemucs_6s, MIT license) running in
 /// Core ML on this Mac. Splits a song into vocals, drums, bass, guitar, piano and other. The model is
 /// downloaded once (from this app's GitHub release) the first time you pick High Quality.
+/// Drums, bass and vocals come from Demucs' fine-tuned per-part specialists (htdemucs_ft) when they're
+/// installed — the same recipe Ultimate Vocal Remover / audio-separator users pick for the cleanest parts.
 ///
 /// The network runs in Core ML; the spectrogram steps around it are done here and match
 /// packaging/demucs_dsp.py (which the build checks against Demucs itself).
@@ -29,12 +31,19 @@ enum HQSplitter {
            FileManager.default.fileExists(atPath: b.appendingPathComponent("coremldata.bin").path) { return b }
         return modelsDir.appendingPathComponent("DemucsHQ.mlmodelc", isDirectory: true)
     }
-    /// Demucs' fine-tuned vocals specialist (optional, makes the vocal part much cleaner)
-    static var voxURL: URL {
-        if let b = Bundle.main.resourceURL?.appendingPathComponent("Models/DemucsVox.mlmodelc", isDirectory: true),
+    /// Demucs' fine-tuned specialists (htdemucs_ft: one model per part, each the best Demucs model for
+    /// its own part). Optional; built into the app.
+    static func specialistURL(_ name: String) -> URL {
+        if let b = Bundle.main.resourceURL?.appendingPathComponent("Models/\(name).mlmodelc", isDirectory: true),
            FileManager.default.fileExists(atPath: b.appendingPathComponent("coremldata.bin").path) { return b }
-        return (overrideModel?.deletingLastPathComponent() ?? modelsDir).appendingPathComponent("DemucsVox.mlmodelc", isDirectory: true)
+        return (overrideModel?.deletingLastPathComponent() ?? modelsDir).appendingPathComponent("\(name).mlmodelc", isDirectory: true)
     }
+    static func installed(_ u: URL) -> Bool { FileManager.default.fileExists(atPath: u.appendingPathComponent("coremldata.bin").path) }
+    /// vocals specialist (makes the vocal part much cleaner)
+    static var voxURL: URL { specialistURL("DemucsVox") }
+    /// drums and bass specialists (much cleaner drum hits and bass lines than the 6-part model)
+    static var drumsURL: URL { specialistURL("DemucsDrums") }
+    static var bassURL: URL { specialistURL("DemucsBass") }
     static var isInstalled: Bool { FileManager.default.fileExists(atPath: modelURL.appendingPathComponent("coremldata.bin").path) }
 
     // MARK: Download (once)
@@ -92,6 +101,13 @@ enum HQSplitter {
         let full = UserDefaults.standard.bool(forKey: "hqSixParts") || !haveVox
         let model = try MLModel(contentsOf: full ? modelURL : voxURL, configuration: cfg)
         let voxModel = full && haveVox ? try? MLModel(contentsOf: voxURL, configuration: cfg) : nil
+        // drums + bass specialists: used in both modes when installed (htdemucs_ft parts: drums 0, bass 1)
+        var rhythm: [(part: String, index: Int, model: MLModel)] = []
+        if installed(drumsURL), installed(bassURL),
+           let d = try? MLModel(contentsOf: drumsURL, configuration: cfg), let b = try? MLModel(contentsOf: bassURL, configuration: cfg) {
+            rhythm = [("drums", 0, d), ("bass", 1, b)]
+        }
+        let haveRhythm = !rhythm.isEmpty
         let sources = full ? HQSplitter.sources : ["drums", "bass", "other", "vocals"]
         let voxIndex = 3    // htdemucs_ft parts: drums, bass, other, vocals
         let (left, right) = try StemSplitter.loadStereo(url: url)
@@ -110,7 +126,7 @@ enum HQSplitter {
         guard let fft = FFT(n: nfft) else { throw AudioAnalyzer.AnalyzeError.cannotRead("FFT") }
         let le = Int((Double(segment) / Double(hop)).rounded(.up))           // 336 frames
         let pad = hop / 2 * 3
-        let stride = Int(0.85 * Double(segment))       // windows overlap 15 % (blended), fewer windows to run
+        let stride = Int(0.75 * Double(segment))       // windows overlap 25 % (blended), like Demucs itself
         var weight = [Float](repeating: 0, count: segment)
         for i in 0..<segment { weight[i] = Float(i < segment / 2 ? i + 1 : segment - i) }
         let wmax = weight.max() ?? 1
@@ -137,7 +153,7 @@ enum HQSplitter {
         var vocalsOut: [[Float]] = [[], []]       // kept to make the instrumental = song − vocals
         func emit(_ count: Int) throws {
             guard count > 0 else { return }
-            if !full {
+            if !full && !haveRhythm {
                 for c in 0..<2 { for i in 0..<count { vocalsOut[c].append(acc[vIdx][c][i] / max(wsum[i], 1e-6) * sd + mu) } }
             }
             for s in 0..<ns {
@@ -234,7 +250,7 @@ enum HQSplitter {
             // Vocals focus: skip the AI where nobody sings (the window is all instrumental)
             let t0 = Double(offset) / StemSplitter.rate, t1 = Double(offset + n) / StemSplitter.rate
             let needed = full || onlyNear == nil || onlyNear!.contains { $0.start < t1 + 2 && $0.end > t0 - 2 }
-            if !needed, let oi = sources.firstIndex(of: "other") {
+            if !needed, !haveRhythm, let oi = sources.firstIndex(of: "other") {
                 for s in 0..<ns { for c in 0..<2 { parts[s][c] = s == oi ? Array(seg[c][0..<n]) : [Float](repeating: 0, count: n) } }
                 for s in 0..<ns { for c in 0..<2 { for i in 0..<n { acc[s][c][i] += parts[s][c][i] * weight[i] } } }
                 for i in 0..<n { wsum[i] += weight[i] }
@@ -251,8 +267,13 @@ enum HQSplitter {
                 progress(Double(segIndex) / Double(max(segCount, 1)))
                 continue
             }
-            let out = try model.prediction(from: inp)
-            for s in 0..<ns { for c in 0..<2 { parts[s][c] = try render(out, s, c) } }
+            if needed {
+                let out = try model.prediction(from: inp)
+                for s in 0..<ns { for c in 0..<2 { parts[s][c] = try render(out, s, c) } }
+            } else if let oi = sources.firstIndex(of: "other") {
+                // nobody sings here: no vocals model, the whole window starts as "other"
+                for s in 0..<ns { for c in 0..<2 { parts[s][c] = s == oi ? Array(seg[c][0..<n]) : [Float](repeating: 0, count: n) } }
+            }
             // The vocals specialist (fine-tuned Demucs) hears more of the singing — backing vocals, doubles,
             // chops that the 6-part model leaves in "other": use its vocals, and take that difference out of "other"
             // only where the first model hears singing (saves most of the time on backing tracks)
@@ -267,6 +288,19 @@ enum HQSplitter {
                     let better = try render(vout, voxIndex, c)
                     for i in 0..<n { parts[oi][c][i] += parts[vi][c][i] - better[i] }
                     parts[vi][c] = better
+                }
+            }
+            // Drums + bass from their specialists (what the lights follow most); whatever they hear
+            // differently moves into "other", so the parts still add up to the song
+            if let oi = sources.firstIndex(of: "other") {
+                for r in rhythm {
+                    guard let pi = sources.firstIndex(of: r.part) else { continue }
+                    let rout = try r.model.prediction(from: inp)
+                    for c in 0..<2 {
+                        let better = try render(rout, r.index, c)
+                        for i in 0..<n { parts[oi][c][i] += parts[pi][c][i] - better[i] }
+                        parts[pi][c] = better
+                    }
                 }
             }
             for s in 0..<ns { for c in 0..<2 { for i in 0..<n { acc[s][c][i] += parts[s][c][i] * weight[i] } } }
@@ -287,9 +321,9 @@ enum HQSplitter {
         }
         if peakFill > 0 { for s in 0..<ns { wave[s].append(peakCur[s]) } }
         files.removeAll()
-        // Vocals focus: the specialist's vocals are excellent but its drums/bass are rough — split the
+        // Vocals focus without the drums/bass specialists: the vocals specialist's drums/bass are rough — split the
         // instrumental (everything but the vocals) with the quick splitter instead (seconds)
-        if !full {
+        if !full && !haveRhythm {
             // instrumental = the song minus the vocals, exactly (lossless temp file)
             let inst = outDir.appendingPathComponent("instrumental.caf")
             do {

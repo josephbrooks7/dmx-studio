@@ -200,6 +200,11 @@ else echo "High Quality model not bundled"; fi
 if curl -sfL -o /tmp/DemucsVox.zip "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/DemucsVox.mlmodelc.zip"; then
   ditto -x -k /tmp/DemucsVox.zip "$APP/Contents/Resources/Models/" && echo "bundled vocals specialist model"
 else echo "vocals specialist model not bundled"; fi
+for n in DemucsDrums DemucsBass; do
+  if curl -sfL -o /tmp/$n.zip "https://github.com/josephbrooks7/dmx-studio/releases/download/hq-model-1/$n.mlmodelc.zip"; then
+    ditto -x -k /tmp/$n.zip "$APP/Contents/Resources/Models/" && echo "bundled $n specialist model"
+  else echo "$n specialist model not bundled"; fi
+done
 codesign --force --deep --sign - "$APP"
 
 # The in-app update: the app without its AI models (a few MB). models.txt lists the models it

@@ -121,6 +121,9 @@ jobs:
             if gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "DemucsVox.mlmodelc.zip" -D /tmp/hq 2>/dev/null; then
               (cd /tmp/hq && ditto -x -k DemucsVox.mlmodelc.zip .); export VOX=1; echo "with the vocals specialist"
             fi
+            if gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "DemucsDrums.mlmodelc.zip" -p "DemucsBass.mlmodelc.zip" -D /tmp/hq 2>/dev/null; then
+              (cd /tmp/hq && ditto -x -k DemucsDrums.mlmodelc.zip . && ditto -x -k DemucsBass.mlmodelc.zip .); export RHYTHM=1; echo "with the drums + bass specialists"
+            fi
             START=$(date +%s)
             "$BIN" --analyze /tmp/v/verify.wav --stems /tmp/v/hqstems --hq-model /tmp/hq/DemucsHQ.mlmodelc | grep -E "kicks=|vocalPhrases|stems="
             echo "high quality split + learn took $(( $(date +%s) - START )) s for a 60 s song"
