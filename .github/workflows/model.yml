@@ -1,14 +1,14 @@
 name: High Quality splitter model
 on:
   push:
-    paths: ["packaging/export_demucs.py", "packaging/demucs_dsp.py", ".github/workflows/model.yml"]
+    paths: ["packaging/export_demucs.py", "packaging/demucs_dsp.py", "packaging/eval_stems.py", ".github/workflows/model.yml"]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   model:
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,17 +20,24 @@ jobs:
           mkdir -p /tmp/v
           python packaging/make_verify_song.py /tmp/v/verify.wav --parts
           python packaging/export_demucs.py /tmp/model /tmp/v/verify.wav
-          python packaging/export_demucs.py /tmp/model /tmp/v/verify.wav --vocals
+          python packaging/export_demucs.py /tmp/model /tmp/v/verify.wav --part vocals
+          python packaging/export_demucs.py /tmp/model /tmp/v/verify.wav --part drums --half
+          python packaging/export_demucs.py /tmp/model /tmp/v/verify.wav --part bass --half
+      - name: Which split recipe is best (specialists, UVR-style ensembling, overlap, shifts)
+        run: python packaging/eval_stems.py /tmp/model /tmp/v/verify.wav
       - name: Compile and publish
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           cd /tmp/model
           xcrun coremlcompiler compile DemucsHQ.mlpackage .
           ditto -c -k --keepParent DemucsHQ.mlmodelc DemucsHQ.mlmodelc.zip
-          xcrun coremlcompiler compile DemucsVox.mlpackage .
-          ditto -c -k --keepParent DemucsVox.mlmodelc DemucsVox.mlmodelc.zip
+          for n in DemucsVox DemucsDrums DemucsBass; do
+            xcrun coremlcompiler compile $n.mlpackage .
+            ditto -c -k --keepParent $n.mlmodelc $n.mlmodelc.zip
+          done
+          du -sh *.mlmodelc
           ls -la; du -sh DemucsHQ.mlmodelc
           gh release view hq-model-1 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create hq-model-1 -R "$GITHUB_REPOSITORY" --title "High Quality stem splitter model" \
               --notes "Demucs htdemucs_6s (Meta, MIT license) converted to Core ML for DMX Studio. Downloaded by the app the first time you use High Quality splitting."
-          gh release upload hq-model-1 -R "$GITHUB_REPOSITORY" DemucsHQ.mlmodelc.zip DemucsHQ.json check.json DemucsVox.mlmodelc.zip DemucsVox.json checkVox.json --clobber
+          gh release upload hq-model-1 -R "$GITHUB_REPOSITORY" DemucsHQ.mlmodelc.zip DemucsHQ.json check.json DemucsVox.mlmodelc.zip DemucsVox.json checkVox.json DemucsDrums.mlmodelc.zip DemucsDrums.json checkDrums.json DemucsBass.mlmodelc.zip DemucsBass.json checkBass.json eval.json --clobber
