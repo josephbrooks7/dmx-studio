@@ -522,7 +522,9 @@ enum MHCharacter {
             guard let c, !c.isEmpty else { return nil }
             return lib.items.first { $0.slot == slot && ($0.name == c || $0.id == c) }
         }
-        picks.append(chosen("eyebrows", a.eyebrows) ?? named(lib, slot: "eyebrows", ["eyebrow001"]) ?? best(lib, slot: "eyebrows", sex: sex, want: ["eyebrow"]))
+        // default brows: a defined arch for women, full natural for men (the old default was the faintest of all)
+        let browDefault = sex == "female" ? ["Mind Eyebrows 09", "eyebrow003"] : ["Mind Eyebrows 08", "eyebrow009"]
+        picks.append(chosen("eyebrows", a.eyebrows) ?? named(lib, slot: "eyebrows", browDefault) ?? named(lib, slot: "eyebrows", ["eyebrow001"]) ?? best(lib, slot: "eyebrows", sex: sex, want: ["eyebrow"]))
         picks.append(chosen("eyelashes", a.eyelashes) ?? named(lib, slot: "eyelashes", ["Eyelashes01"]) ?? best(lib, slot: "eyelashes", sex: sex, want: ["eyelash"]))
         return picks.compactMap { $0 }
     }
@@ -1589,7 +1591,34 @@ extension MHCharacter {
         "leg warmer socks": "Leg warmers", "stocking01": "Sheer stockings", "stocking02": "Sheer stockings 2",
         "stockings white s": "White stockings (S)", "stockings white m": "White stockings (M)", "stockings white l": "White stockings (L)",
         "stockings fishnet small": "Fishnets (S)", "stockings fishnet medium": "Fishnets (M)", "stockings fishnet large": "Fishnets (L)",
-        "pantyhose01": "Pantyhose"]
+        "pantyhose01": "Pantyhose",
+        // eyebrow shapes, named from close-up renders of each (packaging/makehuman/app-review/brow-*.png)
+        "mind eyebrows 01": "Soft thin",
+        "mind eyebrows 02": "Thin natural",
+        "mind eyebrows 03": "Soft straight",
+        "mind eyebrows 04": "Light natural",
+        "mind eyebrows 05": "Full straight",
+        "mind eyebrows 06": "Thick bold",
+        "mind eyebrows 07": "Bushy",
+        "mind eyebrows 08": "Full natural",
+        "mind eyebrows 09": "Defined arch",
+        "mind eyebrows 10": "Bold arch",
+        "mind eyebrows 11": "Bold angled",
+        "mind eyebrows 12": "Full arched",
+        "mind eyebrows 13": "Fluffy",
+        "mind eyebrows 14": "Straight bold",
+        "eyebrow001": "Faint thin",
+        "eyebrow002": "Thin high arch",
+        "eyebrow003": "Groomed arch",
+        "eyebrow004": "Straight angled",
+        "eyebrow005": "Thin arch",
+        "eyebrow006": "Very thin",
+        "eyebrow007": "Thin angled",
+        "eyebrow008": "Soft feathered",
+        "eyebrow009": "Brushed full",
+        "eyebrow010": "Thin rounded",
+        "eyebrow011": "Thin soft arch",
+        "eyebrow012": "Feathered arch"]
     static func displayName(_ name: String) -> String {
         if let f = friendlyNames[name.lowercased()] { return f }
         var words = name.replacingOccurrences(of: "_", with: " ").split(separator: " ").map(String.init)
