@@ -127,7 +127,10 @@ def guess_slot(pack, rel, name, tags):
     if pk.startswith("glasses") or "glasses" in t or "glass" in n: return "glasses"
     if pk.startswith("hats") or t & {"hat", "hats", "helmet", "cap"} or any(k in n for k in ("hat", "cap", "fedora", "helmet", "beanie")): return "hat"
     if pk.startswith("gloves") or "glove" in n: return "gloves"
-    if pk.startswith("underwear04") or "sock" in n or "stocking" in n: return "socks"
+    if pk.startswith("underwear04") or "sock" in n or "stocking" in n or "pantyhose" in n: return "socks"
+    if pk.startswith(("underwear01", "underwear02", "underwear03")):
+        if "armsleeve" in n: return "gloves"
+        return "underwear"
     if pk.startswith("shoes") or "shoes" in t or any(k in n for k in ("shoe", "boot", "sneaker", "sandal", "heel", "pump", "loafer")): return "shoes"
     if pk.startswith(("pants", "skirts")) or any(k in n for k in ("pant", "jean", "trouser", "short", "skirt", "legging")): return "bottom"
     if pk.startswith("shirts") or any(k in n for k in ("shirt", "top", "sweater", "cardigan", "tunic", "blouse", "hoodie", "jacket", "vest", "tee")): return "top"

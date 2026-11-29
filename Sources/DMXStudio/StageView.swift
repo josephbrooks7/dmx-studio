@@ -664,6 +664,15 @@ struct StageInspector: View {
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Wings"], id: \.self) { Text($0).tag($0) }
                             }
+                            let uw = MHLibrary.shared.map { MHCharacter.underwearChoices(lib: $0) } ?? (bottoms: [], tops: [])
+                            Picker("Underwear bottom", selection: Binding(get: { appearance.underwearBottom ?? "Default" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearBottom = v == "Default" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Default").tag("Default"); Text("None").tag("None")
+                                ForEach(uw.bottoms, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            Picker("Underwear top", selection: Binding(get: { appearance.underwearTop ?? "Default" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.underwearTop = v == "Default" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Default").tag("Default"); Text("None").tag("None")
+                                ForEach(uw.tops, id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
                             Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto").tag("Auto"); Text("Tucked into boots").tag("Tucked"); Text("Over the shoes").tag("Over")
                             }

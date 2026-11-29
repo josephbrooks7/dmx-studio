@@ -463,8 +463,8 @@ enum MHCharacter {
         var picks: [MHItem?] = []
         let outfitNames = outfitByStyle[style].map { sex == "female" ? $0.female : $0.male } ?? []
         if style == "Base" {
-            // Base layer only: plain shorts (and a sports top for women), barefoot.
-            picks.append(named(lib, slot: "outfit", outfitNames) ?? named(lib, slot: "bottom", ["jean shorts", "cargo pants"]))
+            // From scratch: the underwear pieces chosen (or none), barefoot.
+            picks += underwear(a, sex: sex, lib: lib)
         } else if let outfit = named(lib, slot: "outfit", outfitNames) {
             picks.append(outfit)
         } else {
@@ -633,6 +633,7 @@ enum MHCharacter {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
                 a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.underwearBottom ?? "", a.underwearTop ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
@@ -973,7 +974,22 @@ enum MHCharacter {
             let covers = hem[0] < shoeTop[0] - 0.01 || hem[1] < shoeTop[1] - 0.01      // trousers reach into the shoes
             let height = Float(a.body.map { $0.heightCm / 100 } ?? a.height)
             let tall = max(shoeTop[0], shoeTop[1]) > height * 0.17                        // shaft at mid-calf or higher
-            let tucked = (a.trouserHem ?? "Auto") == "Tucked" || ((a.trouserHem ?? "Auto") == "Auto" && tall)
+            // Room in the shaft: trousers much wider than the boot opening stay over the boots on Auto.
+            func width(_ slots: Set<String>, near y: [Float]) -> Float {
+                var lo: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude], hi: [Float] = [-.greatestFiniteMagnitude, -.greatestFiniteMagnitude]
+                for (item, mesh) in fitted where slots.contains(item.slot) {
+                    for p in mesh.positions {
+                        let s = p.x >= 0 ? 0 : 1
+                        guard abs(p.y - (y[s] - 0.03)) < 0.025 else { continue }
+                        lo[s] = min(lo[s], p.x); hi[s] = max(hi[s], p.x)
+                    }
+                }
+                let w = (0..<2).map { hi[$0] > lo[$0] ? hi[$0] - lo[$0] : 0 }
+                return w.max() ?? 0
+            }
+            let trouserW = width(["bottom", "outfit"], near: shoeTop), shaftW = width(["shoes"], near: shoeTop)
+            let fits = shaftW > 0 && trouserW <= shaftW * 1.35
+            let tucked = (a.trouserHem ?? "Auto") == "Tucked" || ((a.trouserHem ?? "Auto") == "Auto" && tall && fits)
             if covers && tucked {
                 // Trousers inside the boots: the trouser leg below each boot top is hidden (inside the shaft).
                 for i in fitted.indices where fitted[i].0.slot == "bottom" || fitted[i].0.slot == "outfit" {
@@ -1118,14 +1134,80 @@ enum MHCharacter {
             let clip = MHClip.idleNatural[Int(seed % UInt64(MHClip.idleNatural.count))]
             // Authored natural stance + breathing / weight-shift / head drift (packaging/animations/natural_idle.py).
             clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8))
+            supportBust(a, female: p.female, bones: boneNodes, index: index)
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
             MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
+            supportBust(a, female: p.female, bones: boneNodes, index: index)
         }
 
         let root = SCNNode()
         root.addChildNode(rigRoot)
         return root
+    }
+}
+
+// MARK: - Underwear as a layer
+
+extension MHCharacter {
+    static let underwearTopWords = ["bra", "top", "bralette", "bandeau", "camisole"]
+
+    /// Readable picker label from a library item name ("wolgade_female_panties_01" -> "Female panties 01").
+    static func displayName(_ name: String) -> String {
+        var words = name.replacingOccurrences(of: "_", with: " ").split(separator: " ").map(String.init)
+        let authors: Set<String> = ["wolgade", "punkduck", "elvs", "joepal", "mindfront", "kwnet", "at", "marco", "105", "v0rt3x"]
+        while words.count > 1, authors.contains(words[0].lowercased()) { words.removeFirst() }
+        let text = words.joined(separator: " ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    static func isUnderwearTop(_ item: MHItem) -> Bool {
+        let n = item.name.lowercased()
+        return underwearTopWords.contains { n.contains($0) } && !n.contains("bikini")
+    }
+
+    /// Library underwear pieces split into bottoms and tops (names for the pickers).
+    static func underwearChoices(lib: MHLibrary) -> (bottoms: [String], tops: [String]) {
+        let items = lib.items.filter { $0.slot == "underwear" }
+        return (items.filter { !isUnderwearTop($0) }.map(\.name).sorted(), items.filter(isUnderwearTop).map(\.name).sorted())
+    }
+
+    static func defaultUnderwear(sex: String, lib: MHLibrary) -> (bottom: MHItem?, top: MHItem?) {
+        if sex == "female" {
+            return (best(lib, slot: "underwear", sex: sex, want: ["wolgade", "panties"], avoid: ["thong", "strappy", "bikini"], minimum: 2),
+                    best(lib, slot: "underwear", sex: sex, want: ["wolgade", "top"], avoid: ["panties", "thong", "bikini"], minimum: 2)
+                    ?? best(lib, slot: "underwear", sex: sex, want: ["plain", "bra"], minimum: 2))
+        }
+        return (lib.items.first(where: { $0.id == "dmx_briefs" }), nil)
+    }
+
+    static func underwear(_ a: PerformerAppearance, sex: String, lib: MHLibrary) -> [MHItem] {
+        let d = defaultUnderwear(sex: sex, lib: lib)
+        func pick(_ choice: String?, _ fallback: MHItem?) -> MHItem? {
+            guard let c = choice else { return fallback }
+            if c == "None" { return nil }
+            return lib.items.first(where: { $0.slot == "underwear" && ($0.name == c || $0.id == c) }) ?? fallback
+        }
+        return [pick(a.underwearBottom, d.bottom), pick(a.underwearTop, d.top)].compactMap { $0 }
+    }
+
+    static func wearsUnderwearTop(_ a: PerformerAppearance, female: Float, lib: MHLibrary) -> Bool {
+        let sex = female >= 0.5 ? "female" : "male"
+        return underwear(a, sex: sex, lib: lib).contains(where: isUnderwearTop)
+    }
+
+    /// A bra lifts and gathers the bust a little; without one it sits slightly lower and wider. Only the breast bones
+    /// move, so clothes fitted over the body follow the same shape.
+    static func supportBust(_ a: PerformerAppearance, female: Float, bones: [SCNNode], index: [String: Int]) {
+        guard female >= 0.5, let lib = MHLibrary.shared else { return }
+        let on = wearsUnderwearTop(a, female: female, lib: lib)
+        let pitch: Float = on ? -4 : 4            // degrees: negative lifts (rotation about +x)
+        let gather: Float = on ? 2.5 : -1.5       // toward (+) or away from (-) the centre line
+        for (side, sx) in [("L", Float(1)), ("R", Float(-1))] {
+            guard let i = index["breast.\(side)"] else { continue }
+            let q = simd_quatf(angle: pitch * .pi / 180, axis: SIMD3(1, 0, 0)) * simd_quatf(angle: -sx * gather * .pi / 180, axis: SIMD3(0, 1, 0))
+            bones[i].simdOrientation = q * bones[i].simdOrientation
+        }
     }
 }
 
@@ -1360,6 +1442,8 @@ enum MHRenderCLI {
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
+            case "UnderwearBottom": a.underwearBottom = v
+            case "UnderwearTop": a.underwearTop = v
             default: break
             }
         }

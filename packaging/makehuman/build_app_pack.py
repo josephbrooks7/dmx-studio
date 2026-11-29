@@ -60,7 +60,7 @@ for s in skins:
 print("skins:", [s["name"] for s in skins])
 
 # ---- wardrobe
-SLOTS = {"hair", "eyebrows", "eyelashes", "eyes", "teeth", "shoes", "top", "bottom", "outfit", "socks", "hat", "facialhair",
+SLOTS = {"hair", "eyebrows", "eyelashes", "eyes", "teeth", "shoes", "top", "bottom", "outfit", "socks", "hat", "facialhair", "underwear",
          "glasses", "gloves", "wings"}
 MAX_VERTICES = 60000      # very dense items cost too much per performer
 # Never shipped: copyrighted characters, political merchandise, anything made for children.
