@@ -706,6 +706,9 @@ struct StageInspector: View {
                                     Text("Socks under trousers").tag("Under"); Text("Socks pulled over trousers").tag("Over")
                                 }
                             }
+                            Picker("Trouser cuffs", selection: Binding(get: { appearance.trouserCuff ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserCuff = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                ForEach(["None", "Micro cuff", "Single cuff", "Double cuff", "High roll"], id: \.self) { Text($0).tag($0) }
+                            }
                             Picker("Trousers & boots", selection: Binding(get: { appearance.trouserHem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.trouserHem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto").tag("Auto"); Text("Tucked into boots").tag("Tucked"); Text("Over the shoes").tag("Over")
                             }
@@ -730,6 +733,12 @@ struct StageInspector: View {
                             }
                             Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? ((appearance.bodyStyle ?? "Masculine") == "Feminine" ? "Mind Eyebrows 09" : "Mind Eyebrows 08") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
                                 ForEach(MHLibrary.shared.map { MHCharacter.choices("eyebrows", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                            }
+                            DisclosureGroup("Face shape") {
+                                ShapeSlidersView(appearance: appearance, face: true) { new in model.updateStageItem(id) { $0.performerAppearance = new } }
+                            }
+                            DisclosureGroup("Body shape") {
+                                ShapeSlidersView(appearance: appearance, face: false) { new in model.updateStageItem(id) { $0.performerAppearance = new } }
                             }
                             Picker("Eyelashes", selection: Binding(get: { appearance.eyelashes ?? "Eyelashes01" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyelashes = v; $0.performerAppearance = a } })) {
                                 ForEach(MHLibrary.shared.map { MHCharacter.choices("eyelashes", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
@@ -1150,6 +1159,57 @@ struct EyeColorGrid: View {
                         .help(e.name)
                 }
             }
+        }
+    }
+}
+
+/// Face / body shape sliders for Character Studio. Each slider changes the character when you let go
+/// (rebuilding the fitted clothes on every drag step would stutter).
+struct ShapeSlidersView: View {
+    let appearance: PerformerAppearance
+    let face: Bool
+    let commit: (PerformerAppearance) -> Void
+    @State private var live: [String: Double] = [:]
+
+    private func value(_ key: String, _ def: Double = 0) -> Double { live[key] ?? appearance.shapeSliders?[key] ?? def }
+    private func set(_ key: String, _ v: Double) {
+        var a = appearance; var d = a.shapeSliders ?? [:]
+        if abs(v) < 0.02 && key != "body-shape-amount" { d[key] = nil } else { d[key] = (v * 100).rounded() / 100 }
+        a.shapeSliders = d.isEmpty ? nil : d
+        live[key] = nil
+        commit(a)
+    }
+    private func row(_ key: String, _ label: String, _ range: ClosedRange<Double>, _ def: Double = 0) -> some View {
+        HStack {
+            Text(label).font(.caption).frame(width: 150, alignment: .leading)
+            Slider(value: Binding(get: { value(key, def) }, set: { live[key] = $0 }), in: range) { editing in
+                if !editing, let v = live[key] { set(key, v) }
+            }
+            Text(String(format: "%+.0f", value(key, def) * 100)).font(.caption2).monospacedDigit().frame(width: 34)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(MHCharacter.sliders.filter { $0.face == face }, id: \.key) { s in row(s.key, s.label, -1...1) }
+            if face {
+                ForEach(MHCharacter.cheekShapes, id: \.key) { c in row(c.key, c.label, 0...1) }
+                Toggle("Realistic details (nose, ears, arms, hands)", isOn: Binding(get: { appearance.realisticDetails ?? true }, set: { v in
+                    var a = appearance; a.realisticDetails = v ? nil : false; commit(a) })).font(.caption)
+            } else {
+                Picker("Body shape", selection: Binding(get: { appearance.bodyShape ?? "None" }, set: { v in
+                    var a = appearance; a.bodyShape = v == "None" ? nil : v; commit(a) })) {
+                    Text("None").tag("None")
+                    ForEach(MHCharacter.bodyShapes, id: \.key) { Text($0.label).tag($0.key) }
+                }.font(.caption)
+                if appearance.bodyShape != nil { row("body-shape-amount", "Body shape amount", 0...1, 0.6) }
+            }
+            Button("Reset \(face ? "face" : "body") shape") {
+                var a = appearance; var d = a.shapeSliders ?? [:]
+                for s in MHCharacter.sliders where s.face == face { d[s.key] = nil }
+                if face { for c in MHCharacter.cheekShapes { d[c.key] = nil } } else { d["body-shape-amount"] = nil; a.bodyShape = nil }
+                a.shapeSliders = d.isEmpty ? nil : d; commit(a)
+            }.controlSize(.small)
         }
     }
 }

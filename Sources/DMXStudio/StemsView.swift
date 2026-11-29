@@ -65,7 +65,7 @@ struct StemsTab: View {
                         .font(.caption).foregroundColor(.orange)
                 }
                 if highQuality {
-                    Text("High Quality uses Meta's Demucs AI models on this Mac: much cleaner parts (vocals, BG vocals, guitar, piano). Learn doesn't make stems. Deep Learn (or Split Again here) makes them: one song at a time, at low priority.")
+                    Text("High Quality uses AI models on this Mac: Meta's Demucs (the 6-part model plus its fine-tuned drums, bass and vocals models, combined the way Ultimate Vocal Remover does) and UVR's Karaoke model for lead vs backing vocals. Learn doesn't make stems. Deep Learn (or Split Again here) makes them: one song at a time, at low priority.")
                         .font(.caption).foregroundColor(.secondary)
                     if let p = model.hqProgress[song.id] {
                         HStack {
@@ -74,7 +74,7 @@ struct StemsTab: View {
                             Button("Stop") { model.stopHQ(song.id) }.controlSize(.small).help("Stop the High Quality split (keeps the quick split)")
                         }
                     }
-                    Toggle("Also split guitar + piano (6 parts — about twice as slow)", isOn: Binding(
+                    Toggle(HQSplitter.installed(HQSplitter.drumsURL) ? "Keep guitar + piano as their own parts" : "Also split guitar + piano (6 parts — about twice as slow)", isOn: Binding(
                         get: { UserDefaults.standard.bool(forKey: "hqSixParts") },
                         set: { UserDefaults.standard.set($0, forKey: "hqSixParts"); model.objectWillChange.send() }))
                         .font(.caption)
