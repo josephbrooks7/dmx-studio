@@ -103,16 +103,16 @@ jobs:
           r choker-layered Body=Feminine Hair=Ponytail Clothing=Casual "Accessory=Layered Chokers" Lighting=studio Face=1
           # New library pieces: beard, nails with polish, a Dress 03 gown, a Hair 02 style, older and fantasy skins
           python3 - > /tmp/newitems.txt <<'PY'
-import json
-c = json.load(open("/tmp/mhpack/catalog.json"))
-def first(slot, pack):
-    for i in c["items"]:
-        if i["slot"] == slot and i["id"].startswith(pack): return i["name"]
-    return ""
-skins = [s["name"] for s in c["skins"] if s.get("extra")]
-print(first("facialhair", "bodyparts05"), first("facialhair", "bodyparts06"), first("nails", "bodyparts04"), first("outfit", "dress03"), first("hair", "hair02"), first("hair", "hair03"), sep="\n")
-print(next((s for s in skins if "old" in s.lower()), "")); print(next((s for s in skins if "alien" in s.lower()), ""))
-PY
+          import json
+          c = json.load(open("/tmp/mhpack/catalog.json"))
+          def first(slot, pack):
+              for i in c["items"]:
+                  if i["slot"] == slot and i["id"].startswith(pack): return i["name"]
+              return ""
+          skins = [s["name"] for s in c["skins"] if s.get("extra")]
+          print(first("facialhair", "bodyparts05"), first("facialhair", "bodyparts06"), first("nails", "bodyparts04"), first("outfit", "dress03"), first("hair", "hair02"), first("hair", "hair03"), sep="\n")
+          print(next((s for s in skins if "old" in s.lower()), "")); print(next((s for s in skins if "alien" in s.lower()), ""))
+          PY
           cat /tmp/newitems.txt
           { read -r B1; read -r B2; read -r N1; read -r D3; read -r H2; read -r H3; read -r SKO; read -r SKA; } < /tmp/newitems.txt
           r new-beard Body=Masculine Hair=Short Clothing=Casual "FacialHair=$B1" Lighting=studio Face=1
