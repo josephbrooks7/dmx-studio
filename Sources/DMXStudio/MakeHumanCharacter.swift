@@ -1274,11 +1274,12 @@ enum MHCharacter {
         ctx.setStrokeColor(CGColor(red: 0.02, green: 0.02, blue: 0.02, alpha: 1)); ctx.setLineCap(.round)
         // two solid rails
         ctx.setLineWidth(3)
-        for y in [CGFloat(15), CGFloat(49)] { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: w, y: y)) }
+        for y in [CGFloat(15), CGFloat(49)] { ctx.move(to: CGPoint(x: 0, y: y)); ctx.addLine(to: CGPoint(x: CGFloat(w), y: y)) }
         ctx.strokePath()
         // lattice: diagonal threads crossing between the rails (one tile repeats every 32 px)
         ctx.setLineWidth(2.2)
-        for x0 in stride(from: -64, through: 192, by: 16) {
+        for x0i in stride(from: -64, through: 192, by: 16) {
+            let x0 = CGFloat(x0i)
             ctx.move(to: CGPoint(x: x0, y: 15)); ctx.addLine(to: CGPoint(x: x0 + 34, y: 49))
             ctx.move(to: CGPoint(x: x0 + 34, y: 15)); ctx.addLine(to: CGPoint(x: x0, y: 49))
         }
