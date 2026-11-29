@@ -1,0 +1,45 @@
+name: Stem splitter checks
+# The High Quality split + lead/backing vocals, on any branch (the full build only runs on main, where it releases).
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["Sources/DMXStudio/HQSplitter.swift", "Sources/DMXStudio/KaraokeSplitter.swift", "Sources/DMXStudio/StemSplitter.swift",
+            "packaging/check_hq.py", "packaging/check_karaoke.py", "packaging/mdx_dsp.py", ".github/workflows/stem-checks.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stems:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build -c release
+      - name: Models
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/hq && cd /tmp/hq
+          gh release download hq-model-1 -R "$GITHUB_REPOSITORY" -p "*.zip" -p "*.json"
+          for z in *.mlmodelc.zip; do ditto -x -k "$z" .; done
+          ls
+      - name: High Quality split vs the true parts
+        run: |
+          python3 -m pip install --quiet --break-system-packages numpy coremltools 2>/dev/null || python3 -m pip install --quiet numpy coremltools
+          BIN=.build/release/DMXStudio
+          mkdir -p /tmp/v
+          python3 packaging/make_verify_song.py /tmp/v/verify.wav --parts
+          [ -d /tmp/hq/DemucsVox.mlmodelc ] && export VOX=1
+          [ -d /tmp/hq/DemucsDrums.mlmodelc ] && [ -d /tmp/hq/DemucsBass.mlmodelc ] && export RHYTHM=1
+          START=$(date +%s)
+          "$BIN" --analyze /tmp/v/verify.wav --stems /tmp/v/hqstems --hq-model /tmp/hq/DemucsHQ.mlmodelc | grep -E "kicks=|vocalPhrases|stems="
+          echo "high quality split + learn took $(( $(date +%s) - START )) s for a 60 s song"
+          ls -la /tmp/v/hqstems
+          python3 packaging/check_hq.py /tmp/v/verify.wav /tmp/v/hqstems /tmp/hq/check.json
+      - name: Lead / backing vocals vs the reference pipeline
+        run: |
+          [ -d /tmp/hq/Karaoke.mlmodelc ] || { echo "karaoke model not published yet: skipped"; exit 0; }
+          BIN=.build/release/DMXStudio
+          python3 packaging/check_karaoke.py make /tmp/v/verify.vocals.wav /tmp/v/karaoke-test.wav
+          "$BIN" --lead-backing /tmp/v/karaoke-test.wav /tmp/v/kara --karaoke-model /tmp/hq/Karaoke.mlmodelc
+          python3 packaging/check_karaoke.py check /tmp/v/karaoke-test.wav /tmp/v/kara /tmp/hq/Karaoke.mlmodelc
