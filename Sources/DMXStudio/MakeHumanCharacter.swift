@@ -325,6 +325,17 @@ final class MHLibrary {
         return out
     }
 
+    /// An image with one area (unit rect, origin top-left) filled with a colour.
+    static func overpaint(_ src: CGImage, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        guard let ctx = CGContext(data: nil, width: src.width, height: src.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let w = CGFloat(src.width), h = CGFloat(src.height)
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(red: r, green: g, blue: b, alpha: 1))
+        ctx.fill(CGRect(x: rect.minX * w, y: (1 - rect.maxY) * h, width: rect.width * w, height: rect.height * h))
+        return ctx.makeImage()
+    }
+
     func tinted(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat, neutral: Bool) -> CGImage? {
         let key = relative + String(format: "|%.3f|%.3f|%.3f|%d", r, g, b, neutral ? 1 : 0)
         cacheLock.lock()
@@ -940,6 +951,13 @@ enum MHCharacter {
             if let d = item.diffuse {
                 m.diffuse.contents = (keepWhites ? lib.tintedKeepingWhites(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k) : nil)
                     ?? lib.tinted(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k, neutral: true) ?? lib.image(d)
+                // A chosen colour must not bring back a painted-over area (booties' zebra lining showed as a black gap).
+                if let fix = textureFixes[item.id], let img = m.diffuse.contents, CFGetTypeID(img as CFTypeRef) == CGImage.typeID {
+                    let base = img as! CGImage
+                    if let out = MHLibrary.overpaint(base, rect: fix.rect, r: c.redComponent * k * 0.8, g: c.greenComponent * k * 0.8, b: c.blueComponent * k * 0.8) {
+                        m.diffuse.contents = out
+                    }
+                }
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
             }
@@ -1127,6 +1145,23 @@ enum MHCharacter {
             occupied.reserveCapacity(mesh.positions.count)
             for q in mesh.positions {
                 occupied.insert(SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
+            }
+            // and the inside of each triangle: a strap or a halter panel made of large triangles has vertices
+            // several cells apart, so skin under the middle of a triangle stayed and showed through the fabric
+            if item.slot != "shoes" && removes.count > 0 {
+                var t = 0
+                while t + 2 < mesh.triangles.count {
+                    let p0 = mesh.positions[Int(mesh.triangles[t])], p1 = mesh.positions[Int(mesh.triangles[t + 1])], p2 = mesh.positions[Int(mesh.triangles[t + 2])]
+                    t += 3
+                    let longest = max(simd_length(p1 - p0), simd_length(p2 - p1), simd_length(p0 - p2))
+                    guard longest > cell * 1.5 else { continue }
+                    let steps = min(Int((longest / cell).rounded(.up)), 40)
+                    for i in 0...steps { for j in 0...(steps - i) {
+                        let u = Float(i) / Float(steps), v = Float(j) / Float(steps)
+                        let q = p0 + (p1 - p0) * u + (p2 - p0) * v
+                        occupied.insert(SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
+                    } }
+                }
             }
             // Shoes: hide the foot below the shoe's top edge (the foot inside can sit far from a heel's surface),
             // keep the skin above it. Other garments: hide only skin the garment lies over.
