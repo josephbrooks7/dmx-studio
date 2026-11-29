@@ -30,7 +30,7 @@ import coremltools as ct
 import mdx_dsp as dsp
 test, outdir, model = sys.argv[2], sys.argv[3], sys.argv[4]
 x = read(test)
-ml = ct.models.CompiledMLModel(model)
+ml = ct.models.CompiledMLModel(model, compute_units=ct.ComputeUnit.CPU_AND_GPU)   # like the app
 lead, backing = dsp.lead_backing(x, lambda s: np.asarray(ml.predict({"input": s.astype(np.float32)})["output"], np.float32))
 energy = (x ** 2).sum()
 ok = True
