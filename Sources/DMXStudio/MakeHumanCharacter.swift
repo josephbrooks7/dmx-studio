@@ -820,10 +820,13 @@ enum MHCharacter {
         ("Light brown", "#8C5E48"),
         ("Honey brown", "#7D644E"),
         ("Brown", "#765B48"),
-        ("Chestnut", "#5E4342"),
-        ("Dark brown", "#5B3C3E"),
-        ("Deep brown", "#4E363B"),
-        ("Near black", "#3B2F38")]
+        ("Chestnut", "#604B37"),
+        ("Dark brown", "#503D2B"),
+        ("Deep brown", "#423426"),
+        ("Near black", "#302A24"),
+        ("Fantasy red (optional)", "#B52232")]
+    // Natural brown for every new character without an explicit iris selection.
+    // Keep saved eyeHex values intact, including intentionally selected fantasy colors.
     static let defaultEyeHex = "#765B48"
 
     static let outfitColors: [NSColor] = [
@@ -920,9 +923,14 @@ enum MHCharacter {
         let tintSpec = a.tints?[item.id] ?? a.tints?[item.slot]
         let keepWhites = tintSpec?.lowercased().contains("keep-white") ?? false
         let exact = tintSpec.flatMap { color(hex: String($0.prefix(7))) }
-        if item.slot == "eyes", let d = item.diffuse, let c = color(hex: a.eyeHex ?? defaultEyeHex),
-           let img = lib.irisRecolored(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent) {
-            m.diffuse.contents = img
+        if item.slot == "eyes" {
+            let c = color(hex: a.eyeHex ?? defaultEyeHex) ?? NSColor(deviceRed: 118.0 / 255, green: 91.0 / 255, blue: 72.0 / 255, alpha: 1)
+            if let d = item.diffuse, let img = lib.irisRecolored(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent) {
+                m.diffuse.contents = img
+            } else {
+                // Never fall through to an uncorrected source texture that may have red irises.
+                m.diffuse.contents = c
+            }
             if let n = item.normal, let nimg = lib.image(n) { m.normal.contents = nimg; m.normal.intensity = 0.6 }
             return m
         }
