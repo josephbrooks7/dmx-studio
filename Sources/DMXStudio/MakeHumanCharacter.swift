@@ -303,6 +303,24 @@ final class MHLibrary {
         cacheLock.lock(); averageCache[relative] = c; cacheLock.unlock()
         return c
     }
+    /// Texture with one area painted over (unit rect, origin top-left), cached.
+    func painted(_ relative: String, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        let key = "paint|" + relative + "|\(rect)"
+        cacheLock.lock()
+        if let c = irisCache[key] { cacheLock.unlock(); return c }
+        cacheLock.unlock()
+        guard let src = NSImage(contentsOf: url(relative))?.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let ctx = CGContext(data: nil, width: src.width, height: src.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let w = CGFloat(src.width), h = CGFloat(src.height)
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(red: r, green: g, blue: b, alpha: 1))
+        ctx.fill(CGRect(x: rect.minX * w, y: (1 - rect.maxY) * h, width: rect.width * w, height: rect.height * h))
+        guard let out = ctx.makeImage() else { return nil }
+        cacheLock.lock(); irisCache[key] = out; cacheLock.unlock()
+        return out
+    }
+
     func tinted(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat, neutral: Bool) -> CGImage? {
         let key = relative + String(format: "|%.3f|%.3f|%.3f|%d", r, g, b, neutral ? 1 : 0)
         cacheLock.lock()
@@ -619,6 +637,8 @@ enum MHCharacter {
         let tails: [SIMD3<Float>]
         let female: Float
         var neck: (center: SIMD3<Float>, radius: Float) = (.zero, 0.055)
+        /// Neck surface distance from `neck.center` in 48 directions around it (a choker hugs this shape).
+        var neckProfile: [Float] = []
         /// Scalp ring at the hat wearing line (HeadwearFitter).
         var headFit: HeadFit? = nil
         /// Widest clothing (and body) per 2 cm height band, per side [left x > 0, right]: where a resting hand must
@@ -747,6 +767,11 @@ enum MHCharacter {
         return NSColor(deviceRed: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
     }
 
+    /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
+    /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
+    static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
+        "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
+
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
         let m = SCNMaterial()
         m.name = "mh_" + item.slot
@@ -781,6 +806,9 @@ enum MHCharacter {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
+        } else if let d = item.diffuse, let fix = textureFixes[item.id],
+                  let img = lib.painted(d, rect: fix.rect, r: fix.color.0, g: fix.color.1, b: fix.color.2) {
+            m.diffuse.contents = img
         } else if let d = item.diffuse, let img = lib.image(d) {
             m.diffuse.contents = img
         } else {
@@ -1113,8 +1141,66 @@ enum MHCharacter {
                 sum += length(SIMD2(p.x - center.x, p.z - center.z)); count += 1
             }
             prepared.neck = (center, count > 0 ? sum / count : 0.055)
+            // The neck isn't round: measure its outline (furthest skin in each of 48 directions), so a choker
+            // follows it instead of floating off the sides like a hoop
+            let sectors = 48
+            var prof = [Float](repeating: 0, count: sectors)
+            for p in bodyMesh.positions where abs(p.y - center.y) < 0.012 && abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.09 {
+                let dx = p.x - center.x, dz = p.z - center.z
+                var a = atan2(dz, dx); if a < 0 { a += 2 * .pi }
+                let k = min(sectors - 1, Int(a / (2 * .pi) * Float(sectors)))
+                prof[k] = max(prof[k], (dx * dx + dz * dz).squareRoot())
+            }
+            if prof.contains(where: { $0 > 0 }) {
+                // fill directions with no skin sample from their neighbours
+                for _ in 0..<sectors { for k in 0..<sectors where prof[k] == 0 {
+                    let a = prof[(k + sectors - 1) % sectors], b = prof[(k + 1) % sectors]
+                    if a > 0 || b > 0 { prof[k] = a > 0 && b > 0 ? (a + b) / 2 : max(a, b) }
+                } }
+                // smooth (a band can't follow every skin vertex)
+                for _ in 0..<2 {
+                    prof = (0..<sectors).map { k in (prof[(k + sectors - 1) % sectors] + 2 * prof[k] + prof[(k + 1) % sectors]) / 4 }
+                }
+                prepared.neckProfile = prof
+            }
         }
         return prepared
+    }
+
+    /// A flat velvet-style band (about 1.5 cm tall, 3 mm thick) that follows the neck's own outline.
+    static func chokerBand(_ profile: [Float]) -> SCNGeometry {
+        let n = profile.count
+        let half: Float = 0.0075, gap: Float = 0.0012, thick: Float = 0.003
+        var pos: [SCNVector3] = [], nrm: [SCNVector3] = [], idx: [UInt32] = []
+        // 4 faces (outside, top, inside, bottom), each a strip of n quads with its own normals for crisp edges
+        for face in 0..<4 {
+            let base = UInt32(pos.count)
+            for i in 0...n {
+                let a = Float(i % n) / Float(n) * 2 * .pi
+                let d = SIMD2<Float>(cos(a), sin(a))
+                let rIn = profile[i % n] + gap, rOut = rIn + thick
+                let (r0, y0, r1, y1, normal): (Float, Float, Float, Float, SIMD3<Float>) = {
+                    switch face {
+                    case 0: return (rOut, -half, rOut, half, SIMD3(d.x, 0, d.y))
+                    case 1: return (rOut, half, rIn, half, SIMD3(0, 1, 0))
+                    case 2: return (rIn, half, rIn, -half, SIMD3(-d.x, 0, -d.y))
+                    default: return (rIn, -half, rOut, -half, SIMD3(0, -1, 0))
+                    }
+                }()
+                pos.append(SCNVector3(CGFloat(d.x * r0), CGFloat(y0), CGFloat(d.y * r0)))
+                pos.append(SCNVector3(CGFloat(d.x * r1), CGFloat(y1), CGFloat(d.y * r1)))
+                let nv = SCNVector3(CGFloat(normal.x), CGFloat(normal.y), CGFloat(normal.z))
+                nrm.append(nv); nrm.append(nv)
+            }
+            for i in 0..<UInt32(n) {
+                let a0 = base + i * 2, a1 = a0 + 1, b0 = a0 + 2, b1 = a0 + 3
+                idx += [a0, b0, a1, a1, b0, b1]
+            }
+        }
+        // (winding checked from outside: angle grows toward +z; both sides drawn, so a flip can't hide it)
+        let g = SCNGeometry(sources: [SCNGeometrySource(vertices: pos), SCNGeometrySource(normals: nrm)],
+                            elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
+        return g
     }
 
     static func assemble(_ p: Prepared, _ a: PerformerAppearance, lib: MHLibrary) -> SCNNode {
@@ -1148,9 +1234,12 @@ enum MHCharacter {
         var index: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { index[b.name] = i }
         if a.accessory == "Choker", let n = index["neck01"] {
-            let ring = SCNTorus(ringRadius: CGFloat(p.neck.radius + 0.006), pipeRadius: 0.0065)
+            let ring: SCNGeometry = p.neckProfile.isEmpty
+                ? SCNTorus(ringRadius: CGFloat(p.neck.radius + 0.004), pipeRadius: 0.0055)
+                : chokerBand(p.neckProfile)
             let m = SCNMaterial(); m.lightingModel = .physicallyBased
             m.diffuse.contents = NSColor(white: 0.03, alpha: 1); m.roughness.contents = 0.35; m.metalness.contents = 0.2
+            m.isDoubleSided = true
             ring.materials = [m]
             let node = SCNNode(geometry: ring)
             node.name = "mh_choker"

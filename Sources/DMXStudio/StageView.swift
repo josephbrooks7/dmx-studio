@@ -254,6 +254,7 @@ struct StageScreen: View {
                                 }
                                 CharacterModelPreview(appearance: performer.performerAppearance ?? PerformerAppearance(), faceCloseup: studioFace, rotation: studioAngle)
                                     .frame(minWidth: 340, minHeight: 420)
+                                    .overlay(alignment: .bottomTrailing) { CharacterPreviewNavPad() }
                                 Picker("View", selection: $studioFace) { Text("Full body").tag(false); Text("Face").tag(true) }.pickerStyle(.segmented)
                                 HStack {
                                     Button("Front") { studioAngle = 0 }
@@ -263,7 +264,7 @@ struct StageScreen: View {
                                 }.buttonStyle(PillButtonStyle())
                                 HStack { Text("Rotate preview"); Slider(value: $studioAngle, in: -180...180); Button("Reset") { studioAngle = 0 } }
                                 .onChange(of: studioFace) { isFace in if isFace { studioAngle = 0 } }
-                                Text("Drag to look around · scroll or pinch to zoom · double-click to reset").font(.caption).foregroundColor(Theme.subtle)
+                                Text("Drag to turn and tilt · right-drag, Shift-drag or two fingers to move up and down · scroll or pinch to zoom · double-click to reset").font(.caption).foregroundColor(Theme.subtle)
                             }
                         }
                         StageInspector(characterOnly: true).frame(width: 340)
@@ -431,6 +432,7 @@ struct StageInspector: View {
                                             VStack {
                                                 CharacterModelPreview(appearance: current.performerAppearance ?? PerformerAppearance(), faceCloseup: characterFaceCloseup, rotation: characterPreviewAngle)
                                                     .frame(minWidth: 420, minHeight: 420)
+                                                    .overlay(alignment: .bottomTrailing) { CharacterPreviewNavPad() }
                                                 HStack {
                                                     Button("Front") { characterPreviewAngle = 0 }
                                                     Button("Left") { characterPreviewAngle = -90 }

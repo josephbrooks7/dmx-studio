@@ -91,6 +91,11 @@ jobs:
           r arms-gown Body=Feminine Hair=Long Clothing=Fantasy Stance=Natural Lighting=studio
           r arms-party Body=Feminine Hair=Ponytail Clothing=Glam Stance=Natural Lighting=studio
           r arms-jeans Body=Feminine Hair=Ponytail Clothing=Casual Stance=Natural Lighting=studio
+          # Stiletto booties top edge (zebra lining painted the boot colour) and the choker following the neck.
+          r booties-feet Body=Feminine Hair=Ponytail Clothing=Glam Lighting=studio Feet=1
+          r booties-full Body=Feminine Hair=Ponytail Clothing=Glam Accessory=Choker Lighting=studio
+          r choker-face Body=Feminine Hair=Ponytail Clothing=Glam Accessory=Choker Lighting=studio Face=1
+          r choker-face-man Body=Masculine Hair=Short Clothing=Glam Accessory=Choker Lighting=studio Face=1
           ls -la packaging/makehuman/app-review
       - name: Commit renders
         if: always()

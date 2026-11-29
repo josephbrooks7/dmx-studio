@@ -1522,6 +1522,55 @@ enum Build {
 }
 
 /// Independent character studio: no DMX output, no stage geometry, orbit camera and neutral lighting.
+/// On-screen camera buttons for the character preview (press and hold to keep moving): up / down the body,
+/// turn left / right, tilt, zoom, reset. Easier than modifier-drags with a mouse.
+struct CharacterPreviewNavPad: View {
+    static let note = Notification.Name("CharacterPreviewNav")
+    @State private var timer: Timer?
+    private func send(_ kind: String, _ v: CGFloat) {
+        NotificationCenter.default.post(name: Self.note, object: nil, userInfo: ["kind": kind, "v": v])
+    }
+    private func key(_ symbol: String, _ help: String, _ kind: String, _ v: CGFloat) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 13, weight: .semibold))
+            .frame(width: 28, height: 26)
+            .background(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.55)))
+            .foregroundColor(.white)
+            .contentShape(Rectangle())
+            .help(help)
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard timer == nil else { return }
+                    send(kind, v)
+                    timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { _ in send(kind, v * 0.35) }
+                }
+                .onEnded { _ in timer?.invalidate(); timer = nil })
+    }
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                key("arrow.up.to.line", "Move up the body (toward the head)", "pan", -12)
+                key("rotate.3d", "Tilt: look from higher", "tilt", 10)
+                key("plus.magnifyingglass", "Zoom in", "zoom", 25)
+            }
+            HStack(spacing: 4) {
+                key("arrow.counterclockwise", "Turn left", "turn", -14)
+                Image(systemName: "scope").font(.system(size: 13, weight: .semibold)).frame(width: 28, height: 26)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.55))).foregroundColor(.white)
+                    .contentShape(Rectangle()).help("Reset the view").onTapGesture { send("reset", 0) }
+                key("arrow.clockwise", "Turn right", "turn", 14)
+            }
+            HStack(spacing: 4) {
+                key("arrow.down.to.line", "Move down the body (toward the feet)", "pan", 12)
+                key("rotate.3d.fill", "Tilt: look from lower", "tilt", -10)
+                key("minus.magnifyingglass", "Zoom out", "zoom", -25)
+            }
+        }
+        .padding(6)
+        .onDisappear { timer?.invalidate(); timer = nil }
+    }
+}
+
 struct CharacterModelPreview: NSViewRepresentable {
     var appearance: PerformerAppearance
     var faceCloseup: Bool = false
@@ -1529,13 +1578,17 @@ struct CharacterModelPreview: NSViewRepresentable {
 
     final class Coordinator {
         var appearance: PerformerAppearance?
-        // Mouse orbit: drag circles the character (yaw) and tilts (pitch); scroll / pinch zooms.
-        var yaw: CGFloat = 0, pitch: CGFloat = 0, zoom: CGFloat = 1
+        // Mouse orbit: drag circles the character (yaw) and tilts (pitch); scroll / pinch zooms;
+        // lift moves the view up / down the body (head ↔ feet).
+        var yaw: CGFloat = 0, pitch: CGFloat = 0, zoom: CGFloat = 1, lift: CGFloat = 0, liftRange: CGFloat = 1
         var lastRotation: Double?
+        var navObserver: NSObjectProtocol?
+        deinit { if let navObserver { NotificationCenter.default.removeObserver(navObserver) } }
         var target = SCNVector3(0, 1, 0), baseDistance: CGFloat = 3
         func placeCamera() {
             guard let cam = camera else { return }
             let d = baseDistance * zoom
+            let target = SCNVector3(self.target.x, self.target.y + lift, self.target.z)
             cam.position = SCNVector3(target.x + d * sin(yaw) * cos(pitch), target.y + d * sin(pitch), target.z + d * cos(yaw) * cos(pitch))
             // Up pinned to world vertical on every move: the short look(at:) keeps the camera's current up, so each
             // drag added a little roll until the view was sideways or upside down.
@@ -1559,14 +1612,31 @@ struct CharacterModelPreview: NSViewRepresentable {
         let co = context.coordinator
         view.onOrbit = { dx, dy in
             co.yaw -= dx * 0.012
-            co.pitch = min(1.2, max(-0.45, co.pitch + dy * 0.008))
+            // tilt as easily as turning, from below the knees to nearly overhead
+            co.pitch = min(1.35, max(-0.7, co.pitch + dy * 0.012))
+            co.placeCamera()
+        }
+        view.onPan = { dy in
+            // up / down the body; faster when zoomed out
+            co.lift = min(co.liftRange, max(-co.liftRange, co.lift + dy * co.baseDistance * co.zoom * 0.0025))
             co.placeCamera()
         }
         view.onZoom = { amount in
             co.zoom = min(2.5, max(0.25, co.zoom * exp(-amount * 0.01)))
             co.placeCamera()
         }
-        view.onReset = { co.yaw = 0; co.pitch = 0; co.zoom = 1; co.placeCamera() }
+        view.onReset = { co.yaw = 0; co.pitch = 0; co.zoom = 1; co.lift = 0; co.placeCamera() }
+        // on-screen camera buttons
+        co.navObserver = NotificationCenter.default.addObserver(forName: CharacterPreviewNavPad.note, object: nil, queue: .main) { [weak view] n in
+            guard let view, view.window != nil, let kind = n.userInfo?["kind"] as? String, let v = n.userInfo?["v"] as? CGFloat else { return }
+            switch kind {
+            case "pan": view.onPan?(v)
+            case "turn": view.onOrbit?(v, 0)
+            case "tilt": view.onOrbit?(0, v)
+            case "zoom": view.onZoom?(v)
+            default: view.onReset?()
+            }
+        }
         view.antialiasingMode = .multisampling2X
         let camera = SCNNode(); camera.camera = SCNCamera()
         camera.camera?.fieldOfView = 37
@@ -1624,7 +1694,7 @@ struct CharacterModelPreview: NSViewRepresentable {
         c.character?.eulerAngles.y = CGFloat(rotation * .pi / 180)
         if c.lastRotation != rotation {
             // Front / Left / Right / Back / Reset also straighten the camera (never stuck tilted).
-            if c.lastRotation != nil { c.yaw = 0; c.pitch = 0; c.zoom = 1; c.placeCamera() }
+            if c.lastRotation != nil { c.yaw = 0; c.pitch = 0; c.zoom = 1; c.lift = 0; c.placeCamera() }
             c.lastRotation = rotation
         }
         let aspect = max(0.25, view.bounds.width / max(1, view.bounds.height))
@@ -1703,8 +1773,9 @@ struct CharacterModelPreview: NSViewRepresentable {
             let horizontal = faceCloseup && !exactHead ? span * 0.13 : (skin != nil && !faceCloseup ? span * 0.22 : (high.x - low.x) * 0.65)
             let distance = max(vertical / tan(halfAngle), horizontal / (tan(halfAngle) * aspect)) + (high.z - low.z) / 2
             let target = SCNVector3(x,y,z)
-            if c.closeup != faceCloseup { c.zoom = 1; c.pitch = 0 }   // switching full body / face starts framed
+            if c.closeup != faceCloseup { c.zoom = 1; c.pitch = 0; c.lift = 0 }   // switching full body / face starts framed
             c.target = target; c.baseDistance = distance
+            c.liftRange = max(0.05, span * 0.6)
             c.placeCamera()
             view.pointOfView = c.camera
             c.framedHeight = appearance.height
@@ -1714,19 +1785,52 @@ struct CharacterModelPreview: NSViewRepresentable {
     }
 }
 
-/// Character Studio preview: mouse orbit around the character (drag), zoom (scroll / pinch), reset (double-click).
+/// Character Studio preview: drag to circle and tilt; right-drag, Shift-drag or Option-drag (or two fingers
+/// up / down on a trackpad, or the ↑ ↓ keys) to move up and down the body; mouse wheel or pinch to zoom;
+/// double-click to reset.
 final class CharacterPreviewSCNView: SCNView {
     var onOrbit: ((CGFloat, CGFloat) -> Void)?
     var onZoom: ((CGFloat) -> Void)?
+    var onPan: ((CGFloat) -> Void)?
     var onReset: (() -> Void)?
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func mouseDown(with event: NSEvent) { if event.clickCount == 2 { onReset?() } }
-    override func mouseDragged(with event: NSEvent) { onOrbit?(event.deltaX, event.deltaY) }
-    override func rightMouseDragged(with event: NSEvent) { onOrbit?(event.deltaX, event.deltaY) }
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        if event.clickCount == 2 { onReset?() }
+    }
+    override func mouseDragged(with event: NSEvent) {
+        if !event.modifierFlags.intersection([.shift, .option]).isEmpty { onPan?(event.deltaY) }
+        else { onOrbit?(event.deltaX, event.deltaY) }
+    }
+    override func rightMouseDragged(with event: NSEvent) { onPan?(event.deltaY) }
+    override func otherMouseDragged(with event: NSEvent) { onPan?(event.deltaY) }
     override func scrollWheel(with event: NSEvent) {
-        let dy = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 8
-        onZoom?(dy)
+        if event.hasPreciseScrollingDeltas {
+            // trackpad: two fingers up / down move along the body (pinch zooms)
+            onPan?(-event.scrollingDeltaY * 0.6)
+        } else if event.modifierFlags.contains(.shift) {
+            // Shift + wheel (macOS turns it into a sideways scroll)
+            let d = event.scrollingDeltaY != 0 ? event.scrollingDeltaY : event.scrollingDeltaX
+            onPan?(-d * 8)
+        } else {
+            onZoom?(event.scrollingDeltaY * 8)
+        }
+    }
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 126: onPan?(-12)              // ↑
+        case 125: onPan?(12)               // ↓
+        case 123: onOrbit?(-12, 0)         // ←
+        case 124: onOrbit?(12, 0)          // →
+        default:
+            switch event.charactersIgnoringModifiers {
+            case "=", "+": onZoom?(30)
+            case "-": onZoom?(-30)
+            case "0": onReset?()
+            default: super.keyDown(with: event)
+            }
+        }
     }
     override func magnify(with event: NSEvent) { onZoom?(-event.magnification * 300) }
 }
