@@ -8,8 +8,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.524
-MH_TIME rebuild after color change seconds 0.041
+MH_TIME build seconds 1.615
+MH_TIME rebuild after color change seconds 0.045
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -19,7 +19,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.334
+MH_TIME rebuild after height change seconds 0.345
 MH_RENDER wrote packaging/makehuman/app-review/cap1-man-short.png
 MH_RENDER Body=Feminine Skin=2 Hair=Ponytail HairColor=1 Clothing=Casual Accessory=Baseball Cap Outfit=2 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -31,8 +31,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.905
-MH_TIME rebuild after color change seconds 0.040
+MH_TIME build seconds 0.947
+MH_TIME rebuild after color change seconds 0.038
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -42,7 +42,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.257
+MH_TIME rebuild after height change seconds 0.270
 MH_RENDER wrote packaging/makehuman/app-review/cap2-woman-ponytail.png
 MH_RENDER Body=Masculine Skin=4 Hair=Curly HairColor=0 Clothing=Casual Accessory=Baseball Cap Outfit=1 Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=afro01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -54,7 +54,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.967
+MH_TIME build seconds 1.040
 MH_TIME rebuild after color change seconds 0.038
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -65,7 +65,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.327
+MH_TIME rebuild after height change seconds 0.350
 MH_RENDER wrote packaging/makehuman/app-review/cap3-man-curly.png
 MH_RENDER Body=Feminine Skin=0 Hair=Long HairColor=2 Clothing=Casual Accessory=Baseball Cap Outfit=3 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -77,7 +77,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.998
+MH_TIME build seconds 1.077
 MH_TIME rebuild after color change seconds 0.038
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -88,7 +88,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.375
+MH_TIME rebuild after height change seconds 0.406
 MH_RENDER wrote packaging/makehuman/app-review/cap4-woman-long.png
 MH_RENDER Body=Masculine Skin=3 Hair=Long HairColor=0 Clothing=Rock Jacket Accessory=Baseball Cap (backwards) Outfit=4 Lighting=studio Face=1 -> outfit=male casualsuit05, shoes=Boots Ankle Male, hair=o4saken long01, hat=Baseball Cap (backwards), eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
@@ -100,8 +100,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16835 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.064
-MH_TIME rebuild after color change seconds 0.040
+MH_TIME build seconds 1.156
+MH_TIME rebuild after color change seconds 0.037
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
 MH_ITEM shoes Boots Ankle Male vertices 2530 hides 2246
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -111,7 +111,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16899 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.432
+MH_TIME rebuild after height change seconds 0.426
 MH_RENDER wrote packaging/makehuman/app-review/cap5-backwards.png
 MH_RENDER Body=Feminine Skin=2 Hair=Ponytail HairColor=1 Clothing=Casual Accessory=Baseball Cap Outfit=2 Lighting=studio -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -123,8 +123,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.884
-MH_TIME rebuild after color change seconds 0.037
+MH_TIME build seconds 0.939
+MH_TIME rebuild after color change seconds 0.040
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -134,7 +134,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.261
+MH_TIME rebuild after height change seconds 0.280
 MH_RENDER wrote packaging/makehuman/app-review/cap6-full.png
 MH_RENDER Body=Masculine Skin=0 Hair=Curly Clothing=Rock Jacket Lighting=studio Accessory=Top Hat Face=1 -> outfit=male casualsuit05, shoes=Boots Ankle Male, hair=afro01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
@@ -145,7 +145,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16835 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 7.4 mm 
-MH_TIME build seconds 0.828
+MH_TIME build seconds 0.865
 MH_TIME rebuild after color change seconds 0.022
 MH_ITEM outfit male casualsuit05 vertices 3871 hides 6058
 MH_ITEM shoes Boots Ankle Male vertices 2530 hides 2246
@@ -155,7 +155,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16899 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 7.4 mm 
-MH_TIME rebuild after height change seconds 0.232
+MH_TIME rebuild after height change seconds 0.251
 MH_RENDER wrote packaging/makehuman/app-review/hat1-man-curly.png
 MH_RENDER Body=Feminine Skin=3 Hair=Long Clothing=Formal Lighting=studio Accessory=Top Hat Face=1 -> outfit=elvs long halterdress1, shoes=Booties stiletto, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit elvs long halterdress1 vertices 15755 hides 451
@@ -166,8 +166,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 21544 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 12.8 mm 
-MH_TIME build seconds 1.265
-MH_TIME rebuild after color change seconds 0.024
+MH_TIME build seconds 1.356
+MH_TIME rebuild after color change seconds 0.022
 MH_ITEM outfit elvs long halterdress1 vertices 15755 hides 451
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -176,7 +176,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 21556 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 12.9 mm 
-MH_TIME rebuild after height change seconds 0.669
+MH_TIME rebuild after height change seconds 0.727
 MH_RENDER wrote packaging/makehuman/app-review/hat3-woman-long.png
 MH_RENDER Look=Black Tie Top Hat Lighting=studio -> outfit=Suit3, shoes=Shoes Oxford male, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -187,7 +187,7 @@ MH_ITEM outfit male elegantsuit01 vertices 8522 hides 6410
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15858 of 26756 height m 1.83
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
-MH_TIME build seconds 1.336
+MH_TIME build seconds 1.642
 MH_TIME rebuild after color change seconds 0.004
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -197,7 +197,7 @@ MH_ITEM outfit male elegantsuit01 vertices 8522 hides 6410
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15816 of 26756 height m 1.86
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
-MH_TIME rebuild after height change seconds 0.310
+MH_TIME rebuild after height change seconds 0.334
 MH_RENDER wrote packaging/makehuman/app-review/look-black-tie-top-hat.png
 MH_RENDER Look=Black Tie Top Hat Lighting=studio Face=1 -> outfit=Suit3, shoes=Shoes Oxford male, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -208,7 +208,7 @@ MH_ITEM outfit male elegantsuit01 vertices 8522 hides 6410
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15858 of 26756 height m 1.83
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
-MH_TIME build seconds 1.523
+MH_TIME build seconds 1.382
 MH_TIME rebuild after color change seconds 0.004
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -218,7 +218,7 @@ MH_ITEM outfit male elegantsuit01 vertices 8522 hides 6410
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15816 of 26756 height m 1.86
 MH_HAT ring 567 mm, width 148 mm, length 203 mm, oval 1.37, US 7 1/8, hair under band 2.0 mm 
-MH_TIME rebuild after height change seconds 0.350
+MH_TIME rebuild after height change seconds 0.345
 MH_RENDER wrote packaging/makehuman/app-review/look-black-tie-top-hat-face.png
 MH_RENDER Look=Black Cap White Tee Lighting=studio -> outfit=male casualsuit01, shoes=shoes05, hair=short01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -231,7 +231,7 @@ MH_ITEM bottom male-classic-jeans vertices 2794 hides 1272
 MH_ITEM shoes Sneakers vertices 1078 hides 0
 MH_BODY triangles kept 24213 of 26756 height m 1.8
 MH_HAT ring 567 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.288
+MH_TIME build seconds 1.073
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM hat Baseball Cap vertices 5626 hides 0
@@ -243,7 +243,7 @@ MH_ITEM bottom male-classic-jeans vertices 2794 hides 1272
 MH_ITEM shoes Sneakers vertices 1078 hides 0
 MH_BODY triangles kept 24212 of 26756 height m 1.83
 MH_HAT ring 566 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.304
+MH_TIME rebuild after height change seconds 0.261
 MH_RENDER wrote packaging/makehuman/app-review/look-black-cap-white-tee.png
 MH_RENDER Look=Black Cap White Tee Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, hat=Baseball Cap, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -256,8 +256,8 @@ MH_ITEM bottom male-classic-jeans vertices 2794 hides 1272
 MH_ITEM shoes Sneakers vertices 1078 hides 0
 MH_BODY triangles kept 24213 of 26756 height m 1.8
 MH_HAT ring 567 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.231
-MH_TIME rebuild after color change seconds 0.002
+MH_TIME build seconds 1.236
+MH_TIME rebuild after color change seconds 0.004
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM hat Baseball Cap vertices 5626 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -268,7 +268,7 @@ MH_ITEM bottom male-classic-jeans vertices 2794 hides 1272
 MH_ITEM shoes Sneakers vertices 1078 hides 0
 MH_BODY triangles kept 24212 of 26756 height m 1.83
 MH_HAT ring 566 mm, width 149 mm, length 203 mm, oval 1.36, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.305
+MH_TIME rebuild after height change seconds 0.310
 MH_RENDER wrote packaging/makehuman/app-review/look-black-cap-white-tee-face.png
 MH_RENDER Look=Black Brim Fringe Lighting=studio -> outfit=Dress Shift, shoes=Boots Ankle, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -281,8 +281,8 @@ MH_ITEM bottom Tightjeans vertices 2570 hides 1376
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_BODY triangles kept 18011 of 26756 height m 1.66
 MH_HAT ring 529 mm, width 144 mm, length 186 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.508
-MH_TIME rebuild after color change seconds 0.002
+MH_TIME build seconds 1.652
+MH_TIME rebuild after color change seconds 0.003
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
@@ -293,7 +293,7 @@ MH_ITEM bottom Tightjeans vertices 2570 hides 1376
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_BODY triangles kept 17991 of 26756 height m 1.69
 MH_HAT ring 530 mm, width 144 mm, length 185 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.607
+MH_TIME rebuild after height change seconds 0.669
 MH_RENDER wrote packaging/makehuman/app-review/look-black-brim-fringe.png
 MH_RENDER Look=Black Brim Fringe Lighting=studio Face=1 -> outfit=Dress Shift, shoes=Boots Ankle, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -306,7 +306,7 @@ MH_ITEM bottom Tightjeans vertices 2570 hides 1376
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_BODY triangles kept 18011 of 26756 height m 1.66
 MH_HAT ring 529 mm, width 144 mm, length 186 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.557
+MH_TIME build seconds 1.536
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -318,7 +318,7 @@ MH_ITEM bottom Tightjeans vertices 2570 hides 1376
 MH_ITEM shoes Booties stiletto vertices 27870 hides 2206
 MH_BODY triangles kept 17991 of 26756 height m 1.69
 MH_HAT ring 530 mm, width 144 mm, length 185 mm, oval 1.29, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.603
+MH_TIME rebuild after height change seconds 0.624
 MH_RENDER wrote packaging/makehuman/app-review/look-black-brim-fringe-face.png
 MH_RENDER Look=Teal Beanie Tweed Lighting=studio -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -332,7 +332,7 @@ MH_ITEM bottom M Trousers 02 vertices 7902 hides 1352
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15279 of 26756 height m 1.82
 MH_HAT ring 544 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.139
+MH_TIME build seconds 1.265
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
@@ -345,7 +345,7 @@ MH_ITEM bottom M Trousers 02 vertices 7902 hides 1352
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15273 of 26756 height m 1.85
 MH_HAT ring 545 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.386
+MH_TIME rebuild after height change seconds 0.424
 MH_RENDER wrote packaging/makehuman/app-review/look-teal-beanie-tweed.png
 MH_RENDER Look=Teal Beanie Tweed Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -359,8 +359,8 @@ MH_ITEM bottom M Trousers 02 vertices 7902 hides 1352
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15279 of 26756 height m 1.82
 MH_HAT ring 544 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
-MH_TIME build seconds 1.110
-MH_TIME rebuild after color change seconds 0.002
+MH_TIME build seconds 1.254
+MH_TIME rebuild after color change seconds 0.003
 MH_ITEM hair short01 vertices 3177 hides 0
 MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
 MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
@@ -372,7 +372,7 @@ MH_ITEM bottom M Trousers 02 vertices 7902 hides 1352
 MH_ITEM shoes Shoes Oxford male vertices 3487 hides 2286
 MH_BODY triangles kept 15273 of 26756 height m 1.85
 MH_HAT ring 545 mm, width 145 mm, length 196 mm, oval 1.36, US 6 7/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.395
+MH_TIME rebuild after height change seconds 0.591
 MH_RENDER wrote packaging/makehuman/app-review/look-teal-beanie-tweed-face.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#F6EDE4 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -383,8 +383,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.842
-MH_TIME rebuild after color change seconds 0.001
+MH_TIME build seconds 0.893
+MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -393,7 +393,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.212
+MH_TIME rebuild after height change seconds 0.241
 MH_RENDER wrote packaging/makehuman/app-review/skin-F6EDE4.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#D7BD96 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -404,7 +404,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.840
+MH_TIME build seconds 0.886
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -414,7 +414,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.217
+MH_TIME rebuild after height change seconds 0.239
 MH_RENDER wrote packaging/makehuman/app-review/skin-D7BD96.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#A07E56 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -425,7 +425,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.959
+MH_TIME build seconds 0.903
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -435,7 +435,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.209
+MH_TIME rebuild after height change seconds 0.229
 MH_RENDER wrote packaging/makehuman/app-review/skin-A07E56.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#604134 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -446,7 +446,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.826
+MH_TIME build seconds 0.904
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -456,7 +456,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.221
+MH_TIME rebuild after height change seconds 0.229
 MH_RENDER wrote packaging/makehuman/app-review/skin-604134.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#292420 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -467,7 +467,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.961
+MH_TIME build seconds 0.900
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -477,7 +477,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.209
+MH_TIME rebuild after height change seconds 0.229
 MH_RENDER wrote packaging/makehuman/app-review/skin-292420.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#DA9D76 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -488,8 +488,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.815
-MH_TIME rebuild after color change seconds 0.001
+MH_TIME build seconds 0.884
+MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -498,7 +498,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.209
+MH_TIME rebuild after height change seconds 0.251
 MH_RENDER wrote packaging/makehuman/app-review/skin-DA9D76.png
 MH_RENDER Body=Feminine Hair=Ponytail Clothing=Casual SkinHex=#854B37 Lighting=studio Face=1 -> outfit=female casualsuit01, shoes=shoes05, hair=ponytail01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
@@ -509,8 +509,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.820
-MH_TIME rebuild after color change seconds 0.002
+MH_TIME build seconds 0.928
+MH_TIME rebuild after color change seconds 0.001
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair ponytail01 vertices 4049 hides 0
@@ -519,7 +519,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.208
+MH_TIME rebuild after height change seconds 0.218
 MH_RENDER wrote packaging/makehuman/app-review/skin-854B37.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#B6CDDC SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -530,7 +530,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.905
+MH_TIME build seconds 1.082
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -540,7 +540,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.293
+MH_TIME rebuild after height change seconds 0.335
 MH_RENDER wrote packaging/makehuman/app-review/eye-B6CDDC.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#898988 SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -551,7 +551,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.919
+MH_TIME build seconds 0.983
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -561,7 +561,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.350
+MH_TIME rebuild after height change seconds 0.301
 MH_RENDER wrote packaging/makehuman/app-review/eye-898988.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#827A54 SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -572,7 +572,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.900
+MH_TIME build seconds 0.971
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -582,7 +582,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.289
+MH_TIME rebuild after height change seconds 0.318
 MH_RENDER wrote packaging/makehuman/app-review/eye-827A54.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#8E6747 SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -593,7 +593,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.914
+MH_TIME build seconds 0.968
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -603,7 +603,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.289
+MH_TIME rebuild after height change seconds 0.340
 MH_RENDER wrote packaging/makehuman/app-review/eye-8E6747.png
 MH_RENDER Body=Masculine Hair=Short Clothing=Casual EyeHex=#5B3C3E SkinHex=#D6A78D Lighting=studio Face=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
@@ -614,7 +614,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.902
+MH_TIME build seconds 1.028
 MH_TIME rebuild after color change seconds 0.002
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -624,9 +624,9 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.288
+MH_TIME rebuild after height change seconds 0.311
 MH_RENDER wrote packaging/makehuman/app-review/eye-5B3C3E.png
-MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Twist=0 Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -635,7 +635,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.884
+MH_TIME build seconds 0.940
 MH_TIME rebuild after color change seconds 0.020
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -645,9 +645,9 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.292
-MH_RENDER wrote packaging/makehuman/app-review/hands-Natural.png
-MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_TIME rebuild after height change seconds 0.313
+MH_RENDER wrote packaging/makehuman/app-review/hands-t0.png
+MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Twist=0 Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -656,7 +656,91 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.929
+MH_TIME build seconds 0.982
+MH_TIME rebuild after color change seconds 0.020
+MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair o4saken long01 vertices 15033 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 16855 of 26756 height m 1.78
+MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
+MH_TIME rebuild after height change seconds 0.336
+MH_RENDER wrote packaging/makehuman/app-review/hands-t0-f.png
+MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Twist=110 Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair short01 vertices 3177 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 15755 of 26756 height m 1.75
+MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
+MH_TIME build seconds 0.960
+MH_TIME rebuild after color change seconds 0.020
+MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair short01 vertices 3177 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 15788 of 26756 height m 1.78
+MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
+MH_TIME rebuild after height change seconds 0.340
+MH_RENDER wrote packaging/makehuman/app-review/hands-t110.png
+MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Twist=110 Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair o4saken long01 vertices 15033 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 16850 of 26756 height m 1.75
+MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
+MH_TIME build seconds 0.971
+MH_TIME rebuild after color change seconds 0.020
+MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair o4saken long01 vertices 15033 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 16855 of 26756 height m 1.78
+MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
+MH_TIME rebuild after height change seconds 0.338
+MH_RENDER wrote packaging/makehuman/app-review/hands-t110-f.png
+MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Twist=140 Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair short01 vertices 3177 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 15755 of 26756 height m 1.75
+MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
+MH_TIME build seconds 1.002
+MH_TIME rebuild after color change seconds 0.020
+MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair short01 vertices 3177 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 15788 of 26756 height m 1.78
+MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
+MH_TIME rebuild after height change seconds 0.340
+MH_RENDER wrote packaging/makehuman/app-review/hands-t140.png
+MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Twist=140 Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
+MH_ITEM shoes shoes05 vertices 1744 hides 3206
+MH_ITEM hair o4saken long01 vertices 15033 hides 0
+MH_ITEM eyes HighPolyEyes vertices 1076 hides 0
+MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
+MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
+MH_BODY triangles kept 16850 of 26756 height m 1.75
+MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
+MH_TIME build seconds 1.119
 MH_TIME rebuild after color change seconds 0.019
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -666,9 +750,9 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.375
-MH_RENDER wrote packaging/makehuman/app-review/hands-Natural-f.png
-MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Performance Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_TIME rebuild after height change seconds 0.338
+MH_RENDER wrote packaging/makehuman/app-review/hands-t140-f.png
+MH_RENDER Body=Masculine Hair=Short Clothing=Casual Stance=Natural Twist=-40 Lighting=studio Hands=1 -> outfit=male casualsuit01, shoes=shoes05, hair=short01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair short01 vertices 3177 hides 0
@@ -677,7 +761,7 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15755 of 26756 height m 1.75
 MH_HAT ring 568 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME build seconds 0.887
+MH_TIME build seconds 0.977
 MH_TIME rebuild after color change seconds 0.021
 MH_ITEM outfit male casualsuit01 vertices 8984 hides 8430
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -687,9 +771,9 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 15788 of 26756 height m 1.78
 MH_HAT ring 565 mm, width 148 mm, length 204 mm, oval 1.38, US 7 1/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.349
-MH_RENDER wrote packaging/makehuman/app-review/hands-Performance.png
-MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Performance Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
+MH_TIME rebuild after height change seconds 0.315
+MH_RENDER wrote packaging/makehuman/app-review/hands-t-40.png
+MH_RENDER Body=Feminine Hair=Long Clothing=Casual Stance=Natural Twist=-40 Lighting=studio Hands=1 -> outfit=female casualsuit01, shoes=shoes05, hair=o4saken long01, eyes=HighPolyEyes, eyebrows=eyebrow001, eyelashes=Eyelashes01
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -698,8 +782,8 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16850 of 26756 height m 1.75
 MH_HAT ring 523 mm, width 141 mm, length 184 mm, oval 1.30, US 6 1/2, hair under band 0.0 mm 
-MH_TIME build seconds 0.939
-MH_TIME rebuild after color change seconds 0.020
+MH_TIME build seconds 0.984
+MH_TIME rebuild after color change seconds 0.021
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
 MH_ITEM hair o4saken long01 vertices 15033 hides 0
@@ -708,5 +792,5 @@ MH_ITEM eyebrows eyebrow001 vertices 126 hides 0
 MH_ITEM eyelashes Eyelashes01 vertices 250 hides 0
 MH_BODY triangles kept 16855 of 26756 height m 1.78
 MH_HAT ring 525 mm, width 142 mm, length 184 mm, oval 1.30, US 6 5/8, hair under band 0.0 mm 
-MH_TIME rebuild after height change seconds 0.324
-MH_RENDER wrote packaging/makehuman/app-review/hands-Performance-f.png
+MH_TIME rebuild after height change seconds 0.353
+MH_RENDER wrote packaging/makehuman/app-review/hands-t-40-f.png
