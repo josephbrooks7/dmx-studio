@@ -1645,8 +1645,8 @@ struct CharacterModelPreview: NSViewRepresentable {
         camera.camera?.wantsHDR = true
         camera.camera?.wantsExposureAdaptation = false
         camera.camera?.exposureOffset = -0.6     // faces were overexposed: keep skin shading and highlights
-        camera.camera?.screenSpaceAmbientOcclusionIntensity = 0.55
-        camera.camera?.screenSpaceAmbientOcclusionRadius = 0.12
+        camera.camera?.screenSpaceAmbientOcclusionIntensity = 0.45
+        camera.camera?.screenSpaceAmbientOcclusionRadius = 0.04
         scene.lightingEnvironment.contents = Stage3DView.Coordinator.studioEnvironment
         // Softer than before: the MakeHuman skin, hair and fabric textures are bright and read white under
         // strong reflections in HDR.

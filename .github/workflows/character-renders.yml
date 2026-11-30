@@ -139,7 +139,6 @@ jobs:
           # Idle over time: the head must keep facing front (reported turning away on stage)
           for t in 0 2 4 6 8 10 12 14; do r idle-head-t$t Body=Feminine Hair=Long Clothing=Glam Lighting=studio Face=1 Time=$t; done
           r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1
-          r chin-man-noao Body=Masculine Hair=Short Clothing=Casual Face=1
           r scalp-bob Body=Feminine Clothing=Casual "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
           r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
           r fix-glasses-man Body=Masculine Hair=Short Clothing=Casual Accessory=Glasses Lighting=studio Face=1

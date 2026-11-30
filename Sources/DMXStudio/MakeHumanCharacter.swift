@@ -2379,8 +2379,8 @@ enum MHRenderCLI {
             camera.camera?.wantsHDR = true
             camera.camera?.exposureOffset = -0.6
             camera.camera?.wantsExposureAdaptation = false
-            camera.camera?.screenSpaceAmbientOcclusionIntensity = 0.55
-            camera.camera?.screenSpaceAmbientOcclusionRadius = 0.12
+            camera.camera?.screenSpaceAmbientOcclusionIntensity = 0.45
+            camera.camera?.screenSpaceAmbientOcclusionRadius = 0.04
             scene.lightingEnvironment.contents = Stage3DView.Coordinator.studioEnvironment
             scene.lightingEnvironment.intensity = 0.12
             let ambient = SCNNode(); ambient.light = SCNLight(); ambient.light?.type = .ambient; ambient.light?.intensity = 45
