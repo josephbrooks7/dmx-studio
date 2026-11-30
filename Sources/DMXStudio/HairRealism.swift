@@ -186,6 +186,13 @@ extension MHCharacter {
             guard area > 0 else { continue }
             total += area; cum.append(total); tris.append((a, b, c))
         }
+        var cells = Set<SIMD3<Int32>>()
+        for v in Set(hair.triangles) { let q = hair.positions[Int(v)]; cells.insert(SIMD3(Int32((q.x / 0.006).rounded(.down)), Int32((q.y / 0.006).rounded(.down)), Int32((q.z / 0.006).rounded(.down)))) }
+        func nearHair(_ q: SIMD3<Float>) -> Bool {
+            let c = SIMD3<Int32>(Int32((q.x / 0.006).rounded(.down)), Int32((q.y / 0.006).rounded(.down)), Int32((q.z / 0.006).rounded(.down)))
+            for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where cells.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
+            return false
+        }
         if total > 0 {
             let count = min(5000, max(800, Int(total * 9000)))
             for _ in 0..<count {
@@ -202,11 +209,15 @@ extension MHCharacter {
                 var d = dirs[a] * (1 - u - v) + dirs[b] * u + dirs[c] * v
                 d = d - n * simd_dot(n, d); guard simd_length(d) > 1e-5 else { continue }
                 d = simd_normalize(d)
-                let stray = rng.next() < 0.12                      // a few loose strands lift off further
+                // Short strands lying on the hair. Their tips must stay over the hair: strands that ran past its edge
+                // hung on the bare neck as separate dark lines (Joseph: not wanted).
+                let length = 0.006 + rng.next() * 0.014
+                let tip = p + d * length
+                guard nearHair(tip) else { continue }
                 addFiber(&out, root: p, dir: d, normal: n,
-                         length: 0.012 + rng.next() * (stray ? 0.05 : 0.03),
+                         length: length,
                          width: 0.00022 + rng.next() * 0.00012,
-                         lift: stray ? 0.25 + rng.next() * 0.3 : 0.02 + rng.next() * 0.06,
+                         lift: 0.01 + rng.next() * 0.03,
                          curl: (rng.next() - 0.4) * 0.12, sway: (rng.next() - 0.5) * 0.35,
                          influence: hair.influences[u > 0.5 ? b : (v > 0.5 ? c : a)])
             }
