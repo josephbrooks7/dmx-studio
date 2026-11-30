@@ -143,6 +143,10 @@ jobs:
             r knees$k-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Knees=$k
             r knees$k-woman-halter Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Knee Halter" Knees=$k
             r knees$k-woman-booties Body=Feminine Hair=Ponytail Clothing=Glam Knees=$k
+            r knees$k-tube Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=TubeDress" Knees=$k
+            r knees$k-shift Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Shift" Knees=$k
+            r knees$k-fullskirt Body=Feminine Hair=Ponytail Clothing=Casual "OutfitItem=Dress Camisole Full Skirt" Knees=$k
+            r knees$k-gown Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=EveningGown" Knees=$k
             r knees$k-woman-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Knees=$k
           done
           r scalp-bobcut Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=5 Lighting=studio Face=1
