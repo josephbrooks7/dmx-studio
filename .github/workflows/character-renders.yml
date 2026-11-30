@@ -136,7 +136,40 @@ jobs:
           r fix-halter-face Body=Feminine Clothing=Glam "OutfitItem=tieredhalterdress1" "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
           r fix-halter-side Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Face=1
           r fix-halter-top-side Body=Feminine Hair=Short Clothing=Casual "OutfitItem=Dress Knee Halter" Lighting=studio Face=1
+          # Bent knees: clothes must follow (no skin through trousers, skirts, boots; no stretched hems)
+          for k in 45 90; do
+            r knees$k-man-casual Body=Masculine Hair=Short Clothing=Casual Knees=$k
+            r knees$k-man-suit Body=Masculine Hair=Short Clothing=Glam Knees=$k
+            r knees$k-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Knees=$k
+            r knees$k-woman-halter Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Knee Halter" Knees=$k
+            r knees$k-woman-booties Body=Feminine Hair=Ponytail Clothing=Glam Knees=$k
+            r knees$k-tube Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=TubeDress" Knees=$k
+            r knees$k-shift Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Shift" Knees=$k
+            r knees$k-fullskirt Body=Feminine Hair=Ponytail Clothing=Casual "OutfitItem=Dress Camisole Full Skirt" Knees=$k
+            r knees$k-gown Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=EveningGown" Knees=$k
+            r knees$k-woman-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Knees=$k
+          done
+          r scalp-bobcut Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=5 Lighting=studio Face=1
+          # Arms and sitting (docs/clothing-motion-reference.md): hems rise with raised arms, cuffs retreat with bent elbows
+          for arms in Overhead Reach Bent; do
+            r arms-$arms-man-casual Body=Masculine Hair=Short Clothing=Casual Arms=$arms
+            r arms-$arms-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Arms=$arms
+            r arms-$arms-man-suit Body=Masculine Hair=Short Clothing=Glam Arms=$arms
+            r arms-$arms-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Arms=$arms
+          done
+          r sit-man-suit Body=Masculine Hair=Short Clothing=Glam Sit=1 Arms=Reach
+          r sit-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Sit=1 Arms=Bent
+          r sit-shift Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Shift" Sit=1 Arms=Bent
+          r sit-gown Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=EveningGown" Sit=1 Arms=Bent
+          # Idle over time: the head must keep facing front (reported turning away on stage)
+          for t in 0 2 4 6 8 10 12 14; do r idle-head-t$t Body=Feminine Hair=Long Clothing=Glam Lighting=studio Face=1 Time=$t; done
+          r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1
+          r scalp-bob Body=Feminine Clothing=Casual "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
           r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
+          r hair-man-blue Body=Masculine Hair=Short HairColor=5 Clothing=Glam Lighting=studio Face=1
+          r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
+          r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1
+          r halter-side-full Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio
           r fix-glasses-man Body=Masculine Hair=Short Clothing=Casual Accessory=Glasses Lighting=studio Face=1
           # Every eyebrow shape and eyelash set (to name them and pick good defaults)
           for B in "Mind Eyebrows 01" "Mind Eyebrows 02" "Mind Eyebrows 03" "Mind Eyebrows 04" "Mind Eyebrows 05" "Mind Eyebrows 06" "Mind Eyebrows 07" "Mind Eyebrows 08" "Mind Eyebrows 09" "Mind Eyebrows 10" "Mind Eyebrows 11" "Mind Eyebrows 12" "Mind Eyebrows 13" "Mind Eyebrows 14" eyebrow001 eyebrow002 eyebrow003 eyebrow004 eyebrow005 eyebrow006 eyebrow007 eyebrow008 eyebrow009 eyebrow010 eyebrow011 eyebrow012; do
