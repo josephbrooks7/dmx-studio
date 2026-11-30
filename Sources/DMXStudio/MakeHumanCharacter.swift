@@ -706,6 +706,8 @@ enum MHCharacter {
         let bones: [Int]
         let indices: SCNGeometrySource
         let weights: SCNGeometrySource
+        /// Trousers: hem pulled up the shin, one target per leg (weights follow each knee's bend).
+        var morphs: [SCNGeometry] = []
     }
 
     static func part(_ m: Mesh, name: String, item: MHItem?) -> Part {
@@ -749,6 +751,12 @@ enum MHCharacter {
                                  boneInverseBindTransforms: p.bones.map { inverseBind[$0] },
                                  boneWeights: p.weights, boneIndices: p.indices)
         skinner.skeleton = skeleton
+        if !p.morphs.isEmpty {
+            let morpher = SCNMorpher()
+            morpher.targets = p.morphs
+            morpher.calculationMode = .additive
+            node.morpher = morpher
+        }
         node.skinner = skinner
         return node
     }
@@ -906,6 +914,41 @@ enum MHCharacter {
     /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
     /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
     /// Trouser legs (not a skirt or gown): at shin height, nothing of the garment crosses between the legs.
+    /// How far trousers ride up the shin at a full knee bend (slacks show more ankle when you crouch or sit).
+    static let hemLift: Float = 0.05
+    /// Skin kept under the bottom of a trouser leg, so a raised hem shows leg, not a hole.
+    static let hemSkin: Float = 0.075
+
+    /// Morph targets for trousers, left leg then right: the lower leg of the trousers drawn up toward the knee,
+    /// most at the hem, nothing at the knee (the fabric gathers rather than sliding off the thigh).
+    static func hemLiftTargets(_ mesh: Mesh, heads: [SIMD3<Float>], lib: MHLibrary) -> [SCNGeometry] {
+        guard let kl = lib.bones.firstIndex(where: { $0.name == "lowerleg01.L" }) else { return [] }
+        let kneeY = heads[kl].y
+        var out: [SCNGeometry] = []
+        for side in 0..<2 {
+            let legs = mesh.positions.filter { ($0.x >= 0 ? 0 : 1) == side }
+            guard let hem = legs.map(\.y).min(), kneeY - hem > 0.15 else { return [] }
+            var m = mesh
+            for i in m.positions.indices {
+                let q = m.positions[i]
+                guard (q.x >= 0 ? 0 : 1) == side, q.y < kneeY else { continue }
+                let f = (kneeY - q.y) / (kneeY - hem)
+                m.positions[i].y += hemLift * f * f
+            }
+            out.append(geometry(m))
+        }
+        return out
+    }
+
+    /// Knee bend (degrees) from the posed bones, presentation values when animating.
+    static func kneeBend(_ side: String, bones: [SCNNode], index: [String: Int]) -> Float {
+        guard let u = index["upperleg01.\(side)"], let l = index["lowerleg01.\(side)"], let f = index["foot.\(side)"] else { return 0 }
+        let a = bones[u].presentation.simdWorldPosition, b = bones[l].presentation.simdWorldPosition, c = bones[f].presentation.simdWorldPosition
+        let t = b - a, s = c - b
+        guard length(t) > 1e-4, length(s) > 1e-4 else { return 0 }
+        return acos(max(-1, min(1, dot(normalize(t), normalize(s))))) * 180 / .pi
+    }
+
     /// Re-weight a skirt or dress below the hips so bending the knees moves it the way that fit would.
     /// Fit is measured, not named: the fabric's width at mid-thigh against the legs' width there.
     ///  - Tight (pencil, bodycon): the fabric stays on the thighs, so each side follows its own thigh and the
@@ -916,7 +959,7 @@ enum MHCharacter {
     /// Returns the looseness (0 tight … 1 flowy), or nil when the garment doesn't reach below the hips.
     static func skirtDrape(_ mesh: inout Mesh, body: [SIMD3<Float>], k: Float, heads: [SIMD3<Float>], lib: MHLibrary) -> Float? {
         func bone(_ n: String) -> Int? { lib.bones.firstIndex { $0.name == n } }
-        guard let hl = bone("upperleg01.L"), let hr = bone("upperleg01.R"), let kl = bone("lowerleg01.L"), let root = bone("root") else { return nil }
+        guard let hl = bone("upperleg01.L"), let hr = bone("upperleg01.R"), let kl = bone("lowerleg01.L"), let kr = bone("lowerleg01.R"), let root = bone("root") else { return nil }
         let hipY = (heads[hl].y + heads[hr].y) / 2, kneeY = heads[kl].y
         let thigh = hipY - kneeY
         guard thigh > 0.1, let low = mesh.positions.map(\.y).min(), low < hipY - 0.12 else { return nil }
@@ -954,7 +997,12 @@ enum MHCharacter {
             let hipSum = hip.reduce(Float(0)) { $0 + $1.1 }
             if hipSum <= 0 { hip = [(UInt32(root), 1)] }
             let hs = hipSum > 0 ? hipSum : 1
-            var w = hip.map { ($0.0, $0.1 / hs * (1 - t)) } + [(UInt32(hl), t * split), (UInt32(hr), t * (1 - split))]
+            // Below the knee a long skirt hangs: half on the thigh (swings forward) and half on the shin (swings
+            // back) keeps it near vertical, draping from the knees instead of jutting out like a board.
+            let sh = q.y < kneeY ? min(0.5, (kneeY - q.y) / 0.1 * 0.5) : 0
+            var w = hip.map { ($0.0, $0.1 / hs * (1 - t)) }
+                + [(UInt32(hl), t * split * (1 - sh)), (UInt32(hr), t * (1 - split) * (1 - sh)),
+                   (UInt32(kl), t * split * sh), (UInt32(kr), t * (1 - split) * sh)]
             w = Array(w.filter { $0.1 > 0.001 }.sorted { $0.1 > $1.1 }.prefix(4))
             let total = w.reduce(Float(0)) { $0 + $1.1 }
             var bones = SIMD4<UInt32>(0, 0, 0, 0), weights = SIMD4<Float>(0, 0, 0, 0)
@@ -1302,10 +1350,18 @@ enum MHCharacter {
                 for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
                 return top > -.greatestFiniteMagnitude ? top : rim
             }
+            // trousers: keep the skin just inside the bottom of each leg (the hem rides up when the knees bend)
+            var keepBelow: [Float] = [-.greatestFiniteMagnitude, -.greatestFiniteMagnitude]
+            if (item.slot == "bottom" || item.slot == "outfit"), hasTwoLegs(mesh.positions) {
+                var low: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]
+                for v in mesh.triangles { let q = mesh.positions[Int(v)]; let sd = q.x >= 0 ? 0 : 1; low[sd] = min(low[sd], q.y) }
+                for sd in 0..<2 where low[sd] < .greatestFiniteMagnitude { keepBelow[sd] = low[sd] + hemSkin }
+            }
             for d in removes {
                 let vi = Int(d)
                 guard vi < body.count else { continue }
                 let q = body[vi] * k
+                if q.y < keepBelow[q.x >= 0 ? 0 : 1] { continue }
                 if item.slot == "shoes" {
                     // the whole foot is inside (toes can't poke through a heel's shape); near the top edge, only
                     // what that part of the edge covers
@@ -1522,7 +1578,13 @@ enum MHCharacter {
             }
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
-        for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
+        for (item, mesh) in fitted {
+            var pt = part(mesh, name: "mh_" + item.slot, item: item)
+            if (item.slot == "bottom" || item.slot == "outfit"), (cuffRoll[a.trouserCuff ?? "None"]?.raise ?? 0) == 0, hasTwoLegs(mesh.positions) {
+                pt.morphs = hemLiftTargets(mesh, heads: boneHeads, lib: lib)
+            }
+            parts.append(pt)
+        }
         // Scalp under the hair, coloured like the hair: thin or parted styles (bobs, side parts) showed a pale
         // line of skin through the strands. Body triangles close under the hair, above the forehead and ears.
         if let hairIdx = fitted.firstIndex(where: { $0.0.slot == "hair" }), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
@@ -1984,6 +2046,17 @@ enum MHCharacter {
             supportBust(a, female: p.female, bones: boneNodes, index: index)
         }
 
+        // Trousers ride up the shins as the knees bend (morph weights follow each knee, every frame).
+        let trouserNodes = rigRoot.childNodes.filter { $0.morpher?.targets.count == 2 }
+        if !trouserNodes.isEmpty {
+            func update() {
+                let wl = min(1, max(0, (kneeBend("L", bones: boneNodes, index: index) - 15) / 75))
+                let wr = min(1, max(0, (kneeBend("R", bones: boneNodes, index: index) - 15) / 75))
+                for n in trouserNodes { n.morpher?.setWeight(CGFloat(wl), forTargetAt: 0); n.morpher?.setWeight(CGFloat(wr), forTargetAt: 1) }
+            }
+            update()
+            rigRoot.runAction(.repeatForever(.customAction(duration: 0.1) { _, _ in update() }), forKey: "mh_hem")
+        }
         let root = SCNNode()
         root.addChildNode(rigRoot)
         return root
