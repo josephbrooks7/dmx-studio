@@ -997,6 +997,7 @@ enum MHCharacter {
             let ax = simd_normalize(seg.1 - seg.0)
             var reach: Float = 0
             for q in mesh.positions { let f = alongForearm(q, seg); if f.d < 0.07 && f.t > 0 { reach = max(reach, f.t) } }
+            if debugLog { print("MH_SLEEVE", side, String(format: "reach %.2f of the forearm", reach)) }
             guard reach > 0.6 else { return [] }        // short sleeves: nothing to pull back
             var m = mesh
             for i in m.positions.indices {
