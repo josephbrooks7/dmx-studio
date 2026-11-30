@@ -1544,7 +1544,8 @@ enum MHCharacter {
                     let edge = localRim(q)
                     // Only the leg (above the ankle joint): the foot itself stays hidden under the vamp and toe box,
                     // whose surface can be further than 6 mm from the skin and would let toes show through.
-                    if q.y < edge - 0.05 || q.y < ankleY + 0.015 { if q.y < edge - 0.008 { deleted.insert(vi) } }
+                    if q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
+                    else if q.y < edge - 0.05 { deleted.insert(vi) }
                     else if q.y < edge - 0.008 && shoeTouches(q) { deleted.insert(vi) }
                     continue
                 }
