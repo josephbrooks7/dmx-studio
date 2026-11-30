@@ -1892,7 +1892,7 @@ enum MHCharacter {
                 // in a strip above the ear), behind the ears at the back
                 guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.075) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
                 // never the ears (they stand out from the side of the head below the temples)
-                if q.y < headY + 0.11 && abs(q.x - headX) > 0.064 { return false }
+                if q.y < headY + 0.085 && abs(q.x - headX) > 0.064 && abs(q.z - headZ) < 0.035 { return false }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
                 return false

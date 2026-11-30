@@ -68,11 +68,11 @@ extension MHCharacter {
     float3 T2 = normalize(T - N * 0.18);
     float d1 = dot(T1, H);
     float d2 = dot(T2, H);
-    float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 110.0);
-    float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 26.0);
+    float s1 = pow(sqrt(max(0.0, 1.0 - d1 * d1)), 160.0);
+    float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 32.0);
     float vis = smoothstep(-0.1, 0.3, NdotL);
     float3 tint = _surface.diffuse.rgb;
-    _lightingContribution.specular += _light.intensity.rgb * vis * (s1 * 0.28 + s2 * 0.5 * tint);
+    _lightingContribution.specular += _light.intensity.rgb * vis * (s1 * 0.12 + s2 * 0.22 * tint);
     """
 
     /// Turn a hair material into strand shading (keeps its texture, alpha and tint).
@@ -93,7 +93,7 @@ extension MHCharacter {
         m.blendMode = .alpha
         m.shaderModifiers = [
             .lightingModel: hairLighting,
-            .fragment: "if (_output.color.a >= \(cut) || _output.color.a < 0.06) { discard_fragment(); }",
+            .fragment: "if (_output.color.a >= \(cut) || _output.color.a < 0.25) { discard_fragment(); }",
         ]
         return m
     }
