@@ -1343,6 +1343,10 @@ enum MHCharacter {
         for (i, q) in bodyPosK.enumerated() {
             bodyGrid[SIMD3(Int32((q.x / 0.02).rounded(.down)), Int32((q.y / 0.02).rounded(.down)), Int32((q.z / 0.02).rounded(.down))), default: []].append(i)
         }
+        let ankleY: Float = {
+            guard let f = lib.bones.firstIndex(where: { $0.name == "foot.L" }) else { return 0 }
+            return heads[f].y
+        }()
         let hipLine: Float = {
             guard let l = lib.bones.firstIndex(where: { $0.name == "upperleg01.L" }) else { return .greatestFiniteMagnitude }
             return heads[l].y + 0.04
@@ -1538,7 +1542,9 @@ enum MHCharacter {
                     // Just inside the opening (top 5 cm), keep the leg unless the shoe touches it: hiding it there left
                     // the boot or shoe looking empty — you could see into it, as if no ankle or foot were inside.
                     let edge = localRim(q)
-                    if q.y < edge - 0.05 { deleted.insert(vi) }
+                    // Only the leg (above the ankle joint): the foot itself stays hidden under the vamp and toe box,
+                    // whose surface can be further than 6 mm from the skin and would let toes show through.
+                    if q.y < edge - 0.05 || q.y < ankleY + 0.015 { if q.y < edge - 0.008 { deleted.insert(vi) } }
                     else if q.y < edge - 0.008 && shoeTouches(q) { deleted.insert(vi) }
                     continue
                 }
