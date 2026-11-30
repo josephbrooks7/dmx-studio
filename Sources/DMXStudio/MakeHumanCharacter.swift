@@ -1071,7 +1071,8 @@ enum MHCharacter {
             let side = min(1, max(0, 0.5 + (q.x - cx) / 0.10))         // 1 = fully the left thigh (+x)
             let front = min(1, max(0, 0.5 + (q.z - cz) / 0.12))        // 1 = front of the skirt
             // share carried by the thighs: tight follows them fully; flowy only at the front, and less of it
-            let tightShare = max(legW, down)
+            // a fitted skirt sits on the thighs almost from the hip crease (sitting: the lap follows the thighs)
+            let tightShare = max(legW, min(1, down * 3))
             let flowShare = down * (0.25 + 0.55 * front)
             let t = tightShare * (1 - loose) + flowShare * loose
             // tight fabric belongs to its own leg; flowy fabric is shared between both knees near the middle
@@ -1082,9 +1083,9 @@ enum MHCharacter {
             let hipSum = hip.reduce(Float(0)) { $0 + $1.1 }
             if hipSum <= 0 { hip = [(UInt32(root), 1)] }
             let hs = hipSum > 0 ? hipSum : 1
-            // Below the knee a long skirt hangs: half on the thigh (swings forward) and half on the shin (swings
-            // back) keeps it near vertical, draping from the knees instead of jutting out like a board.
-            let sh = q.y < kneeY ? min(0.5, (kneeY - q.y) / 0.1 * 0.5) : 0
+            // Below the knee a long skirt hangs: a quarter on the thigh (swings forward) and three quarters on the
+            // shin keeps it near vertical in a squat or when seated, draping from the knees instead of jutting out.
+            let sh = q.y < kneeY ? min(0.75, (kneeY - q.y) / 0.1 * 0.75) : 0
             var w = hip.map { ($0.0, $0.1 / hs * (1 - t)) }
                 + [(UInt32(hl), t * split * (1 - sh)), (UInt32(hr), t * (1 - split) * (1 - sh)),
                    (UInt32(kl), t * split * sh), (UInt32(kr), t * (1 - split) * sh)]
