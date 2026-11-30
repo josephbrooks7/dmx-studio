@@ -1887,15 +1887,29 @@ enum MHCharacter {
             for q in hair.positions where q.y > headY {
                 near.insert(SIMD3(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
             }
+            var nrm: [SIMD3<Float>: SIMD3<Float>] = [:]
+            do {
+                let bn = normals(bodyMesh.positions, bodyMesh.triangles)
+                for i in Set(bodyMesh.triangles.map(Int.init)) where bodyMesh.positions[i].y > headY { nrm[bodyMesh.positions[i]] = bn[i] }
+            }
             func under(_ q: SIMD3<Float>) -> Bool {
                 // above the hairline in front (else a dark notch showed at the hairline), behind the ears at the back
                 // above the hairline in front, down to just above the ears at the sides (short cuts showed the scalp
                 // in a strip above the ear), behind the ears at the back
-                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.075) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.06) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
                 // never the ears (they stand out from the side of the head below the temples)
                 if q.y < headY + 0.085 && abs(q.x - headX) > 0.064 && abs(q.z - headZ) < 0.035 { return false }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
+                // hair standing further off the head (the sides of short cuts): look outward along the skin normal
+                if let n = nrm[q] {
+                    var k: Float = 0.004
+                    while k < 0.045 {
+                        let p = q + n * k
+                        if near.contains(SIMD3(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down)))) { return true }
+                        k += 0.005
+                    }
+                }
                 return false
             }
             var scalp = bodyMesh; scalp.triangles = []
