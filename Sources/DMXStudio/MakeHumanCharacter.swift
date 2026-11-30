@@ -325,6 +325,26 @@ final class MHLibrary {
         return out
     }
 
+    /// Only the near-black pixels inside an area recoloured (a hole in a texture island), the rest untouched.
+    static func fillDark(_ src: CGImage, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        let w = src.width, h = src.height
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = ctx.data else { return nil }
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        // CGContext rows run bottom-up in memory order of drawing; rect is top-left origin
+        let x0 = Int(rect.minX * CGFloat(w)), x1 = min(w, Int(rect.maxX * CGFloat(w)))
+        let y0 = Int(rect.minY * CGFloat(h)), y1 = min(h, Int(rect.maxY * CGFloat(h)))
+        for y in y0..<y1 { for x in x0..<x1 {
+            let o = (y * w + x) * 4
+            if Int(px[o]) + Int(px[o + 1]) + Int(px[o + 2]) < 90 {
+                px[o] = UInt8(r * 255); px[o + 1] = UInt8(g * 255); px[o + 2] = UInt8(b * 255); px[o + 3] = 255
+            }
+        } }
+        return ctx.makeImage()
+    }
+
     /// An image with one area (unit rect, origin top-left) filled with a colour.
     static func overpaint(_ src: CGImage, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
         guard let ctx = CGContext(data: nil, width: src.width, height: src.height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -1136,6 +1156,10 @@ enum MHCharacter {
 
     static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
         "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
+    /// More areas painted the same colour. Booties: a black hole in the upper's texture island that the top of
+    /// the boot back maps to (showed as a black wedge above the heel, behind the leg).
+    static let textureFixesMore: [String: [CGRect]] = [
+        "shoes01_booties_stiletto": [CGRect(x: 0.545, y: 0.545, width: 0.14, height: 0.18)]]
 
     /// Matte hair-coloured scalp, well darker than the strands (roots and shadow under the hair): a lighter tone read as a flat patch.
     static func scalpMaterial(_ hair: MHItem, _ a: PerformerAppearance) -> SCNMaterial {
@@ -1178,9 +1202,9 @@ enum MHCharacter {
                 // A chosen colour must not bring back a painted-over area (booties' zebra lining showed as a black gap).
                 if let fix = textureFixes[item.id], let img = m.diffuse.contents, CFGetTypeID(img as CFTypeRef) == CGImage.typeID {
                     let base = img as! CGImage
-                    if let out = MHLibrary.overpaint(base, rect: fix.rect, r: c.redComponent * k * 0.8, g: c.greenComponent * k * 0.8, b: c.blueComponent * k * 0.8) {
-                        m.diffuse.contents = out
-                    }
+                    var out = MHLibrary.overpaint(base, rect: fix.rect, r: c.redComponent * k * 0.8, g: c.greenComponent * k * 0.8, b: c.blueComponent * k * 0.8)
+                    for r in textureFixesMore[item.id] ?? [] { if let o = out { out = MHLibrary.fillDark(o, rect: r, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k) } }
+                    if let out { m.diffuse.contents = out }
                 }
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
@@ -1197,7 +1221,9 @@ enum MHCharacter {
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
         } else if let d = item.diffuse, let fix = textureFixes[item.id],
                   let img = lib.painted(d, rect: fix.rect, r: fix.color.0, g: fix.color.1, b: fix.color.2) {
-            m.diffuse.contents = img
+            var out: CGImage? = img
+            for r in textureFixesMore[item.id] ?? [] { if let o = out { out = MHLibrary.fillDark(o, rect: r, r: fix.color.0 * 1.25, g: fix.color.1 * 1.25, b: fix.color.2 * 1.25) } }
+            m.diffuse.contents = out ?? img
         } else if let d = item.diffuse, let img = lib.image(d) {
             m.diffuse.contents = img
         } else {
