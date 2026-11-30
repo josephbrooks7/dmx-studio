@@ -1279,7 +1279,8 @@ enum MHCharacter {
         return assemble(p, a, lib: lib)
     }
 
-    /// Move garment vertices above `above` that sit inside or within 4 mm of the skin out to 4 mm, along the
+    /// Move garment vertices above `above` that sit inside or within 1.5 mm of the skin out to 1.5 mm (only what
+    /// would show skin through; 4 mm pushed a suit's shirt out through its jacket), along the
     /// nearest skin vertex's normal. Returns how many moved.
     static func pushOutside(_ mesh: inout Mesh, bodyPos: [SIMD3<Float>], bodyNrm: [SIMD3<Float>], grid: [SIMD3<Int32>: [Int]], above: Float) -> Int {
         var moved = 0
@@ -1294,7 +1295,7 @@ enum MHCharacter {
             guard best >= 0, bd < 0.02 * 0.02 else { continue }
             let n = bodyNrm[best]
             let d = simd_dot(p - bodyPos[best], n)
-            if d < 0.004 && d > -0.02 { mesh.positions[i] = p + n * (0.004 - d); moved += 1 }
+            if d < 0.0015 && d > -0.02 { mesh.positions[i] = p + n * (0.0015 - d); moved += 1 }
         }
         return moved
     }
@@ -1477,7 +1478,7 @@ enum MHCharacter {
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
             // Straps, collars and bodices: fabric fitted a hair inside the skin (straps on a fuller bust, shoulders)
-            // let skin show through in patches. Above the hips, keep every garment vertex at least 4 mm outside
+            // let skin show through in patches. Above the hips, keep every garment vertex at least 1.5 mm outside
             // the skin beneath it.
             if item.slot == "outfit" || item.slot == "top" {
                 let pushed = pushOutside(&mesh, bodyPos: bodyPosK, bodyNrm: bodyNrmK, grid: bodyGrid, above: hipLine)
