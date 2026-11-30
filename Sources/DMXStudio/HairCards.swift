@@ -103,6 +103,21 @@ extension MHCharacter {
         return m
     }
 
+    /// Card hair normals bent toward a smooth volume round the head (polycount: hair cards shade as one mass,
+    /// not as separate planes): 75 % outward from the head centre, 25 % the card's own normal.
+    static func bentNormals(_ m: Mesh, center: SIMD3<Float>) -> SCNGeometrySource {
+        let own = normals(m.positions, m.triangles)
+        var flat: [Float] = []; flat.reserveCapacity(m.positions.count * 3)
+        for (i, p) in m.positions.enumerated() {
+            var o = p - center; o = simd_length(o) > 1e-5 ? simd_normalize(o) : SIMD3(0, 1, 0)
+            var c = own[i]; if simd_dot(c, o) < 0 { c = -c }
+            let n = simd_normalize(o * 0.75 + c * 0.25)
+            flat += [n.x, n.y, n.z]
+        }
+        return SCNGeometrySource(data: flat.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .normal, vectorCount: m.positions.count,
+                                 usesFloatComponents: true, componentsPerVector: 3, bytesPerComponent: 4, dataOffset: 0, dataStride: 12)
+    }
+
     /// Strand direction per vertex from the cards' v coordinate (root → tip).
     static func cardDirections(_ m: Mesh) -> [SIMD3<Float>] {
         var acc = [SIMD3<Float>](repeating: .zero, count: m.positions.count)
@@ -183,7 +198,7 @@ extension MHCharacter {
         let fly = sheet.cards(["flyaway"]), short = sheet.cards(["short", "root"])
 
         func grow(root: SIMD3<Float>, rootN: SIMD3<Float>, dir0: SIMD3<Float>, length: Float, lift: Float, offset: Float,
-                  width: Float, card: HairSheet.Card, jitter: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) {
+                  width: Float, card: HairSheet.Card, jitter: Float, tilt: Float = 0, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) {
             let segs = length < 0.02 ? 3 : 8
             var p = root + rootN * offset
             var d = dir0 - rootN * simd_dot(rootN, dir0)
@@ -214,6 +229,8 @@ extension MHCharacter {
                 let dirHere = i + 1 < pts.count ? simd_normalize(pts[i + 1].0 - q) : simd_normalize(q - pts[i - 1].0)
                 var side = simd_cross(n, dirHere); if simd_length(side) < 1e-5 { side = SIMD3(1, 0, 0) }
                 side = simd_normalize(side)
+                // tent clusters: cards tilted about the strand so a lock has volume from every angle
+                if tilt != 0 { side = simd_normalize(side * cos(tilt) + n * sin(tilt)) }
                 let w = width * (1 - 0.35 * tt) / 2
                 // cards curve slightly round the head across their width
                 out.positions.append(q - side * w - n * w * 0.15)
@@ -247,11 +264,11 @@ extension MHCharacter {
         let areaCm2 = total * 10000
         // layers (counts scale with the scalp area): primary blocks the scalp, secondary adds volume,
         // tertiary thins out the surface, flyaways break the silhouette
-        let layers: [(count: Int, offset: Float, width: ClosedRange<Float>, lenScale: Float, cards: [HairSheet.Card], jitter: Float)] = [
-            (Int(areaCm2 / 1.4), 0.0025, 0.016...0.024, 1.0, primary, 0.15),
-            (Int(areaCm2 / 2.8), 0.007, 0.012...0.02, 0.95, primary, 0.25),
-            (Int(areaCm2 / 5.0), 0.011, 0.006...0.012, 0.9, tertiary, 0.4),
-            (Int(areaCm2 / 18), 0.014, 0.004...0.007, 1.05, fly.isEmpty ? tertiary : fly, 0.9),
+        let layers: [(count: Int, offset: Float, width: ClosedRange<Float>, lenScale: Float, cards: [HairSheet.Card], jitter: Float, tent: Bool)] = [
+            (Int(areaCm2 / 1.4), 0.0025, 0.016...0.024, 1.0, primary, 0.15, false),     // opaque base: blocks the scalp
+            (Int(areaCm2 / 5.0), 0.007, 0.012...0.02, 0.95, primary, 0.25, true),       // locks (3 cards each)
+            (Int(areaCm2 / 5.0), 0.011, 0.006...0.012, 0.9, tertiary, 0.4, false),
+            (Int(areaCm2 / 18), 0.014, 0.004...0.007, 1.05, fly.isEmpty ? tertiary : fly, 0.9, false),
         ]
         for layer in layers where !layer.cards.isEmpty {
             for _ in 0..<layer.count {
@@ -260,8 +277,20 @@ extension MHCharacter {
                 let card = layer.cards[Int(rng.next() * Float(layer.cards.count)) % layer.cards.count]
                 let width = layer.width.lowerBound + rng.next() * (layer.width.upperBound - layer.width.lowerBound)
                 let jittered = simd_normalize(f.dir + SIMD3(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5) * layer.jitter * 0.4)
-                grow(root: p, rootN: n, dir0: jittered, length: f.length * layer.lenScale, lift: f.lift, offset: layer.offset,
-                     width: f.length < 0.02 ? width * 0.6 : width, card: card, jitter: layer.jitter, influence: body.influences[vi])
+                let w = f.length < 0.02 ? width * 0.6 : width
+                if layer.tent && f.length >= 0.02 {
+                    // a lock: opaque base card plus two lighter cards leaning over it like a tent (80.lv, CGMA project)
+                    let card2 = layer.cards[Int(rng.next() * Float(layer.cards.count)) % layer.cards.count]
+                    grow(root: p, rootN: n, dir0: jittered, length: f.length * layer.lenScale, lift: f.lift, offset: layer.offset,
+                         width: w, card: card, jitter: layer.jitter, influence: body.influences[vi])
+                    for sgn: Float in [-1, 1] {
+                        grow(root: p + n * 0.001, rootN: n, dir0: jittered, length: f.length * layer.lenScale * 0.93, lift: f.lift, offset: layer.offset + 0.002,
+                             width: w * 0.7, card: card2, jitter: layer.jitter, tilt: sgn * 0.45, influence: body.influences[vi])
+                    }
+                } else {
+                    grow(root: p, rootN: n, dir0: jittered, length: f.length * layer.lenScale, lift: f.lift, offset: layer.offset,
+                         width: w, card: card, jitter: layer.jitter, influence: body.influences[vi])
+                }
             }
         }
         // hairline: short narrow root cards along the scalp edge, combed with the flow, lying on the skin

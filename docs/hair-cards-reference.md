@@ -19,3 +19,10 @@
 
 The example images on those pages belong to their authors; DMX Studio ships only its own generated sheet
 (packaging/hair/gen_hair_sheet.py).
+3. Polycount wiki / threads on hair technique: bend hair-card vertex normals toward a smooth volume so cards shade
+   as one mass; alpha sorting needs cut-out / alpha-to-coverage / careful ordering; keep alpha to where needed.
+4. 80.lv, CGMA student project "voluminous hair" (Jeff Hindsbøl Hansen): build inside-out — fully opaque base
+   planes first, then lighter intertwined cards; locks as tent-shaped clusters of 3–5 cards (opaque base + two
+   lighter on top); 2 cards per transparency level; ~3 clumping passes (large clumps, then sub-clumps); root map
+   black at the root to white a little further down; ID map in 5 grey levels; a final near-single-strand layer
+   of flyaways.

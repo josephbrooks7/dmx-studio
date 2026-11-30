@@ -1872,7 +1872,13 @@ enum MHCharacter {
         for (item, mesh) in fitted {
             var pt = part(mesh, name: "mh_" + item.slot, item: item)
             if item.id.hasPrefix("dmx_hair_") {
-                pt = replacing(pt, geometry: withStrandTangents(pt.geometry, cardDirections(mesh)))
+                let g0 = withStrandTangents(pt.geometry, cardDirections(mesh))
+                var g = g0
+                if let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
+                    let src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
+                    g = SCNGeometry(sources: src, elements: (0..<g0.elementCount).map { g0.element(at: $0) })
+                }
+                pt = replacing(pt, geometry: g)
             } else if item.slot == "hair", let cr = crown(heads: boneHeads, lib: lib) {
                 pt = replacing(pt, geometry: withStrandTangents(pt.geometry, strandDirections(mesh, crown: cr)))
             }
