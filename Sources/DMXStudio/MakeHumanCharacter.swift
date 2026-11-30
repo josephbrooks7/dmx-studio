@@ -1901,7 +1901,7 @@ enum MHCharacter {
             boneNodes[h].addChildNode(hat)
         }
         let stance = a.pose ?? "Natural"
-        if stance != "Wide", !MHClip.idleNatural.isEmpty {
+        if stance != "Wide", MHRenderCLI.kneeBend == 0, !MHClip.idleNatural.isEmpty {
             // Each performer keeps its own support side (seeded), never mirrored with the rest of the band.
             // Stable across launches (Swift's hashValue is re-seeded every run): same look, same side and timing.
             var seed: UInt64 = 1469598103934665603
@@ -1915,6 +1915,7 @@ enum MHCharacter {
             supportBust(a, female: p.female, bones: boneNodes, index: index)
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
+            if MHRenderCLI.kneeBend > 0 { MHPose.bendKnees(MHRenderCLI.kneeBend, bones: boneNodes, index: index, heads: boneHeads, rig: rigRoot) }
             MHPose.idle(bones: boneNodes, index: index, seed: a.hashValue)
             supportBust(a, female: p.female, bones: boneNodes, index: index)
         }
@@ -2218,6 +2219,23 @@ enum MHPose {
         }
     }
 
+    /// Test pose: knees bent by `degrees` (thigh forward half of it, shin back the rest), feet flat and
+    /// planted, body lowered to keep the soles on the floor, chest leaning forward a little for balance.
+    static func bendKnees(_ degrees: Float, bones: [SCNNode], index: [String: Int], heads: [SIMD3<Float>], rig: SCNNode) {
+        var before: Float = 0
+        if let f = index["foot.L"] { before = bones[f].simdWorldPosition.y }
+        let hip = degrees * 0.5 * .pi / 180, shin = (degrees * 0.5 - degrees) * .pi / 180
+        for (side, sx) in [("L", Float(1)), ("R", Float(-1))] {
+            aim("upperleg01.\(side)", to: "lowerleg01.\(side)", direction: SIMD3(0.05 * sx, -cos(hip), sin(hip)), bones: bones, index: index, heads: heads)
+            aim("lowerleg01.\(side)", to: "foot.\(side)", direction: SIMD3(0.02 * sx, -cos(shin), sin(shin)), bones: bones, index: index, heads: heads)
+            aim("foot.\(side)", to: "toe3-1.\(side)", direction: SIMD3(0.08 * sx, -0.35, 1), bones: bones, index: index, heads: heads)
+        }
+        if let sp = index["spine04"] {
+            let n = bones[sp]; n.simdOrientation = simd_quatf(angle: hip * 0.35, axis: SIMD3(1, 0, 0)) * n.simdOrientation
+        }
+        if let f = index["foot.L"] { rig.simdPosition.y -= bones[f].simdWorldPosition.y - before }
+    }
+
     /// Subtle breathing and head drift so performers never stand frozen.
     static func idle(bones: [SCNNode], index: [String: Int], seed: Int) {
         let phase = Double(abs(seed % 1000)) / 1000
@@ -2274,6 +2292,7 @@ enum MHSheetCLI {
 enum MHRenderCLI {
     static var studio = false
     static var face = false
+    static var kneeBend: Float = 0       // test pose: knee bend in degrees (CI renders)
     static var time: Double = 1          // scene time of the snapshot (idle animation check)
     static var feet = false
     static var hands = false
@@ -2307,6 +2326,7 @@ enum MHRenderCLI {
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
             case "Time": MHRenderCLI.time = Double(v) ?? 1
+            case "Knees": MHRenderCLI.kneeBend = Float(v) ?? 0
             case "Feet": MHRenderCLI.feet = v == "1"
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v

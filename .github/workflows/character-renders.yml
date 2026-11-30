@@ -136,6 +136,16 @@ jobs:
           r fix-halter-face Body=Feminine Clothing=Glam "OutfitItem=tieredhalterdress1" "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
           r fix-halter-side Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Face=1
           r fix-halter-top-side Body=Feminine Hair=Short Clothing=Casual "OutfitItem=Dress Knee Halter" Lighting=studio Face=1
+          # Bent knees: clothes must follow (no skin through trousers, skirts, boots; no stretched hems)
+          for k in 45 90; do
+            r knees$k-man-casual Body=Masculine Hair=Short Clothing=Casual Knees=$k
+            r knees$k-man-suit Body=Masculine Hair=Short Clothing=Glam Knees=$k
+            r knees$k-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Knees=$k
+            r knees$k-woman-halter Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Knee Halter" Knees=$k
+            r knees$k-woman-booties Body=Feminine Hair=Ponytail Clothing=Glam Knees=$k
+            r knees$k-woman-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Knees=$k
+          done
+          r scalp-bobcut Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=5 Lighting=studio Face=1
           # Idle over time: the head must keep facing front (reported turning away on stage)
           for t in 0 2 4 6 8 10 12 14; do r idle-head-t$t Body=Feminine Hair=Long Clothing=Glam Lighting=studio Face=1 Time=$t; done
           r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1
