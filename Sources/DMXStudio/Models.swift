@@ -1017,7 +1017,7 @@ struct PerformerAppearance: Codable, Hashable {
     var skin: Int = 2
     var outfit: Int = 0
     var hairColor: Int = 0
-    var hair: PerformerHair = .short
+    var hair: PerformerHair = .bald          // hair is a layer you add: new characters start bald (Joseph, 2026-11-30)
     var height: Double = 1.75
     var build: Double = 1
     /// Parametric body (height, weight, correlated measurements, overrides, composition, anatomy).

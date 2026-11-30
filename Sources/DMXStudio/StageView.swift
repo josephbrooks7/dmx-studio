@@ -725,7 +725,7 @@ struct StageInspector: View {
                             Divider()
                             Text("Hair & complexion").font(.headline)
                             Picker("Hair", selection: Binding(get: { appearance.hair }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hair = v; $0.performerAppearance = a } })) {
-                                ForEach(PerformerHair.allCases) { Text($0.rawValue).tag($0) }
+                                ForEach([PerformerHair.bald] + PerformerHair.allCases.filter { $0 != .bald }) { Text($0 == .bald ? "None (bald)" : $0.rawValue).tag($0) }
                             }
                             Picker("Hairstyle", selection: Binding(get: { appearance.hairItem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairItem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto (from Hair)").tag("Auto")
