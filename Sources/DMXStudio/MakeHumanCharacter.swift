@@ -924,6 +924,17 @@ enum MHCharacter {
     static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
         "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
 
+    /// Matte hair-coloured scalp (a little darker than the strands, as roots read).
+    static func scalpMaterial(_ hair: MHItem, _ a: PerformerAppearance) -> SCNMaterial {
+        let m = SCNMaterial(); m.name = "mh_scalp"; m.lightingModel = .physicallyBased
+        let spec = a.tints?[hair.id] ?? a.tints?["hair"]
+        let c = spec.flatMap { color(hex: String($0.prefix(7))) }
+            ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
+        m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.55, green: c.greenComponent * 0.55, blue: c.blueComponent * 0.55, alpha: 1)
+        m.roughness.contents = 0.9; m.metalness.contents = 0.0
+        return m
+    }
+
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
         let m = SCNMaterial()
         m.name = "mh_" + item.slot
@@ -1448,6 +1459,34 @@ enum MHCharacter {
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         for (item, mesh) in fitted { parts.append(part(mesh, name: "mh_" + item.slot, item: item)) }
+        // Scalp under the hair, coloured like the hair: thin or parted styles (bobs, side parts) showed a pale
+        // line of skin through the strands. Body triangles close under the hair, above the forehead and ears.
+        if let hairIdx = fitted.firstIndex(where: { $0.0.slot == "hair" }), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
+            let hair = fitted[hairIdx].1, headY = boneHeads[hb].y, headZ = boneHeads[hb].z
+            let cell: Float = 0.012
+            var near = Set<SIMD3<Int32>>()
+            for q in hair.positions where q.y > headY {
+                near.insert(SIMD3(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
+            }
+            func under(_ q: SIMD3<Float>) -> Bool {
+                guard q.y > headY + 0.105 || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
+                for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
+                return false
+            }
+            var scalp = bodyMesh; scalp.triangles = []
+            var t = 0
+            while t + 2 < bodyMesh.triangles.count {
+                let tri = bodyMesh.triangles[t..<t + 3]; t += 3
+                if tri.allSatisfy({ under(bodyMesh.positions[Int($0)]) }) { scalp.triangles += tri }
+            }
+            if !scalp.triangles.isEmpty {
+                let n = normals(scalp.positions, scalp.triangles)
+                for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0008 }
+                parts.append(part(scalp, name: "mh_scalp", item: fitted[hairIdx].0))
+                if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
+            }
+        }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
         prepared.cuffs = cuffs
         prepared.headFit = headFit
@@ -1469,7 +1508,19 @@ enum MHCharacter {
         var bi: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { bi[b.name] = i }
         if let n = bi["neck01"], let h = bi["head"] {
-            let center = boneHeads[n] + (boneHeads[h] - boneHeads[n]) * 0.35
+            var center = boneHeads[n] + (boneHeads[h] - boneHeads[n]) * 0.35
+            // A shirt or jacket collar standing up the neck covered the choker: sit it just above the collar
+            // (as worn with a suit), up to 70 % of the way to the head joint.
+            var collarTop: Float = -1
+            for (item, mesh) in fitted where ["outfit", "top"].contains(item.slot) {
+                for q in mesh.positions where q.y > boneHeads[n].y - 0.02 && q.y < boneHeads[h].y
+                    && length(SIMD2(q.x - center.x, q.z - center.z)) < 0.09 { collarTop = max(collarTop, q.y) }
+            }
+            if collarTop > center.y - 0.012 {
+                let highest = boneHeads[n].y + (boneHeads[h].y - boneHeads[n].y) * 0.7
+                center.y = min(highest, collarTop + 0.011)
+                if debugLog { print("MH_CHOKER raised above collar to", center.y) }
+            }
             var sum: Float = 0, count: Float = 0
             for p in bodyMesh.positions where abs(p.y - center.y) < 0.008 && abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.09 {
                 sum += length(SIMD2(p.x - center.x, p.z - center.z)); count += 1
@@ -1782,9 +1833,9 @@ enum MHCharacter {
             inverseBind.append(NSValue(scnMatrix4: SCNMatrix4MakeTranslation(CGFloat(-h.x), CGFloat(-h.y), CGFloat(-h.z))))
         }
         for part in p.parts {
-            let material = part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib)
+            let material = part.name == "mh_scalp" ? scalpMaterial(part.item!, a) : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
-            if let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
+            if part.name != "mh_scalp", let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
             if unlit { node.geometry?.materials.forEach { $0.lightingModel = .constant } }
             rigRoot.addChildNode(node)
         }
@@ -2221,6 +2272,7 @@ enum MHSheetCLI {
 enum MHRenderCLI {
     static var studio = false
     static var face = false
+    static var time: Double = 1          // scene time of the snapshot (idle animation check)
     static var feet = false
     static var hands = false
     static func appearance(_ args: [String]) -> PerformerAppearance {
@@ -2252,6 +2304,7 @@ enum MHRenderCLI {
             case "Curl": MHPose.fingerCurl = Float(v) ?? 22
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
+            case "Time": MHRenderCLI.time = Double(v) ?? 1
             case "Feet": MHRenderCLI.feet = v == "1"
             case "Hands": MHRenderCLI.hands = v == "1"
             case "Stance": a.pose = v
@@ -2356,7 +2409,7 @@ enum MHRenderCLI {
         let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : (hands ? max(height, 1.4) * 0.5 : h * 0.5))
         camera.position = SCNVector3(CGFloat(sin(r)) * 6, target, CGFloat(cos(r)) * 6)
         camera.look(at: SCNVector3(0, target, 0))
-        let image = renderer.snapshot(atTime: 1, with: size, antialiasingMode: .multisampling4X)
+        let image = renderer.snapshot(atTime: time, with: size, antialiasingMode: .multisampling4X)
         character.removeFromParentNode()
         return image
     }
