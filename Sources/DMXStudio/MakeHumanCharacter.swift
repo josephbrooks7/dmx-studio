@@ -1803,7 +1803,9 @@ enum MHCharacter {
             }
             func under(_ q: SIMD3<Float>) -> Bool {
                 // above the hairline in front (else a dark notch showed at the hairline), behind the ears at the back
-                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.105) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                // above the hairline in front, down to just above the ears at the sides (short cuts showed the scalp
+                // in a strip above the ear), behind the ears at the back
+                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.075) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
                 return false
