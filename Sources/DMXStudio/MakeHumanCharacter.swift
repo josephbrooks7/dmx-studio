@@ -972,12 +972,13 @@ enum MHCharacter {
 
     /// Tops: the lower body of the shirt drawn up on one side (arm raised on that side pulls the fabric up
     /// through the armhole). Strongest at the hem, nothing 16 cm above it; sleeves are left alone.
-    static func shirtLiftTargets(_ mesh: Mesh, heads: [SIMD3<Float>], lib: MHLibrary) -> [SCNGeometry] {
-        guard let hem = mesh.positions.filter({ abs($0.x) < 0.22 }).map(\.y).min() else { return [] }
+    static func shirtLiftTargets(_ mesh: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, only: Set<Int>? = nil) -> [SCNGeometry] {
+        let use = { (i: Int) in only?.contains(i) ?? true }
+        guard let hem = mesh.positions.indices.filter({ use($0) && abs(mesh.positions[$0].x) < 0.22 }).map({ mesh.positions[$0].y }).min() else { return [] }
         var out: [SCNGeometry] = []
         for sx: Float in [1, -1] {
             var m = mesh
-            for i in m.positions.indices {
+            for i in m.positions.indices where use(i) {
                 let q = m.positions[i]
                 guard abs(q.x) < 0.22, q.y < hem + 0.16 else { continue }
                 let g = 1 - (q.y - hem) / 0.16
@@ -987,6 +988,22 @@ enum MHCharacter {
             out.append(geometry(m))
         }
         return out
+    }
+
+    /// One-piece outfits that are a jacket or shirt plus trousers (casual suits, the rock jacket outfit): the
+    /// vertices of the separate upper pieces (connected parts that end above the knees), so only those ride up.
+    static func upperPieces(_ mesh: Mesh, kneeY: Float) -> Set<Int> {
+        var parent = Array(mesh.positions.indices)
+        func find(_ x: Int) -> Int { var x = x; while parent[x] != x { parent[x] = parent[parent[x]]; x = parent[x] }; return x }
+        var t = 0
+        while t + 2 < mesh.triangles.count {
+            let a = find(Int(mesh.triangles[t])), b = find(Int(mesh.triangles[t + 1])), c = find(Int(mesh.triangles[t + 2])); t += 3
+            parent[b] = a; parent[find(c)] = a
+        }
+        var low: [Int: Float] = [:], high: [Int: Float] = [:]
+        for i in mesh.positions.indices { let r = find(i); low[r] = min(low[r] ?? .greatestFiniteMagnitude, mesh.positions[i].y); high[r] = max(high[r] ?? -.greatestFiniteMagnitude, mesh.positions[i].y) }
+        let keep = Set(low.keys.filter { low[$0]! > kneeY + 0.1 && high[$0]! - low[$0]! > 0.3 })
+        return Set(mesh.positions.indices.filter { keep.contains(find($0)) })
     }
 
     /// Long sleeves: the forearm part of the sleeve drawn toward the elbow (most at the cuff).
@@ -1231,6 +1248,26 @@ enum MHCharacter {
         return assemble(p, a, lib: lib)
     }
 
+    /// Move garment vertices above `above` that sit inside or within 4 mm of the skin out to 4 mm, along the
+    /// nearest skin vertex's normal. Returns how many moved.
+    static func pushOutside(_ mesh: inout Mesh, bodyPos: [SIMD3<Float>], bodyNrm: [SIMD3<Float>], grid: [SIMD3<Int32>: [Int]], above: Float) -> Int {
+        var moved = 0
+        for i in mesh.positions.indices {
+            let p = mesh.positions[i]
+            guard p.y > above else { continue }
+            let c = SIMD3<Int32>(Int32((p.x / 0.02).rounded(.down)), Int32((p.y / 0.02).rounded(.down)), Int32((p.z / 0.02).rounded(.down)))
+            var best = -1, bd: Float = .greatestFiniteMagnitude
+            for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
+                for j in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { let d = simd_length_squared(p - bodyPos[j]); if d < bd { bd = d; best = j } }
+            } } }
+            guard best >= 0, bd < 0.02 * 0.02 else { continue }
+            let n = bodyNrm[best]
+            let d = simd_dot(p - bodyPos[best], n)
+            if d < 0.004 && d > -0.02 { mesh.positions[i] = p + n * (0.004 - d); moved += 1 }
+        }
+        return moved
+    }
+
     /// Pull garment vertices in the chest band (underbust to armpit) that stand off the body by 1.2–9 cm back
     /// to 6 mm above the nearest skin, fading out over the band's top and bottom 3 cm. Returns how many moved.
     static func hugChest(_ mesh: inout Mesh, body: [SIMD3<Float>], k: Float, lo: Float, hi: Float, lib: MHLibrary) -> Int {
@@ -1296,6 +1333,17 @@ enum MHCharacter {
             chosen.removeAll { covers.contains($0.slot) }
             chosen.append(forced)
         }
+        // Skin surface for the push-out pass (positions and normals in metres, 2 cm grid).
+        let bodyPosK = lib.unweld.map { body[$0] * k }
+        let bodyNrmK = normals(bodyPosK, lib.triangles)
+        var bodyGrid: [SIMD3<Int32>: [Int]] = [:]
+        for (i, q) in bodyPosK.enumerated() {
+            bodyGrid[SIMD3(Int32((q.x / 0.02).rounded(.down)), Int32((q.y / 0.02).rounded(.down)), Int32((q.z / 0.02).rounded(.down))), default: []].append(i)
+        }
+        let hipLine: Float = {
+            guard let l = lib.bones.firstIndex(where: { $0.name == "upperleg01.L" }) else { return .greatestFiniteMagnitude }
+            return heads[l].y + 0.04
+        }()
         for item in chosen {
             guard let bin = MHBin(url: lib.url(item.file)) else { continue }
             let pos = bin.floats("positions"), uv = bin.floats("uvs"), tris = bin.uints("triangles")
@@ -1389,6 +1437,13 @@ enum MHCharacter {
             }
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
+            // Straps, collars and bodices: fabric fitted a hair inside the skin (straps on a fuller bust, shoulders)
+            // let skin show through in patches. Above the hips, keep every garment vertex at least 4 mm outside
+            // the skin beneath it.
+            if item.slot == "outfit" || item.slot == "top" {
+                let pushed = pushOutside(&mesh, bodyPos: bodyPosK, bodyNrm: bodyNrmK, grid: bodyGrid, above: hipLine)
+                if debugLog && pushed > 0 { print("MH_PUSH", item.name, "moved", pushed, "vertices outside the skin") }
+            }
             let removes = bin.uints("deleteVerts")
             let cell: Float = 0.015
             var occupied = Set<SIMD3<Int32>>()
@@ -1474,6 +1529,29 @@ enum MHCharacter {
                     if occupied.contains(c &+ SIMD3(dx, dy, dz)) { covered = true; break search }
                 } } }
                 if covered { deleted.insert(vi) }
+            }
+            // Skirts and gowns: the thighs inside a fitted skirt (within 4 cm of the fabric) are hidden too, so a bent
+            // or seated leg can't poke through where the skirt lies on it. Loose fabric far from the legs hides nothing.
+            if (item.slot == "outfit" || item.slot == "bottom"), !hasTwoLegs(mesh.positions), let hem = mesh.positions.map(\.y).min(), hem < hipLine - 0.1 {
+                let band: Float = 0.02, sectors = 24
+                var outline: [Int: [Float]] = [:]
+                for q in mesh.positions where q.y < hipLine {
+                    let b = Int((q.y / band).rounded(.down))
+                    var ang = atan2(q.z, q.x); if ang < 0 { ang += 2 * .pi }
+                    let sct = min(sectors - 1, Int(ang / (2 * .pi) * Float(sectors)))
+                    var row = outline[b] ?? [Float](repeating: 0, count: sectors)
+                    row[sct] = max(row[sct], simd_length(SIMD2(q.x, q.z))); outline[b] = row
+                }
+                var extra = 0
+                for vi in Set(lib.unweld) {
+                    let q = body[vi] * k
+                    guard q.y > hem + 0.02, q.y < hipLine - 0.03, let row = outline[Int((q.y / band).rounded(.down))] else { continue }
+                    var ang = atan2(q.z, q.x); if ang < 0 { ang += 2 * .pi }
+                    let sct = min(sectors - 1, Int(ang / (2 * .pi) * Float(sectors)))
+                    let r = simd_length(SIMD2(q.x, q.z)), R = row[sct]
+                    if R > 0, r < R - 0.003, r > R - 0.04 { if deleted.insert(vi).inserted { extra += 1 } }
+                }
+                if debugLog { print("MH_SKIRT", item.name, "hid", extra, "thigh vertices under the fabric") }
             }
             if debugLog { print("MH_ITEM", item.slot, item.name, "vertices", n, "hides", removes.count) }
             fitted.append((item, mesh))
@@ -1685,6 +1763,9 @@ enum MHCharacter {
             }
             if item.slot == "top" {
                 pt.morphs += zip(["shirt.L", "shirt.R"], shirtLiftTargets(mesh, heads: boneHeads, lib: lib)).map { ($0, $1) }
+            } else if item.slot == "outfit", hasTwoLegs(mesh.positions), let kn = lib.bones.firstIndex(where: { $0.name == "lowerleg01.L" }) {
+                let upper = upperPieces(mesh, kneeY: boneHeads[kn].y)
+                if !upper.isEmpty { pt.morphs += zip(["shirt.L", "shirt.R"], shirtLiftTargets(mesh, heads: boneHeads, lib: lib, only: upper)).map { ($0, $1) } }
             }
             if item.slot == "top" || item.slot == "outfit" {
                 pt.morphs += zip(["cuff.L", "cuff.R"], cuffTargets(mesh, heads: boneHeads, lib: lib)).map { ($0, $1) }
