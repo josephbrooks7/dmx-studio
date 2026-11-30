@@ -93,7 +93,7 @@ extension MHCharacter {
         m.blendMode = .alpha
         m.shaderModifiers = [
             .lightingModel: hairLighting,
-            .fragment: "if (_output.color.a >= \(cut) || _output.color.a < 0.25) { discard_fragment(); }",
+            .fragment: "if (_output.color.a >= \(cut) || _output.color.a < \(cut < 0.4 ? 0.05 : 0.25)) { discard_fragment(); }",
         ]
         return m
     }

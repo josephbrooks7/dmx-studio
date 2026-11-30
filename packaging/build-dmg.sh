@@ -30,8 +30,8 @@ cp "$BIN" "$APP/Contents/MacOS/DMXStudio"
 # Body reference data for the character engine (summary statistics only)
 mkdir -p "$APP/Contents/Resources/CharacterReference"
 cp packaging/character-reference/*.json "$APP/Contents/Resources/CharacterReference/"
-mkdir -p "$APP/Contents/Resources/CharacterReference/hair"
-cp packaging/character-reference/hair/hair_D.png packaging/character-reference/hair/hair_cards.json "$APP/Contents/Resources/CharacterReference/hair/"
+# hair texture packs (DMX Studio's own; packaging/hair/import_pack.py)
+cp -R packaging/character-reference/hair-packs "$APP/Contents/Resources/CharacterReference/hair-packs"
 CHAR="$APP/Contents/Resources/Characters"
 mkdir -p "$CHAR"
 # Prefer DMX Studio-owned, preconverted release assets. This directory is

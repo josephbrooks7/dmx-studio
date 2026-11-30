@@ -3,76 +3,95 @@ import simd
 
 // MARK: - DMX Studio's own card hair
 //
-// Hairstyles built from layered hair cards grown on the character's own scalp, textured with DMX Studio's
-// generated strand sheet (packaging/hair/gen_hair_sheet.py → CharacterReference/hair). Method from the card-hair
+// Hairstyles built from layered hair cards grown on the character's own scalp, textured with DMX Studio's own
+// hair texture packs (CharacterReference/hair-packs, imported with packaging/hair/import_pack.py). Method from the card-hair
 // references in docs/hair-cards-reference.md: a primary layer that blocks the scalp, a secondary layer for
 // volume, a sparse tertiary layer, a few flyaways that break the silhouette, and short root cards along the
 // hairline that blend it into the skin. Cards follow a style's flow over the head and are kept outside the skin.
 
+/// A hair texture pack (CharacterReference/hair-packs/<id>: manifest.json, maps/, dmx_cards.json written by
+/// packaging/hair/import_pack.py). Several packs can sit side by side; more will come from Joseph.
 struct HairSheet {
     struct Card { let kind: String; let u: Float; let v: Float; let w: Float; let h: Float }
+    struct Colorway { let name: String; let file: URL; let rgb: SIMD3<Float> }
+    let name: String
     let cards: [Card]
-    let url: URL
+    let colorways: [Colorway]
+    let neutral: String
 
-    static let shared: HairSheet? = {
-        var dirs: [URL] = []
-        if let u = Bundle.main.url(forResource: "hair", withExtension: nil, subdirectory: "CharacterReference") { dirs.append(u) }
-        dirs.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("packaging/character-reference/hair"))
-        for d in dirs {
-            guard let data = try? Data(contentsOf: d.appendingPathComponent("hair_cards.json")),
-                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let list = obj["cards"] as? [[String: Any]] else { continue }
-            let cards = list.compactMap { c -> Card? in
-                guard let k = c["kind"] as? String, let u = (c["u"] as? NSNumber)?.floatValue, let v = (c["v"] as? NSNumber)?.floatValue,
-                      let w = (c["w"] as? NSNumber)?.floatValue, let h = (c["h"] as? NSNumber)?.floatValue else { return nil }
-                return Card(kind: k, u: u, v: v, w: w, h: h)
-            }
-            if !cards.isEmpty { return HairSheet(cards: cards, url: d.appendingPathComponent("hair_D.png")) }
+    static let all: [HairSheet] = {
+        var roots: [URL] = []
+        if let u = Bundle.main.url(forResource: "hair-packs", withExtension: nil, subdirectory: "CharacterReference") { roots.append(u) }
+        roots.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("packaging/character-reference/hair-packs"))
+        for root in roots {
+            guard let dirs = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { continue }
+            let packs = dirs.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap(load)
+            if !packs.isEmpty { return packs }
         }
-        return nil
+        return []
     }()
+    static var shared: HairSheet? { all.first }
 
-    func cards(_ kinds: [String]) -> [Card] { cards.filter { kinds.contains($0.kind) } }
+    static func load(_ dir: URL) -> HairSheet? {
+        guard let data = try? Data(contentsOf: dir.appendingPathComponent("dmx_cards.json")),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tiles = obj["tiles"] as? [[String: Any]], let cw = obj["colorways"] as? [String: [String: Any]] else { return nil }
+        let cards = tiles.compactMap { c -> Card? in
+            guard let k = c["id"] as? String, let u = (c["u"] as? NSNumber)?.floatValue, let v = (c["v"] as? NSNumber)?.floatValue,
+                  let w = (c["w"] as? NSNumber)?.floatValue, let h = (c["h"] as? NSNumber)?.floatValue else { return nil }
+            return Card(kind: k, u: u, v: v, w: w, h: h)
+        }
+        let colorways = cw.compactMap { (name, d) -> Colorway? in
+            guard let f = d["file"] as? String, let rgb = d["rgb"] as? [NSNumber], rgb.count == 3 else { return nil }
+            return Colorway(name: name, file: dir.appendingPathComponent(f), rgb: SIMD3(rgb[0].floatValue, rgb[1].floatValue, rgb[2].floatValue))
+        }
+        guard !cards.isEmpty, !colorways.isEmpty else { return nil }
+        return HairSheet(name: (obj["pack"] as? String) ?? dir.lastPathComponent, cards: cards, colorways: colorways,
+                         neutral: (obj["neutral"] as? String) ?? colorways[0].name)
+    }
 
-    private static var tinted: [String: CGImage] = [:]
+    /// Tiles of these kinds (pack tile ids), in the order asked, falling back to any tile.
+    func cards(_ kinds: [String]) -> [Card] {
+        let c = cards.filter { kinds.contains($0.kind) }
+        return c.isEmpty ? cards : c
+    }
+
+    private static var cache: [String: CGImage] = [:]
     private static let lock = NSLock()
 
-    /// The sheet coloured: rgb = tone × strand brightness (occlusion baked in) × darker roots; alpha kept.
+    private static func cgImage(_ url: URL) -> CGImage? {
+        NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
+
+    /// The atlas in this hair colour: the pack's own colourway when one is close (they carry authored root-to-tip
+    /// colour and per-strand pigment), otherwise the neutral (silver grey) colourway tinted to the colour.
     func image(tone: NSColor) -> CGImage? {
         let c = tone.usingColorSpace(.deviceRGB) ?? .black
-        let key = String(format: "%.3f-%.3f-%.3f", c.redComponent, c.greenComponent, c.blueComponent)
-        HairSheet.lock.lock(); if let i = HairSheet.tinted[key] { HairSheet.lock.unlock(); return i }; HairSheet.lock.unlock()
-        guard let src = NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
-        let w = src.width, h = src.height
-        // read raw RGBA (not premultiplied) so the packed channels survive
-        var px = [UInt8](repeating: 0, count: w * h * 4)
-        guard let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
-                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
-        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
-        // alpha separately (noneSkipLast drops it)
-        var al = [UInt8](repeating: 0, count: w * h)
-        if let actx = CGContext(data: &al, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
-                                bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) {
-            actx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let want = SIMD3<Float>(Float(c.redComponent), Float(c.greenComponent), Float(c.blueComponent))
+        let near = colorways.min { simd_length($0.rgb - want) < simd_length($1.rgb - want) }!
+        let key = name + String(format: "|%.3f-%.3f-%.3f", want.x, want.y, want.z)
+        HairSheet.lock.lock(); if let i = HairSheet.cache[key] { HairSheet.lock.unlock(); return i }; HairSheet.lock.unlock()
+        var img: CGImage?
+        if simd_length(near.rgb - want) < 0.2 {        // the presets (black, brown, blonde, red) map to their colourway
+            img = HairSheet.cgImage(near.file)
+        } else if let base = colorways.first(where: { $0.name == neutral }) ?? colorways.first, let src = HairSheet.cgImage(base.file) {
+            // tint: scale each channel so the neutral colourway's average lands on the wanted colour
+            let k = SIMD3<Float>(want.x / max(0.02, base.rgb.x), want.y / max(0.02, base.rgb.y), want.z / max(0.02, base.rgb.z))
+            let w = src.width, h = src.height
+            if let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+               let data = ctx.data {
+                ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+                let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+                for i in 0..<(w * h) {
+                    let o = i * 4
+                    let a = Float(px[o + 3])
+                    px[o] = UInt8(min(a, Float(px[o]) * k.x)); px[o + 1] = UInt8(min(a, Float(px[o + 1]) * k.y)); px[o + 2] = UInt8(min(a, Float(px[o + 2]) * k.z))
+                }
+                img = ctx.makeImage()
+            }
         }
-        let tr = Float(c.redComponent), tg = Float(c.greenComponent), tb = Float(c.blueComponent)
-        var out = [UInt8](repeating: 0, count: w * h * 4)
-        for i in 0..<(w * h) {
-            let a = Float(al[i]) / 255
-            // drawing composited the colour over black (premultiplied): undo it to get the packed values
-            let inv: Float = a > 0.004 ? 1 / a : 0
-            let b = min(1, Float(px[i * 4]) / 255 * inv), root = min(1, Float(px[i * 4 + 1]) / 255 * inv)
-            let k = (0.45 + 0.95 * b) * (1 - 0.4 * root)
-            // premultiplied output
-            out[i * 4] = UInt8(min(255, tr * k * a * 255)); out[i * 4 + 1] = UInt8(min(255, tg * k * a * 255))
-            out[i * 4 + 2] = UInt8(min(255, tb * k * a * 255)); out[i * 4 + 3] = al[i]
-        }
-        let data = Data(out) as CFData
-        guard let prov = CGDataProvider(data: data),
-              let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
-                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-                                provider: prov, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
-        HairSheet.lock.lock(); HairSheet.tinted[key] = img; HairSheet.lock.unlock()
+        if let img { HairSheet.lock.lock(); HairSheet.cache[key] = img; HairSheet.lock.unlock() }
         return img
     }
 }
@@ -99,7 +118,7 @@ extension MHCharacter {
         m.transparencyMode = .aOne
         m.blendMode = .alpha
         m.writesToDepthBuffer = true
-        applyHairShading(m, cut: 0.5)
+        applyHairShading(m, cut: 0.3)          // pack guide: a low cut-off keeps the fine ends
         return m
     }
 
@@ -194,8 +213,10 @@ extension MHCharacter {
         }
 
         var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
-        let primary = sheet.cards(["primary", "secondary"]), tertiary = sheet.cards(["tertiary", "medium"])
-        let fly = sheet.cards(["flyaway"]), short = sheet.cards(["short", "root"])
+        // pack tiles (DMX Studio Original Hair Texture Pack): dense base, tapered locks, wispy top and hairline, flyaways
+        let base = sheet.cards(["straight_dense"]), locks = sheet.cards(["tapered_straight", "straight_dense"])
+        let tertiary = sheet.cards(["wispy_hairline", "tapered_straight"])
+        let fly = sheet.cards(["flyaways"]), short = sheet.cards(["wispy_hairline"])
 
         func grow(root: SIMD3<Float>, rootN: SIMD3<Float>, dir0: SIMD3<Float>, length: Float, lift: Float, offset: Float,
                   width: Float, card: HairSheet.Card, jitter: Float, tilt: Float = 0, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) {
@@ -231,7 +252,7 @@ extension MHCharacter {
                 side = simd_normalize(side)
                 // tent clusters: cards tilted about the strand so a lock has volume from every angle
                 if tilt != 0 { side = simd_normalize(side * cos(tilt) + n * sin(tilt)) }
-                let w = width * (1 - 0.35 * tt) / 2
+                let w = width * (1 - 0.15 * tt) / 2      // the pack's locks already taper toward the tips
                 // cards curve slightly round the head across their width
                 out.positions.append(q - side * w - n * w * 0.15)
                 out.positions.append(q + side * w - n * w * 0.15)
@@ -265,8 +286,8 @@ extension MHCharacter {
         // layers (counts scale with the scalp area): primary blocks the scalp, secondary adds volume,
         // tertiary thins out the surface, flyaways break the silhouette
         let layers: [(count: Int, offset: Float, width: ClosedRange<Float>, lenScale: Float, cards: [HairSheet.Card], jitter: Float, tent: Bool)] = [
-            (Int(areaCm2 / 1.4), 0.0025, 0.016...0.024, 1.0, primary, 0.15, false),     // opaque base: blocks the scalp
-            (Int(areaCm2 / 5.0), 0.007, 0.012...0.02, 0.95, primary, 0.25, true),       // locks (3 cards each)
+            (Int(areaCm2 / 1.4), 0.0025, 0.016...0.024, 1.0, base, 0.15, false),        // dense base: blocks the scalp
+            (Int(areaCm2 / 5.0), 0.007, 0.012...0.02, 0.95, locks, 0.25, true),         // locks (3 cards each)
             (Int(areaCm2 / 5.0), 0.011, 0.006...0.012, 0.9, tertiary, 0.4, false),
             (Int(areaCm2 / 18), 0.014, 0.004...0.007, 1.05, fly.isEmpty ? tertiary : fly, 0.9, false),
         ]

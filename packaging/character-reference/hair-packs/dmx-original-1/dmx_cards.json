@@ -1,0 +1,125 @@
+{
+ "pack": "DMX Studio Original Hair Texture Pack",
+ "version": "1.0",
+ "size": [
+  2048,
+  2048
+ ],
+ "tiles": [
+  {
+   "id": "straight_dense",
+   "u": 0.07470703125,
+   "v": 0.02001953125,
+   "w": 0.1015625,
+   "h": 0.45947265625,
+   "coverage": 0.27
+  },
+  {
+   "id": "loose_wave",
+   "u": 0.3173828125,
+   "v": 0.02001953125,
+   "w": 0.1142578125,
+   "h": 0.45947265625,
+   "coverage": 0.237
+  },
+  {
+   "id": "defined_curl",
+   "u": 0.5576171875,
+   "v": 0.02001953125,
+   "w": 0.1328125,
+   "h": 0.45947265625,
+   "coverage": 0.223
+  },
+  {
+   "id": "tight_coil",
+   "u": 0.8154296875,
+   "v": 0.02001953125,
+   "w": 0.11767578125,
+   "h": 0.45947265625,
+   "coverage": 0.24
+  },
+  {
+   "id": "tapered_straight",
+   "u": 0.08642578125,
+   "v": 0.52001953125,
+   "w": 0.08251953125,
+   "h": 0.45947265625,
+   "coverage": 0.204
+  },
+  {
+   "id": "wispy_hairline",
+   "u": 0.33544921875,
+   "v": 0.5244140625,
+   "w": 0.078125,
+   "h": 0.45458984375,
+   "coverage": 0.106
+  },
+  {
+   "id": "curl_edge",
+   "u": 0.5654296875,
+   "v": 0.52490234375,
+   "w": 0.12255859375,
+   "h": 0.45458984375,
+   "coverage": 0.154
+  },
+  {
+   "id": "flyaways",
+   "u": 0.8115234375,
+   "v": 0.52734375,
+   "w": 0.13720703125,
+   "h": 0.44970703125,
+   "coverage": 0.015
+  }
+ ],
+ "colorways": {
+  "soft_black": {
+   "file": "maps/soft_black_basecolor.png",
+   "rgb": [
+    0.1686,
+    0.1397,
+    0.13
+   ]
+  },
+  "espresso": {
+   "file": "maps/espresso_basecolor.png",
+   "rgb": [
+    0.2843,
+    0.1859,
+    0.1382
+   ]
+  },
+  "chestnut": {
+   "file": "maps/chestnut_basecolor.png",
+   "rgb": [
+    0.4165,
+    0.2463,
+    0.1616
+   ]
+  },
+  "copper": {
+   "file": "maps/copper_basecolor.png",
+   "rgb": [
+    0.5245,
+    0.2766,
+    0.1546
+   ]
+  },
+  "warm_blonde": {
+   "file": "maps/warm_blonde_basecolor.png",
+   "rgb": [
+    0.6537,
+    0.5134,
+    0.3196
+   ]
+  },
+  "silver_gray": {
+   "file": "maps/silver_gray_basecolor.png",
+   "rgb": [
+    0.5468,
+    0.5351,
+    0.5287
+   ]
+  }
+ },
+ "neutral": "silver_gray"
+}

@@ -2310,7 +2310,7 @@ enum MHCharacter {
             if part.name == "mh_hairfibers" { node.renderingOrder = 12 }
             if part.name == "mh_hair", !unlit {
                 // soft strand tips the main pass cut away, blended over it
-                let soft = skinned(part, material: hairSoftPass(material, cut: 0.55), boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
+                let soft = skinned(part, material: hairSoftPass(material, cut: (part.item?.id.hasPrefix("dmx_hair_") ?? false) ? 0.3 : 0.55), boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
                 soft.name = "mh_hair_soft"; soft.renderingOrder = 11
                 rigRoot.addChildNode(soft)
             }
