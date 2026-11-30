@@ -906,6 +906,65 @@ enum MHCharacter {
     /// Texture areas painted over per item. Stiletto booties: the zebra-print fold-over lining (black and white
     /// stripes read as a broken band, or a sock, at the boot top) painted the boot's own maroon, a shade darker.
     /// Trouser legs (not a skirt or gown): at shin height, nothing of the garment crosses between the legs.
+    /// Re-weight a skirt or dress below the hips so bending the knees moves it the way that fit would.
+    /// Fit is measured, not named: the fabric's width at mid-thigh against the legs' width there.
+    ///  - Tight (pencil, bodycon): the fabric stays on the thighs, so each side follows its own thigh and the
+    ///    hem rides up the legs as the knees come forward.
+    ///  - Flowy (A-line, gowns, full skirts): the fabric hangs from the hips; the front is carried forward
+    ///    by the knees (and lifts with them) while the back and sides keep hanging, so it drapes over the legs.
+    /// Leg weights are replaced by thigh weights (never the shins), the rest stays on the hips.
+    /// Returns the looseness (0 tight … 1 flowy), or nil when the garment doesn't reach below the hips.
+    static func skirtDrape(_ mesh: inout Mesh, body: [SIMD3<Float>], k: Float, heads: [SIMD3<Float>], lib: MHLibrary) -> Float? {
+        func bone(_ n: String) -> Int? { lib.bones.firstIndex { $0.name == n } }
+        guard let hl = bone("upperleg01.L"), let hr = bone("upperleg01.R"), let kl = bone("lowerleg01.L"), let root = bone("root") else { return nil }
+        let hipY = (heads[hl].y + heads[hr].y) / 2, kneeY = heads[kl].y
+        let thigh = hipY - kneeY
+        guard thigh > 0.1, let low = mesh.positions.map(\.y).min(), low < hipY - 0.12 else { return nil }
+        let cx = (heads[hl].x + heads[hr].x) / 2, cz = (heads[hl].z + heads[hr].z) / 2
+        // width at mid-thigh (x span and z span), garment vs. body
+        let y0 = hipY - thigh * 0.45
+        var gx: Float = 0, gz: Float = 0, bx: Float = 0, bz: Float = 0
+        for q in mesh.positions where abs(q.y - y0) < 0.03 { gx = max(gx, abs(q.x - cx)); gz = max(gz, abs(q.z - cz)) }
+        for vi in Set(lib.unweld) { let q = body[vi] * k; if abs(q.y - y0) < 0.03 { bx = max(bx, abs(q.x - cx)); bz = max(bz, abs(q.z - cz)) } }
+        guard bx > 0, bz > 0, gx > 0 else { return nil }
+        let ratio = (gx / bx + gz / bz) / 2
+        let loose = min(1, max(0, (ratio - 1.12) / 0.5))
+        let legNames = ["upperleg01", "upperleg02", "lowerleg01", "lowerleg02", "foot"]
+        var isLeg = Set<UInt32>()
+        for n in legNames { for sd in ["L", "R"] { if let b = bone("\(n).\(sd)") { isLeg.insert(UInt32(b)) } } }
+        for i in mesh.positions.indices {
+            let q = mesh.positions[i]
+            guard q.y < hipY + 0.02 else { continue }
+            var inf = mesh.influences[i]
+            var legW: Float = 0
+            for c in 0..<4 where isLeg.contains(inf.bones[c]) { legW += inf.weights[c] }
+            // how far down the leg (0 at the hips, 1 at the knee and below)
+            let down = min(1, max(0, (hipY - q.y) / thigh))
+            let side = min(1, max(0, 0.5 + (q.x - cx) / 0.10))         // 1 = fully the left thigh (+x)
+            let front = min(1, max(0, 0.5 + (q.z - cz) / 0.12))        // 1 = front of the skirt
+            // share carried by the thighs: tight follows them fully; flowy only at the front, and less of it
+            let tightShare = max(legW, down)
+            let flowShare = down * (0.25 + 0.55 * front)
+            let t = tightShare * (1 - loose) + flowShare * loose
+            // tight fabric belongs to its own leg; flowy fabric is shared between both knees near the middle
+            let split = loose > 0 ? side * (1 - loose * 0.5) + 0.5 * loose * 0.5 : side
+            // the hips' share keeps the garment's own hip weights (so it sways with the pelvis), or the root
+            var hip: [(UInt32, Float)] = []
+            for c in 0..<4 where inf.weights[c] > 0 && !isLeg.contains(inf.bones[c]) { hip.append((inf.bones[c], inf.weights[c])) }
+            let hipSum = hip.reduce(Float(0)) { $0 + $1.1 }
+            if hipSum <= 0 { hip = [(UInt32(root), 1)] }
+            let hs = hipSum > 0 ? hipSum : 1
+            var w = hip.map { ($0.0, $0.1 / hs * (1 - t)) } + [(UInt32(hl), t * split), (UInt32(hr), t * (1 - split))]
+            w = Array(w.filter { $0.1 > 0.001 }.sorted { $0.1 > $1.1 }.prefix(4))
+            let total = w.reduce(Float(0)) { $0 + $1.1 }
+            var bones = SIMD4<UInt32>(0, 0, 0, 0), weights = SIMD4<Float>(0, 0, 0, 0)
+            for (c, e) in w.enumerated() { bones[c] = e.0; weights[c] = e.1 / total }
+            inf.bones = bones; inf.weights = weights
+            mesh.influences[i] = inf
+        }
+        return loose
+    }
+
     static func hasTwoLegs(_ pos: [SIMD3<Float>]) -> Bool {
         guard let low = pos.map(\.y).min() else { return false }
         let shin = pos.filter { $0.y > low + 0.1 && $0.y < low + 0.3 }
@@ -1142,6 +1201,11 @@ enum MHCharacter {
                 for (q, g) in top.enumerated() { bones[q] = gBones[g]; weights[q] = total > 0 ? gW[g] / total : 0 }
                 if total == 0 { weights[0] = 1 }
                 mesh.influences.append((bones, weights))
+            }
+            // Skirts and dresses: how the fabric follows bent knees depends on the fit (skirtDrape).
+            if item.slot == "outfit" || item.slot == "bottom", !hasTwoLegs(mesh.positions) {
+                let loose = skirtDrape(&mesh, body: body, k: k, heads: heads, lib: lib)
+                if debugLog, let loose { print("MH_DRAPE", item.name, String(format: "looseness %.2f", loose)) }
             }
             // Rolled cuffs (docs/socks-and-pants-reference.md §5): the trouser leg ends higher by the roll, the
             // skin below shows again, and a folded band is added at the new hem (assemble).
