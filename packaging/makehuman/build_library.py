@@ -101,9 +101,24 @@ def parse_mhmat(text):
         if len(p) == 2: m[p[0]] = p[1].strip()
     return m
 
+def strip_png(b):
+    """Keep only the PNG chunks needed for the picture. Some packs' PNGs (Dress 02, Hair 02, Mind eyebrows …)
+    carry metadata chunks Pillow refuses ("cannot identify image file"); those items shipped untextured."""
+    import struct
+    if b[:8] != b"\x89PNG\r\n\x1a\n": return b
+    out, i = [b[:8]], 8
+    while i + 8 <= len(b):
+        n = struct.unpack(">I", b[i:i + 4])[0]; t = b[i + 4:i + 8]
+        if t in (b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"): out.append(b[i:i + 12 + n])
+        i += 12 + n
+        if t == b"IEND": break
+    return b"".join(out)
+
 def save_texture(data, dst, size, keep_alpha):
-    im = Image.open(io.BytesIO(data))
-    im.load()
+    try:
+        im = Image.open(io.BytesIO(data)); im.load()
+    except Exception:
+        im = Image.open(io.BytesIO(strip_png(data))); im.load()
     if max(im.size) > size:
         im.thumbnail((size, size), Image.LANCZOS)
     has_alpha = keep_alpha and (im.mode in ("RGBA", "LA") or "transparency" in im.info)

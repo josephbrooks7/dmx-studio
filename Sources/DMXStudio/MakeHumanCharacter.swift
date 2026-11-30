@@ -325,6 +325,17 @@ final class MHLibrary {
         return out
     }
 
+    /// An image with one area (unit rect, origin top-left) filled with a colour.
+    static func overpaint(_ src: CGImage, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        guard let ctx = CGContext(data: nil, width: src.width, height: src.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let w = CGFloat(src.width), h = CGFloat(src.height)
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(red: r, green: g, blue: b, alpha: 1))
+        ctx.fill(CGRect(x: rect.minX * w, y: (1 - rect.maxY) * h, width: rect.width * w, height: rect.height * h))
+        return ctx.makeImage()
+    }
+
     func tinted(_ relative: String, r: CGFloat, g: CGFloat, b: CGFloat, neutral: Bool) -> CGImage? {
         let key = relative + String(format: "|%.3f|%.3f|%.3f|%d", r, g, b, neutral ? 1 : 0)
         cacheLock.lock()
@@ -940,6 +951,13 @@ enum MHCharacter {
             if let d = item.diffuse {
                 m.diffuse.contents = (keepWhites ? lib.tintedKeepingWhites(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k) : nil)
                     ?? lib.tinted(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k, neutral: true) ?? lib.image(d)
+                // A chosen colour must not bring back a painted-over area (booties' zebra lining showed as a black gap).
+                if let fix = textureFixes[item.id], let img = m.diffuse.contents, CFGetTypeID(img as CFTypeRef) == CGImage.typeID {
+                    let base = img as! CGImage
+                    if let out = MHLibrary.overpaint(base, rect: fix.rect, r: c.redComponent * k * 0.8, g: c.greenComponent * k * 0.8, b: c.blueComponent * k * 0.8) {
+                        m.diffuse.contents = out
+                    }
+                }
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
             }
@@ -969,7 +987,9 @@ enum MHCharacter {
             // Matte: hair cards seen edge-on catch bright reflections that the hair color can't tint.
             m.lightingModel = .lambert
         }
-        if hairLike || item.transparent {
+        // Glasses: the lens is see-through in the texture's alpha but the packs don't mark it transparent, so the
+        // clear lens wrote depth and hid the eyes behind it (eyes looked shut / pink behind the frames).
+        if hairLike || item.transparent || item.slot == "glasses" {
             m.isDoubleSided = true
             m.transparencyMode = .aOne
             m.blendMode = .alpha
@@ -1005,6 +1025,38 @@ enum MHCharacter {
         }
         guard let p = prepared else { return nil }
         return assemble(p, a, lib: lib)
+    }
+
+    /// Pull garment vertices in the chest band (underbust to armpit) that stand off the body by 1.2–9 cm back
+    /// to 6 mm above the nearest skin, fading out over the band's top and bottom 3 cm. Returns how many moved.
+    static func hugChest(_ mesh: inout Mesh, body: [SIMD3<Float>], k: Float, lo: Float, hi: Float, lib: MHLibrary) -> Int {
+        let H = hi - lo
+        let y0 = lo + H * 0.66, y1 = lo + H * 0.80, fade: Float = 0.03
+        let cell: Float = 0.03
+        var grid: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+        for vi in Set(lib.unweld) {
+            let q = body[vi] * k
+            guard q.y > y0 - 0.1, q.y < y1 + 0.1 else { continue }
+            grid[SIMD3(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))), default: []].append(q)
+        }
+        var moved = 0
+        for i in mesh.positions.indices {
+            let p = mesh.positions[i]
+            guard p.y > y0, p.y < y1 else { continue }
+            let c = SIMD3<Int32>(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down)))
+            var best: SIMD3<Float>? = nil, bd: Float = .greatestFiniteMagnitude
+            for dx in Int32(-3)...3 { for dy in Int32(-1)...1 { for dz in Int32(-3)...3 {
+                for q in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { let d = simd_length_squared(p - q); if d < bd { bd = d; best = q } }
+            } } }
+            guard let q = best else { continue }
+            let d = sqrt(bd)
+            guard d > 0.012, d < 0.09 else { continue }
+            let w = min(1, min(p.y - y0, y1 - p.y) / fade)
+            let target = q + (p - q) / d * 0.006
+            mesh.positions[i] = p + (target - p) * w
+            moved += 1
+        }
+        return moved
     }
 
     static func prepare(_ a: PerformerAppearance, lib: MHLibrary) -> Prepared? {
@@ -1119,6 +1171,13 @@ enum MHCharacter {
                 for v in mesh.positions.indices where !used.contains(v) { mesh.positions[v].y = sole }
                 if debugLog { print("MH_SOCKS removed the sock built into", item.name) }
             }
+            // Chest and sides: a garment panel that hangs off the bust (halter and deep-V fronts) left an open gap
+            // at the side where the bare body showed in profile. Fabric there is drawn in to lie on the body
+            // (as fashion tape would hold it); skirts and anything below the waist keep their drape.
+            if item.slot == "outfit" || item.slot == "top", (item.name + " " + item.id).lowercased().contains("halter") {
+                let hugged = hugChest(&mesh, body: body, k: k, lo: lo * k, hi: hi * k, lib: lib)
+                if debugLog && hugged > 0 { print("MH_HUG", item.name, "drew in", hugged, "vertices at the chest and sides") }
+            }
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
             let removes = bin.uints("deleteVerts")
@@ -1127,6 +1186,23 @@ enum MHCharacter {
             occupied.reserveCapacity(mesh.positions.count)
             for q in mesh.positions {
                 occupied.insert(SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
+            }
+            // and the inside of each triangle: a strap or a halter panel made of large triangles has vertices
+            // several cells apart, so skin under the middle of a triangle stayed and showed through the fabric
+            if item.slot != "shoes" && removes.count > 0 {
+                var t = 0
+                while t + 2 < mesh.triangles.count {
+                    let p0 = mesh.positions[Int(mesh.triangles[t])], p1 = mesh.positions[Int(mesh.triangles[t + 1])], p2 = mesh.positions[Int(mesh.triangles[t + 2])]
+                    t += 3
+                    let longest = max(simd_length(p1 - p0), simd_length(p2 - p1), simd_length(p0 - p2))
+                    guard longest > cell * 1.5 else { continue }
+                    let steps = min(Int((longest / cell).rounded(.up)), 40)
+                    for i in 0...steps { for j in 0...(steps - i) {
+                        let u = Float(i) / Float(steps), v = Float(j) / Float(steps)
+                        let q = p0 + (p1 - p0) * u + (p2 - p0) * v
+                        occupied.insert(SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
+                    } }
+                }
             }
             // Shoes: hide the foot below the shoe's top edge (the foot inside can sit far from a heel's surface),
             // keep the skin above it. Other garments: hide only skin the garment lies over.
@@ -1708,7 +1784,7 @@ enum MHCharacter {
         for part in p.parts {
             let material = part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib)
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
-            if let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" { node.renderingOrder = 10 }
+            if let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
             if unlit { node.geometry?.materials.forEach { $0.lightingModel = .constant } }
             rigRoot.addChildNode(node)
         }
