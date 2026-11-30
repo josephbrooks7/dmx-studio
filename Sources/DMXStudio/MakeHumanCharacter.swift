@@ -1089,7 +1089,10 @@ enum MHCharacter {
             let front = min(1, max(0, 0.5 + (q.z - cz) / 0.12))        // 1 = front of the skirt
             // share carried by the thighs: tight follows them fully; flowy only at the front, and less of it
             // a fitted skirt sits on the thighs almost from the hip crease (sitting: the lap follows the thighs)
-            let tightShare = max(legW, min(1, down * 3))
+            // (from height alone: layered skirts — a slip under chiffon — must move together, or the inner layer
+            // shows through the outer one when the legs bend)
+            let tightShare = min(1, down * 3)
+            _ = legW
             let flowShare = down * (0.25 + 0.55 * front)
             let t = tightShare * (1 - loose) + flowShare * loose
             // tight fabric belongs to its own leg; flowy fabric is shared between both knees near the middle
