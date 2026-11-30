@@ -1137,13 +1137,13 @@ enum MHCharacter {
     static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
         "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
 
-    /// Matte hair-coloured scalp (a little darker than the strands, as roots read).
+    /// Matte hair-coloured scalp, well darker than the strands (roots and shadow under the hair): a lighter tone read as a flat patch.
     static func scalpMaterial(_ hair: MHItem, _ a: PerformerAppearance) -> SCNMaterial {
         let m = SCNMaterial(); m.name = "mh_scalp"; m.lightingModel = .physicallyBased
         let spec = a.tints?[hair.id] ?? a.tints?["hair"]
         let c = spec.flatMap { color(hex: String($0.prefix(7))) }
             ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
-        m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.55, green: c.greenComponent * 0.55, blue: c.blueComponent * 0.55, alpha: 1)
+        m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.35, green: c.greenComponent * 0.35, blue: c.blueComponent * 0.35, alpha: 1)
         m.roughness.contents = 0.9; m.metalness.contents = 0.0
         return m
     }
@@ -1343,6 +1343,10 @@ enum MHCharacter {
         for (i, q) in bodyPosK.enumerated() {
             bodyGrid[SIMD3(Int32((q.x / 0.02).rounded(.down)), Int32((q.y / 0.02).rounded(.down)), Int32((q.z / 0.02).rounded(.down))), default: []].append(i)
         }
+        let neckLine: Float = {
+            guard let n = lib.bones.firstIndex(where: { $0.name == "neck01" }) else { return .greatestFiniteMagnitude }
+            return heads[n].y - 0.025
+        }()
         let ankleY: Float = {
             guard let f = lib.bones.firstIndex(where: { $0.name == "foot.L" }) else { return 0 }
             return heads[f].y
@@ -1455,7 +1459,8 @@ enum MHCharacter {
             let cell: Float = 0.015
             var occupied = Set<SIMD3<Int32>>()
             occupied.reserveCapacity(mesh.positions.count)
-            for q in mesh.positions {
+            // only vertices still drawn (a rolled cuff's cut-away hem must not keep hiding the skin)
+            for q in Set(mesh.triangles).map({ mesh.positions[Int($0)] }) {
                 occupied.insert(SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
             }
             // and the inside of each triangle: a strap or a halter panel made of large triangles has vertices
@@ -1529,6 +1534,22 @@ enum MHCharacter {
                     if reach > 0.6 { cuffKeep.append((seg, reach - 0.05 / max(0.05, simd_length(seg.1 - seg.0)))) }
                 }
             }
+            var garmentCells: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+            if item.slot == "top" || item.slot == "outfit" {
+                for v in Set(mesh.triangles) {
+                    let p = mesh.positions[Int(v)]
+                    guard p.y > neckLine - 0.02 else { continue }
+                    garmentCells[SIMD3(Int32((p.x / 0.01).rounded(.down)), Int32((p.y / 0.01).rounded(.down)), Int32((p.z / 0.01).rounded(.down))), default: []].append(p)
+                }
+            }
+            func garmentTouches(_ q: SIMD3<Float>) -> Bool {
+                guard item.slot == "top" || item.slot == "outfit" else { return true }
+                let c = SIMD3<Int32>(Int32((q.x / 0.01).rounded(.down)), Int32((q.y / 0.01).rounded(.down)), Int32((q.z / 0.01).rounded(.down)))
+                for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
+                    for p in garmentCells[c &+ SIMD3(dx, dy, dz)] ?? [] where simd_length_squared(p - q) < 0.007 * 0.007 { return true }
+                } } }
+                return false
+            }
             for d in removes {
                 let vi = Int(d)
                 guard vi < body.count else { continue }
@@ -1544,11 +1565,17 @@ enum MHCharacter {
                     let edge = localRim(q)
                     // Only the leg (above the ankle joint): the foot itself stays hidden under the vamp and toe box,
                     // whose surface can be further than 6 mm from the skin and would let toes show through.
-                    if q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
+                    // Boots and booties (an opening well above the ankle) only: in low shoes the collar hugs the ankle
+                    // and kept skin showed through the top of the shoe.
+                    let bootOpening = edge > ankleY + 0.06
+                    if !bootOpening || q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
                     else if q.y < edge - 0.05 { deleted.insert(vi) }
                     else if q.y < edge - 0.008 && shoeTouches(q) { deleted.insert(vi) }
                     continue
                 }
+                // Collars: a shirt collar stands off the neck; hiding the neck inside it left a dark empty gap.
+                // On the neck keep the skin unless the fabric actually lies on it.
+                if q.y > neckLine && !garmentTouches(q) { continue }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 var covered = false
                 search: for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
@@ -1625,8 +1652,25 @@ enum MHCharacter {
                 return removed
             }
             var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
+            // from the drawn triangles: a rolled cuff has already cut the leg shorter (its vertices remain)
             for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
-                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
+                for v in mesh.triangles { let p = mesh.positions[Int(v)]; if p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) } }
+            }
+            // the shoes' top edge where it is (heel collar high, vamp and tongue low), 1.5 cm cells
+            var shoeEdge: [SIMD2<Int32>: Float] = [:]
+            for (item, mesh) in fitted where item.slot == "shoes" {
+                for v in mesh.triangles {
+                    let p = mesh.positions[Int(v)]
+                    let c = SIMD2<Int32>(Int32((p.x / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down)))
+                    shoeEdge[c] = max(shoeEdge[c] ?? -.greatestFiniteMagnitude, p.y)
+                }
+            }
+            func edgeAt(_ p: SIMD3<Float>) -> Float? {
+                let c = SIMD2<Int32>(Int32((p.x / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down)))
+                if let e = shoeEdge[c] { return e }
+                var top: Float? = nil
+                for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let e = shoeEdge[c &+ SIMD2(dx, dz)] { top = max(top ?? e, e) } } }
+                return top
             }
             var shoeTop: [Float] = [0, 0]
             for (item, mesh) in fitted where item.slot == "shoes" {
@@ -1722,7 +1766,10 @@ enum MHCharacter {
                 let pos = fitted[i].1.positions
                 let n = dropTriangles(i) { v in
                     let p = pos[v], s = p.x >= 0 ? 0 : 1
-                    return (hasShoes && p.y < shoeTop[s] - 0.012) || (!socksOver && p.y > hem[s] + 0.004)
+                    // inside the shoe only where the shoe really is above it (at the laces the vamp is low: hiding the
+                    // sock up to the heel collar's height left holes there, as the skin under the sock is hidden too)
+                    let inShoe = hasShoes && (edgeAt(p).map { p.y < $0 - 0.012 } ?? false)
+                    return inShoe || (!socksOver && p.y > hem[s] + 0.004)
                 }
                 if debugLog, n > 0 { print("MH_SOCKS hidden inside shoes / under trousers:", n, "triangles of", fitted[i].0.name) }
             }
@@ -1802,7 +1849,7 @@ enum MHCharacter {
         // Scalp under the hair, coloured like the hair: thin or parted styles (bobs, side parts) showed a pale
         // line of skin through the strands. Body triangles close under the hair, above the forehead and ears.
         if let hairIdx = fitted.firstIndex(where: { $0.0.slot == "hair" }), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
-            let hair = fitted[hairIdx].1, headY = boneHeads[hb].y, headZ = boneHeads[hb].z
+            let hair = fitted[hairIdx].1, headY = boneHeads[hb].y, headZ = boneHeads[hb].z, headX = boneHeads[hb].x
             let cell: Float = 0.012
             var near = Set<SIMD3<Int32>>()
             for q in hair.positions where q.y > headY {
@@ -1813,6 +1860,8 @@ enum MHCharacter {
                 // above the hairline in front, down to just above the ears at the sides (short cuts showed the scalp
                 // in a strip above the ear), behind the ears at the back
                 guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.075) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                // never the ears (they stand out from the side of the head below the temples)
+                if q.y < headY + 0.11 && abs(q.x - headX) > 0.064 { return false }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
                 return false
@@ -1825,7 +1874,7 @@ enum MHCharacter {
             }
             if !scalp.triangles.isEmpty {
                 let n = normals(scalp.positions, scalp.triangles)
-                for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0008 }
+                for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0002 }   // flat on the skin: short hair lies within a millimetre of it
                 parts.append(part(scalp, name: "mh_scalp", item: fitted[hairIdx].0))
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
             }

@@ -166,6 +166,12 @@ jobs:
           r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1
           r scalp-bob Body=Feminine Clothing=Casual "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
           r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
+          r feet-suit-plain Body=Masculine Hair=Short Clothing=Glam Lighting=studio Feet=1
+          r feet-suit-socks Body=Masculine Hair=Short Clothing=Glam Socks=Crew Lighting=studio Feet=1
+          r feet-casual-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Feet=1
+          r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
+          r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
+          r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
           r hair-man-blue Body=Masculine Hair=Short HairColor=5 Clothing=Glam Lighting=studio Face=1
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1
