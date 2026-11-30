@@ -1469,7 +1469,8 @@ enum MHCharacter {
                 near.insert(SIMD3(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
             }
             func under(_ q: SIMD3<Float>) -> Bool {
-                guard q.y > headY + 0.105 || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                // above the hairline in front (else a dark notch showed at the hairline), behind the ears at the back
+                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.105) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
                 return false
@@ -1510,14 +1511,15 @@ enum MHCharacter {
         if let n = bi["neck01"], let h = bi["head"] {
             var center = boneHeads[n] + (boneHeads[h] - boneHeads[n]) * 0.35
             // A shirt or jacket collar standing up the neck covered the choker: sit it just above the collar
-            // (as worn with a suit), up to 70 % of the way to the head joint.
+            // (as worn with a suit), up to half way to the head joint (higher, the ring meets the jaw).
             var collarTop: Float = -1
             for (item, mesh) in fitted where ["outfit", "top"].contains(item.slot) {
-                for q in mesh.positions where q.y > boneHeads[n].y - 0.02 && q.y < boneHeads[h].y
-                    && length(SIMD2(q.x - center.x, q.z - center.z)) < 0.09 { collarTop = max(collarTop, q.y) }
+                // the front of the collar only (a jacket's back collar stands higher and may cover the clasp)
+                for q in mesh.positions where q.y > boneHeads[n].y - 0.02 && q.y < boneHeads[h].y && q.z > center.z + 0.02
+                    && abs(q.x - center.x) < 0.035 && length(SIMD2(q.x - center.x, q.z - center.z)) < 0.075 { collarTop = max(collarTop, q.y) }
             }
             if collarTop > center.y - 0.012 {
-                let highest = boneHeads[n].y + (boneHeads[h].y - boneHeads[n].y) * 0.7
+                let highest = boneHeads[n].y + (boneHeads[h].y - boneHeads[n].y) * 0.5
                 center.y = min(highest, collarTop + 0.011)
                 if debugLog { print("MH_CHOKER raised above collar to", center.y) }
             }
