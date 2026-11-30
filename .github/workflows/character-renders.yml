@@ -172,6 +172,10 @@ jobs:
           r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
+          r hair-real-man-short Body=Masculine Hair=Short HairColor=1 Clothing=Casual Lighting=studio Face=1
+          r hair-real-woman-long Body=Feminine Hair=Long HairColor=2 Clothing=Casual Lighting=studio Face=1
+          r hair-real-woman-bob Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=0 Lighting=studio Face=1
+          r hair-real-ponytail Body=Feminine Hair=Ponytail HairColor=3 Clothing=Casual Lighting=studio Face=1
           r hair-man-blue Body=Masculine Hair=Short HairColor=5 Clothing=Glam Lighting=studio Face=1
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1

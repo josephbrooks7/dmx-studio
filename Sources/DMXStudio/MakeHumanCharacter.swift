@@ -1246,6 +1246,8 @@ enum MHCharacter {
             m.writesToDepthBuffer = true
             m.shaderModifiers = [.fragment: "if (_output.color.a < 0.42) { discard_fragment(); }"]
         }
+        // Hair: strand highlights instead of flat matte (HairRealism.swift); the main pass keeps the solid part.
+        if item.slot == "hair" { applyHairShading(m, cut: 0.55) }
         return m
     }
 
@@ -1857,6 +1859,9 @@ enum MHCharacter {
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         for (item, mesh) in fitted {
             var pt = part(mesh, name: "mh_" + item.slot, item: item)
+            if item.slot == "hair", let cr = crown(heads: boneHeads, lib: lib) {
+                pt = replacing(pt, geometry: withStrandTangents(pt.geometry, strandDirections(mesh, crown: cr)))
+            }
             if (item.slot == "bottom" || item.slot == "outfit"), (cuffRoll[a.trouserCuff ?? "None"]?.raise ?? 0) == 0, hasTwoLegs(mesh.positions) {
                 pt.morphs += zip(["hem.L", "hem.R"], hemLiftTargets(mesh, heads: boneHeads, lib: lib)).map { ($0, $1) }
             }
@@ -1903,6 +1908,17 @@ enum MHCharacter {
                 for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0002 }   // flat on the skin: short hair lies within a millimetre of it
                 parts.append(part(scalp, name: "mh_scalp", item: fitted[hairIdx].0))
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
+            }
+            // Fibres: flyaways over the hair and a fuzzy hairline along the scalp layer's edge (HairRealism.swift).
+            if let cr = crown(heads: boneHeads, lib: lib) {
+                var seed: UInt64 = 1469598103934665603
+                for b in fitted[hairIdx].0.id.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
+                let fibers = hairFibers(hair: hair, scalp: scalp.triangles.isEmpty ? nil : scalp, crown: cr, seed: seed)
+                if !fibers.triangles.isEmpty {
+                    let fp = part(fibers, name: "mh_hairfibers", item: fitted[hairIdx].0)
+                    parts.append(replacing(fp, geometry: withStrandTangents(fp.geometry, strandDirections(fibers, crown: cr))))
+                    if debugLog { print("MH_FIBERS", fibers.triangles.count / 3, "triangles") }
+                }
             }
         }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
@@ -2252,9 +2268,18 @@ enum MHCharacter {
             inverseBind.append(NSValue(scnMatrix4: SCNMatrix4MakeTranslation(CGFloat(-h.x), CGFloat(-h.y), CGFloat(-h.z))))
         }
         for part in p.parts {
-            let material = part.name == "mh_scalp" ? scalpMaterial(part.item!, a) : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))
+            let material = part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
+                : part.name == "mh_hairfibers" ? fiberMaterial(part.item!, a)
+                : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
             if part.name != "mh_scalp", let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
+            if part.name == "mh_hairfibers" { node.renderingOrder = 12 }
+            if part.name == "mh_hair", !unlit {
+                // soft strand tips the main pass cut away, blended over it
+                let soft = skinned(part, material: hairSoftPass(material, cut: 0.55), boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
+                soft.name = "mh_hair_soft"; soft.renderingOrder = 11
+                rigRoot.addChildNode(soft)
+            }
             if unlit { node.geometry?.materials.forEach { $0.lightingModel = .constant } }
             rigRoot.addChildNode(node)
         }
