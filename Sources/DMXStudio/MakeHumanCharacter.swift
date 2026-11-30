@@ -1271,11 +1271,11 @@ enum MHCharacter {
         return moved
     }
 
-    /// Pull garment vertices in the chest band (underbust to armpit) that stand off the body by 1.2–9 cm back
+    /// Pull garment vertices in the chest band (waist to armpit) that stand off the body by 0.9–12 cm back
     /// to 6 mm above the nearest skin, fading out over the band's top and bottom 3 cm. Returns how many moved.
     static func hugChest(_ mesh: inout Mesh, body: [SIMD3<Float>], k: Float, lo: Float, hi: Float, lib: MHLibrary) -> Int {
         let H = hi - lo
-        let y0 = lo + H * 0.66, y1 = lo + H * 0.80, fade: Float = 0.03
+        let y0 = lo + H * 0.61, y1 = lo + H * 0.81, fade: Float = 0.03
         let cell: Float = 0.03
         var grid: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
         for vi in Set(lib.unweld) {
@@ -1294,7 +1294,7 @@ enum MHCharacter {
             } } }
             guard let q = best else { continue }
             let d = sqrt(bd)
-            guard d > 0.012, d < 0.09 else { continue }
+            guard d > 0.009, d < 0.12 else { continue }
             let w = min(1, min(p.y - y0, y1 - p.y) / fade)
             let target = q + (p - q) / d * 0.006
             mesh.positions[i] = p + (target - p) * w
@@ -1485,6 +1485,18 @@ enum MHCharacter {
                     rimAt[c] = max(rimAt[c] ?? -.greatestFiniteMagnitude, q.y)
                 }
             }
+            var shoeCells: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+            if item.slot == "shoes" {
+                for q in mesh.positions { shoeCells[SIMD3(Int32((q.x / 0.01).rounded(.down)), Int32((q.y / 0.01).rounded(.down)), Int32((q.z / 0.01).rounded(.down))), default: []].append(q) }
+            }
+            /// The shoe surface within 6 mm of this skin point (a tight collar, the heel cup).
+            func shoeTouches(_ q: SIMD3<Float>) -> Bool {
+                let c = SIMD3<Int32>(Int32((q.x / 0.01).rounded(.down)), Int32((q.y / 0.01).rounded(.down)), Int32((q.z / 0.01).rounded(.down)))
+                for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
+                    for p in shoeCells[c &+ SIMD3(dx, dy, dz)] ?? [] where simd_length_squared(p - q) < 0.006 * 0.006 { return true }
+                } } }
+                return false
+            }
             func localRim(_ q: SIMD3<Float>) -> Float {
                 let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
                 // the edge right here when the shoe passes through this spot (a dip at the back of a boot stays a dip),
@@ -1523,7 +1535,11 @@ enum MHCharacter {
                 if item.slot == "shoes" {
                     // the whole foot is inside (toes can't poke through a heel's shape); near the top edge, only
                     // what that part of the edge covers
-                    if q.y < rim - 0.04 || q.y < localRim(q) - 0.008 { deleted.insert(vi) }
+                    // Just inside the opening (top 5 cm), keep the leg unless the shoe touches it: hiding it there left
+                    // the boot or shoe looking empty — you could see into it, as if no ankle or foot were inside.
+                    let edge = localRim(q)
+                    if q.y < edge - 0.05 { deleted.insert(vi) }
+                    else if q.y < edge - 0.008 && shoeTouches(q) { deleted.insert(vi) }
                     continue
                 }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))

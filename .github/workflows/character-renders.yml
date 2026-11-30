@@ -166,6 +166,10 @@ jobs:
           r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1
           r scalp-bob Body=Feminine Clothing=Casual "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
           r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
+          r hair-man-blue Body=Masculine Hair=Short HairColor=5 Clothing=Glam Lighting=studio Face=1
+          r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
+          r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1
+          r halter-side-full Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio
           r fix-glasses-man Body=Masculine Hair=Short Clothing=Casual Accessory=Glasses Lighting=studio Face=1
           # Every eyebrow shape and eyelash set (to name them and pick good defaults)
           for B in "Mind Eyebrows 01" "Mind Eyebrows 02" "Mind Eyebrows 03" "Mind Eyebrows 04" "Mind Eyebrows 05" "Mind Eyebrows 06" "Mind Eyebrows 07" "Mind Eyebrows 08" "Mind Eyebrows 09" "Mind Eyebrows 10" "Mind Eyebrows 11" "Mind Eyebrows 12" "Mind Eyebrows 13" "Mind Eyebrows 14" eyebrow001 eyebrow002 eyebrow003 eyebrow004 eyebrow005 eyebrow006 eyebrow007 eyebrow008 eyebrow009 eyebrow010 eyebrow011 eyebrow012; do
