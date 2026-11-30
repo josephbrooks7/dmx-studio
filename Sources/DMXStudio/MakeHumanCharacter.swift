@@ -754,7 +754,7 @@ enum MHCharacter {
         if !p.morphs.isEmpty {
             let morpher = SCNMorpher()
             morpher.targets = p.morphs
-            morpher.calculationMode = .additive
+            morpher.calculationMode = .normalized     // each target is a whole mesh (additive would add it on top)
             node.morpher = morpher
         }
         node.skinner = skinner
