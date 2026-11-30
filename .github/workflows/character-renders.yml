@@ -150,6 +150,17 @@ jobs:
             r knees$k-woman-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Knees=$k
           done
           r scalp-bobcut Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=5 Lighting=studio Face=1
+          # Arms and sitting (docs/clothing-motion-reference.md): hems rise with raised arms, cuffs retreat with bent elbows
+          for arms in Overhead Reach Bent; do
+            r arms-$arms-man-casual Body=Masculine Hair=Short Clothing=Casual Arms=$arms
+            r arms-$arms-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Arms=$arms
+            r arms-$arms-man-suit Body=Masculine Hair=Short Clothing=Glam Arms=$arms
+            r arms-$arms-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Arms=$arms
+          done
+          r sit-man-suit Body=Masculine Hair=Short Clothing=Glam Sit=1 Arms=Reach
+          r sit-woman-casual Body=Feminine Hair=Ponytail Clothing=Casual Sit=1 Arms=Bent
+          r sit-shift Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Dress Shift" Sit=1 Arms=Bent
+          r sit-gown Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=EveningGown" Sit=1 Arms=Bent
           # Idle over time: the head must keep facing front (reported turning away on stage)
           for t in 0 2 4 6 8 10 12 14; do r idle-head-t$t Body=Feminine Hair=Long Clothing=Glam Lighting=studio Face=1 Time=$t; done
           r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1

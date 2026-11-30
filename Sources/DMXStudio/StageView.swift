@@ -665,7 +665,7 @@ struct StageInspector: View {
                             }
                             Picker("Dress / suit", selection: Binding(get: { appearance.outfitItem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.outfitItem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto (from the clothing style)").tag("Auto")
-                                ForEach(MHLibrary.shared.map { MHCharacter.choices("outfit", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                                ForEach(MHLibrary.shared.map { MHCharacter.outfitChoices(lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Tattoo Choker","Lace Choker","Layered Chokers","Wings"], id: \.self) { Text($0).tag($0) }
