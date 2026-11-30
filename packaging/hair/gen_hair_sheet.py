@@ -138,7 +138,9 @@ def main(outdir):
     dens = np.asarray(alpha.filter(ImageFilter.GaussianBlur(10)), np.float32) / 255
     ao = np.clip(1 - 0.3 * dens - 0.2 * root, 0.35, 1)
 
-    D = np.dstack([np.asarray(base), (root * 255).astype(np.uint8), np.asarray(height), np.asarray(alpha)]).astype(np.uint8)
+    # R carries strand brightness with occlusion baked in (the app tints it with the hair colour)
+    rch = (np.asarray(base, np.float32) * ao).astype(np.uint8)
+    D = np.dstack([rch, (root * 255).astype(np.uint8), np.asarray(height), np.asarray(alpha)]).astype(np.uint8)
     Image.fromarray(D, "RGBA").save(outdir / "hair_D.png")
     shift.save(outdir / "hair_shift.png")
     Image.fromarray((ao * 255).astype(np.uint8)).save(outdir / "hair_ao.png")

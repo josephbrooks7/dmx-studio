@@ -8,6 +8,8 @@ on:
       - 'Sources/DMXStudio/MakeHumanCharacter.swift'
       - 'Sources/DMXStudio/HeadwearFitter.swift'
       - 'Sources/DMXStudio/HairRealism.swift'
+      - 'Sources/DMXStudio/HairCards.swift'
+      - 'packaging/character-reference/hair/**'
       - 'Sources/DMXStudio/Stage3D.swift'
       - 'Sources/DMXStudio/StageView.swift'
       - 'Sources/DMXStudio/Models.swift'
@@ -173,6 +175,9 @@ jobs:
           r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
+          r cardhair-man Body=Masculine "HairItem=DMX Side Sweep" HairColor=1 Clothing=Casual Lighting=studio Face=1
+          r cardhair-man-full Body=Masculine "HairItem=DMX Side Sweep" HairColor=1 Clothing=Casual Lighting=studio
+          r cardhair-woman Body=Feminine "HairItem=DMX Side Sweep" HairColor=2 Clothing=Casual Lighting=studio Face=1
           r hair-real-man-short Body=Masculine Hair=Short HairColor=1 Clothing=Casual Lighting=studio Face=1
           r hair-real-woman-long Body=Feminine Hair=Long HairColor=2 Clothing=Casual Lighting=studio Face=1
           r hair-real-woman-bob Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=0 Lighting=studio Face=1

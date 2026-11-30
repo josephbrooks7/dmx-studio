@@ -640,7 +640,9 @@ enum MHCharacter {
             picks.append(pool.first(where: { $0.name == c || $0.id == c })
                 ?? pool.first(where: { $0.name.lowercased().contains(c.lowercased()) }))
         }
-        picks.append(a.hairItem.flatMap { h in lib.items.first { $0.slot == "hair" && ($0.name == h || $0.id == h) } } ?? hair(a.hair, sex: sex, lib: lib))
+        if !isCardStyle(a.hairItem) {      // DMX card hairstyles are built in prepare (HairCards.swift)
+            picks.append(a.hairItem.flatMap { h in lib.items.first { $0.slot == "hair" && ($0.name == h || $0.id == h) } } ?? hair(a.hair, sex: sex, lib: lib))
+        }
         switch a.accessory ?? "None" {
         case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
         case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
@@ -1173,6 +1175,7 @@ enum MHCharacter {
     }
 
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
+        if item.id.hasPrefix("dmx_hair_") { return cardHairMaterial(a, item: item) }
         let m = SCNMaterial()
         m.name = "mh_" + item.slot
         m.lightingModel = .physicallyBased
@@ -1857,10 +1860,20 @@ enum MHCharacter {
                 }
             }
         }
+        // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
+        if isCardStyle(a.hairItem), let style = a.hairItem {
+            var seed: UInt64 = 1469598103934665603
+            for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
+            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed) {
+                fitted.append((cardHairItem(style), cards))
+            }
+        }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         for (item, mesh) in fitted {
             var pt = part(mesh, name: "mh_" + item.slot, item: item)
-            if item.slot == "hair", let cr = crown(heads: boneHeads, lib: lib) {
+            if item.id.hasPrefix("dmx_hair_") {
+                pt = replacing(pt, geometry: withStrandTangents(pt.geometry, cardDirections(mesh)))
+            } else if item.slot == "hair", let cr = crown(heads: boneHeads, lib: lib) {
                 pt = replacing(pt, geometry: withStrandTangents(pt.geometry, strandDirections(mesh, crown: cr)))
             }
             if (item.slot == "bottom" || item.slot == "outfit"), (cuffRoll[a.trouserCuff ?? "None"]?.raise ?? 0) == 0, hasTwoLegs(mesh.positions) {
@@ -1925,7 +1938,7 @@ enum MHCharacter {
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
             }
             // Fibres: flyaways over the hair and a fuzzy hairline along the scalp layer's edge (HairRealism.swift).
-            if let cr = crown(heads: boneHeads, lib: lib) {
+            if !fitted[hairIdx].0.id.hasPrefix("dmx_hair_"), let cr = crown(heads: boneHeads, lib: lib) {    // card hair has its own flyaways and root cards
                 var seed: UInt64 = 1469598103934665603
                 for b in fitted[hairIdx].0.id.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
                 let fibers = hairFibers(hair: hair, scalp: scalp.triangles.isEmpty ? nil : scalp, crown: cr, seed: seed)
