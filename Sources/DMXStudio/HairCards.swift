@@ -312,6 +312,14 @@ extension MHCharacter {
         let tie = C + SIMD3<Float>(0, 0.0, -1) * (R(SIMD3(0, 0, -1)) + 0.01) + SIMD3(0, 0.01, 0)
         let partX = style.part.map { H.x + $0 }
 
+        /// The face is never covered (only a fringe may reach the brows): hair in front of the face moves out to
+        /// the side of it.
+        func clearFace(_ p: inout SIMD3<Float>) {
+            let halfW: Float = 0.072
+            guard p.z > H.z + 0.015, p.y < H.y + 0.095, p.y > H.y - 0.12, abs(p.x - H.x) < halfW else { return }
+            p.x = H.x + (p.x >= H.x ? halfW : -halfW)
+        }
+
         /// The guide curve for a root: along the head (combed), then falling (gravity, waves), ends turned.
         func guideCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float) -> [SIMD3<Float>] {
             var pts: [SIMD3<Float>] = []
@@ -379,11 +387,13 @@ extension MHCharacter {
             while p.y > hemY && pts.count < 200 {
                 dir = simd_normalize(dir * 0.75 + SIMD3(0, -1, 0) * 0.25)
                 // long hair falls in toward the body rather than straight out from the head
-                if !style.backTie && p.y < H.y { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.01 - p.z); dir = simd_normalize(dir + toAxis * 0.6) }
+                // (only behind the face: pulling the front hair in toward the middle dragged it across the face)
+                if !style.backTie && p.y < H.y && p.z < H.z + 0.01 { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.01 - p.z); dir = simd_normalize(dir + toAxis * 0.6) }
                 if !style.backTie && p.z > H.z + 0.05 && p.y > H.y - 0.06 { dir.z -= 0.3; dir = simd_normalize(dir) }   // not over the face
                 p += dir * step; fallen += step
                 keepOffHead(&p, off + 0.004)
                 pushOut(&p, off + 0.008)
+                clearFace(&p)
                 pts.append(p)
             }
             // 3. Shape: waves / curls / crimp across the falling part, ends turned under or flipped
@@ -413,6 +423,7 @@ extension MHCharacter {
                 // ends turn under (toward the body) or flip out
                 if u > 0.8 { off3 += out * (-style.endTurn) * (u - 0.8) / 0.2 * 0.025 }
                 pts[i] += off3
+                clearFace(&pts[i])
             }
             return pts
         }
