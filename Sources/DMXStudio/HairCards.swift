@@ -398,12 +398,39 @@ extension MHCharacter {
               let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
         let C = heads[hb] + SIMD3(0, 0.08, -0.01)
         var rng = FiberRandom(s: seed | 1)
-        let used = Array(Set(shell.triangles.map(Int.init)))
-        guard !used.isEmpty else { return nil }
-        // outward normals and the style's own flow (away from the crown, along the surface)
+        let all = Array(Set(shell.triangles.map(Int.init)))
+        guard !all.isEmpty else { return nil }
+        // Outer surface only: library hair is stacked sheets (inner layers, folded-back cards); growing on those
+        // copied their flaws. Keep vertices within 7 mm of the outermost hair in their direction from the head.
+        let bins = 64
+        func bin(_ p: SIMD3<Float>) -> Int {
+            let d = simd_normalize(p - C)
+            let th = Int((acos(max(-1, min(1, d.y))) / .pi) * Float(bins / 2)), ph = Int(((atan2(d.z, d.x) + .pi) / (2 * .pi)) * Float(bins))
+            return min(bins / 2 - 1, th) * bins + min(bins - 1, ph)
+        }
+        var maxR = [Float](repeating: 0, count: bins * bins / 2)
+        for i in all { let b = bin(shell.positions[i]); maxR[b] = max(maxR[b], simd_length(shell.positions[i] - C)) }
+        let outer = Set(all.filter { simd_length(shell.positions[$0] - C) > maxR[bin(shell.positions[$0])] - 0.007 })
+        let used = Array(outer)
+        guard used.count > 20 else { return nil }
         var sn = normals(shell.positions, shell.triangles)
         for i in used where simd_dot(sn[i], shell.positions[i] - C) < 0 { sn[i] = -sn[i] }
-        let flowDir = strandDirections(shell, crown: cr)
+        // The style's own strand direction: from its texture (strands run along the cards' v), oriented away from
+        // the crown, blended a little with the crown flow where the texture gives no clear direction.
+        let uvDir = cardDirections(shell), crownDir = strandDirections(shell, crown: cr)
+        var flowDir = crownDir
+        for i in used {
+            var u = uvDir[i]
+            u -= sn[i] * simd_dot(u, sn[i])
+            guard simd_length(u) > 0.3 else { continue }
+            u = simd_normalize(u)
+            if simd_dot(u, crownDir[i]) < 0 { u = -u }
+            flowDir[i] = simd_normalize(u * 0.75 + crownDir[i] * 0.25)
+        }
+        // style size: strip length follows it (long hair gets long smooth locks)
+        let ys = used.map { shell.positions[$0].y }
+        let span = (ys.max() ?? 0) - (ys.min() ?? 0)
+        let baseLen = min(0.16, max(0.04, span * 0.35))
         var grid: [SIMD3<Int32>: [Int]] = [:]
         func cell(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.015).rounded(.down)), Int32((p.y / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down))) }
         for i in used { grid[cell(shell.positions[i]), default: []].append(i) }
@@ -419,6 +446,7 @@ extension MHCharacter {
         var t = 0
         while t + 2 < shell.triangles.count {
             let a = Int(shell.triangles[t]), b = Int(shell.triangles[t + 1]), c = Int(shell.triangles[t + 2]); t += 3
+            guard outer.contains(a), outer.contains(b), outer.contains(c) else { continue }
             let pa = shell.positions[a], pb = shell.positions[b], pc = shell.positions[c]
             var fn = simd_cross(pb - pa, pc - pa); let area = simd_length(fn) / 2
             guard area > 0 else { continue }
@@ -431,7 +459,7 @@ extension MHCharacter {
         func pick(_ pool: [HairSheet.Card]) -> HairSheet.Card { pool[Int(rng.next() * Float(pool.count)) % pool.count] }
 
         func grow(_ root: SIMD3<Float>, _ vi: Int, length: Float, offset: Float, width: Float, card: HairSheet.Card, jitter: Float, tilt: Float) {
-            let segs = 8
+            let segs = length > 0.08 ? 12 : 8
             var p = root + sn[vi] * offset
             var d = flowDir[vi]
             let wander = SIMD3<Float>(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5) * jitter
@@ -449,7 +477,7 @@ extension MHCharacter {
                 } else { step = 0 }
                 pts.append((p, n, j))
                 // follow the style's flow there, with a little per-lock wander
-                var nd = d * 0.5 + flowDir[j] * 0.5 + wander * tt
+                var nd = d * 0.4 + flowDir[j] * 0.6 + wander * tt * 0.5
                 nd -= n * simd_dot(nd, n)
                 d = simd_length(nd) > 1e-5 ? simd_normalize(nd) : d
                 p += d * step
@@ -489,21 +517,21 @@ extension MHCharacter {
         let primary = sheet.role("Primary Layer"), secondary = sheet.role("Secondary Layer")
         let tertiary = sheet.role("Tertiary Layer"), fly = sheet.role("Flyaways")
         for _ in 0..<Int(cm2 / 6 * scale) {           // primary locks as three-card tents
-            let (p, vi) = sample(); let len = 0.05 + rng.next() * 0.06, w = 0.014 + rng.next() * 0.008
-            grow(p, vi, length: len, offset: 0.002, width: w, card: pick(primary), jitter: 0.2, tilt: 0)
-            for sg: Float in [-1, 1] { grow(p, vi, length: len * 0.93, offset: 0.0035, width: w * 0.7, card: pick(primary), jitter: 0.25, tilt: sg * 0.45) }
+            let (p, vi) = sample(); let len = baseLen * (0.8 + rng.next() * 0.5), w = 0.012 + rng.next() * 0.006
+            grow(p, vi, length: len, offset: 0.002, width: w, card: pick(primary), jitter: 0.12, tilt: 0)
+            for sg: Float in [-1, 1] { grow(p, vi, length: len * 0.93, offset: 0.003, width: w * 0.7, card: pick(primary), jitter: 0.15, tilt: sg * 0.3) }
         }
         for _ in 0..<Int(cm2 / 4 * scale) {
             let (p, vi) = sample()
-            grow(p, vi, length: 0.04 + rng.next() * 0.05, offset: 0.005, width: 0.009 + rng.next() * 0.006, card: pick(secondary), jitter: 0.3, tilt: 0)
+            grow(p, vi, length: baseLen * (0.7 + rng.next() * 0.5), offset: 0.0045, width: 0.008 + rng.next() * 0.005, card: pick(secondary), jitter: 0.2, tilt: 0)
         }
         for _ in 0..<Int(cm2 / 9 * scale) {
             let (p, vi) = sample()
-            grow(p, vi, length: 0.03 + rng.next() * 0.04, offset: 0.007, width: 0.005 + rng.next() * 0.005, card: pick(tertiary), jitter: 0.45, tilt: 0)
+            grow(p, vi, length: baseLen * (0.5 + rng.next() * 0.4), offset: 0.006, width: 0.005 + rng.next() * 0.004, card: pick(tertiary), jitter: 0.3, tilt: 0)
         }
         for _ in 0..<Int(cm2 / 45 * scale) {
             let (p, vi) = sample()
-            grow(p, vi, length: 0.03 + rng.next() * 0.05, offset: 0.01, width: 0.004 + rng.next() * 0.003, card: pick(fly), jitter: 0.9, tilt: 0)
+            grow(p, vi, length: baseLen * (0.5 + rng.next() * 0.5), offset: 0.008, width: 0.004 + rng.next() * 0.003, card: pick(fly), jitter: 0.6, tilt: 0)
         }
         if debugLog { print("MH_LAYERED cards", out.triangles.count / 16, "triangles", out.triangles.count / 3, String(format: "style surface %.0f cm²", total * 10000)) }
         return out.triangles.isEmpty ? nil : out

@@ -1252,7 +1252,7 @@ enum MHCharacter {
         // Hair: strand highlights instead of flat matte (HairRealism.swift); the main pass keeps the solid part.
         if item.slot == "hair" { applyHairShading(m, cut: 0.55) }
         // layered hair: the original style becomes the shadowed base layer under the new locks
-        if item.slot == "hair", layeredHair { m.multiply.contents = NSColor(white: 0.55, alpha: 1) }
+        if item.slot == "hair", layeredHair { m.multiply.contents = NSColor(white: 0.8, alpha: 1) }
         return m
     }
 
