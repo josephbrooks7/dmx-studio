@@ -114,12 +114,12 @@ def hair_material(img_path, tone):
     ramp.inputs["From Max"].default_value = 0.3
     nt.links.new(tex.outputs["Alpha"], ramp.inputs["Value"])
     nt.links.new(ramp.outputs["Result"], b.inputs["Alpha"])
-    b.inputs["Roughness"].default_value = 0.55
+    b.inputs["Roughness"].default_value = 0.62
     # subtle shine across the strands and a little light through the ends (the app's hair shading)
     if "Anisotropic" in b.inputs:
-        b.inputs["Anisotropic"].default_value = 0.8
+        b.inputs["Anisotropic"].default_value = 0.5
     if "Specular IOR Level" in b.inputs:
-        b.inputs["Specular IOR Level"].default_value = 0.12
+        b.inputs["Specular IOR Level"].default_value = 0.06
     if "Transmission Weight" in b.inputs:
         b.inputs["Transmission Weight"].default_value = 0.08
     if hasattr(m, "surface_render_method"):
@@ -164,20 +164,7 @@ def render_style(h, body, args, tone, tmp):
         so.data.materials.append(cap)
     hp = np.asarray(h["positions"], dtype=np.float32).reshape(-1, 3)
     ho = make_mesh("hair", [app_to_blender(*p) for p in hp], np.asarray(h["triangles"]).reshape(-1, 3), h["uvs"], h["shades"])
-    # the app's bent normals (MHCharacter.bentNormals): 75 % outward from the head centre, 25 % the card's own normal,
-    # so neighbouring strips light as one mass instead of separate cards
-    me = ho.data
-    own = np.zeros((len(me.vertices), 3), dtype=np.float32)
-    me.vertices.foreach_get("normal", own.ravel())
-    hc = np.array(app_to_blender(head[0], head[1] + 0.085, head[2] - 0.01), dtype=np.float32)
-    vp = np.zeros((len(me.vertices), 3), dtype=np.float32)
-    me.vertices.foreach_get("co", vp.ravel())
-    o = vp - hc
-    o /= np.maximum(1e-6, np.linalg.norm(o, axis=1, keepdims=True))
-    own *= np.where((own * o).sum(1, keepdims=True) < 0, -1, 1)
-    n = o * 0.75 + own * 0.25
-    n /= np.maximum(1e-6, np.linalg.norm(n, axis=1, keepdims=True))
-    me.normals_split_custom_set_from_vertices([tuple(v) for v in n])
+    # (the app's bent normals turned the top of the head black in Cycles; the cards' own smooth normals are used)
     ho.data.materials.append(hair_material(hair_image(h, tone, tmp), tone))
 
     # framing: the head and shoulders (the head joint is at the top of the ears)
