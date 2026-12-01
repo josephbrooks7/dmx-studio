@@ -205,7 +205,8 @@ extension MHCharacter {
         // Style flow (direction the hair is combed) and length at a root.
         let part: Float = H.x + 0.032            // side parting on the character's left
         func flow(_ q: SIMD3<Float>) -> (dir: SIMD3<Float>, length: Float, lift: Float) {
-            let top = q.y > H.y + 0.125, front = q.z > H.z + 0.02
+            let front = q.z > H.z + 0.02
+            let top = q.y > H.y + (front ? 0.105 : 0.125)      // the top section reaches further down at the temples
             switch style {
             default: // "DMX Side Sweep": swept across from a side part with volume on top, faded short sides and back
                 if top {
@@ -222,8 +223,10 @@ extension MHCharacter {
                 }
                 // sides and back: a fade, longer near the top, very short near the ears and nape
                 let up = min(1, max(0, (q.y - (H.y + 0.03)) / 0.1))
-                let d = simd_normalize(SIMD3<Float>(0, -1, -0.35))
-                return (d, 0.006 + 0.03 * up * up + rng.next() * 0.004, 0.002)
+                // toward the face the fade blends into the top (a temple left bare read as a bald patch)
+                let toFace = min(1, max(0, (q.z - (H.z - 0.01)) / 0.06))
+                let d = simd_normalize(SIMD3<Float>(0, -1, -0.35 + 0.6 * toFace))
+                return (d, 0.006 + 0.03 * up * up + 0.02 * toFace * up + rng.next() * 0.004, 0.002)
             }
         }
 
