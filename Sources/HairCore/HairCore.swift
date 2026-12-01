@@ -37,6 +37,21 @@ public enum HairCore {
         }
     }
 
+    /// A natural strand shape sampled from Joseph's strand blend shapes (a mean strand + PCA variations): per point
+    /// along the strand, its sideways (x) and front–back (y) bend away from the mean, as a fraction of its length.
+    static func strandShape(_ uniform: () -> Float, amount: Float) -> [SIMD2<Float>] {
+        let n = StrandShapeData.points
+        var dev = [SIMD2<Float>](repeating: .zero, count: n)
+        let meanLength: Float = 23.5            // the mean strand's length in the data's units
+        for (i, b) in StrandShapeData.basis.enumerated() {
+            let u1 = max(1e-6, uniform()), u2 = uniform()
+            let g = (-2 * log(u1)).squareRoot() * cos(2 * .pi * u2)      // normal sample
+            let c = g * 17 * StrandShapeData.ratio[i].squareRoot() * amount
+            for j in 0..<n { dev[j].x += c * b[j * 3]; dev[j].y += c * b[j * 3 + 2] }
+        }
+        return dev.map { $0 / meanLength }
+    }
+
     /// Smooth vertex normals, welded across UV seams.
     public static func normals(_ p: [SIMD3<Float>], _ tris: [UInt32]) -> [SIMD3<Float>] {
         var key: [SIMD3<Int32>: Int] = [:]
@@ -164,6 +179,7 @@ public enum HairCore {
         var curtain = false                // curtain fringe: parted at the centre, each side swept out over the brows
         var afro: Float = 0                // rounded natural shape: hair stands out from the head this far (m)
         var bunSize: Float = 1             // bun size (puff > 1)
+        var natural: Float = 1             // how much of a real strand's own bends each lock gets (Joseph's strand shapes)
         var tiles: (base: String, lock: String, top: String, fly: String) = ("Base Layer", "Primary Layer", "Secondary Layer", "Flyaways")
     }
 
@@ -598,6 +614,9 @@ public enum HairCore {
             // the wave's timing follows position on the head, so neighbouring locks wave together in broad S-curves
             // (a random phase per lock read as overlapping scales)
             let phase = root.x * 26 + root.z * 17 + root.y * 9 + rnd(-1.1, 1.1)      // together, not in lockstep
+            // this lock's own natural bends (Joseph's strand shapes), scaled to its falling length
+            let shapeDev = strandShape({ rnd(0, 1) }, amount: style.natural * ((pat?.coily ?? false) ? 0.4 : 1))
+            let fallLen = Float(n0) * fstep
             let perScale = rnd(0.85, 1.18)
             for k in 0..<n0 {
                 let i = startFall + k
@@ -618,6 +637,8 @@ public enum HairCore {
                 case .crimp:
                     off3 = side * 0.006 * sin(phase + s / 0.025 * 2 * .pi) * min(1, u * 3)
                 }
+                let jj = min(shapeDev.count - 1, Int(u * Float(shapeDev.count - 1)))
+                off3 += (side * shapeDev[jj].x + out * shapeDev[jj].y) * fallLen
                 // ends turn under (toward the body) or flip out
                 if u > 0.8 { off3 += out * (-style.endTurn) * (u - 0.8) / 0.2 * 0.025 }
                 pts[i] += off3
