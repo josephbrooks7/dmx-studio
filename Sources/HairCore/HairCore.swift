@@ -545,7 +545,14 @@ public enum HairCore {
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
             let depth: Float = 0.92 + 0.12 * min(1, layer * 1.3)
             let value = depth * rnd(0.94, 1.04)
-            let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? max(0.2, style.jitter * 0.7) : style.jitter * 0.6)
+            // direction variation as a smooth flow across the head (neighbouring locks bend together; a random turn per
+            // lock read as separate chunks), plus a little per-lock variation for messy styles only
+            let jAmp: Float = isShort || style.combBack ? max(0.2, style.jitter * 0.7) : style.jitter * 0.6
+            let flow = SIMD3<Float>(sin(q.y * 31 + q.x * 17 + 1.3) + 0.5 * sin(q.z * 43 - q.x * 29),
+                                    0.5 * sin(q.x * 37 + q.z * 19),
+                                    sin(q.z * 27 + q.y * 23 + 0.7) + 0.5 * sin(q.x * 41 + q.y * 13))
+            let messy = style.jitter > 0.15
+            let jit = flow * (jAmp * 0.6) + SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (messy ? jAmp * 0.5 : jAmp * 0.12)
             let ls = isShort ? rnd(0.88, 1.05) : rnd(0.86, 1.04)
             let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
             let g = clumped(g0, fallStart: lastFallStart, root: q)
@@ -558,9 +565,10 @@ public enum HairCore {
             // 2 second layer: two locks leaning over the base
             if rng.next() < (edge ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0018 }
-                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: 0.3, influence: inf,
+                let lean: Float = messy ? 0.3 : 0.12          // lying with the hair (cards at an angle caught light as sections)
+                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: lean, influence: inf,
                       shade: value, taper: 0.6)
-                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: -0.3, influence: inf,
+                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: -lean, influence: inf,
                       shade: value, taper: 0.6)
             }
             // 3 third layer: sparse tufts a little off the shape
@@ -581,12 +589,12 @@ public enum HairCore {
                 let grow = simd_normalize(g[min(2, g.count - 1)] - g[0])
                 let outDir = hairlineOut(q)
                 // temples (in front of and above the ear): more and finer hairs growing down and slightly forward
-                let temple = abs(q.x - H.x) > 0.048 && q.z > H.z - 0.01 && q.y < H.y + 0.1
-                for _ in 0..<(temple ? 10 : (style.shortTop != nil ? 4 : 6)) {
+                let temple = abs(q.x - H.x) > 0.048 && q.z > H.z - 0.01 && q.y < H.y + 0.1 && q.y > H.y + 0.012
+                for _ in 0..<(temple ? 5 : (style.shortTop != nil ? 4 : 6)) {
                     let base = temple ? simd_normalize(SIMD3<Float>(0, -1, 0.35)) * rnd(0.5, 0.8) + outDir * rnd(0.2, 0.5) : outDir * rnd(0.5, 0.9) + grow * rnd(0.2, 0.6)
                     var dir = simd_normalize(base + SIMD3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)))
                     let start = onHead(q - outDir * rnd(0.002, 0.006) + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)), 0.0006)
-                    let len = rnd(0.008, 0.022)
+                    let len = temple ? rnd(0.005, 0.012) : rnd(0.008, 0.02)
                     let curl = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * 0.25
                     var pts = [start]; var p = start
                     for _ in 1...5 {
@@ -594,7 +602,7 @@ public enum HairCore {
                         p = onHead(p + dir * (len / 5), 0.0008)
                         pts.append(p)
                     }
-                    strip(pts, width: rnd(0.0025, 0.0045), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
+                    strip(pts, width: temple ? rnd(0.0018, 0.003) : rnd(0.0025, 0.0045), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
                 }
             }
         }
