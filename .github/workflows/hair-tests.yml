@@ -1,0 +1,78 @@
+name: Hair tests (Linux)
+# Fast hair checks without a Mac: the app's own hair builder (Sources/HairCore, plain Swift) grows every hairstyle
+# on the saved test bodies, then Blender (Cycles, CPU) renders an eight-view turntable of each. Results are
+# committed to packaging/hair/test-renders. The Mac character renders stay the final in-app check before a release.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'Sources/HairCore/**'
+      - 'Sources/HairTest/**'
+      - 'packaging/hair/render_turntable.py'
+      - 'packaging/hair/test-bodies/**'
+      - 'packaging/character-reference/hair-packs/**'
+      - '.github/workflows/hair-tests.yml'
+  workflow_dispatch:
+    inputs:
+      styles:
+        description: 'Style slugs to render, comma separated (empty: all)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: hair-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  hair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: packaging/hair/requirements-render.txt
+      - name: Tools
+        run: |
+          swift --version
+          pip install -q -r packaging/hair/requirements-render.txt
+      - name: Grow the hair
+        run: |
+          set -o pipefail
+          swift build -c release --product hairtest 2>&1 | tail -30
+          for b in packaging/hair/test-bodies/*.json; do
+            n=$(basename "$b" .json)
+            .build/release/hairtest "$b" packaging/character-reference/hair-packs "/tmp/hair-$n" | tee -a /tmp/hairtest.log
+          done
+      - name: Render turntables
+        run: |
+          set -o pipefail
+          rm -rf packaging/hair/test-renders && mkdir -p packaging/hair/test-renders
+          [ -f packaging/hair/test-bodies/feminine.json ] || { echo "no test bodies yet (the Mac character renders save them)"; exit 0; }
+          S="${{ github.event.inputs.styles }}"
+          # long and tied styles on the feminine body, short cuts on the masculine body (both in brown)
+          python packaging/hair/render_turntable.py packaging/hair/test-bodies/feminine.json /tmp/hair-feminine packaging/hair/test-renders --color 1 ${S:+--styles "$S"} \
+            | tee -a /tmp/render.log
+          if [ -f packaging/hair/test-bodies/masculine.json ]; then
+            python packaging/hair/render_turntable.py packaging/hair/test-bodies/masculine.json /tmp/hair-masculine packaging/hair/test-renders/masculine --color 1 \
+              --styles "${S:-short-crop,textured-crop,tousled-swept-back}" | tee -a /tmp/render.log
+          fi
+          rm -rf packaging/hair/test-renders/.tmp packaging/hair/test-renders/masculine/.tmp
+          cp /tmp/hairtest.log packaging/hair/test-renders/hairtest.log
+      - name: Commit renders
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/test-renders && cp -R packaging/hair/test-renders /tmp/test-renders
+          for attempt in 1 2 3; do
+            git fetch -q origin ${{ github.ref_name }}
+            git checkout -q -f -B hair-tmp FETCH_HEAD
+            rm -rf packaging/hair/test-renders && cp -R /tmp/test-renders packaging/hair/test-renders
+            git add -A packaging/hair/test-renders
+            git commit -q -m "Hair test renders (run ${{ github.run_id }})" || { echo "nothing to commit"; break; }
+            git push origin HEAD:${{ github.ref_name }} && break
+            sleep 5
+          done

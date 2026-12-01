@@ -2861,6 +2861,7 @@ enum MHRenderCLI {
     static var studio = false
     static var face = false
     static var turn = false
+    static var dumpBody: String? = nil   // test renders: save the body the hair grows on (Linux hair tests)
     static var scalpDebug = false        // test renders: card hair hidden, the scalp it grows from painted red
     static var sit = false
     static var arms = ""
@@ -2899,6 +2900,7 @@ enum MHRenderCLI {
             case "Face": MHRenderCLI.face = v == "1"
             case "Turn": MHRenderCLI.turn = v == "1"
             case "ScalpDebug": MHRenderCLI.scalpDebug = v == "1"
+            case "DumpBody": MHRenderCLI.dumpBody = v
             case "Time": MHRenderCLI.time = Double(v) ?? 1
             case "Knees": MHRenderCLI.kneeBend = Float(v) ?? 0
             case "Sit": MHRenderCLI.sit = v == "1"
