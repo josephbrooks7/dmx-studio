@@ -1053,6 +1053,32 @@ public enum HairCore {
                 }
             }
         }
+        // Downy front hairline (Joseph's front hairline references): below the hairline a soft band ~1 cm deep of very
+        // fine short hairs on the forehead and temples, thinning out into the skin, angled down and out
+        if let firstRoot = roots.first {
+            let inf0 = body.influences[firstRoot.1]
+            let fore = used.map { body.positions[$0] }.filter {
+                let ax = abs($0.x - H.x), hl = hairlineY(ax)
+                return $0.z > H.z + 0.02 && ax < 0.075 && $0.y < hl + 0.003 && $0.y > hl - 0.011
+            }
+            for p0 in fore {
+                let depth = (hairlineY(abs(p0.x - H.x)) + 0.003 - p0.y) / 0.014       // 0 at the hairline … 1 a centimetre down
+                guard rng.next() < 0.95 * (1 - depth) * (1 - depth) else { continue }
+                for _ in 0..<2 {
+                    var p = p0 + SIMD3(rnd(-0.0025, 0.0025), rnd(-0.0025, 0.0025), 0); pushOut(&p, 0.0005)
+                    var pts = [p]
+                    let sx: Float = p0.x >= H.x ? 1 : -1
+                    var dir = simd_normalize(SIMD3<Float>(sx * rnd(0.0, 0.6), -1, rnd(0.1, 0.4)))
+                    let len = rnd(0.003, 0.008) * (1 - 0.5 * depth)
+                    for _ in 0..<3 {
+                        dir = simd_normalize(dir + SIMD3(rnd(-0.25, 0.25), 0, 0))
+                        p += dir * (len / 3); pushOut(&p, 0.0005); pts.append(p)
+                    }
+                    strip(pts, width: rnd(0.0007, 0.0014), card: pickFirst(["Edge", "Flyaways"]), tilt: 0, influence: inf0,
+                          shade: rnd(0.9, 1.05), taper: 0.95, rootWidth: 0.8)
+                }
+            }
+        }
         if let px = partLineX, let firstRoot = roots.first {
             let inf0 = body.influences[firstRoot.1]
             var line: [SIMD3<Float>] = []
