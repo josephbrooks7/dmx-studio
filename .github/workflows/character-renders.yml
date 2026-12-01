@@ -172,12 +172,12 @@ jobs:
           r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
-          for st in "Short Crop" "Buzz" "Side-Swept Bob" "Fringe Bob" "Long Straight" "Ponytail"; do
+          for st in "Side-Part Waves" "Collarbone Cut" "Curly Fringe" "Braided Ponytail" "Short Crop"; do
             f=$(echo "$st" | tr ' A-Z' '-a-z')
-            r new-hair-$f Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio Face=1
-            r new-hair-$f-man Body=Masculine "HairItem=$st" HairColor=0 Clothing=Casual Lighting=studio Face=1
+            r guide-$f Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio
+            r guide-$f-face Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio Face=1
           done
-          r new-hair-bob-blonde Body=Feminine "HairItem=Side-Swept Bob" HairColor=2 Clothing=Casual Lighting=studio
+          r guide-short-crop-man Body=Masculine "HairItem=Short Crop" HairColor=0 Clothing=Casual Lighting=studio Face=1
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1
           r halter-side-full Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio
