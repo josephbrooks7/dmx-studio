@@ -72,7 +72,11 @@ extension MHCharacter {
     float s2 = pow(sqrt(max(0.0, 1.0 - d2 * d2)), 32.0);
     float vis = smoothstep(-0.1, 0.3, NdotL);
     float3 tint = _surface.diffuse.rgb;
-    _lightingContribution.specular += _light.intensity.rgb * vis * (s1 * 0.12 + s2 * 0.22 * tint);
+    // subtle shine across the strands (game-hair guide: specular kept near the minimum, little edge glare)
+    _lightingContribution.specular += _light.intensity.rgb * vis * (s1 * 0.05 + s2 * 0.09 * tint);
+    // light through the hair: thin ends and edges glow a little when lit from behind (stage back light)
+    float back = pow(clamp(-dot(L, V), 0.0, 1.0), 4.0);
+    _lightingContribution.diffuse += _light.intensity.rgb * back * 0.3;
     """
 
     /// Turn a hair material into strand shading (keeps its texture, alpha and tint).

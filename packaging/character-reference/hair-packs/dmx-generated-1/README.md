@@ -1,0 +1,1 @@
+DMX Studio Generated Hair Pack — made by packaging/hair/strand_generator.py (our own code). Tiles: straight, waves, ringlets and coils for curl types 3A–4C, zig-zag 4B, braid, edge/baby hairs, flyaways.

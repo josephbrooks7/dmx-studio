@@ -998,6 +998,20 @@ struct PerformerAppearance: Codable, Hashable {
     var facialHair: String? = nil
     /// A specific hairstyle from the library (nil = picked from the Hair style above)
     var hairItem: String? = nil
+    /// Front hairline shape: "rounded" (default) or "widowsPeak" — the person's own feature, any body type
+    var hairline: String? = nil
+    /// The person's own hair (docs/hair-texture-reference.pdf), separate from the cut; nil = the cut's own / defaults.
+    /// Curl pattern "1A"…"4C"; strand thickness µm (25–140); density hairs/cm² (50–300)
+    var hairTexture: String? = nil
+    var hairCaliber: Double? = nil
+    var hairDensity: Double? = nil
+    /// Colour recipe ("Natural", "Soft roots", "Highlights", …) and share of grey strands (0–1)
+    var hairColorStyle: String? = nil
+    var hairGrey: Double? = nil
+    /// Hairline features: temple recession 0–1, nape height −1…1, sideburn 0–1.5 (nil = defaults)
+    var templeRecession: Double? = nil
+    var napeHeight: Double? = nil
+    var sideburns: Double? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none
