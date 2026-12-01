@@ -152,7 +152,7 @@ def render_style(h, body, args, tone, tmp):
     bverts = [app_to_blender(*p) for p in pos]
     btris = np.asarray(body["triangles"], dtype=np.int64).reshape(-1, 3)
     # only the upper body (faster, and all a hair test needs)
-    keep = pos[:, 1] > head[1] - 0.45
+    keep = (pos[:, 1] > head[1] - 0.3) & (np.abs(pos[:, 0] - head[0]) < 0.22)
     btris = btris[keep[btris].all(1)]
     skin, _ = principled("skin", (0.78, 0.56, 0.45), 0.55)
     bo = make_mesh("body", bverts, btris)
@@ -167,13 +167,13 @@ def render_style(h, body, args, tone, tmp):
     ho.data.materials.append(hair_material(hair_image(h, tone, tmp), tone))
 
     # framing: the head and shoulders (the head joint is at the top of the ears)
-    center = app_to_blender(head[0], head[1] - 0.06, head[2] - 0.02)
+    center = app_to_blender(head[0], head[1] - 0.02, head[2] - 0.02)
     tgt = bpy.data.objects.new("target", None)
     tgt.location = center
     sc.collection.objects.link(tgt)
     cam_d = bpy.data.cameras.new("cam")
     cam_d.type = "ORTHO"
-    cam_d.ortho_scale = 0.56 * max(1.0, hgt / w)
+    cam_d.ortho_scale = 0.4 * max(1.0, hgt / w)
     cam = bpy.data.objects.new("cam", cam_d)
     sc.collection.objects.link(cam)
     sc.camera = cam
