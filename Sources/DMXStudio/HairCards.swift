@@ -335,7 +335,7 @@ extension MHCharacter {
                 let k = min(1, max(0, (abs(q.x - H.x) - 0.03) / 0.04))
                 return q.y > H.y + 0.102 - 0.08 * k
             }
-            if abs(q.x - H.x) > 0.062 && q.z > H.z - 0.035 && q.z < H.z + 0.02 && q.y < H.y + 0.012 { return false }  // ears
+            if abs(q.x - H.x) > 0.064 && q.z > H.z - 0.06 && q.z < H.z + 0.022 && q.y < H.y + 0.024 { return false }  // ears (the whole ear, top included)
             if q.z < C.z - 0.015 { return q.y > H.y - 0.045 }                                    // back of the skull, to the nape
             if q.z < H.z - 0.035 { return q.y > H.y - 0.02 }                                     // behind the ears
             if q.z > H.z + 0.02 { return q.y > H.y + 0.02 }                                      // temples / sideburns
@@ -380,7 +380,10 @@ extension MHCharacter {
             let step: Float = 0.01
             // 1. Combed over the head
             var travelled: Float = 0
-            let shortLen = style.shortTop.map { root.y > H.y + 0.12 ? $0 : style.shortSide + ($0 - style.shortSide) * max(0, (root.y - H.y - 0.03) / 0.09) }
+            let shortLen = style.shortTop.map { top -> Float in
+                if root.y < H.y { return style.shortSide * (0.45 + 0.55 * max(0, (root.y - H.y + 0.045) / 0.045)) }   // the nape: short, lying flat
+                return root.y > H.y + 0.12 ? top : style.shortSide + (top - style.shortSide) * max(0, (root.y - H.y - 0.03) / 0.09)
+            }
             let maxLen: Float = (shortLen ?? 1.2) * lengthScale
             var onSkull = true
             var lastDir = SIMD3<Float>(0, -1, 0)
