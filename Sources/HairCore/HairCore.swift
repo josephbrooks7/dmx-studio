@@ -24,7 +24,7 @@ public enum HairCore {
     /// The built hair: strips (positions, uvs, triangles, skin influences), per-vertex shade, scalp triangles.
     public struct Result {
         public var positions: [SIMD3<Float>], uvs: [Float], triangles: [UInt32], influences: [Influence]
-        public var shades: [Float], scalp: [UInt32], info: String
+        public var shades: [Float], colors: [SIMD3<Float>], scalp: [UInt32], info: String
     }
     struct BuildMesh { var positions: [SIMD3<Float>]; var uvs: [Float]; var triangles: [UInt32]; var influences: [Influence] }
 
@@ -57,6 +57,77 @@ public enum HairCore {
 
     /// Front hairline shape (a person's own feature, chosen in their appearance).
     public enum HairlineShape: String, CaseIterable { case rounded, widowsPeak }
+
+    /// Curl pattern labels 1A–4C (docs/hair-texture-reference.pdf): a styling vocabulary mapped to guide geometry
+    /// (wave spacing, coil diameter and pitch). Never tied to gender, ancestry or nationality.
+    public enum CurlPattern: String, CaseIterable {
+        case p1A = "1A", p1B = "1B", p1C = "1C", p2A = "2A", p2B = "2B", p2C = "2C"
+        case p3A = "3A", p3B = "3B", p3C = "3C", p4A = "4A", p4B = "4B", p4C = "4C"
+        var index: Int { Self.allCases.firstIndex(of: self)! }
+        /// Guide shape for the falling hair (engineering ranges from the reference, metres)
+        var fall: Fall {
+            switch self {
+            case .p1A: return .straight
+            case .p1B: return .waves(amp: 0.003, period: 0.15)
+            case .p1C: return .waves(amp: 0.006, period: 0.11)
+            case .p2A: return .waves(amp: 0.009, period: 0.1)
+            case .p2B: return .waves(amp: 0.012, period: 0.065)
+            case .p2C: return .waves(amp: 0.014, period: 0.045)
+            case .p3A: return .curls(radius: 0.016, period: 0.055)
+            case .p3B: return .curls(radius: 0.01, period: 0.035)
+            case .p3C: return .curls(radius: 0.007, period: 0.024)
+            case .p4A: return .curls(radius: 0.005, period: 0.016)
+            case .p4B: return .crimp
+            case .p4C: return .curls(radius: 0.004, period: 0.012)
+            }
+        }
+        /// Typical shrinkage (relaxed extent vs real length); editable per character
+        var shrinkage: Float { [0.03, 0.05, 0.08, 0.1, 0.15, 0.22, 0.3, 0.38, 0.46, 0.55, 0.62, 0.7][index] }
+        /// How far coily hair stands out from the head instead of falling (volume)
+        var lift: Float { max(0, Float(index - 6)) * 0.13 }
+        var coily: Bool { index >= 6 }
+    }
+
+    public enum HighlightPlace: String, CaseIterable { case all, top, halo }
+
+    /// Hair colour as a recipe (wig colour system, docs/wig-reference.md): blended base tones, a share of lighter
+    /// strands (all over, on top, or round the face), shaded roots, lighter tips, a share of grey strands.
+    public struct ColorRecipe {
+        public var base: [SIMD3<Float>]
+        public var highlight: SIMD3<Float>? = nil
+        public var highlightShare: Float = 0
+        public var highlightPlace: HighlightPlace = .all
+        public var root: SIMD3<Float>? = nil
+        public var rootLength: Float = 0.15
+        public var tips: SIMD3<Float>? = nil
+        public var grey: Float = 0
+        public init(base: [SIMD3<Float>]) { self.base = base }
+        public static let greyTone = SIMD3<Float>(0.72, 0.72, 0.74)
+        /// The lightest of the recipe's tones per channel (the texture is tinted to this; strands darken from it)
+        public var reference: SIMD3<Float> {
+            var r = base.reduce(SIMD3<Float>(repeating: 0.02)) { pointwiseMax($0, $1) }
+            for t in [highlight, root, tips].compactMap({ $0 }) { r = pointwiseMax(r, t) }
+            if grey > 0 { r = pointwiseMax(r, Self.greyTone) }
+            return r
+        }
+    }
+
+    /// A person's own hair (docs/hair-texture-reference.pdf): texture separate from the cut, hairline features,
+    /// colour. Every texture works with every cut and every body.
+    public struct Profile {
+        public var pattern: CurlPattern? = nil          // nil: the cut's own shape
+        public var napePattern: CurlPattern? = nil      // per-zone overrides
+        public var templePattern: CurlPattern? = nil
+        public var caliber: Float = 70                  // strand diameter, µm (25–140)
+        public var density: Float = 180                 // hairs per cm² (50–300)
+        public var shrinkage: Float? = nil              // nil: the pattern's typical value
+        public var hairline: HairlineShape = .rounded
+        public var templeRecession: Float = 0           // 0 full temples … 1 recessed corners
+        public var napeHeight: Float = 0                // −1 lower … +1 higher nape hairline
+        public var sideburn: Float = 1                  // 0 none … 1 to mid-ear … 1.5 longer
+        public var color: ColorRecipe? = nil
+        public init() {}
+    }
 
     public enum Fall { case straight, waves(amp: Float, period: Float), curls(radius: Float, period: Float), crimp }
 
@@ -153,8 +224,13 @@ public enum HairCore {
 
     /// Grow a hairstyle on a body. `head` is the head joint (it sits at the top of the ears).
     public static func build(_ styleName: String, body: Body, head: SIMD3<Float>, cards: [Card], seed: UInt64, detailFactor: Float,
-                             hairlineShape: HairlineShape = .rounded) -> Result? {
-        guard let style = guideStyles[styleName], !cards.isEmpty else { return nil }
+                             profile: Profile = Profile()) -> Result? {
+        guard var style = guideStyles[styleName], !cards.isEmpty else { return nil }
+        // coily textures use the curl tiles (pack fallback: any tile)
+        if let pt = profile.pattern, pt.index >= 6 {
+            style.tiles = ("defined_curl", pt.index >= 9 ? "tight_coil" : "defined_curl", "curl_edge", "tight_coil")
+        }
+        let wCal = (profile.caliber / 70).squareRoot()           // finer / coarser strands
         let H = head
         let C = H + SIMD3<Float>(0, 0.075, -0.01)              // centre of the cranium
         let nrm = normals(body.positions, body.triangles)
@@ -241,20 +317,24 @@ public enum HairCore {
         /// option, never tied to a body type): a soft point at the centre and slightly higher corners.
         func hairlineY(_ ax: Float) -> Float {
             func ss(_ a: Float, _ b: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-            if hairlineShape == .widowsPeak { return H.y + 0.097 + 0.009 * ss(0, 0.035, ax) - 0.075 * ss(0.042, 0.078, ax) }
-            return H.y + 0.1 - 0.012 * ss(0, 0.04, ax) - 0.066 * ss(0.035, 0.078, ax)
+            // temple recession: the corners move up and back (an independent setting, any body)
+            let recess = profile.templeRecession * 0.03 * ss(0.02, 0.05, ax) * (1 - ss(0.062, 0.08, ax))
+            if profile.hairline == .widowsPeak { return H.y + 0.097 + 0.009 * ss(0, 0.035, ax) - 0.075 * ss(0.042, 0.078, ax) + recess }
+            return H.y + 0.1 - 0.012 * ss(0, 0.04, ax) - 0.066 * ss(0.035, 0.078, ax) + recess
         }
         func onScalp(_ q: SIMD3<Float>) -> Bool {
-            if q.y < H.y - 0.045 { return false }
+            let napeY = H.y - 0.045 + 0.016 * profile.napeHeight
+            if q.y < min(napeY, H.y - 0.02) { return false }
             if q.z > H.z + 0.03 { return q.y > hairlineY(abs(q.x - H.x)) }
             if abs(q.x - H.x) > 0.064 && q.z > H.z - 0.06 && q.z < H.z + 0.022 && q.y < H.y + 0.024 { return false }  // ears (the whole ear, top included)
-            if q.z < C.z - 0.015 { return q.y > H.y - 0.045 }                                    // back of the skull, to the nape
+            if q.z < C.z - 0.015 { return q.y > napeY }                                    // back of the skull, to the nape
             if q.z < H.z - 0.035 { return q.y > H.y - 0.02 }                                     // behind the ears
             if q.z > H.z + 0.02 {
                 // sideburn (Joseph's short-cut references): a tapered point just in front of the ear, down to about
                 // the middle of the ear, narrowing as it goes forward
                 let t = (q.z - (H.z + 0.02)) / 0.016
-                if t < 1 && abs(q.x - H.x) > 0.06 { return q.y > H.y - 0.022 + 0.045 * t }
+                let sbBottom = H.y + 0.02 - 0.042 * profile.sideburn
+                if t < 1 && abs(q.x - H.x) > 0.06 { return q.y > sbBottom + (H.y + 0.023 - sbBottom) * t }
                 return q.y > H.y + 0.02                                                          // temples
             }
             return q.y > H.y + 0.012                                                             // above the ears
@@ -312,13 +392,21 @@ public enum HairCore {
             var p = onHead(root, off)
             pts.append(p)
             let step: Float = 0.01
+            // the person's texture for this zone of the head (nape, temples, else overall)
+            let pat: CurlPattern? = (root.y < H.y + 0.01 ? profile.napePattern : nil)
+                ?? (abs(root.x - H.x) > 0.05 && root.z > H.z - 0.02 && root.y < H.y + 0.09 ? profile.templePattern : nil) ?? profile.pattern
+            let fall = pat?.fall ?? style.fall
+            let shrink = profile.shrinkage ?? pat?.shrinkage ?? 0.03
+            let keep = (1 - shrink) / 0.97                                  // apparent length (the real length is kept)
+            let lift = pat?.lift ?? 0
+            let fstep: Float = { if case .curls(_, let per) = fall, per < 0.05 { return max(0.003, per / 6) }; return step }()
             // 1. Combed over the head
             var travelled: Float = 0
             let shortLen = style.shortTop.map { top -> Float in
                 if root.y < H.y { return style.shortSide * (0.45 + 0.55 * max(0, (root.y - H.y + 0.045) / 0.045)) }   // the nape: short, lying flat
                 return root.y > H.y + 0.12 ? top : style.shortSide + (top - style.shortSide) * max(0, (root.y - H.y - 0.03) / 0.09)
             }
-            let maxLen: Float = (shortLen ?? 1.2) * lengthScale
+            let maxLen: Float = (shortLen.map { $0 * (1 - shrink * 0.5) } ?? 1.2) * lengthScale
             var onSkull = true
             var lastDir = SIMD3<Float>(0, -1, 0)
             while travelled < maxLen && pts.count < 160 {
@@ -369,7 +457,7 @@ public enum HairCore {
                 p = p + dir * step
                 travelled += step
                 // volume rises from the root, then the hair lies on the hair under it
-                let v = off + style.volume * 0.55 * min(1, travelled / 0.05)
+                let v = off + (style.volume * 0.55 + lift * 0.02) * min(1, travelled / 0.05)
                 p = onHead(p, v)
                 keepOffEars(&p, 0.005 + v)
                 pts.append(p)
@@ -382,7 +470,7 @@ public enum HairCore {
             }
             if fringe || shortLen != nil { return pts }
             // 2. Falling: from the tie (ponytail) or from where the hair leaves the head
-            var hemY = H.y - style.hem - style.backExtra * min(1, max(0, (H.z - root.z) / 0.08))
+            var hemY = H.y - (style.hem + style.backExtra * min(1, max(0, (H.z - root.z) / 0.08))) * keep
             var dir = lastDir
             if style.bun {
                 // coiled round the tie: a loose spiral standing off the head, each lock its own turn
@@ -408,19 +496,24 @@ public enum HairCore {
                 p = tie + SIMD3(rnd(-0.012, 0.012), rnd(-0.008, 0.008), rnd(-0.006, 0.0))
                 pts.append(p)
                 dir = simd_normalize(SIMD3(0, -1, -0.25))
-                hemY = style.halfUp != nil ? H.y - style.hem : tie.y - style.tail * lengthScale
+                hemY = style.halfUp != nil ? H.y - style.hem * keep : tie.y - style.tail * lengthScale * keep
             }
             _ = onSkull
             var fallen: Float = 0
             lastFallStart = pts.count - 1
-            while p.y > hemY && pts.count < 200 {
+            while p.y > hemY && pts.count < 500 {
                 dir = simd_normalize(dir * 0.75 + SIMD3(0, -1, 0) * 0.25)
+                // coily hair stands out from the head (volume) instead of hanging
+                if lift > 0, !tied {
+                    var o = p - SIMD3(H.x, p.y, H.z - 0.01); o.y = 0
+                    if simd_length(o) > 1e-5 { dir = simd_normalize(dir + simd_normalize(o) * lift) }
+                }
                 // long hair falls in toward the body rather than straight out from the head
                 // (only behind the face: pulling the front hair in toward the middle dragged it across the face)
                 if !tied && p.y < H.y && p.z < H.z + 0.01 { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.01 - p.z); dir = simd_normalize(dir + toAxis * 0.6) }
                 if !tied && p.z > H.z + 0.05 && p.y > H.y - 0.06 { dir.z -= 0.3; dir = simd_normalize(dir) }   // not over the face
                 let before = p
-                p += dir * step; fallen += step
+                p += dir * fstep; fallen += fstep
                 keepOffHead(&p, off + 0.004)
                 pushOut(&p, off + 0.008)
                 keepOffEars(&p, off + 0.006)
@@ -437,7 +530,7 @@ public enum HairCore {
                 pts.append(p)
             }
             // 3. Shape: waves / curls / crimp across the falling part, ends turned under or flipped
-            let startFall = tied ? pts.count - Int(fallen / step) - 1 : max(1, pts.count - Int(fallen / step) - 1)
+            let startFall = tied ? pts.count - Int(fallen / fstep) - 1 : max(1, pts.count - Int(fallen / fstep) - 1)
             guard pts.count - startFall > 3 else { return pts }
             let n0 = pts.count - startFall
             // the wave's timing follows position on the head, so neighbouring locks wave together in broad S-curves
@@ -446,13 +539,13 @@ public enum HairCore {
             let perScale = rnd(0.85, 1.18)
             for k in 0..<n0 {
                 let i = startFall + k
-                let s = Float(k) * step, u = Float(k) / Float(max(1, n0 - 1))
+                let s = Float(k) * fstep, u = Float(k) / Float(max(1, n0 - 1))
                 let tan = i + 1 < pts.count ? simd_normalize(pts[i + 1] - pts[i]) : simd_normalize(pts[i] - pts[i - 1])
                 var out = pts[i] - SIMD3(H.x, pts[i].y, H.z - 0.01); out.y = 0
                 out = simd_length(out) > 1e-5 ? simd_normalize(out) : SIMD3(0, 0, -1)
                 var side = simd_cross(tan, out); side = simd_length(side) > 1e-5 ? simd_normalize(side) : SIMD3(1, 0, 0)
                 var off3 = SIMD3<Float>(0, 0, 0)
-                switch style.fall {
+                switch fall {
                 case .straight: break
                 case .waves(let a, let per):
                     let amp = a * min(1, u * 1.6 + 0.15)
@@ -474,7 +567,16 @@ public enum HairCore {
 
         // Strips along a curve
         var out = BuildMesh(positions: [], uvs: [], triangles: [], influences: [])
-        var shades: [Float] = []          // per-vertex value: under-layers and roots darker (depth between locks)
+        var shades: [Float] = []
+        var colors: [SIMD3<Float>] = []        // per-vertex hair colour (absolute; the app divides by the recipe's reference)
+        let baseTone = profile.color?.base.first ?? SIMD3<Float>(1, 1, 1)
+        var curMid = baseTone, curRoot: SIMD3<Float>? = nil, curTip: SIMD3<Float>? = nil, curRootLen: Float = 0.15
+        func toneAt(_ tt: Float) -> SIMD3<Float> {
+            var c = curMid
+            if let t = curTip, tt > 0.55 { let k = min(1, (tt - 0.55) / 0.45); c = c + (t - c) * (k * k * (3 - 2 * k)) }
+            if let r = curRoot, tt < curRootLen * 1.6 { let k = tt / (curRootLen * 1.6); c = r + (c - r) * (k * k * (3 - 2 * k)) }
+            return c
+        }          // per-vertex value: under-layers and roots darker (depth between locks)
         func pick(_ role: String) -> Card {
             let pool = cards.filter { $0.role == role || $0.kind == role }
             let p = pool.isEmpty ? cards : pool
@@ -494,7 +596,7 @@ public enum HairCore {
                 outward = simd_length(outward) > 1e-6 ? simd_normalize(outward) : SIMD3(0, 0, -1)
                 var side = simd_cross(outward, tn); side = simd_length(side) > 1e-6 ? simd_normalize(side) : SIMD3(1, 0, 0)
                 if tilt != 0 { side = simd_normalize(side * cos(tilt) + outward * sin(tilt)) }
-                let w = width * min(1, 0.25 + 0.75 * tt / 0.15) * (1 - taper * tt * tt) / 2
+                let w = width * wCal * min(1, 0.25 + 0.75 * tt / 0.15) * (1 - taper * tt * tt) / 2
                 out.positions.append(q - side * w); out.positions.append(q + side * w)
                 // map the tile along the strip's real length (a short strip uses the root part of the tile)
                 // the whole tile along every strip: its tips taper at the strip's end (short strips cut off at the
@@ -505,6 +607,7 @@ public enum HairCore {
                 // darker at the root (shadowed by the hair over it), full colour from a fifth of the way down
                 let s = shade * (0.88 + 0.12 * min(1, tt / 0.2))
                 shades.append(s); shades.append(s)
+                let col = toneAt(tt); colors.append(col); colors.append(col)
             }
             for i in 0..<UInt32(pts.count - 1) { let a = base + i * 2; out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2] }
         }
@@ -513,7 +616,7 @@ public enum HairCore {
         // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
         let detail = max(0.4, detailFactor)
         let isShort = style.shortTop != nil
-        let spacing: Float = (isShort ? 0.0095 : 0.0125) / detail.squareRoot()
+        let spacing: Float = (isShort ? 0.0095 : 0.0125) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
         let wScale: Float = isShort ? 0.42 : 0.72
         // Roots spread evenly over the head (golden-angle spiral of directions from the cranium centre), kept where the
         // smooth hairline rule says hair grows. Roots taken from the head mesh's own points followed its triangles,
@@ -576,7 +679,25 @@ public enum HairCore {
         //   3 third layer: sparse tufts lifted a little off the shape, with visible separation;
         //   4 strays: a few loose hairs, the sparsest texture;
         //   + hairline: short, fine, flat strands softening the edge at the forehead, the sides and the neck.
+        // each lock's colour from the recipe: a base tone, sometimes a highlight (by placement) or a grey strand,
+        // with the recipe's root shade and tips along it
+        func setTone(_ q: SIMD3<Float>) {
+            guard let cr = profile.color, !cr.base.isEmpty else { return }
+            curMid = cr.base[Int(rng.next() * Float(cr.base.count)) % cr.base.count]
+            if let h = cr.highlight {
+                let placed: Bool
+                switch cr.highlightPlace {
+                case .all: placed = true
+                case .top: placed = q.y > H.y + 0.1
+                case .halo: placed = q.z > H.z + 0.01 && q.y > H.y
+                }
+                if placed && rng.next() < cr.highlightShare { curMid = h }
+            }
+            if cr.grey > 0 && rng.next() < cr.grey { curMid = ColorRecipe.greyTone }
+            curRoot = cr.root; curTip = cr.tips; curRootLen = cr.rootLength
+        }
         for (q, vi) in roots {
+            setTone(q)
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
             // hair lies a few millimetres deep (it stood 1.5 cm+ off the head: slabs and a ledge over the forehead);
             // closest to the skin at the hairline and beside the part
@@ -661,6 +782,7 @@ public enum HairCore {
                 }
             }
         }
+        curMid = baseTone                      // braids, wisps and framing pieces in the base tone
         // Crown braids: alternating short angled strips along a guide from each temple to the tie
         if style.braids {
             for sx: Float in [-1, 1] {
@@ -746,6 +868,7 @@ public enum HairCore {
         let back = scalpPts.map { body.positions[$0] }.filter { $0.z < C.z - 0.015 }
         let info = "MH_HAIRDBG \(styleName) H \(H) C \(C) scalp verts \(scalpPts.count) back lowest y-H \((back.map(\.y).min() ?? 0) - H.y) roots lowest y-H \((roots.first?.0.y ?? 0) - H.y)\nMH_CARDHAIR \(styleName) roots \(roots.count) triangles \(out.triangles.count / 3)"
         guard !out.triangles.isEmpty else { return nil }
-        return Result(positions: out.positions, uvs: out.uvs, triangles: out.triangles, influences: out.influences, shades: shades, scalp: scalpOut, info: info)
+        return Result(positions: out.positions, uvs: out.uvs, triangles: out.triangles, influences: out.influences, shades: shades, colors: colors,
+                      scalp: scalpOut, info: info)
     }
 }

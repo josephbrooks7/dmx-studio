@@ -1,4 +1,5 @@
 import SwiftUI
+import HairCore
 import AppKit
 import Combine
 
@@ -735,6 +736,16 @@ struct StageInspector: View {
                                 Text("Rounded").tag("rounded")
                                 Text("Widow's peak").tag("widowsPeak")
                             }
+                            Picker("Hair texture", selection: Binding(get: { appearance.hairTexture ?? "Cut" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairTexture = v == "Cut" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("As the cut").tag("Cut")
+                                ForEach(HairCore.CurlPattern.allCases, id: \.rawValue) { Text($0.rawValue).tag($0.rawValue) }
+                            }
+                            Picker("Hair color style", selection: Binding(get: { appearance.hairColorStyle ?? "Natural" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairColorStyle = v == "Natural" ? nil : v; $0.performerAppearance = a } })) {
+                                ForEach(MHCharacter.hairColorStyles, id: \.self) { Text($0).tag($0) }
+                            }
+                            DisclosureGroup("Hair details") {
+                                HairDetailsView(appearance: appearance) { new in model.updateStageItem(id) { $0.performerAppearance = new } }
+                            }
                             Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? ((appearance.bodyStyle ?? "Masculine") == "Feminine" ? "Mind Eyebrows 09" : "Mind Eyebrows 08") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
                                 ForEach(MHLibrary.shared.map { MHCharacter.choices("eyebrows", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }
@@ -1214,6 +1225,32 @@ struct ShapeSlidersView: View {
                 if face { for c in MHCharacter.cheekShapes { d[c.key] = nil } } else { d["body-shape-amount"] = nil; a.bodyShape = nil }
                 a.shapeSliders = d.isEmpty ? nil : d; commit(a)
             }.controlSize(.small)
+        }
+    }
+}
+
+
+/// Hair texture and hairline sliders (docs/hair-texture-reference.pdf): strand thickness, density, grey share,
+/// temple recession, nape height, sideburns. Any setting for any body.
+struct HairDetailsView: View {
+    let appearance: PerformerAppearance
+    let onChange: (PerformerAppearance) -> Void
+    private func row(_ title: String, _ value: Double, _ range: ClosedRange<Double>, _ format: (Double) -> String,
+                     _ set: @escaping (inout PerformerAppearance, Double) -> Void) -> some View {
+        HStack {
+            Text(title).frame(width: 110, alignment: .leading)
+            Slider(value: Binding(get: { value }, set: { v in var a = appearance; set(&a, v); onChange(a) }), in: range)
+            Text(format(value)).font(.caption.monospacedDigit()).frame(width: 64, alignment: .trailing)
+        }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            row("Strand thickness", appearance.hairCaliber ?? 70, 25...140, { "\(Int($0)) µm" }) { $0.hairCaliber = $1 }
+            row("Density", appearance.hairDensity ?? 180, 50...300, { "\(Int($0))/cm²" }) { $0.hairDensity = $1 }
+            row("Grey", appearance.hairGrey ?? 0, 0...1, { "\(Int($0 * 100)) %" }) { $0.hairGrey = $1 }
+            row("Temples", appearance.templeRecession ?? 0, 0...1, { $0 < 0.05 ? "Full" : "\(Int($0 * 100)) %" }) { $0.templeRecession = $1 }
+            row("Nape", appearance.napeHeight ?? 0, -1...1, { String(format: "%+.1f", $0) }) { $0.napeHeight = $1 }
+            row("Sideburns", appearance.sideburns ?? 1, 0...1.5, { String(format: "%.1f", $0) }) { $0.sideburns = $1 }
         }
     }
 }

@@ -122,11 +122,12 @@ extension MHCharacter {
     static func cardHairMaterial(_ a: PerformerAppearance, item: MHItem) -> SCNMaterial {
         let m = SCNMaterial()
         m.name = "mh_hair"
-        let spec = a.tints?[item.id] ?? a.tints?["hair"]
-        let base = spec.flatMap { color(hex: String($0.prefix(7))) }
-            ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
+        // tinted to the colour recipe's lightest tones; each strand darkens from it by its vertex colour
+        let profile = hairProfile(a)
+        let ref = profile.color?.reference ?? hairBaseTone(a)
+        let base = NSColor(deviceRed: CGFloat(ref.x), green: CGFloat(ref.y), blue: CGFloat(ref.z), alpha: 1)
         let styleName = cardStyles.first { cardHairItem($0).id == item.id } ?? ""
-        m.diffuse.contents = (sheet(for: styleName) ?? HairSheet.shared)?.image(tone: base) ?? base
+        m.diffuse.contents = (sheet(for: styleName, profile: profile) ?? HairSheet.shared)?.image(tone: base) ?? base
         m.isDoubleSided = true
         m.transparencyMode = .aOne
         m.blendMode = .alpha
@@ -189,7 +190,9 @@ extension MHCharacter {
     }
 
     /// The texture pack a style uses.
-    static func sheet(for style: String) -> HairSheet? {
+    static func sheet(for style: String, profile: HairCore.Profile? = nil) -> HairSheet? {
+        // coily textures use the original pack's curl and coil tiles
+        if let pt = profile?.pattern, pt.coily, let s = HairSheet.all.first(where: { $0.name == "DMX Studio Original Hair Texture Pack" }) { return s }
         if let p = guideStyles[style]?.pack, let s = HairSheet.all.first(where: { $0.name == p }) { return s }
         return HairSheet.shared
     }
@@ -198,6 +201,15 @@ extension MHCharacter {
     static var lastCardScalp: [UInt32] = []
     /// Per-vertex value of the last card hair build (1 = full colour; under-layers and roots darker).
     static var lastCardShade: [Float] = []
+    /// Per-vertex colour of the last card hair build (shade × strand colour ÷ recipe reference)
+    static var lastCardColor: [SIMD3<Float>] = []
+
+    static func cardColorSource(_ cols: [SIMD3<Float>]) -> SCNGeometrySource {
+        var flat: [Float] = []; flat.reserveCapacity(cols.count * 4)
+        for c in cols { flat += [c.x, c.y, c.z, 1] }
+        return SCNGeometrySource(data: flat.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .color, vectorCount: cols.count,
+                                 usesFloatComponents: true, componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: 16)
+    }
 
     /// Vertex colours from the shade values (SceneKit multiplies the hair texture by them).
     static func cardShadeSource(_ shades: [Float]) -> SCNGeometrySource {
@@ -207,15 +219,56 @@ extension MHCharacter {
                                  usesFloatComponents: true, componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: 16)
     }
 
-    static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64, hairline: String? = nil) -> Mesh? {
+    /// Colour recipes offered in the hair panel (wig colour system, docs/wig-reference.md)
+    static let hairColorStyles = ["Natural", "Blended", "Soft roots", "Highlights", "Highlights and roots", "Face-framing highlights", "Sun-kissed ends"]
+
+    /// The hair colour as SIMD (preset or tint)
+    static func hairBaseTone(_ a: PerformerAppearance) -> SIMD3<Float> {
+        let spec = a.tints?["hair"]
+        let c = spec.flatMap { color(hex: String($0.prefix(7))) }
+            ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
+        return SIMD3(Float(c.redComponent), Float(c.greenComponent), Float(c.blueComponent))
+    }
+
+    /// A character's hair profile: texture, hairline features, colour recipe
+    static func hairProfile(_ a: PerformerAppearance) -> HairCore.Profile {
+        var p = HairCore.Profile()
+        p.pattern = a.hairTexture.flatMap(HairCore.CurlPattern.init(rawValue:))
+        if let v = a.hairCaliber { p.caliber = Float(v) }
+        if let v = a.hairDensity { p.density = Float(v) }
+        p.hairline = a.hairline.flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded
+        if let v = a.templeRecession { p.templeRecession = Float(v) }
+        if let v = a.napeHeight { p.napeHeight = Float(v) }
+        if let v = a.sideburns { p.sideburn = Float(v) }
+        let c = hairBaseTone(a)
+        let light = c + (SIMD3<Float>(0.85, 0.7, 0.45) - c) * 0.55      // a lighter, warmer tone of the same hair
+        var r = HairCore.ColorRecipe(base: [c])
+        switch a.hairColorStyle ?? "Natural" {
+        case "Blended": r.base = [c, simd_min(c * 1.22, SIMD3(repeating: 1)), c * 0.82]
+        case "Soft roots": r.root = c * 0.55; r.rootLength = 0.2
+        case "Highlights": r.highlight = light; r.highlightShare = 0.3
+        case "Highlights and roots": r.highlight = light; r.highlightShare = 0.3; r.root = c * 0.6; r.rootLength = 0.18
+        case "Face-framing highlights": r.highlight = light; r.highlightShare = 0.75; r.highlightPlace = .halo
+        case "Sun-kissed ends": r.tips = light
+        default: break
+        }
+        r.grey = Float(a.hairGrey ?? 0)
+        p.color = r
+        return p
+    }
+
+    static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64, appearance: PerformerAppearance) -> Mesh? {
         // the builder lives in HairCore (plain Swift, also built on Linux for the fast hair test renders)
-        guard let sheet = sheet(for: styleName), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
+        let profile = hairProfile(appearance)
+        guard let sheet = sheet(for: styleName, profile: profile), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
         let cards = sheet.cards.map { HairCore.Card(kind: $0.kind, role: $0.role, u: $0.u, v: $0.v, w: $0.w, h: $0.h) }
         guard let r = HairCore.build(styleName, body: HairCore.Body(positions: body.positions, triangles: body.triangles, influences: body.influences),
-                                     head: heads[hb], cards: cards, seed: seed, detailFactor: hairDetailFactor,
-                                     hairlineShape: hairline.flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded) else { return nil }
+                                     head: heads[hb], cards: cards, seed: seed, detailFactor: hairDetailFactor, profile: profile) else { return nil }
         lastCardScalp = r.scalp
+        // vertex colour = shade × strand colour ÷ the recipe's reference (the texture is tinted to the reference)
+        let ref = profile.color?.reference ?? SIMD3(1, 1, 1)
         lastCardShade = r.shades
+        lastCardColor = zip(r.shades, r.colors).map { s, c in c / simd_max(ref, SIMD3(repeating: 0.02)) * s }
         if debugLog { print(r.info) }
         if let path = MHRenderCLI.dumpBody { dumpTestBody(path, body: body, head: heads[hb]) }
         return Mesh(positions: r.positions, uvs: r.uvs, triangles: r.triangles, influences: r.influences)

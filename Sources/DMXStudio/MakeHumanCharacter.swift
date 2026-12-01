@@ -829,8 +829,11 @@ enum MHCharacter {
 
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
+        var hairParts: [String] = [a.hairline ?? "", a.hairTexture ?? "", a.hairColorStyle ?? ""]
+        hairParts += [a.hairCaliber, a.hairDensity, a.hairGrey, a.templeRecession, a.napeHeight, a.sideburns].map { $0.map { String($0) } ?? "-" }
+        let hairKey = hairParts.joined(separator: ",")
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.hairline ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", hairKey, a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
@@ -1895,12 +1898,14 @@ enum MHCharacter {
         }
         // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
         var cardShade: [Float] = []
+        var cardColor: [SIMD3<Float>] = []
         if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
-            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed, hairline: a.hairline) {
+            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed, appearance: a) {
                 fitted.append((cardHairItem(style), cards))
                 cardShade = lastCardShade
+                cardColor = lastCardColor
             }
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
@@ -1912,7 +1917,8 @@ enum MHCharacter {
                 if let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
                     var src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
                     // darker under-layer and roots (vertex colours multiply the strand texture)
-                    if cardShade.count == mesh.positions.count { src = src.filter { $0.semantic != .color } + [cardShadeSource(cardShade)] }
+                    if cardColor.count == mesh.positions.count { src = src.filter { $0.semantic != .color } + [cardColorSource(cardColor)] }
+                    else if cardShade.count == mesh.positions.count { src = src.filter { $0.semantic != .color } + [cardShadeSource(cardShade)] }
                     g = SCNGeometry(sources: src, elements: (0..<g0.elementCount).map { g0.element(at: $0) })
                 }
                 pt = replacing(pt, geometry: g)

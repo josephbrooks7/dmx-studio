@@ -41,12 +41,46 @@ let packs: [Pack] = ((try? FileManager.default.contentsOfDirectory(at: packsURL,
 }.sorted { $0.version > $1.version }
 guard !packs.isEmpty else { fail("no hair packs in \(packsURL.path)") }
 
+// The person's hair from the environment (same fields as the app's hair panel):
+// PATTERN=3B CALIBER=90 DENSITY=150 GREY=0.2 TEMPLES=0.5 NAPE=0 SIDEBURNS=1 HAIRLINE=widowsPeak
+// BASE=472613 COLOR_STYLE=Highlights (Natural, Blended, Soft roots, Highlights, Highlights and roots, Face-framing highlights, Sun-kissed ends)
+let env = ProcessInfo.processInfo.environment
+func num(_ k: String) -> Float? { env[k].flatMap(Float.init) }
+var profile = HairCore.Profile()
+profile.pattern = env["PATTERN"].flatMap(HairCore.CurlPattern.init(rawValue:))
+if let v = num("CALIBER") { profile.caliber = v }
+if let v = num("DENSITY") { profile.density = v }
+if let v = num("TEMPLES") { profile.templeRecession = v }
+if let v = num("NAPE") { profile.napeHeight = v }
+if let v = num("SIDEBURNS") { profile.sideburn = v }
+profile.hairline = env["HAIRLINE"].flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded
+let hex = env["BASE"] ?? "472613"
+let baseC = SIMD3<Float>(Float(Int(hex.prefix(2), radix: 16) ?? 71) / 255, Float(Int(hex.dropFirst(2).prefix(2), radix: 16) ?? 38) / 255,
+                         Float(Int(hex.dropFirst(4).prefix(2), radix: 16) ?? 19) / 255)
+let light = baseC + (SIMD3<Float>(0.85, 0.7, 0.45) - baseC) * 0.55
+var recipe = HairCore.ColorRecipe(base: [baseC])
+switch env["COLOR_STYLE"] ?? "Natural" {
+case "Blended": recipe.base = [baseC, pointwiseMin(baseC * 1.22, SIMD3(repeating: 1)), baseC * 0.82]
+case "Soft roots": recipe.root = baseC * 0.55; recipe.rootLength = 0.2
+case "Highlights": recipe.highlight = light; recipe.highlightShare = 0.3
+case "Highlights and roots": recipe.highlight = light; recipe.highlightShare = 0.3; recipe.root = baseC * 0.6; recipe.rootLength = 0.18
+case "Face-framing highlights": recipe.highlight = light; recipe.highlightShare = 0.75; recipe.highlightPlace = .halo
+case "Sun-kissed ends": recipe.tips = light
+default: break
+}
+recipe.grey = num("GREY") ?? 0
+profile.color = recipe
+func packCards(_ style: String) -> [HairCore.Card] {
+    if let pt = profile.pattern, pt.coily, let p = packs.first(where: { $0.name == "DMX Studio Original Hair Texture Pack" }) { return p.cards }
+    return (HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0]).cards
+}
+
 try? FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
 for style in styles {
-    let pack = HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0]
+    let pack = (profile.pattern?.coily ?? false) ? (packs.first { $0.name == "DMX Studio Original Hair Texture Pack" } ?? packs[0])
+        : (HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0])
     let t0 = Date()
-    let shape = ProcessInfo.processInfo.environment["HAIRLINE"].flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded
-    guard let r = HairCore.build(style, body: body, head: head, cards: pack.cards, seed: 7, detailFactor: 1, hairlineShape: shape) else {
+    guard let r = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7, detailFactor: 1, profile: profile) else {
         print("HAIRTEST \(style): no hair built"); continue
     }
     let o: [String: Any] = [
@@ -55,6 +89,8 @@ for style in styles {
         "positions": r.positions.flatMap { [Double($0.x), Double($0.y), Double($0.z)] },
         "uvs": r.uvs.map(Double.init), "triangles": r.triangles.map { Int($0) },
         "shades": r.shades.map(Double.init), "scalp": r.scalp.map { Int($0) },
+        "colors": r.colors.flatMap { [Double($0.x), Double($0.y), Double($0.z)] },
+        "reference": [recipe.reference.x, recipe.reference.y, recipe.reference.z].map(Double.init),
     ]
     let slug = style.lowercased().replacingOccurrences(of: " ", with: "-")
     if let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: outURL.appendingPathComponent(slug + ".json")) }

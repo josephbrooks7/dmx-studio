@@ -163,9 +163,18 @@ def render_style(h, body, args, tone, tmp):
         so = make_mesh("cap", [(x, y, z + 0.0002) for x, y, z in bverts], np.asarray(h["scalp"]).reshape(-1, 3))
         so.data.materials.append(cap)
     hp = np.asarray(h["positions"], dtype=np.float32).reshape(-1, 3)
-    ho = make_mesh("hair", [app_to_blender(*p) for p in hp], np.asarray(h["triangles"]).reshape(-1, 3), h["uvs"], h["shades"])
+    # strand colour like the app: shade × colour ÷ the recipe's reference, the atlas tinted to the reference
+    ref = np.array(h.get("reference", tone), dtype=np.float32)
+    if "colors" in h and len(h["colors"]) == len(h["shades"]) * 3:
+        cols = np.asarray(h["colors"], dtype=np.float32).reshape(-1, 3) / np.maximum(ref, 0.02) * np.asarray(h["shades"], dtype=np.float32)[:, None]
+    else:
+        cols = np.repeat(np.asarray(h["shades"], dtype=np.float32)[:, None], 3, 1)
+        ref = np.array(tone, dtype=np.float32)
+    ho = make_mesh("hair", [app_to_blender(*p) for p in hp], np.asarray(h["triangles"]).reshape(-1, 3), h["uvs"], None)
+    ca = ho.data.color_attributes.new("shade", "FLOAT_COLOR", "POINT")
+    ca.data.foreach_set("color", np.concatenate([np.minimum(cols, 1.5), np.ones((len(cols), 1), np.float32)], 1).ravel())
     # (the app's bent normals turned the top of the head black in Cycles; the cards' own smooth normals are used)
-    ho.data.materials.append(hair_material(hair_image(h, tone, tmp), tone))
+    ho.data.materials.append(hair_material(hair_image(h, tuple(float(v) for v in ref), tmp), tone))
 
     # framing: the head and shoulders (the head joint is at the top of the ears)
     center = app_to_blender(head[0], head[1] - 0.02, head[2] - 0.02)
