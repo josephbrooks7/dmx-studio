@@ -24,3 +24,7 @@ StemRoller and the StemSplit projects: per-part specialist models, overlapping w
 - **MakeHuman Community assets** (base body, skins, clothes, hair, shoes, accessories): each pack is
   CC0 or CC-BY 4.0 as listed in packaging/makehuman/packs.txt; CC-BY items keep their author credits
   in the character library. https://static.makehumancommunity.org/assets/assetpacks.html
+
+## DMX Studio Original Hair Texture Pack 1.0
+Provided by Joseph Brooks for DMX Studio (2026-11-30): original, procedurally drawn hair fibres; no stock, scanned
+or third-party textures (pack provenance note). Bundled at CharacterReference/hair-packs/dmx-original-1.

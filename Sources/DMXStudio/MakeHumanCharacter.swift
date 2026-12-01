@@ -325,6 +325,26 @@ final class MHLibrary {
         return out
     }
 
+    /// Only the near-black pixels inside an area recoloured (a hole in a texture island), the rest untouched.
+    static func fillDark(_ src: CGImage, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
+        let w = src.width, h = src.height
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = ctx.data else { return nil }
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        // CGContext rows run bottom-up in memory order of drawing; rect is top-left origin
+        let x0 = Int(rect.minX * CGFloat(w)), x1 = min(w, Int(rect.maxX * CGFloat(w)))
+        let y0 = Int(rect.minY * CGFloat(h)), y1 = min(h, Int(rect.maxY * CGFloat(h)))
+        for y in y0..<y1 { for x in x0..<x1 {
+            let o = (y * w + x) * 4
+            if Int(px[o]) + Int(px[o + 1]) + Int(px[o + 2]) < 90 {
+                px[o] = UInt8(r * 255); px[o + 1] = UInt8(g * 255); px[o + 2] = UInt8(b * 255); px[o + 3] = 255
+            }
+        } }
+        return ctx.makeImage()
+    }
+
     /// An image with one area (unit rect, origin top-left) filled with a colour.
     static func overpaint(_ src: CGImage, rect: CGRect, r: CGFloat, g: CGFloat, b: CGFloat) -> CGImage? {
         guard let ctx = CGContext(data: nil, width: src.width, height: src.height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -620,7 +640,7 @@ enum MHCharacter {
             picks.append(pool.first(where: { $0.name == c || $0.id == c })
                 ?? pool.first(where: { $0.name.lowercased().contains(c.lowercased()) }))
         }
-        picks.append(a.hairItem.flatMap { h in lib.items.first { $0.slot == "hair" && ($0.name == h || $0.id == h) } } ?? hair(a.hair, sex: sex, lib: lib))
+        // Hair: only DMX Studio's new card hairstyles (built in prepare, HairCards.swift); no library hair assets.
         switch a.accessory ?? "None" {
         case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
         case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
@@ -810,7 +830,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
@@ -1136,19 +1156,25 @@ enum MHCharacter {
 
     static let textureFixes: [String: (rect: CGRect, color: (CGFloat, CGFloat, CGFloat))] = [
         "shoes01_booties_stiletto": (CGRect(x: 0.355, y: 0.015, width: 0.63, height: 0.09), (80 / 255, 26 / 255, 26 / 255))]
+    /// More areas painted the same colour. Booties: a black hole in the upper's texture island that the top of
+    /// the boot back maps to (showed as a black wedge above the heel, behind the leg).
+    static let textureFixesMore: [String: [CGRect]] = [
+        "shoes01_booties_stiletto": [CGRect(x: 0.545, y: 0.545, width: 0.14, height: 0.18)]]
 
-    /// Matte hair-coloured scalp (a little darker than the strands, as roots read).
+    /// Matte hair-coloured scalp, well darker than the strands (roots and shadow under the hair): a lighter tone read as a flat patch.
     static func scalpMaterial(_ hair: MHItem, _ a: PerformerAppearance) -> SCNMaterial {
         let m = SCNMaterial(); m.name = "mh_scalp"; m.lightingModel = .physicallyBased
         let spec = a.tints?[hair.id] ?? a.tints?["hair"]
         let c = spec.flatMap { color(hex: String($0.prefix(7))) }
             ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
-        m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.55, green: c.greenComponent * 0.55, blue: c.blueComponent * 0.55, alpha: 1)
+        m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.35, green: c.greenComponent * 0.35, blue: c.blueComponent * 0.35, alpha: 1)
+        if MHRenderCLI.scalpDebug { m.diffuse.contents = NSColor.red; m.emission.contents = NSColor(deviceRed: 0.6, green: 0, blue: 0, alpha: 1) }
         m.roughness.contents = 0.9; m.metalness.contents = 0.0
         return m
     }
 
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
+        if item.id.hasPrefix("dmx_hair_") { return cardHairMaterial(a, item: item) }
         let m = SCNMaterial()
         m.name = "mh_" + item.slot
         m.lightingModel = .physicallyBased
@@ -1178,9 +1204,9 @@ enum MHCharacter {
                 // A chosen colour must not bring back a painted-over area (booties' zebra lining showed as a black gap).
                 if let fix = textureFixes[item.id], let img = m.diffuse.contents, CFGetTypeID(img as CFTypeRef) == CGImage.typeID {
                     let base = img as! CGImage
-                    if let out = MHLibrary.overpaint(base, rect: fix.rect, r: c.redComponent * k * 0.8, g: c.greenComponent * k * 0.8, b: c.blueComponent * k * 0.8) {
-                        m.diffuse.contents = out
-                    }
+                    var out = MHLibrary.overpaint(base, rect: fix.rect, r: c.redComponent * k * 0.8, g: c.greenComponent * k * 0.8, b: c.blueComponent * k * 0.8)
+                    for r in textureFixesMore[item.id] ?? [] { if let o = out { out = MHLibrary.fillDark(o, rect: r, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k) } }
+                    if let out { m.diffuse.contents = out }
                 }
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
@@ -1197,7 +1223,9 @@ enum MHCharacter {
             m.diffuse.contents = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: false) ?? lib.image(d)
         } else if let d = item.diffuse, let fix = textureFixes[item.id],
                   let img = lib.painted(d, rect: fix.rect, r: fix.color.0, g: fix.color.1, b: fix.color.2) {
-            m.diffuse.contents = img
+            var out: CGImage? = img
+            for r in textureFixesMore[item.id] ?? [] { if let o = out { out = MHLibrary.fillDark(o, rect: r, r: fix.color.0 * 1.25, g: fix.color.1 * 1.25, b: fix.color.2 * 1.25) } }
+            m.diffuse.contents = out ?? img
         } else if let d = item.diffuse, let img = lib.image(d) {
             m.diffuse.contents = img
         } else {
@@ -1220,6 +1248,9 @@ enum MHCharacter {
             m.writesToDepthBuffer = true
             m.shaderModifiers = [.fragment: "if (_output.color.a < 0.42) { discard_fragment(); }"]
         }
+        // Hair: strand highlights instead of flat matte (HairRealism.swift); the main pass keeps the solid part.
+        if item.slot == "hair" { applyHairShading(m, cut: 0.55) }
+
         return m
     }
 
@@ -1251,7 +1282,8 @@ enum MHCharacter {
         return assemble(p, a, lib: lib)
     }
 
-    /// Move garment vertices above `above` that sit inside or within 4 mm of the skin out to 4 mm, along the
+    /// Move garment vertices above `above` that sit inside or within 1.5 mm of the skin out to 1.5 mm (only what
+    /// would show skin through; 4 mm pushed a suit's shirt out through its jacket), along the
     /// nearest skin vertex's normal. Returns how many moved.
     static func pushOutside(_ mesh: inout Mesh, bodyPos: [SIMD3<Float>], bodyNrm: [SIMD3<Float>], grid: [SIMD3<Int32>: [Int]], above: Float) -> Int {
         var moved = 0
@@ -1266,7 +1298,7 @@ enum MHCharacter {
             guard best >= 0, bd < 0.02 * 0.02 else { continue }
             let n = bodyNrm[best]
             let d = simd_dot(p - bodyPos[best], n)
-            if d < 0.004 && d > -0.02 { mesh.positions[i] = p + n * (0.004 - d); moved += 1 }
+            if d < 0.0015 && d > -0.02 { mesh.positions[i] = p + n * (0.0015 - d); moved += 1 }
         }
         return moved
     }
@@ -1343,6 +1375,10 @@ enum MHCharacter {
         for (i, q) in bodyPosK.enumerated() {
             bodyGrid[SIMD3(Int32((q.x / 0.02).rounded(.down)), Int32((q.y / 0.02).rounded(.down)), Int32((q.z / 0.02).rounded(.down))), default: []].append(i)
         }
+        let neckLine: Float = {
+            guard let n = lib.bones.firstIndex(where: { $0.name == "neck01" }) else { return .greatestFiniteMagnitude }
+            return heads[n].y - 0.025
+        }()
         let ankleY: Float = {
             guard let f = lib.bones.firstIndex(where: { $0.name == "foot.L" }) else { return 0 }
             return heads[f].y
@@ -1445,7 +1481,7 @@ enum MHCharacter {
             // Hide skin only where this garment really covers it. MakeHuman's lists are written for its default
             // proportions and can reach past a garment's edge (e.g. above a shoe), which leaves a see-through gap.
             // Straps, collars and bodices: fabric fitted a hair inside the skin (straps on a fuller bust, shoulders)
-            // let skin show through in patches. Above the hips, keep every garment vertex at least 4 mm outside
+            // let skin show through in patches. Above the hips, keep every garment vertex at least 1.5 mm outside
             // the skin beneath it.
             if item.slot == "outfit" || item.slot == "top" {
                 let pushed = pushOutside(&mesh, bodyPos: bodyPosK, bodyNrm: bodyNrmK, grid: bodyGrid, above: hipLine)
@@ -1455,7 +1491,8 @@ enum MHCharacter {
             let cell: Float = 0.015
             var occupied = Set<SIMD3<Int32>>()
             occupied.reserveCapacity(mesh.positions.count)
-            for q in mesh.positions {
+            // only vertices still drawn (a rolled cuff's cut-away hem must not keep hiding the skin)
+            for q in Set(mesh.triangles).map({ mesh.positions[Int($0)] }) {
                 occupied.insert(SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
             }
             // and the inside of each triangle: a strap or a halter panel made of large triangles has vertices
@@ -1529,6 +1566,22 @@ enum MHCharacter {
                     if reach > 0.6 { cuffKeep.append((seg, reach - 0.05 / max(0.05, simd_length(seg.1 - seg.0)))) }
                 }
             }
+            var garmentCells: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+            if item.slot == "top" || item.slot == "outfit" {
+                for v in Set(mesh.triangles) {
+                    let p = mesh.positions[Int(v)]
+                    guard p.y > neckLine - 0.02 else { continue }
+                    garmentCells[SIMD3(Int32((p.x / 0.01).rounded(.down)), Int32((p.y / 0.01).rounded(.down)), Int32((p.z / 0.01).rounded(.down))), default: []].append(p)
+                }
+            }
+            func garmentTouches(_ q: SIMD3<Float>) -> Bool {
+                guard item.slot == "top" || item.slot == "outfit" else { return true }
+                let c = SIMD3<Int32>(Int32((q.x / 0.01).rounded(.down)), Int32((q.y / 0.01).rounded(.down)), Int32((q.z / 0.01).rounded(.down)))
+                for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
+                    for p in garmentCells[c &+ SIMD3(dx, dy, dz)] ?? [] where simd_length_squared(p - q) < 0.007 * 0.007 { return true }
+                } } }
+                return false
+            }
             for d in removes {
                 let vi = Int(d)
                 guard vi < body.count else { continue }
@@ -1544,11 +1597,17 @@ enum MHCharacter {
                     let edge = localRim(q)
                     // Only the leg (above the ankle joint): the foot itself stays hidden under the vamp and toe box,
                     // whose surface can be further than 6 mm from the skin and would let toes show through.
-                    if q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
+                    // Boots and booties (an opening well above the ankle) only: in low shoes the collar hugs the ankle
+                    // and kept skin showed through the top of the shoe.
+                    let bootOpening = edge > ankleY + 0.06
+                    if !bootOpening || q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
                     else if q.y < edge - 0.05 { deleted.insert(vi) }
                     else if q.y < edge - 0.008 && shoeTouches(q) { deleted.insert(vi) }
                     continue
                 }
+                // Collars: a shirt collar stands off the neck; hiding the neck inside it left a dark empty gap.
+                // On the neck keep the skin unless the fabric actually lies on it.
+                if q.y > neckLine && !garmentTouches(q) { continue }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 var covered = false
                 search: for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
@@ -1625,8 +1684,25 @@ enum MHCharacter {
                 return removed
             }
             var hem: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]     // left (x > 0), right
+            // from the drawn triangles: a rolled cuff has already cut the leg shorter (its vertices remain)
             for (item, mesh) in fitted where item.slot == "bottom" || item.slot == "outfit" {
-                for p in mesh.positions where p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) }
+                for v in mesh.triangles { let p = mesh.positions[Int(v)]; if p.y < 0.45 { let s = p.x >= 0 ? 0 : 1; hem[s] = min(hem[s], p.y) } }
+            }
+            // the shoes' top edge where it is (heel collar high, vamp and tongue low), 1.5 cm cells
+            var shoeEdge: [SIMD2<Int32>: Float] = [:]
+            for (item, mesh) in fitted where item.slot == "shoes" {
+                for v in mesh.triangles {
+                    let p = mesh.positions[Int(v)]
+                    let c = SIMD2<Int32>(Int32((p.x / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down)))
+                    shoeEdge[c] = max(shoeEdge[c] ?? -.greatestFiniteMagnitude, p.y)
+                }
+            }
+            func edgeAt(_ p: SIMD3<Float>) -> Float? {
+                let c = SIMD2<Int32>(Int32((p.x / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down)))
+                if let e = shoeEdge[c] { return e }
+                var top: Float? = nil
+                for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let e = shoeEdge[c &+ SIMD2(dx, dz)] { top = max(top ?? e, e) } } }
+                return top
             }
             var shoeTop: [Float] = [0, 0]
             for (item, mesh) in fitted where item.slot == "shoes" {
@@ -1722,7 +1798,10 @@ enum MHCharacter {
                 let pos = fitted[i].1.positions
                 let n = dropTriangles(i) { v in
                     let p = pos[v], s = p.x >= 0 ? 0 : 1
-                    return (hasShoes && p.y < shoeTop[s] - 0.012) || (!socksOver && p.y > hem[s] + 0.004)
+                    // inside the shoe only where the shoe really is above it (at the laces the vamp is low: hiding the
+                    // sock up to the heel collar's height left holes there, as the skin under the sock is hidden too)
+                    let inShoe = hasShoes && (edgeAt(p).map { p.y < $0 - 0.012 } ?? false)
+                    return inShoe || (!socksOver && p.y > hem[s] + 0.004)
                 }
                 if debugLog, n > 0 { print("MH_SOCKS hidden inside shoes / under trousers:", n, "triangles of", fitted[i].0.name) }
             }
@@ -1781,9 +1860,32 @@ enum MHCharacter {
                 }
             }
         }
+        // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
+        var cardShade: [Float] = []
+        if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
+            var seed: UInt64 = 1469598103934665603
+            for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
+            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed) {
+                fitted.append((cardHairItem(style), cards))
+                cardShade = lastCardShade
+            }
+        }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         for (item, mesh) in fitted {
             var pt = part(mesh, name: "mh_" + item.slot, item: item)
+            if item.id.hasPrefix("dmx_hair_") {
+                let g0 = withStrandTangents(pt.geometry, cardDirections(mesh))
+                var g = g0
+                if let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
+                    var src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
+                    // darker under-layer and roots (vertex colours multiply the strand texture)
+                    if cardShade.count == mesh.positions.count { src = src.filter { $0.semantic != .color } + [cardShadeSource(cardShade)] }
+                    g = SCNGeometry(sources: src, elements: (0..<g0.elementCount).map { g0.element(at: $0) })
+                }
+                pt = replacing(pt, geometry: g)
+            } else if item.slot == "hair", let cr = crown(heads: boneHeads, lib: lib) {
+                pt = replacing(pt, geometry: withStrandTangents(pt.geometry, strandDirections(mesh, crown: cr)))
+            }
             if (item.slot == "bottom" || item.slot == "outfit"), (cuffRoll[a.trouserCuff ?? "None"]?.raise ?? 0) == 0, hasTwoLegs(mesh.positions) {
                 pt.morphs += zip(["hem.L", "hem.R"], hemLiftTargets(mesh, heads: boneHeads, lib: lib)).map { ($0, $1) }
             }
@@ -1797,37 +1899,69 @@ enum MHCharacter {
                 pt.morphs += zip(["cuff.L", "cuff.R"], cuffTargets(mesh, heads: boneHeads, lib: lib)).map { ($0, $1) }
             }
             if debugLog && !pt.morphs.isEmpty { print("MH_MORPH", item.name, pt.morphs.map(\.kind).joined(separator: ",")) }
+            if MHRenderCLI.scalpDebug && item.id.hasPrefix("dmx_hair_") { continue }
             parts.append(pt)
         }
         // Scalp under the hair, coloured like the hair: thin or parted styles (bobs, side parts) showed a pale
         // line of skin through the strands. Body triangles close under the hair, above the forehead and ears.
         if let hairIdx = fitted.firstIndex(where: { $0.0.slot == "hair" }), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
-            let hair = fitted[hairIdx].1, headY = boneHeads[hb].y, headZ = boneHeads[hb].z
+            let hair = fitted[hairIdx].1, headY = boneHeads[hb].y, headZ = boneHeads[hb].z, headX = boneHeads[hb].x
             let cell: Float = 0.012
             var near = Set<SIMD3<Int32>>()
             for q in hair.positions where q.y > headY {
                 near.insert(SIMD3(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down))))
             }
+            var nrm: [SIMD3<Float>: SIMD3<Float>] = [:]
+            do {
+                let bn = normals(bodyMesh.positions, bodyMesh.triangles)
+                for i in Set(bodyMesh.triangles.map(Int.init)) where bodyMesh.positions[i].y > headY { nrm[bodyMesh.positions[i]] = bn[i] }
+            }
             func under(_ q: SIMD3<Float>) -> Bool {
                 // above the hairline in front (else a dark notch showed at the hairline), behind the ears at the back
                 // above the hairline in front, down to just above the ears at the sides (short cuts showed the scalp
                 // in a strip above the ear), behind the ears at the back
-                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.075) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                guard q.y > headY + (q.z > headZ + 0.03 ? 0.135 : 0.06) || (q.z < headZ - 0.01 && q.y > headY + 0.02) else { return false }
+                // never the ears (they stand out from the side of the head below the temples)
+                if q.y < headY + 0.085 && abs(q.x - headX) > 0.075 && abs(q.z - headZ) < 0.035 { return false }
                 let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
                 for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where near.contains(c &+ SIMD3(dx, dy, dz)) { return true } } }
+                // hair standing further off the head (the sides of short cuts): look outward along the skin normal
+                if let n = nrm[q] {
+                    var k: Float = 0.004
+                    while k < 0.045 {
+                        let p = q + n * k
+                        if near.contains(SIMD3(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down)))) { return true }
+                        k += 0.005
+                    }
+                }
                 return false
             }
             var scalp = bodyMesh; scalp.triangles = []
-            var t = 0
-            while t + 2 < bodyMesh.triangles.count {
-                let tri = bodyMesh.triangles[t..<t + 3]; t += 3
-                if tri.allSatisfy({ under(bodyMesh.positions[Int($0)]) }) { scalp.triangles += tri }
+            if fitted[hairIdx].0.id.hasPrefix("dmx_hair_") {
+                scalp.triangles = lastCardScalp          // card hair: exactly the scalp it grows from
+            } else {
+                var t = 0
+                while t + 2 < bodyMesh.triangles.count {
+                    let tri = bodyMesh.triangles[t..<t + 3]; t += 3
+                    if tri.allSatisfy({ under(bodyMesh.positions[Int($0)]) }) { scalp.triangles += tri }
+                }
             }
             if !scalp.triangles.isEmpty {
                 let n = normals(scalp.positions, scalp.triangles)
-                for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0008 }
+                for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0002 }   // flat on the skin: short hair lies within a millimetre of it
                 parts.append(part(scalp, name: "mh_scalp", item: fitted[hairIdx].0))
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
+            }
+            // Fibres: flyaways over the hair and a fuzzy hairline along the scalp layer's edge (HairRealism.swift).
+            if !fitted[hairIdx].0.id.hasPrefix("dmx_hair_"), GraphicsSettingsStore.shared.effective.hairFibers, let cr = crown(heads: boneHeads, lib: lib) {    // card hair has its own flyaways and root cards
+                var seed: UInt64 = 1469598103934665603
+                for b in fitted[hairIdx].0.id.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
+                let fibers = hairFibers(hair: hair, scalp: scalp.triangles.isEmpty ? nil : scalp, crown: cr, seed: seed)
+                if !fibers.triangles.isEmpty {
+                    let fp = part(fibers, name: "mh_hairfibers", item: fitted[hairIdx].0)
+                    parts.append(replacing(fp, geometry: withStrandTangents(fp.geometry, strandDirections(fibers, crown: cr))))
+                    if debugLog { print("MH_FIBERS", fibers.triangles.count / 3, "triangles") }
+                }
             }
         }
         let prepared = Prepared(parts: parts, heads: boneHeads, tails: boneTails, female: shape.female)
@@ -2177,9 +2311,18 @@ enum MHCharacter {
             inverseBind.append(NSValue(scnMatrix4: SCNMatrix4MakeTranslation(CGFloat(-h.x), CGFloat(-h.y), CGFloat(-h.z))))
         }
         for part in p.parts {
-            let material = part.name == "mh_scalp" ? scalpMaterial(part.item!, a) : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))
+            let material = part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
+                : part.name == "mh_hairfibers" ? fiberMaterial(part.item!, a)
+                : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
             if part.name != "mh_scalp", let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
+            if part.name == "mh_hairfibers" { node.renderingOrder = 12 }
+            if part.name == "mh_hair", !unlit, GraphicsSettingsStore.shared.effective.hairSoftEdges {
+                // soft strand tips the main pass cut away, blended over it
+                let soft = skinned(part, material: hairSoftPass(material, cut: (part.item?.id.hasPrefix("dmx_hair_") ?? false) ? 0.3 : 0.55), boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
+                soft.name = "mh_hair_soft"; soft.renderingOrder = 11
+                rigRoot.addChildNode(soft)
+            }
             if unlit { node.geometry?.materials.forEach { $0.lightingModel = .constant } }
             rigRoot.addChildNode(node)
         }
@@ -2255,6 +2398,8 @@ enum MHCharacter {
             let extra = armClearance(p, bones: boneNodes, index: index, heads: boneHeads)
             if !extra.isEmpty { clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8), extra: extra) }
             supportBust(a, female: p.female, bones: boneNodes, index: index)
+            // Settings ▸ Idle animation off: keep the natural stance, stop the breathing / weight-shift loop
+            if !GraphicsSettingsStore.shared.effective.characterIdle { boneNodes.forEach { $0.removeAnimation(forKey: "mh_idle") } }
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
             if MHRenderCLI.kneeBend > 0 { MHPose.bendKnees(MHRenderCLI.kneeBend, bones: boneNodes, index: index, heads: boneHeads, rig: rigRoot) }
@@ -2682,6 +2827,8 @@ enum MHSheetCLI {
 enum MHRenderCLI {
     static var studio = false
     static var face = false
+    static var turn = false
+    static var scalpDebug = false        // test renders: card hair hidden, the scalp it grows from painted red
     static var sit = false
     static var arms = ""
     static var kneeBend: Float = 0       // test pose: knee bend in degrees (CI renders)
@@ -2717,6 +2864,8 @@ enum MHRenderCLI {
             case "Curl": MHPose.fingerCurl = Float(v) ?? 22
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
+            case "Turn": MHRenderCLI.turn = v == "1"
+            case "ScalpDebug": MHRenderCLI.scalpDebug = v == "1"
             case "Time": MHRenderCLI.time = Double(v) ?? 1
             case "Knees": MHRenderCLI.kneeBend = Float(v) ?? 0
             case "Sit": MHRenderCLI.sit = v == "1"
@@ -2770,11 +2919,17 @@ enum MHRenderCLI {
         _ = MHCharacter.build(taller)
         print("MH_TIME rebuild after height change seconds", String(format: "%.3f", Date().timeIntervalSince(reshape)))
         MHCharacter.overrideItems = []
-        let size = CGSize(width: 600, height: 900)
-        let images = [0.0, 90.0, 180.0].map { snapshot(character, height: CGFloat(a.height), angle: $0, size: size) }
-        let sheet = NSImage(size: NSSize(width: size.width * 3, height: size.height))
+        // Turn=1: a turntable, eight views 45° apart in two rows (every hairstyle has to hold up all the way round)
+        let size = turn ? CGSize(width: 480, height: 560) : CGSize(width: 600, height: 900)
+        let angles: [Double] = turn ? stride(from: 0.0, to: 360.0, by: 45.0).map { $0 } : [0.0, 90.0, 180.0]
+        let images = angles.map { snapshot(character, height: CGFloat(a.height), angle: $0, size: size) }
+        let cols = turn ? 4 : 3, rows = turn ? 2 : 1
+        let sheet = NSImage(size: NSSize(width: size.width * CGFloat(cols), height: size.height * CGFloat(rows)))
         sheet.lockFocus()
-        for (i, img) in images.enumerated() { img.draw(in: NSRect(x: CGFloat(i) * size.width, y: 0, width: size.width, height: size.height)) }
+        for (i, img) in images.enumerated() {
+            let row = i / cols, col = i % cols
+            img.draw(in: NSRect(x: CGFloat(col) * size.width, y: CGFloat(rows - 1 - row) * size.height, width: size.width, height: size.height))
+        }
         sheet.unlockFocus()
         guard let tiff = sheet.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
               let png = rep.representation(using: .png, properties: [:]) else { return false }

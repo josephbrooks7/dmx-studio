@@ -1,0 +1,159 @@
+{
+  "name": "DMX Studio Original Hair Texture Pack",
+  "version": "1.0",
+  "size_px": [
+    2048,
+    2048
+  ],
+  "tile_size_px": [
+    512,
+    1024
+  ],
+  "layout": [
+    {
+      "id": "straight_dense",
+      "rect_px_top_left": [
+        0,
+        0,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.0,
+        0.5,
+        0.25,
+        1.0
+      ]
+    },
+    {
+      "id": "loose_wave",
+      "rect_px_top_left": [
+        512,
+        0,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.25,
+        0.5,
+        0.5,
+        1.0
+      ]
+    },
+    {
+      "id": "defined_curl",
+      "rect_px_top_left": [
+        1024,
+        0,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.5,
+        0.5,
+        0.75,
+        1.0
+      ]
+    },
+    {
+      "id": "tight_coil",
+      "rect_px_top_left": [
+        1536,
+        0,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.75,
+        0.5,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "tapered_straight",
+      "rect_px_top_left": [
+        0,
+        1024,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.0,
+        0.0,
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "id": "wispy_hairline",
+      "rect_px_top_left": [
+        512,
+        1024,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.25,
+        0.0,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "curl_edge",
+      "rect_px_top_left": [
+        1024,
+        1024,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.5,
+        0.0,
+        0.75,
+        0.5
+      ]
+    },
+    {
+      "id": "flyaways",
+      "rect_px_top_left": [
+        1536,
+        1024,
+        512,
+        1024
+      ],
+      "uv_min_max_bottom_left": [
+        0.75,
+        0.0,
+        1.0,
+        0.5
+      ]
+    }
+  ],
+  "base_color_rgba": {
+    "soft_black": "maps/soft_black_basecolor.png",
+    "espresso": "maps/espresso_basecolor.png",
+    "chestnut": "maps/chestnut_basecolor.png",
+    "copper": "maps/copper_basecolor.png",
+    "warm_blonde": "maps/warm_blonde_basecolor.png",
+    "silver_gray": "maps/silver_gray_basecolor.png"
+  },
+  "shared_maps": {
+    "opacity": "maps/opacity.png",
+    "root_tip": "maps/root_tip.png",
+    "roughness": "maps/roughness.png",
+    "fiber_normal": "maps/fiber_normal.png",
+    "strand_flow": "maps/strand_flow.png"
+  },
+  "color_spaces": {
+    "base_color_rgb": "sRGB",
+    "alpha_and_shared_maps": "linear data"
+  },
+  "root_direction": "Top of each tile is the root. Local V decreases toward the tips in bottom-left UVs.",
+  "normal_convention": "Tangent-space +Y (OpenGL/glTF)",
+  "flow_encoding": "Decode RG as (RG*2-1) in UV basis +U right, +V up, then normalize. B unused.",
+  "root_tip_encoding": "Approximate longitudinal position from black roots to white tips.",
+  "alpha_mode": "straight (unassociated)",
+  "generation": "Original deterministic procedural fiber geometry. No third-party reference textures."
+}

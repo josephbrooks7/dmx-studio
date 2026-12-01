@@ -1,0 +1,475 @@
+{
+  "name": "DMX Studio 4K Hair Source Atlas",
+  "version": "2.0",
+  "size_px": [
+    4096,
+    4096
+  ],
+  "tile_size_px": [
+    512,
+    2048
+  ],
+  "layout": [
+    {
+      "id": "single_straight",
+      "fiber_count": 1,
+      "rect_px_top_left": [
+        0,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.0,
+        0.5,
+        0.125,
+        1.0
+      ],
+      "layer_role": "Flyaways"
+    },
+    {
+      "id": "single_bent",
+      "fiber_count": 1,
+      "rect_px_top_left": [
+        512,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.125,
+        0.5,
+        0.25,
+        1.0
+      ],
+      "layer_role": "Flyaways"
+    },
+    {
+      "id": "paired_fibers",
+      "fiber_count": 2,
+      "rect_px_top_left": [
+        1024,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.25,
+        0.5,
+        0.375,
+        1.0
+      ],
+      "layer_role": "Flyaways"
+    },
+    {
+      "id": "loose_fibers",
+      "fiber_count": 5,
+      "rect_px_top_left": [
+        1536,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.375,
+        0.5,
+        0.5,
+        1.0
+      ],
+      "layer_role": "Flyaways"
+    },
+    {
+      "id": "fine_tuft",
+      "fiber_count": 12,
+      "rect_px_top_left": [
+        2048,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.5,
+        0.5,
+        0.625,
+        1.0
+      ],
+      "layer_role": "Tertiary Layer"
+    },
+    {
+      "id": "split_tuft",
+      "fiber_count": 21,
+      "rect_px_top_left": [
+        2560,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.625,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "layer_role": "Tertiary Layer"
+    },
+    {
+      "id": "loose_bundle",
+      "fiber_count": 36,
+      "rect_px_top_left": [
+        3072,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.75,
+        0.5,
+        0.875,
+        1.0
+      ],
+      "layer_role": "Tertiary Layer"
+    },
+    {
+      "id": "medium_bundle",
+      "fiber_count": 68,
+      "rect_px_top_left": [
+        3584,
+        0,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.875,
+        0.5,
+        1.0,
+        1.0
+      ],
+      "layer_role": "Secondary Layer"
+    },
+    {
+      "id": "medium_split",
+      "fiber_count": 95,
+      "rect_px_top_left": [
+        0,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.0,
+        0.0,
+        0.125,
+        0.5
+      ],
+      "layer_role": "Secondary Layer"
+    },
+    {
+      "id": "swept_bundle",
+      "fiber_count": 120,
+      "rect_px_top_left": [
+        512,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.125,
+        0.0,
+        0.25,
+        0.5
+      ],
+      "layer_role": "Secondary Layer"
+    },
+    {
+      "id": "tapered_bundle",
+      "fiber_count": 160,
+      "rect_px_top_left": [
+        1024,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.25,
+        0.0,
+        0.375,
+        0.5
+      ],
+      "layer_role": "Secondary Layer"
+    },
+    {
+      "id": "full_bundle",
+      "fiber_count": 220,
+      "rect_px_top_left": [
+        1536,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.375,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "layer_role": "Primary Layer"
+    },
+    {
+      "id": "dense_split",
+      "fiber_count": 270,
+      "rect_px_top_left": [
+        2048,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.5,
+        0.0,
+        0.625,
+        0.5
+      ],
+      "layer_role": "Primary Layer"
+    },
+    {
+      "id": "dense_swept",
+      "fiber_count": 350,
+      "rect_px_top_left": [
+        2560,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.625,
+        0.0,
+        0.75,
+        0.5
+      ],
+      "layer_role": "Primary Layer"
+    },
+    {
+      "id": "dense_taper",
+      "fiber_count": 450,
+      "rect_px_top_left": [
+        3072,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.75,
+        0.0,
+        0.875,
+        0.5
+      ],
+      "layer_role": "Base Layer"
+    },
+    {
+      "id": "scalp_fill",
+      "fiber_count": 650,
+      "rect_px_top_left": [
+        3584,
+        2048,
+        512,
+        2048
+      ],
+      "uv_min_max_bottom_left": [
+        0.875,
+        0.0,
+        1.0,
+        0.5
+      ],
+      "layer_role": "Base Layer"
+    }
+  ],
+  "base_color_rgba": {
+    "espresso": "maps/espresso_basecolor.png",
+    "copper": "maps/copper_basecolor.png",
+    "warm_blonde": "maps/warm_blonde_basecolor.png",
+    "silver_gray": "maps/silver_gray_basecolor.png",
+    "rose": "maps/rose_basecolor.png",
+    "teal": "maps/teal_basecolor.png"
+  },
+  "shared_maps": {
+    "opacity": "maps/opacity.png",
+    "root_tip": "maps/root_tip.png",
+    "roughness": "maps/roughness.png",
+    "fiber_normal": "maps/fiber_normal.png",
+    "strand_flow": "maps/strand_flow.png",
+    "fiber_height": "maps/fiber_height.png",
+    "strand_occlusion": "maps/strand_occlusion.png"
+  },
+  "color_spaces": {
+    "base_color_rgb": "sRGB",
+    "alpha_and_shared_maps": "linear data"
+  },
+  "root_direction": "Top of each tile is the root. Local V decreases toward the tips in bottom-left UVs.",
+  "normal_convention": "Tangent-space +Y (OpenGL/glTF)",
+  "flow_encoding": "Decode RG as (RG*2-1) in UV basis +U right, +V up, then normalize. B unused.",
+  "root_tip_encoding": "Approximate longitudinal position from black roots to white tips.",
+  "alpha_mode": "straight (unassociated)",
+  "generation": "Original deterministic procedural fiber geometry. No third-party reference textures.",
+  "optional_opacity_override": "maps/opacity_thicker.png",
+  "edge_atlas": {
+    "size_px": [
+      2048,
+      1024
+    ],
+    "opacity": "maps/edge_opacity.png",
+    "layout": [
+      {
+        "id": "temple_sweep",
+        "rect_px_top_left": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.0,
+          0.5,
+          0.25,
+          1.0
+        ]
+      },
+      {
+        "id": "nape_wisp",
+        "rect_px_top_left": [
+          512,
+          0,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.25,
+          0.5,
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "id": "short_hook",
+        "rect_px_top_left": [
+          1024,
+          0,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.5,
+          0.5,
+          0.75,
+          1.0
+        ]
+      },
+      {
+        "id": "hairline_curl",
+        "rect_px_top_left": [
+          1536,
+          0,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.75,
+          0.5,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "id": "s_curve",
+        "rect_px_top_left": [
+          0,
+          512,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.0,
+          0.0,
+          0.25,
+          0.5
+        ]
+      },
+      {
+        "id": "loose_loop",
+        "rect_px_top_left": [
+          512,
+          512,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.25,
+          0.0,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "split_ends",
+        "rect_px_top_left": [
+          1024,
+          512,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.5,
+          0.0,
+          0.75,
+          0.5
+        ]
+      },
+      {
+        "id": "single_flyaway",
+        "rect_px_top_left": [
+          1536,
+          512,
+          512,
+          512
+        ],
+        "uv_min_max_bottom_left": [
+          0.75,
+          0.0,
+          1.0,
+          0.5
+        ]
+      }
+    ]
+  },
+  "layer_roles": {
+    "Base Layer": [
+      "scalp_fill",
+      "dense_taper"
+    ],
+    "Primary Layer": [
+      "full_bundle",
+      "dense_split",
+      "dense_swept"
+    ],
+    "Secondary Layer": [
+      "medium_bundle",
+      "medium_split",
+      "swept_bundle",
+      "tapered_bundle"
+    ],
+    "Tertiary Layer": [
+      "fine_tuft",
+      "split_tuft",
+      "loose_bundle"
+    ],
+    "Flyaways": [
+      "single_straight",
+      "single_bent",
+      "paired_fibers",
+      "loose_fibers"
+    ]
+  },
+  "map_encodings": {
+    "fiber_height": "16-bit linear normalized microrelief. Black is the card plane. Brighter pixels are raised fiber detail. No physical distance is assigned.",
+    "strand_occlusion": "8-bit linear strand-local occlusion approximation from overlap and neighboring coverage. White is unoccluded. No scene or hairstyle-level occlusion is baked."
+  }
+}

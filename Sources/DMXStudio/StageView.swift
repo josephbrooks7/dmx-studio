@@ -725,11 +725,11 @@ struct StageInspector: View {
                             Divider()
                             Text("Hair & complexion").font(.headline)
                             Picker("Hair", selection: Binding(get: { appearance.hair }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hair = v; $0.performerAppearance = a } })) {
-                                ForEach(PerformerHair.allCases) { Text($0.rawValue).tag($0) }
+                                ForEach([PerformerHair.bald] + PerformerHair.allCases.filter { $0 != .bald }) { Text($0 == .bald ? "None (bald)" : $0.rawValue).tag($0) }
                             }
                             Picker("Hairstyle", selection: Binding(get: { appearance.hairItem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairItem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto (from Hair)").tag("Auto")
-                                ForEach(MHLibrary.shared.map { MHCharacter.choices("hair", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
+                                ForEach(MHCharacter.cardStyles, id: \.self) { Text($0).tag($0) }
                             }
                             Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? ((appearance.bodyStyle ?? "Masculine") == "Feminine" ? "Mind Eyebrows 09" : "Mind Eyebrows 08") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
                                 ForEach(MHLibrary.shared.map { MHCharacter.choices("eyebrows", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }

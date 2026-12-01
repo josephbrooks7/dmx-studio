@@ -1,0 +1,32 @@
+name: Hair assets (CC0 review)
+# Downloads CC0 hair alphas (OpenGameArt "Hair Alphas For Days", OwlishMedia, CC0) and commits a contact
+# sheet so the strands can be chosen for DMX Studio's hair-card sheet. Nothing here ships by itself.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/hair-assets.yml', 'packaging/hair/review_alphas.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p /tmp/oga && cd /tmp/oga
+          curl -fL -o hair.zip "https://opengameart.org/sites/default/files/OwlishMedia_HairGalore.zip"
+          unzip -q hair.zip -d x
+          find x -type f | head -50
+          find x -type f | wc -l
+      - name: Contact sheet
+        run: |
+          pip install pillow numpy >/dev/null
+          python3 packaging/hair/review_alphas.py /tmp/oga/x packaging/hair/review
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add packaging/hair/review
+          git commit -m "Hair alphas review (CC0, OwlishMedia)" || exit 0
+          git pull --rebase && git push
