@@ -62,6 +62,13 @@ jobs:
           fi
           rm -rf packaging/hair/test-renders/.tmp packaging/hair/test-renders/masculine/.tmp
           cp /tmp/hairtest.log packaging/hair/test-renders/hairtest.log
+      - name: Hair geometry (for measuring problems)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hair-geometry
+          path: /tmp/hair-*
+          retention-days: 5
       - name: Commit renders
         if: always()
         run: |

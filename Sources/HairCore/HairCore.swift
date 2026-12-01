@@ -270,6 +270,11 @@ public enum HairCore {
                     if front { want = SIMD3(p.x >= H.x ? 1 : -1, -0.4, -0.3) }
                 }
                 if style.backTie && simd_length(tie - p) < 0.02 { break }
+                // the forehead stays clear (only a fringe comes down onto it): hair reaching the front hairline turns
+                // to the side, over the temple (it came down across the brows and fell from there as a ledge)
+                if !fringe && !style.combBack && p.z > H.z + 0.03 && p.y < H.y + 0.105 && abs(p.x - H.x) < 0.07 {
+                    want = SIMD3(p.x >= H.x ? 1 : -1, 0.15, -0.35)
+                }
                 // each lock combs a little differently (a uniform comb read as a moulded shell from behind)
                 want = simd_length(want) > 1e-5 ? simd_normalize(want) + jitter : want
                 // follow the surface: tangent component only
@@ -320,10 +325,15 @@ public enum HairCore {
                 // (only behind the face: pulling the front hair in toward the middle dragged it across the face)
                 if !style.backTie && p.y < H.y && p.z < H.z + 0.01 { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.01 - p.z); dir = simd_normalize(dir + toAxis * 0.6) }
                 if !style.backTie && p.z > H.z + 0.05 && p.y > H.y - 0.06 { dir.z -= 0.3; dir = simd_normalize(dir) }   // not over the face
+                let before = p
                 p += dir * step; fallen += step
                 keepOffHead(&p, off + 0.004)
                 pushOut(&p, off + 0.008)
                 clearFace(&p)
+                // slide over what it met (shoulders, back): keep going the way it was pushed, instead of pushing into the
+                // shoulder again every step (the ends crumpled there)
+                let moved = p - before
+                if simd_length(moved) > 1e-5 { dir = simd_normalize(moved) }
                 pts.append(p)
             }
             // 3. Shape: waves / curls / crimp across the falling part, ends turned under or flipped
