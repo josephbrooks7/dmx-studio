@@ -226,13 +226,15 @@ public enum HairCore {
         // Scalp: where hair grows
         // Hairline measured on the scalp debug render: the head joint sits at the top of the ears, so the nape is
         // ~4.5 cm below it (the old heights stopped the hair at ear level all round the back)
+        /// Front hairline height across the forehead (Joseph's hairline references): a soft widow's peak at the
+        /// centre, a slight rise at the corners, then the temples tapering down toward the ear.
+        func hairlineY(_ ax: Float) -> Float {
+            func ss(_ a: Float, _ b: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+            return H.y + 0.097 + 0.009 * ss(0, 0.035, ax) - 0.075 * ss(0.042, 0.078, ax)
+        }
         func onScalp(_ q: SIMD3<Float>) -> Bool {
             if q.y < H.y - 0.045 { return false }
-            if q.z > H.z + 0.03 {
-                // front hairline: highest in the middle, curving down at the temples to just above the ear
-                let k = min(1, max(0, (abs(q.x - H.x) - 0.03) / 0.04))
-                return q.y > H.y + 0.102 - 0.08 * k
-            }
+            if q.z > H.z + 0.03 { return q.y > hairlineY(abs(q.x - H.x)) }
             if abs(q.x - H.x) > 0.064 && q.z > H.z - 0.06 && q.z < H.z + 0.022 && q.y < H.y + 0.024 { return false }  // ears (the whole ear, top included)
             if q.z < C.z - 0.015 { return q.y > H.y - 0.045 }                                    // back of the skull, to the nape
             if q.z < H.z - 0.035 { return q.y > H.y - 0.02 }                                     // behind the ears
@@ -547,11 +549,14 @@ public enum HairCore {
             let ls = isShort ? rnd(0.88, 1.05) : rnd(0.86, 1.04)
             let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
             let g = clumped(g0, fallStart: lastFallStart, root: q)
+            // the hairline thins out: roots in the last ~1.2 cm get narrow, sparser strips (skin shows between them)
+            let edge = onHairline(q)
+            let edgeW: Float = edge ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
-            strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1), card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
+            strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
                   tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.25)
             // 2 second layer: two locks leaning over the base
-            if rng.next() < 0.8 {
+            if rng.next() < (edge ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0018 }
                 strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: 0.3, influence: inf,
                       shade: value, taper: 0.6)
@@ -559,7 +564,7 @@ public enum HairCore {
                       shade: value, taper: 0.6)
             }
             // 3 third layer: sparse tufts a little off the shape
-            if rng.next() < 0.3 {
+            if !edge && rng.next() < 0.3 {
                 let g3 = guideCurve(q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005)), off: off + 0.004, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
                 strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.01, 0.014) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
                       influence: inf, shade: min(1.05, value * 1.05), taper: 0.8)
@@ -575,8 +580,11 @@ public enum HairCore {
             if onHairline(q), g.count > 2 {
                 let grow = simd_normalize(g[min(2, g.count - 1)] - g[0])
                 let outDir = hairlineOut(q)
-                for _ in 0..<(style.shortTop != nil ? 4 : 6) {
-                    var dir = simd_normalize(outDir * rnd(0.5, 0.9) + grow * rnd(0.2, 0.6) + SIMD3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)))
+                // temples (in front of and above the ear): more and finer hairs growing down and slightly forward
+                let temple = abs(q.x - H.x) > 0.048 && q.z > H.z - 0.01 && q.y < H.y + 0.1
+                for _ in 0..<(temple ? 10 : (style.shortTop != nil ? 4 : 6)) {
+                    let base = temple ? simd_normalize(SIMD3<Float>(0, -1, 0.35)) * rnd(0.5, 0.8) + outDir * rnd(0.2, 0.5) : outDir * rnd(0.5, 0.9) + grow * rnd(0.2, 0.6)
+                    var dir = simd_normalize(base + SIMD3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)))
                     let start = onHead(q - outDir * rnd(0.002, 0.006) + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)), 0.0006)
                     let len = rnd(0.008, 0.022)
                     let curl = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * 0.25
@@ -648,8 +656,6 @@ public enum HairCore {
                     strip(pts, width: style.framing > 0 ? rnd(0.01, 0.016) : 0.006, card: pick(style.framing > 0 ? style.tiles.lock : "Flyaways"),
                           tilt: 0, influence: inf0, shade: rnd(0.98, 1.06), taper: 0.7)
                 }
-            }
-        }
             }
         }
         let back = scalpPts.map { body.positions[$0] }.filter { $0.z < C.z - 0.015 }
