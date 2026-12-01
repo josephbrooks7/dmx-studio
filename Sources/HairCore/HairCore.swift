@@ -74,7 +74,13 @@ public enum HairCore {
         var fall: Fall = .straight
         var endTurn: Float = 0             // ends turn under (+) or flip out (-), radians
         var tail: Float = 0.38             // ponytail length
-        var bun = false                    // tied high at the back of the crown and coiled into a loose bun
+        var bun = false                    // tied and coiled into a bun
+        var tieY: Float? = nil             // tie height: direction from the cranium centre (−0.35 nape … 0.75 high crown)
+        var sleek = false                  // combed flat and tight to the head (no lift, no loose pieces)
+        var bunTail: Float = 0             // end of the hair left out of the bun (twisted bun)
+        var tuck: Float = 0                // hair tucked behind the ear: −1 / +1 one side (x sign), 2 both, 0 over the ears
+        var framing: Float = 0             // face-framing pieces: length below the head joint (0: none)
+        var halfUp: Float? = nil           // half up: roots above this height (from the head joint) tied back, the rest falls
         var flyaways: Float = 0.12         // share of locks with a stray strand lifting off
         var jitter: Float = 0.08           // how unevenly each lock is combed (tousled > 0.2)
         var tiles: (base: String, lock: String, top: String, fly: String) = ("Base Layer", "Primary Layer", "Secondary Layer", "Flyaways")
@@ -115,9 +121,25 @@ public enum HairCore {
                                        fall: .waves(amp: 0.005, period: 0.12), endTurn: -0.15, flyaways: 0.35, jitter: 0.16)
         d["Messy Bun"] = GuideStyle(name: "Messy Bun", part: nil, backTie: true, wisps: true, volume: 0.01, fall: .straight,
                                     bun: true, flyaways: 0.45, jitter: 0.18)
+        // From Joseph's sleek tied-back references: combed flat and tight to the head, the hairline curving round
+        // the ear, hair swept back above it; a smooth low knot at the nape, or a twisted bun high at the back with the
+        // end left out
+        d["Sleek Low Bun"] = GuideStyle(name: "Sleek Low Bun", part: nil, backTie: true, volume: 0.0015, fall: .straight,
+                                        bun: true, tieY: -0.4, sleek: true, flyaways: 0.03, jitter: 0.02)
+        d["Sleek High Bun"] = GuideStyle(name: "Sleek High Bun", part: nil, backTie: true, volume: 0.002, fall: .straight,
+                                         bun: true, tieY: 0.7, sleek: true, bunTail: 0.1, flyaways: 0.05, jitter: 0.03)
+        // Joseph's references: a lob with a deep side part, soft waves, one side tucked behind the ear; half up, the
+        // top swept back off the face to a tie, the rest falling to the collar with flipped ends; an updo with long
+        // face-framing pieces
+        d["Tucked Lob"] = GuideStyle(name: "Tucked Lob", part: 0.045, hem: 0.15, backExtra: 0.0, volume: 0.008,
+                                     fall: .waves(amp: 0.012, period: 0.08), endTurn: -0.3, tuck: 1, flyaways: 0.18, jitter: 0.1)
+        d["Half Up"] = GuideStyle(name: "Half Up", part: nil, hem: 0.15, backExtra: 0.01, volume: 0.006,
+                                  fall: .waves(amp: 0.006, period: 0.12), endTurn: -0.6, halfUp: 0.07, flyaways: 0.08, jitter: 0.05)
+        d["Updo With Face Framing"] = GuideStyle(name: "Updo With Face Framing", part: 0.0, backTie: true, volume: 0.01, fall: .straight,
+                                                 bun: true, tieY: 0.75, framing: 0.12, flyaways: 0.25, jitter: 0.12)
         return d
     }()
-    public static let styleOrder = ["Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
+    public static let styleOrder = ["Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
 
 
     /// Grow a hairstyle on a body. `head` is the head joint (it sits at the top of the ears).
@@ -163,7 +185,7 @@ public enum HairCore {
         // body collision below the head (neck, shoulders, chest)
         var grid: [SIMD3<Int32>: [Int]] = [:]
         func cell(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.02).rounded(.down)), Int32((p.y / 0.02).rounded(.down)), Int32((p.z / 0.02).rounded(.down))) }
-        for i in used where body.positions[i].y > H.y - 0.55 && body.positions[i].y < H.y + 0.02 { grid[cell(body.positions[i]), default: []].append(i) }
+        for i in used where body.positions[i].y > H.y - 0.55 && body.positions[i].y < H.y + 0.12 { grid[cell(body.positions[i]), default: []].append(i) }
         func pushOut(_ p: inout SIMD3<Float>, _ gap: Float) {
             let c = cell(p); var best = -1; var bd: Float = .greatestFiniteMagnitude
             for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
@@ -178,6 +200,28 @@ public enum HairCore {
             let d = simd_normalize(p - C), r = simd_length(p - C), want = R(d) + off
             if r < want && p.y > H.y - 0.06 { p = C + d * want }
         }
+
+        // Ears, measured from the body (an ellipsoid round each): hair over an ear stays fully outside it (the ear
+        // poked through or showed as a lump), and a tucked side goes behind it
+        struct Ear { var c: SIMD3<Float>; var r: SIMD3<Float> }
+        var ears: [Ear] = []
+        for sx: Float in [-1, 1] {
+            let pts = used.map { body.positions[$0] }.filter {
+                ($0.x - H.x) * sx > 0.062 && $0.z > H.z - 0.07 && $0.z < H.z + 0.025 && $0.y > H.y - 0.065 && $0.y < H.y + 0.035
+            }
+            guard pts.count > 4 else { continue }
+            var lo = pts[0], hi = pts[0]
+            for q in pts { lo = pointwiseMin(lo, q); hi = pointwiseMax(hi, q) }
+            ears.append(Ear(c: (lo + hi) / 2, r: pointwiseMax((hi - lo) / 2, SIMD3(0.006, 0.01, 0.01))))
+        }
+        func keepOffEars(_ p: inout SIMD3<Float>, _ m: Float) {
+            for e in ears {
+                let rel = (p - e.c) / (e.r + m), l = simd_length(rel)
+                if l < 1, l > 1e-5 { p = e.c + rel / l * (e.r + m) }
+            }
+        }
+        func ear(_ sx: Float) -> Ear? { ears.first { ($0.c.x - H.x) * sx > 0 } }
+        func tucked(_ x: Float) -> Bool { style.tuck == 2 || (style.tuck != 0 && (x - H.x) * style.tuck > 0) }
 
         // Scalp: where hair grows
         // Hairline measured on the scalp debug render: the head joint sits at the top of the ears, so the nape is
@@ -212,8 +256,8 @@ public enum HairCore {
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
         scalpPts.sort()
 
-        let tieDir = style.bun ? simd_normalize(SIMD3<Float>(0, 0.6, -1)) : SIMD3<Float>(0, 0, -1)
-        let tie = C + tieDir * (R(tieDir) + 0.01) + (style.bun ? .zero : SIMD3(0, 0.01, 0))
+        let tieDir = simd_normalize(SIMD3<Float>(0, style.tieY ?? (style.bun ? 0.6 : 0), -1))
+        let tie = C + tieDir * (R(tieDir) + 0.01) + (style.bun || style.tieY != nil ? .zero : SIMD3(0, 0.01, 0))
         let partX = style.part.map { H.x + $0 }
 
         /// The face is never covered (only a fringe may reach the brows): hair in front of the face moves out to
@@ -228,6 +272,8 @@ public enum HairCore {
         /// The guide curve for a root: along the head (combed), then falling (gravity, waves), ends turned.
         func guideCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float, jitter: SIMD3<Float> = .zero) -> [SIMD3<Float>] {
             var pts: [SIMD3<Float>] = []
+            // half up: only the top section goes to the tie; the rest falls loose
+            let tied = style.backTie || (style.halfUp.map { root.y > H.y + $0 } ?? false)
             lastFallStart = 10_000            // no fall (fringe, short hair): nothing to gather into locks
             let front = root.z > H.z + 0.03
             let fringe = style.fringeTo != nil && front && abs(root.x - H.x) < 0.055 && root.y > H.y + 0.095
@@ -250,8 +296,10 @@ public enum HairCore {
                 var want: SIMD3<Float>
                 if style.combBack {
                     want = SIMD3(0, front ? 0.35 : -0.2, -1)                           // up and back off the face
-                } else if style.backTie {
+                } else if tied {
                     want = tie - p                                                     // to the tie
+                    // round the ear: hair in front of and beside the ear sweeps up and back above it, never over it
+                    if abs(p.x - H.x) > 0.05 && p.z > H.z - 0.07 && p.y < H.y + 0.045 { want.y += 0.9 * simd_length(want) }
                 } else if fringe {
                     want = SIMD3(0, -0.15, 1)                                          // bangs forward
                 } else if let px = partX {
@@ -269,11 +317,16 @@ public enum HairCore {
                     // at the front (outside the fringe) hair goes to the sides, never down over the face
                     if front { want = SIMD3(p.x >= H.x ? 1 : -1, -0.4, -0.3) }
                 }
-                if style.backTie && simd_length(tie - p) < 0.02 { break }
+                if tied && simd_length(tie - p) < 0.02 { break }
                 // the forehead stays clear (only a fringe comes down onto it): hair reaching the front hairline turns
                 // to the side, over the temple (it came down across the brows and fell from there as a ledge)
                 if !fringe && !style.combBack && p.z > H.z + 0.03 && p.y < H.y + 0.105 && abs(p.x - H.x) < 0.07 {
                     want = SIMD3(p.x >= H.x ? 1 : -1, 0.15, -0.35)
+                }
+                // tucked behind the ear: hair reaching the ear from above or in front goes back over its top and behind it
+                if !tied, tucked(p.x), let e = ear(p.x - H.x >= 0 ? 1 : -1), p.z > e.c.z - e.r.z - 0.012, p.y < e.c.y + e.r.y + 0.02,
+                   abs(p.x - H.x) > 0.045 {
+                    want = SIMD3(0, p.y < e.c.y + e.r.y + 0.006 ? 0.45 : -0.15, -1)     // over the top of the ear, then behind
                 }
                 // each lock combs a little differently (a uniform comb read as a moulded shell from behind)
                 want = simd_length(want) > 1e-5 ? simd_normalize(want) + jitter : want
@@ -287,10 +340,14 @@ public enum HairCore {
                 // volume rises from the root, then the hair lies on the hair under it
                 let v = off + style.volume * min(1, travelled / 0.04)
                 p = onHead(p, v)
+                keepOffEars(&p, 0.005 + v)
                 pts.append(p)
                 if fringe, p.y <= H.y + fringeEnd { onSkull = false; break }
                 // left the skull: at the sides below the temples, at the back below the occiput
-                if shortLen == nil && !style.backTie && (d.y < -0.05 || (p.y < H.y + 0.06 && abs(p.x - C.x) > 0.06)) { break }
+                if shortLen == nil && !tied && (d.y < -0.05 || (p.y < H.y + 0.06 && abs(p.x - C.x) > 0.06)) {
+                    if tucked(p.x), let e = ear(p.x - H.x >= 0 ? 1 : -1), p.z > e.c.z - e.r.z - 0.01 { continue }
+                    break
+                }
             }
             if fringe || shortLen != nil { return pts }
             // 2. Falling: from the tie (ponytail) or from where the hair leaves the head
@@ -308,13 +365,19 @@ public enum HairCore {
                     keepOffHead(&q, 0.006)
                     pts.append(q)
                 }
+                if style.bunTail > 0, rnd(0, 1) < 0.45 {
+                    // the end left out of a twisted bun: falls from the bun, a little to one side
+                    var q = pts.last!, dd = simd_normalize(SIMD3<Float>(0.25, -1, -0.35))
+                    let n2 = Int(style.bunTail * lengthScale / 0.01)
+                    for _ in 0..<max(2, n2) { dd = simd_normalize(dd * 0.85 + SIMD3(0, -1, 0) * 0.15); q += dd * 0.01; pushOut(&q, 0.006); pts.append(q) }
+                }
                 return pts
             }
-            if style.backTie {
+            if tied {
                 p = tie + SIMD3(rnd(-0.012, 0.012), rnd(-0.008, 0.008), rnd(-0.006, 0.0))
                 pts.append(p)
                 dir = simd_normalize(SIMD3(0, -1, -0.25))
-                hemY = tie.y - style.tail * lengthScale
+                hemY = style.halfUp != nil ? H.y - style.hem : tie.y - style.tail * lengthScale
             }
             _ = onSkull
             var fallen: Float = 0
@@ -323,12 +386,13 @@ public enum HairCore {
                 dir = simd_normalize(dir * 0.75 + SIMD3(0, -1, 0) * 0.25)
                 // long hair falls in toward the body rather than straight out from the head
                 // (only behind the face: pulling the front hair in toward the middle dragged it across the face)
-                if !style.backTie && p.y < H.y && p.z < H.z + 0.01 { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.01 - p.z); dir = simd_normalize(dir + toAxis * 0.6) }
-                if !style.backTie && p.z > H.z + 0.05 && p.y > H.y - 0.06 { dir.z -= 0.3; dir = simd_normalize(dir) }   // not over the face
+                if !tied && p.y < H.y && p.z < H.z + 0.01 { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.01 - p.z); dir = simd_normalize(dir + toAxis * 0.6) }
+                if !tied && p.z > H.z + 0.05 && p.y > H.y - 0.06 { dir.z -= 0.3; dir = simd_normalize(dir) }   // not over the face
                 let before = p
                 p += dir * step; fallen += step
                 keepOffHead(&p, off + 0.004)
                 pushOut(&p, off + 0.008)
+                keepOffEars(&p, off + 0.006)
                 clearFace(&p)
                 // slide over what it met (shoulders, back): keep going the way it was pushed, instead of pushing into the
                 // shoulder again every step (the ends crumpled there)
@@ -337,7 +401,7 @@ public enum HairCore {
                 pts.append(p)
             }
             // 3. Shape: waves / curls / crimp across the falling part, ends turned under or flipped
-            let startFall = style.backTie ? pts.count - Int(fallen / step) - 1 : max(1, pts.count - Int(fallen / step) - 1)
+            let startFall = tied ? pts.count - Int(fallen / step) - 1 : max(1, pts.count - Int(fallen / step) - 1)
             guard pts.count - startFall > 3 else { return pts }
             let n0 = pts.count - startFall
             let phase = rnd(0, .pi * 2)
@@ -363,6 +427,7 @@ public enum HairCore {
                 // ends turn under (toward the body) or flip out
                 if u > 0.8 { off3 += out * (-style.endTurn) * (u - 0.8) / 0.2 * 0.025 }
                 pts[i] += off3
+                keepOffEars(&pts[i], off + 0.005)
                 clearFace(&pts[i])
             }
             return pts
@@ -473,7 +538,7 @@ public enum HairCore {
         //   + hairline: short, fine, flat strands softening the edge at the forehead, the sides and the neck.
         for (q, vi) in roots {
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
-            let off = 0.0015 + 0.006 * layer
+            let off = (0.0015 + 0.006 * layer) * (style.sleek ? 0.35 : 1)
             let inf = body.influences[vi]
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
             let depth: Float = 0.92 + 0.12 * min(1, layer * 1.3)
@@ -552,15 +617,39 @@ public enum HairCore {
                 }
             }
         }
-        if style.wisps {
-            // face-framing wisps from the temples
+        // Face-framing pieces (Joseph's references): from the front hairline near the part, out past the outer corner
+        // of the eye (never over the eyes), then down along the cheekbone and jaw. Wisps: a few short fine ones.
+        let frameLen = style.framing > 0 ? style.framing : (style.wisps ? 0.03 : 0)
+        if frameLen > 0 {
+            let inf0 = body.influences[scalpPts[0]]
             for sx: Float in [-1, 1] {
-                for _ in 0..<3 {
-                    let r = onHead(C + SIMD3(sx * 0.065, 0.035, 0.065), 0.003)
-                    var pts = [r]; var p = r
-                    for k in 1...14 { p += simd_normalize(SIMD3(sx * 0.15, -1, 0.05)) * 0.01; p.x += sx * 0.002 * sin(Float(k)); keepOffHead(&p, 0.004); pts.append(p) }
-                    strip(pts, width: 0.007, card: pick("Flyaways"), tilt: 0, influence: body.influences[scalpPts[0]])
+                for k in 0..<(style.framing > 0 ? 5 : 3) {
+                    let x0 = (partX ?? H.x) + sx * rnd(0.012, 0.04)
+                    var p = onHead(SIMD3(x0, H.y + 0.1 + rnd(-0.004, 0.006), H.z + 0.1), 0.003)
+                    var pts = [p]
+                    // 1: out and down over the temple, to just past the outer corner of the eye
+                    let temple = SIMD3<Float>(H.x + sx * rnd(0.066, 0.074), H.y + rnd(0.04, 0.06), H.z + 0.05)
+                    for _ in 0..<12 {
+                        p += simd_normalize(temple - p) * 0.006
+                        p = onHead(p, 0.004); pushOut(&p, 0.004); clearFace(&p)
+                        pts.append(p)
+                        if simd_length(temple - p) < 0.008 { break }
+                    }
+                    // 2: down along the cheekbone and jaw, a soft bend, ends at its own length
+                    let end = H.y - frameLen * rnd(0.75, 1.05) + Float(k) * 0.006
+                    var dir = SIMD3<Float>(sx * 0.12, -1, 0.05), s0: Float = 0
+                    let ph = rnd(0, 6.28)
+                    while p.y > end && pts.count < 80 {
+                        dir = simd_normalize(dir + SIMD3(sx * 0.02 * sin(ph + s0 / 0.05), 0, 0))
+                        p += simd_normalize(dir) * 0.006; s0 += 0.006
+                        pushOut(&p, 0.004); keepOffEars(&p, 0.004); clearFace(&p)
+                        pts.append(p)
+                    }
+                    strip(pts, width: style.framing > 0 ? rnd(0.01, 0.016) : 0.006, card: pick(style.framing > 0 ? style.tiles.lock : "Flyaways"),
+                          tilt: 0, influence: inf0, shade: rnd(0.98, 1.06), taper: 0.7)
                 }
+            }
+        }
             }
         }
         let back = scalpPts.map { body.positions[$0] }.filter { $0.z < C.z - 0.015 }
