@@ -640,9 +640,7 @@ enum MHCharacter {
             picks.append(pool.first(where: { $0.name == c || $0.id == c })
                 ?? pool.first(where: { $0.name.lowercased().contains(c.lowercased()) }))
         }
-        if !isCardStyle(a.hairItem) {      // DMX card hairstyles are built in prepare (HairCards.swift)
-            picks.append(a.hairItem.flatMap { h in lib.items.first { $0.slot == "hair" && ($0.name == h || $0.id == h) } } ?? hair(a.hair, sex: sex, lib: lib))
-        }
+        // Hair: only DMX Studio's new card hairstyles (built in prepare, HairCards.swift); no library hair assets.
         switch a.accessory ?? "None" {
         case "Baseball Cap": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap" }))
         case "Baseball Cap (backwards)": picks.append(lib.items.first(where: { $0.id == "dmx_baseball_cap_backwards" }))
@@ -1862,7 +1860,7 @@ enum MHCharacter {
             }
         }
         // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
-        if isCardStyle(a.hairItem), let style = a.hairItem {
+        if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
             if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed) {

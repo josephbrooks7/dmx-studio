@@ -152,7 +152,6 @@ jobs:
             r knees$k-gown Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=EveningGown" Knees=$k
             r knees$k-woman-rock Body=Feminine Hair=Long "Clothing=Rock Jacket" Knees=$k
           done
-          r scalp-bobcut Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=5 Lighting=studio Face=1
           # Arms and sitting (docs/clothing-motion-reference.md): hems rise with raised arms, cuffs retreat with bent elbows
           for arms in Overhead Reach Bent; do
             r arms-$arms-man-casual Body=Masculine Hair=Short Clothing=Casual Arms=$arms
@@ -167,25 +166,18 @@ jobs:
           # Idle over time: the head must keep facing front (reported turning away on stage)
           for t in 0 2 4 6 8 10 12 14; do r idle-head-t$t Body=Feminine Hair=Long Clothing=Glam Lighting=studio Face=1 Time=$t; done
           r choker-suit-woman Body=Feminine Hair=Ponytail Clothing=Glam "OutfitItem=Fem Suit2" Accessory=Choker Lighting=studio Face=1
-          r scalp-bob Body=Feminine Clothing=Casual "HairItem=hair 08" HairColor=5 Lighting=studio Face=1
-          r fix-hair-katherine Body=Feminine Clothing=Casual "HairItem=elvs katherinehair1" Lighting=studio Face=1
           r feet-suit-plain Body=Masculine Hair=Short Clothing=Glam Lighting=studio Feet=1
           r feet-suit-socks Body=Masculine Hair=Short Clothing=Glam Socks=Crew Lighting=studio Feet=1
           r feet-casual-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Feet=1
           r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
-          r cardhair-man Body=Masculine "HairItem=DMX Side Sweep" HairColor=1 Clothing=Casual Lighting=studio Face=1
-          r cardhair-man-full Body=Masculine "HairItem=DMX Side Sweep" HairColor=1 Clothing=Casual Lighting=studio
-          r cardhair-woman Body=Feminine "HairItem=DMX Side Sweep" HairColor=2 Clothing=Casual Lighting=studio Face=1
-          r cardhair-black Body=Masculine "HairItem=DMX Side Sweep" HairColor=0 Clothing=Casual Lighting=studio Face=1
-          r cardhair-blonde Body=Masculine "HairItem=DMX Side Sweep" HairColor=3 Clothing=Casual Lighting=studio Face=1
-          r cardhair-silver Body=Masculine "HairItem=DMX Side Sweep" HairColor=5 Clothing=Casual Lighting=studio Face=1
-          r hair-real-man-short Body=Masculine Hair=Short HairColor=1 Clothing=Casual Lighting=studio Face=1
-          r hair-real-woman-long Body=Feminine Hair=Long HairColor=2 Clothing=Casual Lighting=studio Face=1
-          r hair-real-woman-bob Body=Feminine Clothing=Casual "HairItem=littleright hair bobcut" HairColor=0 Lighting=studio Face=1
-          r hair-real-ponytail Body=Feminine Hair=Ponytail HairColor=3 Clothing=Casual Lighting=studio Face=1
-          r hair-man-blue Body=Masculine Hair=Short HairColor=5 Clothing=Glam Lighting=studio Face=1
+          for st in "Short Crop" "Buzz" "Side-Swept Bob" "Fringe Bob" "Long Straight" "Ponytail"; do
+            f=$(echo "$st" | tr ' A-Z' '-a-z')
+            r new-hair-$f Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio Face=1
+            r new-hair-$f-man Body=Masculine "HairItem=$st" HairColor=0 Clothing=Casual Lighting=studio Face=1
+          done
+          r new-hair-bob-blonde Body=Feminine "HairItem=Side-Swept Bob" HairColor=2 Clothing=Casual Lighting=studio
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1
           r halter-side-full Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio
