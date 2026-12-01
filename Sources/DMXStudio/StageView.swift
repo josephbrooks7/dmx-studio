@@ -731,6 +731,10 @@ struct StageInspector: View {
                                 Text("Auto (from Hair)").tag("Auto")
                                 ForEach(MHCharacter.cardStyles, id: \.self) { Text($0).tag($0) }
                             }
+                            Picker("Hairline", selection: Binding(get: { appearance.hairline ?? "rounded" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairline = v == "rounded" ? nil : v; $0.performerAppearance = a } })) {
+                                Text("Rounded").tag("rounded")
+                                Text("Widow's peak").tag("widowsPeak")
+                            }
                             Picker("Eyebrows", selection: Binding(get: { appearance.eyebrows ?? ((appearance.bodyStyle ?? "Masculine") == "Feminine" ? "Mind Eyebrows 09" : "Mind Eyebrows 08") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyebrows = v; $0.performerAppearance = a } })) {
                                 ForEach(MHLibrary.shared.map { MHCharacter.choices("eyebrows", lib: $0) } ?? [], id: \.self) { Text(MHCharacter.displayName($0)).tag($0) }
                             }

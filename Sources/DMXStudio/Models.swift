@@ -998,6 +998,8 @@ struct PerformerAppearance: Codable, Hashable {
     var facialHair: String? = nil
     /// A specific hairstyle from the library (nil = picked from the Hair style above)
     var hairItem: String? = nil
+    /// Front hairline shape: "rounded" (default) or "widowsPeak" — the person's own feature, any body type
+    var hairline: String? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none

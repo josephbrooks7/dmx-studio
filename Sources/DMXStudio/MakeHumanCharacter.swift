@@ -830,7 +830,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.hairline ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
@@ -1898,7 +1898,7 @@ enum MHCharacter {
         if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
-            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed) {
+            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed, hairline: a.hairline) {
                 fitted.append((cardHairItem(style), cards))
                 cardShade = lastCardShade
             }

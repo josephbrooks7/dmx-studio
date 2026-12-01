@@ -45,7 +45,8 @@ try? FileManager.default.createDirectory(at: outURL, withIntermediateDirectories
 for style in styles {
     let pack = HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0]
     let t0 = Date()
-    guard let r = HairCore.build(style, body: body, head: head, cards: pack.cards, seed: 7, detailFactor: 1) else {
+    let shape = ProcessInfo.processInfo.environment["HAIRLINE"].flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded
+    guard let r = HairCore.build(style, body: body, head: head, cards: pack.cards, seed: 7, detailFactor: 1, hairlineShape: shape) else {
         print("HAIRTEST \(style): no hair built"); continue
     }
     let o: [String: Any] = [

@@ -207,12 +207,13 @@ extension MHCharacter {
                                  usesFloatComponents: true, componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: 16)
     }
 
-    static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64) -> Mesh? {
+    static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64, hairline: String? = nil) -> Mesh? {
         // the builder lives in HairCore (plain Swift, also built on Linux for the fast hair test renders)
         guard let sheet = sheet(for: styleName), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
         let cards = sheet.cards.map { HairCore.Card(kind: $0.kind, role: $0.role, u: $0.u, v: $0.v, w: $0.w, h: $0.h) }
         guard let r = HairCore.build(styleName, body: HairCore.Body(positions: body.positions, triangles: body.triangles, influences: body.influences),
-                                     head: heads[hb], cards: cards, seed: seed, detailFactor: hairDetailFactor) else { return nil }
+                                     head: heads[hb], cards: cards, seed: seed, detailFactor: hairDetailFactor,
+                                     hairlineShape: hairline.flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded) else { return nil }
         lastCardScalp = r.scalp
         lastCardShade = r.shades
         if debugLog { print(r.info) }

@@ -55,6 +55,9 @@ public enum HairCore {
         return (0..<p.count).map { let n = sums[slot[$0]]; return simd_length(n) > 1e-12 ? simd_normalize(n) : SIMD3(0, 1, 0) }
     }
 
+    /// Front hairline shape (a person's own feature, chosen in their appearance).
+    public enum HairlineShape: String, CaseIterable { case rounded, widowsPeak }
+
     public enum Fall { case straight, waves(amp: Float, period: Float), curls(radius: Float, period: Float), crimp }
 
     public struct GuideStyle {
@@ -143,7 +146,8 @@ public enum HairCore {
 
 
     /// Grow a hairstyle on a body. `head` is the head joint (it sits at the top of the ears).
-    public static func build(_ styleName: String, body: Body, head: SIMD3<Float>, cards: [Card], seed: UInt64, detailFactor: Float) -> Result? {
+    public static func build(_ styleName: String, body: Body, head: SIMD3<Float>, cards: [Card], seed: UInt64, detailFactor: Float,
+                             hairlineShape: HairlineShape = .rounded) -> Result? {
         guard let style = guideStyles[styleName], !cards.isEmpty else { return nil }
         let H = head
         let C = H + SIMD3<Float>(0, 0.075, -0.01)              // centre of the cranium
@@ -226,11 +230,13 @@ public enum HairCore {
         // Scalp: where hair grows
         // Hairline measured on the scalp debug render: the head joint sits at the top of the ears, so the nape is
         // ~4.5 cm below it (the old heights stopped the hair at ear level all round the back)
-        /// Front hairline height across the forehead (Joseph's hairline references): a soft widow's peak at the
-        /// centre, a slight rise at the corners, then the temples tapering down toward the ear.
+        /// Front hairline height across the forehead (Joseph's hairline references). Default: rounded, one smooth
+        /// curve from the forehead round full temples down to the sideburn in front of the ear. Widow's peak (an
+        /// option, never tied to a body type): a soft point at the centre and slightly higher corners.
         func hairlineY(_ ax: Float) -> Float {
             func ss(_ a: Float, _ b: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-            return H.y + 0.097 + 0.009 * ss(0, 0.035, ax) - 0.075 * ss(0.042, 0.078, ax)
+            if hairlineShape == .widowsPeak { return H.y + 0.097 + 0.009 * ss(0, 0.035, ax) - 0.075 * ss(0.042, 0.078, ax) }
+            return H.y + 0.1 - 0.012 * ss(0, 0.04, ax) - 0.066 * ss(0.035, 0.078, ax)
         }
         func onScalp(_ q: SIMD3<Float>) -> Bool {
             if q.y < H.y - 0.045 { return false }
