@@ -293,9 +293,10 @@ extension MHCharacter {
         func onScalp(_ q: SIMD3<Float>) -> Bool {
             if q.y < H.y + 0.01 { return false }
             if q.z > H.z + 0.03 { return q.y > H.y + 0.102 }                                   // front hairline
-            if abs(q.x - H.x) > 0.06 && q.z > H.z - 0.035 && q.y < H.y + 0.085 { return false }  // ears
+            if abs(q.x - H.x) > 0.062 && q.z > H.z - 0.035 && q.z < H.z + 0.02 && q.y < H.y + 0.07 { return false }  // ears
             if q.z < H.z - 0.01 { return q.y > H.y + 0.015 }                                     // nape
-            return q.y > H.y + 0.06
+            if q.z > H.z + 0.02 { return q.y > H.y + 0.05 }                                      // temples / sideburns
+            return q.y > H.y + 0.045
         }
         var scalpTris: [(Int, Int, Int)] = []
         var t = 0
@@ -338,9 +339,14 @@ extension MHCharacter {
                     // over the forehead toward the far temple
                     let bigSide: Float = (style.part ?? 0) > 0 ? -1 : 1
                     let sweep: Float = front && side == bigSide ? 0.6 : 0
-                    want = SIMD3(side * (1 - sweep * 0.3), -0.55, front ? 0.25 - sweep : -0.35)
+                    // the parting only splits the hair at the front and top: at the back it all falls down (else a gap
+                    // opened down the middle of the back)
+                    let sideAmt = min(1, max(0, (p.z - (H.z - 0.07)) / 0.09))
+                    want = SIMD3(side * (1 - sweep * 0.3) * sideAmt, -0.55 - 0.4 * (1 - sideAmt), front ? 0.25 - sweep : -0.35)
                 } else {
                     var w = p - (C + SIMD3(0, 0.1, -0.02)); w.y = min(w.y, -0.02); want = w      // away from the crown
+                    // at the front (outside the fringe) hair goes to the sides, never down over the face
+                    if front { want = SIMD3(p.x >= H.x ? 1 : -1, -0.4, -0.3) }
                 }
                 if style.backTie && simd_length(tie - p) < 0.02 { break }
                 // follow the surface: tangent component only
@@ -444,7 +450,9 @@ extension MHCharacter {
 
         // Roots in rows from the nape up (lower rows lie under the higher ones)
         let detail = max(0.4, hairDetailFactor)
-        let spacing: Float = 0.016 / detail.squareRoot()
+        let isShort = style.shortTop != nil
+        let spacing: Float = (isShort ? 0.011 : 0.016) / detail.squareRoot()
+        let wScale: Float = isShort ? 0.45 : 1
         var roots: [(SIMD3<Float>, Int)] = []
         var taken = Set<SIMD3<Int32>>()
         let order = scalpPts.map { ($0, rng.next()) }.sorted { $0.1 < $1.1 }.map(\.0)
@@ -461,13 +469,13 @@ extension MHCharacter {
             let inf = body.influences[vi]
             let g = guideCurve(q, off: off, lengthScale: rnd(0.93, 1.05))
             // a lock: dense base strip, two lighter strips leaning over it, a narrower top strip
-            strip(g, width: rnd(0.026, 0.034), card: pick(style.tiles.base), tilt: 0, influence: inf)
+            strip(g, width: rnd(0.026, 0.034) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.base), tilt: 0, influence: inf)
             let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0015 }
-            strip(g2, width: rnd(0.018, 0.024), card: pick(style.tiles.lock), tilt: 0.35, influence: inf)
-            strip(g2, width: rnd(0.018, 0.024), card: pick(style.tiles.lock), tilt: -0.35, influence: inf)
+            strip(g2, width: rnd(0.018, 0.024) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: 0.35, influence: inf)
+            strip(g2, width: rnd(0.018, 0.024) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: -0.35, influence: inf)
             if rng.next() < 0.6 {
                 let g3 = guideCurve(q + SIMD3(rnd(-0.006, 0.006), 0, rnd(-0.006, 0.006)), off: off + 0.003, lengthScale: rnd(0.85, 1.0))
-                strip(g3, width: rnd(0.01, 0.016), card: pick(style.tiles.top), tilt: 0, influence: inf)
+                strip(g3, width: rnd(0.01, 0.016) * (isShort ? 0.7 : 1), card: pick(style.tiles.top), tilt: 0, influence: inf)
             }
             if rng.next() < 0.12 {
                 let g4 = guideCurve(q, off: off + 0.006, lengthScale: rnd(0.7, 1.05)).map { $0 + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)) }
@@ -486,14 +494,14 @@ extension MHCharacter {
                     let mid = C + SIMD3(sx * 0.06, 0.085, -0.01)
                     let a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u
                     var p = start * a + mid * b + tie * c
-                    p = onHead(p, 0.009)
+                    p = onHead(p, 0.012)
                     if k > 0 {
                         let tn = simd_normalize(p - prev)
                         for twist: Float in [-0.7, 0.7] {
                             var side = simd_cross(simd_normalize(p - C), tn); side = simd_normalize(side)
                             let d = simd_normalize(tn * cos(twist) + side * sin(twist))
                             let segA = p - d * 0.014, segB = p + d * 0.014
-                            strip([segA, (segA + segB) / 2 + simd_normalize(p - C) * 0.003, segB], width: 0.011, card: pick("Primary Layer"), tilt: 0,
+                            strip([segA, (segA + segB) / 2 + simd_normalize(p - C) * 0.004, segB], width: 0.016, card: pick("Primary Layer"), tilt: 0,
                                   influence: body.influences[scalpPts[0]])
                         }
                     }
