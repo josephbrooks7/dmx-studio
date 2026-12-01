@@ -141,6 +141,7 @@ public enum HairCore {
         public var templeRecession: Float = 0           // 0 full temples … 1 recessed corners
         public var napeHeight: Float = 0                // −1 lower … +1 higher nape hairline
         public var sideburn: Float = 1                  // 0 none … 1 to mid-ear … 1.5 longer
+        public var napeUndercut: Float = 0              // nape clipped short below a line: 0 none … 1 up to ~5 cm above the nape
         public var color: ColorRecipe? = nil
         public init() {}
     }
@@ -885,8 +886,23 @@ public enum HairCore {
             if cr.grey > 0 && rng.next() < cr.grey { curMid = ColorRecipe.greyTone }
             curRoot = cr.root; curTip = cr.tips; curRootLen = cr.rootLength
         }
+        let undercutTop = H.y - 0.045 + 0.016 * profile.napeHeight + 0.05 * profile.napeUndercut
+        func inUndercut(_ q: SIMD3<Float>) -> Bool { profile.napeUndercut > 0 && q.z < H.z - 0.03 && q.y < undercutTop }
         for (q, vi) in roots {
             setTone(q)
+            // nape undercut (Joseph's reference): clipped short below a clean line, fading toward the bottom
+            if inUndercut(q) {
+                let fade = max(0, min(1, (q.y - (H.y - 0.06)) / max(0.01, undercutTop - (H.y - 0.06))))
+                for _ in 0..<3 {
+                    var p = onHead(q + SIMD3(rnd(-0.005, 0.005), rnd(-0.005, 0.005), rnd(-0.003, 0.003)), 0.0004)
+                    var pts = [p]
+                    let dir = simd_normalize(SIMD3<Float>(rnd(-0.2, 0.2), -1, -0.15))
+                    for _ in 0..<2 { p = onHead(p + dir * (0.002 + 0.002 * fade), 0.0005); pts.append(p) }
+                    strip(pts, width: rnd(0.004, 0.007) * (0.5 + 0.5 * fade), card: pick("Base Layer"), tilt: 0, influence: body.influences[vi],
+                          shade: 0.85 + 0.1 * fade, taper: 0.4, rootWidth: 1)
+                }
+                continue
+            }
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
             // hair lies a few millimetres deep (it stood 1.5 cm+ off the head: slabs and a ledge over the forehead);
             // closest to the skin at the hairline and beside the part

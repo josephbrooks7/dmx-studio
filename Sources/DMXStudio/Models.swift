@@ -1012,6 +1012,8 @@ struct PerformerAppearance: Codable, Hashable {
     var templeRecession: Double? = nil
     var napeHeight: Double? = nil
     var sideburns: Double? = nil
+    /// Nape undercut: clipped short below a line at the back, 0 none … 1 high (nil = none)
+    var napeUndercut: Double? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none

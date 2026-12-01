@@ -1251,6 +1251,7 @@ struct HairDetailsView: View {
             row("Temples", appearance.templeRecession ?? 0, 0...1, { $0 < 0.05 ? "Full" : "\(Int($0 * 100)) %" }) { $0.templeRecession = $1 }
             row("Nape", appearance.napeHeight ?? 0, -1...1, { String(format: "%+.1f", $0) }) { $0.napeHeight = $1 }
             row("Sideburns", appearance.sideburns ?? 1, 0...1.5, { String(format: "%.1f", $0) }) { $0.sideburns = $1 }
+            row("Nape undercut", appearance.napeUndercut ?? 0, 0...1, { $0 < 0.01 ? "None" : String(format: "%.0f cm", $0 * 5) }) { $0.napeUndercut = $1 }
         }
     }
 }
