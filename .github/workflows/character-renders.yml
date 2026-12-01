@@ -173,13 +173,15 @@ jobs:
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
           # Every hairstyle all the way round (eight views, 45° apart): it has to hold up from the back and sides too
-          for st in "Side-Part Waves" "Layered Side Fringe" "Collarbone Cut" "Side-Swept Bob" "Pulled Back" "Braided Ponytail" "Curly Fringe" "Textured Crop" "Short Crop"; do
+          for st in "Side-Part Waves" "Layered Side Fringe" "Layered Shag" "Messy Bun" "Tousled Swept Back" "Collarbone Cut" "Side-Swept Bob" "Pulled Back" "Braided Ponytail" "Curly Fringe" "Textured Crop" "Short Crop"; do
             f=$(echo "$st" | tr ' A-Z' '-a-z')
             r guide-$f Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio
             r guide-$f-turn Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio Face=1 Turn=1
           done
           r guide-waves-blonde Body=Feminine "HairItem=Side-Part Waves" HairColor=2 Clothing=Casual Lighting=studio Face=1
           r guide-collar-red Body=Feminine "HairItem=Collarbone Cut" HairColor=3 Clothing=Casual Lighting=studio Face=1
+          r guide-tousled-man-turn Body=Masculine "HairItem=Tousled Swept Back" HairColor=0 Clothing=Casual Lighting=studio Face=1 Turn=1
+          r guide-bun-red-turn Body=Feminine "HairItem=Messy Bun" HairColor=3 Clothing=Casual Lighting=studio Face=1 Turn=1
           r guide-short-crop-man Body=Masculine "HairItem=Short Crop" HairColor=0 Clothing=Casual Lighting=studio Face=1
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1

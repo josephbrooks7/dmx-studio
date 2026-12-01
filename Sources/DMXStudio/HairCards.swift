@@ -191,6 +191,9 @@ extension MHCharacter {
         var fall: Fall = .straight
         var endTurn: Float = 0             // ends turn under (+) or flip out (-), radians
         var tail: Float = 0.38             // ponytail length
+        var bun = false                    // tied high at the back of the crown and coiled into a loose bun
+        var flyaways: Float = 0.12         // share of locks with a stray strand lifting off
+        var jitter: Float = 0.08           // how unevenly each lock is combed (tousled > 0.2)
         var tiles: (base: String, lock: String, top: String, fly: String) = ("Base Layer", "Primary Layer", "Secondary Layer", "Flyaways")
     }
 
@@ -220,9 +223,18 @@ extension MHCharacter {
         // side-swept fringe falling past the cheek, ends flicking out in uneven layers
         d["Layered Side Fringe"] = GuideStyle(name: "Layered Side Fringe", part: 0.05, hem: 0.14, backExtra: 0.01, volume: 0.013,
                                               fall: .waves(amp: 0.006, period: 0.1), endTurn: -0.25)
+        // From the Overkill's The Walking Dead references (Johan Lithvall): a tousled swept-back men's cut with stray
+        // strands lifting off the top; a layered shoulder-length shag with choppy bangs; a messy bun at the back of
+        // the crown with loose pieces at the temples
+        d["Tousled Swept Back"] = GuideStyle(name: "Tousled Swept Back", part: nil, combBack: true, shortTop: 0.11, shortSide: 0.035,
+                                             volume: 0.02, flyaways: 0.4, jitter: 0.34)
+        d["Layered Shag"] = GuideStyle(name: "Layered Shag", part: 0.02, hem: 0.17, backExtra: 0.01, fringeTo: 0.08, volume: 0.012,
+                                       fall: .waves(amp: 0.005, period: 0.12), endTurn: -0.15, flyaways: 0.35, jitter: 0.16)
+        d["Messy Bun"] = GuideStyle(name: "Messy Bun", part: nil, backTie: true, wisps: true, volume: 0.01, fall: .straight,
+                                    bun: true, flyaways: 0.45, jitter: 0.18)
         return d
     }()
-    static let cardStyleOrder = ["Side-Part Waves", "Layered Side Fringe", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
+    static let cardStyleOrder = ["Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
 
     static func cardStyle(for h: PerformerHair) -> String? {
         switch h {
@@ -276,7 +288,7 @@ extension MHCharacter {
             guard q.y > H.y - 0.01, simd_length(q - C) < 0.16 else { continue }
             // the skull only: the nose, brows and cheeks made the shell bulge in front of the face, so a fringe
             // projected onto it floated out at nose depth (a dark bar across the eye)
-            if q.z > H.z + 0.03 && q.y < H.y + 0.105 { continue }
+            if q.z > H.z + 0.03 && q.y < H.y + 0.08 { continue }
             let b = bin(simd_normalize(q - C)); radius[b] = max(radius[b], simd_length(q - C))
         }
         for _ in 0..<10 {    // fill empty bins from neighbours (the face directions take the forehead's)
@@ -330,14 +342,17 @@ extension MHCharacter {
         var t = 0
         while t + 2 < body.triangles.count {
             let a = Int(body.triangles[t]), b = Int(body.triangles[t + 1]), c = Int(body.triangles[t + 2]); t += 3
-            if onScalp(body.positions[a]) && onScalp(body.positions[b]) && onScalp(body.positions[c]) { scalpTris.append((a, b, c)) }
+            let on = (onScalp(body.positions[a]) ? 1 : 0) + (onScalp(body.positions[b]) ? 1 : 0) + (onScalp(body.positions[c]) ? 1 : 0)
+            let front = max(body.positions[a].z, body.positions[b].z, body.positions[c].z) > H.z + 0.03
+            if on == 3 || (on == 2 && !front) { scalpTris.append((a, b, c)) }
         }
         guard !scalpTris.isEmpty else { return nil }
         lastCardScalp = scalpTris.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
         scalpPts.sort()
 
-        let tie = C + SIMD3<Float>(0, 0.0, -1) * (R(SIMD3(0, 0, -1)) + 0.01) + SIMD3(0, 0.01, 0)
+        let tieDir = style.bun ? simd_normalize(SIMD3<Float>(0, 0.6, -1)) : SIMD3<Float>(0, 0, -1)
+        let tie = C + tieDir * (R(tieDir) + 0.01) + (style.bun ? .zero : SIMD3(0, 0.01, 0))
         let partX = style.part.map { H.x + $0 }
 
         /// The face is never covered (only a fringe may reach the brows): hair in front of the face moves out to
@@ -410,6 +425,20 @@ extension MHCharacter {
             // 2. Falling: from the tie (ponytail) or from where the hair leaves the head
             var hemY = H.y - style.hem - style.backExtra * min(1, max(0, (H.z - root.z) / 0.08))
             var dir = lastDir
+            if style.bun {
+                // coiled round the tie: a loose spiral standing off the head, each lock its own turn
+                let axis = tieDir
+                let u1 = simd_normalize(simd_cross(axis, SIMD3<Float>(1, 0, 0))), u2 = simd_cross(axis, u1)
+                let a0 = rnd(0, .pi * 2), turns = rnd(0.9, 1.7) * lengthScale, r0 = rnd(0.02, 0.032)
+                let n = 36
+                for k in 1...n {
+                    let t = Float(k) / Float(n), ang = a0 + t * turns * 2 * .pi
+                    var q = tie + axis * (0.008 + 0.03 * sin(t * .pi) * rnd(0.85, 1.1)) + (u1 * cos(ang) + u2 * sin(ang)) * r0 * (1 - 0.45 * t)
+                    keepOffHead(&q, 0.006)
+                    pts.append(q)
+                }
+                return pts
+            }
             if style.backTie {
                 p = tie + SIMD3(rnd(-0.012, 0.012), rnd(-0.008, 0.008), rnd(-0.006, 0.0))
                 pts.append(p)
@@ -494,7 +523,7 @@ extension MHCharacter {
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(influence); out.influences.append(influence)
                 // darker at the root (shadowed by the hair over it), full colour from a fifth of the way down
-                let s = shade * (0.72 + 0.28 * min(1, tt / 0.2))
+                let s = shade * (0.84 + 0.16 * min(1, tt / 0.2))
                 shades.append(s); shades.append(s)
             }
             for i in 0..<UInt32(pts.count - 1) { let a = base + i * 2; out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2] }
@@ -549,9 +578,9 @@ extension MHCharacter {
             let off = 0.002 + 0.007 * layer
             let inf = body.influences[vi]
             // the under-layer (nape, low rows) is darker: depth under the top hair, like the references
-            let depth: Float = 0.62 + 0.38 * min(1, layer * 1.3)
+            let depth: Float = 0.76 + 0.24 * min(1, layer * 1.3)
             let value = depth * rnd(0.9, 1.06)
-            let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? 0.28 : 0.08)
+            let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? max(0.28, style.jitter) : style.jitter)
             // layered lengths: each lock ends at its own length (split, uneven ends — never a straight cut)
             let ls = isShort ? rnd(0.82, 1.08) : rnd(0.8, 1.05)
             let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
@@ -566,7 +595,7 @@ extension MHCharacter {
                 strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.008, 0.013) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0, influence: inf,
                       shade: min(1.08, value * 1.08), taper: 0.85)
             }
-            if rng.next() < 0.12 {
+            if rng.next() < style.flyaways {
                 let g4 = guideCurve(q, off: off + 0.006, lengthScale: rnd(0.7, 1.05), jitter: jit * 2).map { $0 + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)) }
                 strip(g4, width: 0.005, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
             }
