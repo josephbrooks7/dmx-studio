@@ -285,7 +285,7 @@ extension MHCharacter {
         let used = Set(body.triangles.map(Int.init))
         for i in used {
             let q = body.positions[i]
-            guard q.y > H.y - 0.01, simd_length(q - C) < 0.16 else { continue }
+            guard q.y > H.y - 0.07, simd_length(q - C) < 0.17 else { continue }
             // the skull only: the nose, brows and cheeks made the shell bulge in front of the face, so a fringe
             // projected onto it floated out at nose depth (a dark bar across the eye)
             if q.z > H.z + 0.03 && q.y < H.y + 0.08 { continue }
@@ -322,24 +322,24 @@ extension MHCharacter {
         // keep outside the head shell too (hair passing over the ears and the back of the skull)
         func keepOffHead(_ p: inout SIMD3<Float>, _ off: Float) {
             let d = simd_normalize(p - C), r = simd_length(p - C), want = R(d) + off
-            if r < want && p.y > H.y - 0.03 { p = C + d * want }
+            if r < want && p.y > H.y - 0.06 { p = C + d * want }
         }
 
         // Scalp: where hair grows
+        // Hairline measured on the scalp debug render: the head joint sits at the top of the ears, so the nape is
+        // ~4.5 cm below it (the old heights stopped the hair at ear level all round the back)
         func onScalp(_ q: SIMD3<Float>) -> Bool {
-            if q.y < H.y - 0.004 { return false }
+            if q.y < H.y - 0.045 { return false }
             if q.z > H.z + 0.03 {
-                // front hairline: highest in the middle, curving down at the temples (a straight one read as receding)
-                let k = min(1, max(0, (abs(q.x - H.x) - 0.03) / 0.035))
-                return q.y > H.y + 0.102 - 0.04 * k
+                // front hairline: highest in the middle, curving down at the temples to just above the ear
+                let k = min(1, max(0, (abs(q.x - H.x) - 0.03) / 0.04))
+                return q.y > H.y + 0.102 - 0.08 * k
             }
-            if abs(q.x - H.x) > 0.062 && q.z > H.z - 0.035 && q.z < H.z + 0.02 && q.y < H.y + 0.07 { return false }  // ears
-            // the back of the skull, behind the cranium centre: hair grows down to the nape (it stopped at the top of
-            // the ears, leaving a bare band all round the back of buns, crops and the swept-back cut)
-            if q.z < C.z - 0.015 { return q.y > H.y - 0.004 }
-            if q.z < H.z - 0.035 { return q.y > H.y + 0.012 }                                    // behind the ears
-            if q.z > H.z + 0.02 { return q.y > H.y + 0.05 }                                      // temples / sideburns
-            return q.y > H.y + 0.045
+            if abs(q.x - H.x) > 0.062 && q.z > H.z - 0.035 && q.z < H.z + 0.02 && q.y < H.y + 0.012 { return false }  // ears
+            if q.z < C.z - 0.015 { return q.y > H.y - 0.045 }                                    // back of the skull, to the nape
+            if q.z < H.z - 0.035 { return q.y > H.y - 0.02 }                                     // behind the ears
+            if q.z > H.z + 0.02 { return q.y > H.y + 0.02 }                                      // temples / sideburns
+            return q.y > H.y + 0.012                                                             // above the ears
         }
         var scalpTris: [(Int, Int, Int)] = []
         var t = 0
