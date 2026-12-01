@@ -212,9 +212,11 @@ extension MHCharacter {
                     if q.x > part {          // small side: combed down and out
                         return (simd_normalize(SIMD3(0.8, -0.35, front ? 0.1 : -0.3)), 0.05 + rng.next() * 0.02, 0.006)
                     }
-                    let fr = min(1, max(0, (q.z - H.z) / 0.09))      // the front sweeps across the forehead
-                    let d = SIMD3<Float>(-0.85, 0.12 + 0.2 * fr, -0.45 + 0.65 * fr)
-                    return (simd_normalize(d), 0.075 + fr * 0.035 + rng.next() * 0.02, 0.012 + 0.01 * fr)
+                    // combed forward and across (the top covers the front of the head and sweeps over to the side),
+                    // more across toward the back of the crown
+                    let fr = min(1, max(0, (q.z - (H.z - 0.06)) / 0.14))
+                    let d = SIMD3<Float>(-0.55 - 0.3 * (1 - fr), 0.1, 0.65 * fr - 0.15)
+                    return (simd_normalize(d), 0.085 + fr * 0.04 + rng.next() * 0.02, 0.01 + 0.012 * fr)
                 }
                 // sides and back: a fade, longer near the top, very short near the ears and nape
                 let up = min(1, max(0, (q.y - (H.y + 0.03)) / 0.1))
@@ -268,9 +270,7 @@ extension MHCharacter {
                 // cards curve slightly round the head across their width
                 out.positions.append(q - side * w - n * w * 0.15)
                 out.positions.append(q + side * w - n * w * 0.15)
-                // short cards (faded sides, nape) use the root part of the tile only: the whole tile squeezed into a
-                // centimetre showed every lock's tapered tip as a scale pattern
-                let vImg = card.v + card.h * tt * min(1, length / 0.12)
+                let vImg = card.v + card.h * tt
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(influence); out.influences.append(influence)
             }
@@ -310,10 +310,14 @@ extension MHCharacter {
             for _ in 0..<layer.count {
                 let (p, n, vi) = sampleRoot()
                 let f = flow(p)
-                let card = layer.cards[Int(rng.next() * Float(layer.cards.count)) % layer.cards.count]
+                // faded sides and nape: narrow fine tufts mapped whole (their own fine tips read as a fade), not a
+                // squeezed piece of a big lock (rectangles)
+                let isFade = f.length < 0.02
+                let pool = isFade ? tertiary : layer.cards
+                let card = pool[Int(rng.next() * Float(pool.count)) % pool.count]
                 let width = layer.width.lowerBound + rng.next() * (layer.width.upperBound - layer.width.lowerBound)
                 let jittered = simd_normalize(f.dir + SIMD3(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5) * layer.jitter * 0.4)
-                let w = f.length < 0.02 ? width * 0.6 : width
+                let w = isFade ? 0.005 + rng.next() * 0.003 : width
                 if layer.tent && f.length >= 0.02 {
                     // a lock: opaque base card plus two lighter cards leaning over it like a tent (80.lv, CGMA project)
                     let card2 = layer.cards[Int(rng.next() * Float(layer.cards.count)) % layer.cards.count]
@@ -327,6 +331,17 @@ extension MHCharacter {
                     grow(root: p, rootN: n, dir0: jittered, length: f.length * layer.lenScale, lift: f.lift, offset: layer.offset,
                          width: w, card: card, jitter: layer.jitter, influence: body.influences[vi])
                 }
+            }
+        }
+        // extra fine tufts over the faded sides and back (a fade is dense short hair)
+        if !tertiary.isEmpty {
+            for _ in 0..<Int(areaCm2 / 1.2) {
+                let (p, n, vi) = sampleRoot()
+                let f = flow(p)
+                guard f.length < 0.02 else { continue }
+                let card = tertiary[Int(rng.next() * Float(tertiary.count)) % tertiary.count]
+                grow(root: p, rootN: n, dir0: f.dir, length: f.length * (0.8 + rng.next() * 0.4), lift: 0, offset: 0.0015,
+                     width: 0.004 + rng.next() * 0.003, card: card, jitter: 0.5, influence: body.influences[vi])
             }
         }
         // hairline: short narrow root cards along the scalp edge, combed with the flow, lying on the skin
