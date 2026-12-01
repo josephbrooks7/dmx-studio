@@ -1885,7 +1885,8 @@ enum MHCharacter {
                 let g0 = withStrandTangents(pt.geometry, cardDirections(mesh))
                 var g = g0
                 if let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
-                    let src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
+                    var src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
+                    if item.id.hasPrefix("dmx_hair_layer_"), layeredFade.count == mesh.positions.count { src.append(fadeSource(layeredFade)) }
                     g = SCNGeometry(sources: src, elements: (0..<g0.elementCount).map { g0.element(at: $0) })
                 }
                 pt = replacing(pt, geometry: g)

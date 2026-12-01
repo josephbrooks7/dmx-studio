@@ -393,6 +393,18 @@ extension MHCharacter {
                words: shell.words, file: "", diffuse: nil, normal: nil, transparent: true, license: "CC0 (DMX Studio)")
     }
 
+    /// Position along each lock (0 root … 1 tip) per vertex of the last layered build, for the root fade-in.
+    static var layeredFade: [Float] = []
+
+    /// Vertex colour: alpha rises over the first fifth of each lock, so locks blend into the hair under them
+    /// instead of starting with a hard edge (the dark rectangles in the first tests).
+    static func fadeSource(_ t: [Float]) -> SCNGeometrySource {
+        var c: [Float] = []; c.reserveCapacity(t.count * 4)
+        for v in t { let a = min(1, v / 0.2); c += [1, 1, 1, a * a * (3 - 2 * a)] }
+        return SCNGeometrySource(data: c.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .color, vectorCount: t.count,
+                                 usesFloatComponents: true, componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: 16)
+    }
+
     static func buildLayeredHair(shell: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64) -> Mesh? {
         guard let sheet = HairSheet.shared, let cr = crown(heads: heads, lib: lib),
               let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
@@ -456,6 +468,7 @@ extension MHCharacter {
         }
         guard total > 0 else { return nil }
         var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
+        var fade: [Float] = []
         func pick(_ pool: [HairSheet.Card]) -> HairSheet.Card { pool[Int(rng.next() * Float(pool.count)) % pool.count] }
 
         func grow(_ root: SIMD3<Float>, _ vi: Int, length: Float, offset: Float, width: Float, card: HairSheet.Card, jitter: Float, tilt: Float) {
@@ -493,15 +506,19 @@ extension MHCharacter {
                 if tilt != 0 { side = simd_normalize(side * cos(tilt) + n * sin(tilt)) }
                 let w = width * (1 - 0.15 * tt) / 2
                 out.positions.append(q - side * w); out.positions.append(q + side * w)
-                let vImg = card.v + card.h * tt
+                // these locks start part-way down the hair: skip the tile's dark root band
+                let vImg = card.v + card.h * (0.12 + 0.88 * tt)
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(shell.influences[j]); out.influences.append(shell.influences[j])
+                fade.append(tt); fade.append(tt)
             }
             for i in 0..<UInt32(segs) {
                 let a = base + i * 2
                 out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2]
             }
         }
+        // no locks starting in front of the face (they hung over it as hard strips)
+        func overFace(_ p: SIMD3<Float>) -> Bool { p.z > heads[hb].z + 0.05 && p.y < heads[hb].y + 0.11 }
         func sample() -> (SIMD3<Float>, Int) {
             let r = rng.next() * total
             var lo = 0, hi = cum.count - 1
@@ -509,6 +526,7 @@ extension MHCharacter {
             let (a, b, c) = tris[lo]
             var u = rng.next(), v = rng.next(); if u + v > 1 { u = 1 - u; v = 1 - v }
             let p = shell.positions[a] * (1 - u - v) + shell.positions[b] * u + shell.positions[c] * v
+            if overFace(p) { return sample() }
             return (p, u > 0.5 ? b : (v > 0.5 ? c : a))
         }
         let cm2 = total * 10000 * hairDetailFactor
@@ -533,6 +551,7 @@ extension MHCharacter {
             let (p, vi) = sample()
             grow(p, vi, length: baseLen * (0.5 + rng.next() * 0.5), offset: 0.008, width: 0.004 + rng.next() * 0.003, card: pick(fly), jitter: 0.6, tilt: 0)
         }
+        layeredFade = fade
         if debugLog { print("MH_LAYERED cards", out.triangles.count / 16, "triangles", out.triangles.count / 3, String(format: "style surface %.0f cm²", total * 10000)) }
         return out.triangles.isEmpty ? nil : out
     }
