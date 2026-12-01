@@ -278,7 +278,9 @@ public enum HairCore {
         }
         let scalpOut: [UInt32] = scalpTris.filter { t in
             let a = body.positions[t.0], b = body.positions[t.1], c = body.positions[t.2]
-            if [a, b, c].contains(where: { $0.z > H.z + 0.015 && $0.y < H.y + 0.14 }) { return false }
+            // only the last centimetre at the face hairline goes without the cap (its triangle edge showed as steps
+            // there); the rest of the front keeps it, or gaps between strips showed bare skin
+            if [a, b, c].contains(where: { $0.z > H.z + 0.015 && $0.y < hairlineY(abs($0.x - H.x)) + 0.012 }) { return false }
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
@@ -440,7 +442,8 @@ public enum HairCore {
             let n0 = pts.count - startFall
             // the wave's timing follows position on the head, so neighbouring locks wave together in broad S-curves
             // (a random phase per lock read as overlapping scales)
-            let phase = root.x * 26 + root.z * 17 + root.y * 9 + rnd(-0.35, 0.35)
+            let phase = root.x * 26 + root.z * 17 + root.y * 9 + rnd(-1.1, 1.1)      // together, not in lockstep
+            let perScale = rnd(0.85, 1.18)
             for k in 0..<n0 {
                 let i = startFall + k
                 let s = Float(k) * step, u = Float(k) / Float(max(1, n0 - 1))
@@ -453,7 +456,7 @@ public enum HairCore {
                 case .straight: break
                 case .waves(let a, let per):
                     let amp = a * min(1, u * 1.6 + 0.15)
-                    off3 = side * amp * sin(phase + s / per * 2 * .pi) + out * amp * 0.5 * cos(phase + s / per * 2 * .pi)
+                    off3 = side * amp * sin(phase + s / (per * perScale) * 2 * .pi) + out * amp * 0.5 * cos(phase + s / (per * perScale) * 2 * .pi)
                 case .curls(let r, let per):
                     let ang = phase + s / per * 2 * .pi
                     off3 = (side * cos(ang) + out * sin(ang)) * r * min(1, 0.4 + u)
