@@ -488,6 +488,21 @@ public enum HairCore {
                 carry += (p - before) * 0.9
                 pts.append(p)
             }
+            // Drape: smooth the lengths and collide again a few times, so hair resting on the shoulders and back lies in
+            // smooth curves (single pushes left kinks that read as chunks there)
+            if pts.count > 4 {
+                let fixed = max(2, pts.count / 4)
+                for _ in 0..<4 {
+                    var sm = pts
+                    for k in fixed..<(pts.count - 1) { sm[k] = pts[k] * 0.5 + (pts[k - 1] + pts[k + 1]) * 0.25 }
+                    sm[pts.count - 1] = pts[pts.count - 1] * 0.5 + pts[pts.count - 2] * 0.5
+                    for k in fixed..<sm.count {
+                        keepOffEars(&sm[k], off + 0.004); pushOut(&sm[k], 0.006)
+                        if sm[k].y < H.y + 0.06 { clearFace(&sm[k]) }
+                    }
+                    pts = sm
+                }
+            }
             lastFallStart = max(1, n / 4)
             return pts
         }

@@ -1,5 +1,50 @@
 [
- {"name": "Long Soft Waves", "file": "jb-hair-057-long-wavy"},
- {"name": "Chin Bob", "file": "jb-hair-012-chin-straight"},
- {"name": "Extra Long Straight", "file": "jb-hair-120-extra-long-straight"}
+ {
+  "name": "Chin Bob",
+  "file": "jb-hair-051-chin-straight"
+ },
+ {
+  "name": "Side-Part Chin Bob",
+  "file": "jb-hair-029-chin-straight"
+ },
+ {
+  "name": "Shoulder Straight",
+  "file": "jb-hair-035-shoulder-straight"
+ },
+ {
+  "name": "Shoulder Side Part",
+  "file": "jb-hair-004-shoulder-straight"
+ },
+ {
+  "name": "Shoulder Waves",
+  "file": "jb-hair-040-shoulder-wavy"
+ },
+ {
+  "name": "Long Side Part",
+  "file": "jb-hair-008-long-straight"
+ },
+ {
+  "name": "Long Soft Waves",
+  "file": "jb-hair-047-long-wavy"
+ },
+ {
+  "name": "Long Curls",
+  "file": "jb-hair-038-long-curly"
+ },
+ {
+  "name": "Extra Long Straight",
+  "file": "jb-hair-092-extra-long-straight"
+ },
+ {
+  "name": "Extra Long Waves",
+  "file": "jb-hair-109-extra-long-wavy"
+ },
+ {
+  "name": "Extra Long Curls",
+  "file": "jb-hair-130-extra-long-curly"
+ },
+ {
+  "name": "Short Layered",
+  "file": "jb-hair-173-short-straight"
+ }
 ]
