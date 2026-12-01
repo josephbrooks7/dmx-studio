@@ -84,6 +84,7 @@ public enum HairCore {
         var tuck: Float = 0                // hair tucked behind the ear: −1 / +1 one side (x sign), 2 both, 0 over the ears
         var framing: Float = 0             // face-framing pieces: length below the head joint (0: none)
         var halfUp: Float? = nil           // half up: roots above this height (from the head joint) tied back, the rest falls
+        var earPieces: Float = 0           // loose pieces from the temple falling in front of and over the ear (length below the head joint)
         var flyaways: Float = 0.12         // share of locks with a stray strand lifting off
         var jitter: Float = 0.08           // how unevenly each lock is combed (tousled > 0.2)
         var tiles: (base: String, lock: String, top: String, fly: String) = ("Base Layer", "Primary Layer", "Secondary Layer", "Flyaways")
@@ -123,7 +124,7 @@ public enum HairCore {
         d["Layered Shag"] = GuideStyle(name: "Layered Shag", part: 0.02, hem: 0.17, backExtra: 0.01, fringeTo: 0.08, volume: 0.012,
                                        fall: .waves(amp: 0.005, period: 0.12), endTurn: -0.15, flyaways: 0.35, jitter: 0.16)
         d["Messy Bun"] = GuideStyle(name: "Messy Bun", part: nil, backTie: true, wisps: true, volume: 0.01, fall: .straight,
-                                    bun: true, flyaways: 0.45, jitter: 0.18)
+                                    bun: true, earPieces: 0.09, flyaways: 0.45, jitter: 0.18)
         // From Joseph's sleek tied-back references: combed flat and tight to the head, the hairline curving round
         // the ear, hair swept back above it; a smooth low knot at the nape, or a twisted bun high at the back with the
         // end left out
@@ -139,7 +140,7 @@ public enum HairCore {
         d["Half Up"] = GuideStyle(name: "Half Up", part: nil, hem: 0.15, backExtra: 0.01, volume: 0.006,
                                   fall: .waves(amp: 0.006, period: 0.12), endTurn: -0.6, halfUp: 0.07, flyaways: 0.08, jitter: 0.05)
         d["Updo With Face Framing"] = GuideStyle(name: "Updo With Face Framing", part: 0.0, backTie: true, volume: 0.01, fall: .straight,
-                                                 bun: true, tieY: 0.75, framing: 0.12, flyaways: 0.25, jitter: 0.12)
+                                                 bun: true, tieY: 0.75, framing: 0.12, earPieces: 0.1, flyaways: 0.25, jitter: 0.12)
         return d
     }()
     public static let styleOrder = ["Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
@@ -636,6 +637,28 @@ public enum HairCore {
                         }
                     }
                     prev = p
+                }
+            }
+        }
+        // Loose temple pieces (Joseph's reference: a loose updo): a few thin, separate strands from the temple and
+        // sideburn falling in front of and over the ear to the jaw; sparse, so the ear shows between them
+        if style.earPieces > 0 {
+            let inf0 = body.influences[scalpPts[0]]
+            for sx: Float in [-1, 1] {
+                guard let e = ear(sx) else { continue }
+                for _ in 0..<4 {
+                    var p = onHead(SIMD3(H.x + sx * 0.066, e.c.y + e.r.y + rnd(0.0, 0.02), e.c.z + e.r.z + rnd(0.0, 0.015)), 0.003)
+                    var pts = [p]
+                    var dir = simd_normalize(SIMD3<Float>(sx * rnd(0.05, 0.25), -1, rnd(-0.35, 0.1)))
+                    let end = H.y - style.earPieces * rnd(0.7, 1.05), ph = rnd(0, 6.28)
+                    var k: Float = 0
+                    while p.y > end && pts.count < 60 {
+                        dir = simd_normalize(dir + SIMD3(sx * 0.03 * sin(ph + k), 0, 0.02 * cos(ph + k * 0.7))); k += 0.4
+                        p += dir * 0.007
+                        keepOffEars(&p, 0.003); pushOut(&p, 0.003); clearFace(&p)
+                        pts.append(p)
+                    }
+                    strip(pts, width: rnd(0.004, 0.008), card: pick("Flyaways"), tilt: 0, influence: inf0, shade: rnd(0.95, 1.05), taper: 0.8)
                 }
             }
         }
