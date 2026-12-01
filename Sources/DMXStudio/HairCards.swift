@@ -218,7 +218,9 @@ extension MHCharacter {
                     // combed forward and across (the top covers the front of the head and sweeps over to the side),
                     // more across toward the back of the crown
                     let fr = min(1, max(0, (q.z - (H.z - 0.06)) / 0.14))
-                    let d = SIMD3<Float>(-0.55 - 0.3 * (1 - fr), 0.1, 0.65 * fr - 0.15)
+                    // at the very front the hair turns across the forehead instead of falling over the face
+                    let edge = min(1, max(0, (q.z - (H.z + 0.05)) / 0.03))
+                    let d = SIMD3<Float>(-0.55 - 0.3 * (1 - fr) - 0.4 * edge, 0.1 + 0.1 * edge, (0.65 * fr - 0.15) * (1 - 0.7 * edge))
                     return (simd_normalize(d), 0.085 + fr * 0.04 + rng.next() * 0.02, 0.01 + 0.012 * fr)
                 }
                 // sides and back: a fade, longer near the top, very short near the ears and nape
@@ -259,6 +261,8 @@ extension MHCharacter {
                 pts.append((p, n))
                 // next: follow the flow along the surface, a little gravity toward the tips, some per-card wander
                 var nd = d + SIMD3(0, -0.25 * tt * tt, 0) + side0 * tt
+                // never hang over the face: below the brows' height in front, run sideways along the forehead
+                if p.z > H.z + 0.05 && p.y < H.y + 0.095 { nd.y = max(nd.y, 0.05); nd.x += (p.x >= H.x ? 0.6 : -0.6) }
                 nd -= n * simd_dot(nd, n)                                // follow the head's surface
                 d = simd_length(nd) > 1e-5 ? simd_normalize(nd) : d
                 p += d * step
@@ -305,7 +309,7 @@ extension MHCharacter {
         // layers (counts scale with the scalp area): primary blocks the scalp, secondary adds volume,
         // tertiary thins out the surface, flyaways break the silhouette
         let layers: [(count: Int, offset: Float, width: ClosedRange<Float>, lenScale: Float, cards: [HairSheet.Card], jitter: Float, tent: Bool)] = [
-            (Int(areaCm2 / 1.4), 0.0025, 0.016...0.024, 1.0, base, 0.15, false),        // dense base: blocks the scalp
+            (Int(areaCm2 / 1.4), 0.0025, 0.010...0.016, 0.8, base, 0.15, false),        // dense base: blocks the scalp (narrow, short: no block at the parting)
             (Int(areaCm2 / 5.0), 0.007, 0.012...0.02, 0.95, locks, 0.25, true),         // locks (3 cards each)
             (Int(areaCm2 / 4.0), 0.009, 0.009...0.015, 0.92, secondary, 0.35, false),   // narrower overlapping locks
             (Int(areaCm2 / 6.0), 0.012, 0.006...0.011, 0.88, tertiary, 0.45, false),
