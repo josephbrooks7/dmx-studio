@@ -918,6 +918,17 @@ public enum HairCore {
                 let g4 = (strandCurves.isEmpty ? guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6) : strandCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0))).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
                 strip(g4, width: 0.004, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
             }
+            // Right at the part (3D Scan Store part close-ups, Joseph): many very fine hairs rise from the line's edge and
+            // lie away from it, dark at the root, so the line is soft and uneven instead of a cut edge
+            if let pd = partDist(q), pd < 0.007, g.count > 3 {
+                for _ in 0..<4 {
+                    let n = max(3, g.count / 3)
+                    let j = SIMD3<Float>(rnd(-0.0025, 0.0025), 0, rnd(-0.0025, 0.0025))
+                    let fine = (0..<n).map { onHead(g[$0] + j * (1 - Float($0) / Float(n)), 0.0006 + 0.0008 * Float($0) / Float(n)) }
+                    strip(fine, width: rnd(0.0025, 0.004), card: pickFirst(["Edge", "Flyaways"]), tilt: 0, influence: inf,
+                          shade: value * rnd(0.78, 0.9), taper: 0.9, rootWidth: 0.9)
+                }
+            }
             // A few fine hairs at the part lie across it (a part is never a ruled line)
             if nearPart, g.count > 1, rng.next() < 0.35, let px = partLineX {
                 let across = SIMD3<Float>(q.x >= px ? -1 : 1, 0, 0)
