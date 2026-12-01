@@ -182,6 +182,7 @@ jobs:
           r guide-collar-red Body=Feminine "HairItem=Collarbone Cut" HairColor=3 Clothing=Casual Lighting=studio Face=1
           r guide-tousled-man-turn Body=Masculine "HairItem=Tousled Swept Back" HairColor=0 Clothing=Casual Lighting=studio Face=1 Turn=1
           r guide-bun-red-turn Body=Feminine "HairItem=Messy Bun" HairColor=3 Clothing=Casual Lighting=studio Face=1 Turn=1
+          r scalp-debug-bun-turn Body=Feminine "HairItem=Messy Bun" HairColor=1 Clothing=Casual Lighting=studio Face=1 Turn=1 ScalpDebug=1
           r guide-short-crop-man Body=Masculine "HairItem=Short Crop" HairColor=0 Clothing=Casual Lighting=studio Face=1
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1

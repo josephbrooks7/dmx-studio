@@ -1168,6 +1168,7 @@ enum MHCharacter {
         let c = spec.flatMap { color(hex: String($0.prefix(7))) }
             ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
         m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.35, green: c.greenComponent * 0.35, blue: c.blueComponent * 0.35, alpha: 1)
+        if MHRenderCLI.scalpDebug { m.diffuse.contents = NSColor.red; m.emission.contents = NSColor(deviceRed: 0.6, green: 0, blue: 0, alpha: 1) }
         m.roughness.contents = 0.9; m.metalness.contents = 0.0
         return m
     }
@@ -1898,6 +1899,7 @@ enum MHCharacter {
                 pt.morphs += zip(["cuff.L", "cuff.R"], cuffTargets(mesh, heads: boneHeads, lib: lib)).map { ($0, $1) }
             }
             if debugLog && !pt.morphs.isEmpty { print("MH_MORPH", item.name, pt.morphs.map(\.kind).joined(separator: ",")) }
+            if MHRenderCLI.scalpDebug && item.id.hasPrefix("dmx_hair_") { continue }
             parts.append(pt)
         }
         // Scalp under the hair, coloured like the hair: thin or parted styles (bobs, side parts) showed a pale
@@ -2826,6 +2828,7 @@ enum MHRenderCLI {
     static var studio = false
     static var face = false
     static var turn = false
+    static var scalpDebug = false        // test renders: card hair hidden, the scalp it grows from painted red
     static var sit = false
     static var arms = ""
     static var kneeBend: Float = 0       // test pose: knee bend in degrees (CI renders)
@@ -2862,6 +2865,7 @@ enum MHRenderCLI {
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
             case "Turn": MHRenderCLI.turn = v == "1"
+            case "ScalpDebug": MHRenderCLI.scalpDebug = v == "1"
             case "Time": MHRenderCLI.time = Double(v) ?? 1
             case "Knees": MHRenderCLI.kneeBend = Float(v) ?? 0
             case "Sit": MHRenderCLI.sit = v == "1"
