@@ -178,7 +178,7 @@ extension MHCharacter {
         // Scalp: above the hairline in front, above the ears at the sides (ears excluded), the back of the head.
         func onScalp(_ q: SIMD3<Float>) -> Bool {
             if q.y < H.y + 0.01 { return false }
-            if q.z > H.z + 0.03 { return q.y > H.y + 0.122 }   // front hairline
+            if q.z > H.z + 0.03 { return q.y > H.y + 0.102 }   // front hairline (a high one read as receding)
             if abs(q.x - H.x) > 0.06 && q.z > H.z - 0.035 && q.y < H.y + 0.085 { return false }   // ears
             if q.z < H.z - 0.01 { return q.y > H.y + 0.015 }
             return q.y > H.y + 0.06
@@ -213,7 +213,7 @@ extension MHCharacter {
                     if q.x > part {          // small side: combed down and out
                         // forward and out from the parting, covering the temple on that side
                         let fr = min(1, max(0, (q.z - (H.z - 0.06)) / 0.14))
-                        return (simd_normalize(SIMD3(0.55, -0.15, 0.7 * fr - 0.2)), 0.065 + 0.03 * fr + rng.next() * 0.02, 0.008)
+                        return (simd_normalize(SIMD3(0.45, -0.3, 0.8 * fr - 0.2)), 0.07 + 0.035 * fr + rng.next() * 0.02, 0.008)
                     }
                     // combed forward and across (the top covers the front of the head and sweeps over to the side),
                     // more across toward the back of the crown
