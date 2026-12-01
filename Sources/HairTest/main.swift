@@ -71,13 +71,13 @@ default: break
 recipe.grey = num("GREY") ?? 0
 profile.color = recipe
 func packCards(_ style: String) -> [HairCore.Card] {
-    if let pt = profile.pattern, pt.coily, let p = packs.first(where: { $0.name == "DMX Studio Original Hair Texture Pack" }) { return p.cards }
+    if let pt = profile.pattern, pt.coily, let p = packs.first(where: { $0.name == "DMX Studio Generated Hair Pack" }) { return p.cards }
     return (HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0]).cards
 }
 
 try? FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
 for style in styles {
-    let pack = (profile.pattern?.coily ?? false) ? (packs.first { $0.name == "DMX Studio Original Hair Texture Pack" } ?? packs[0])
+    let pack = (profile.pattern?.coily ?? false) ? (packs.first { $0.name == "DMX Studio Generated Hair Pack" } ?? packs[0])
         : (HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0])
     let t0 = Date()
     guard let r = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7, detailFactor: 1, profile: profile) else {

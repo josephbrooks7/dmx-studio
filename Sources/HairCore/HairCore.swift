@@ -159,6 +159,11 @@ public enum HairCore {
         var earPieces: Float = 0           // loose pieces from the temple falling in front of and over the ear (length below the head joint)
         var flyaways: Float = 0.12         // share of locks with a stray strand lifting off
         var jitter: Float = 0.08           // how unevenly each lock is combed (tousled > 0.2)
+        var overEars = false               // tied-back hair draped softly over the tops of the ears (not swept above them)
+        var undercut: Float = 0            // one side clipped close above the ear (−1 / +1 x sign)
+        var curtain = false                // curtain fringe: parted at the centre, each side swept out over the brows
+        var afro: Float = 0                // rounded natural shape: hair stands out from the head this far (m)
+        var bunSize: Float = 1             // bun size (puff > 1)
         var tiles: (base: String, lock: String, top: String, fly: String) = ("Base Layer", "Primary Layer", "Secondary Layer", "Flyaways")
     }
 
@@ -217,9 +222,30 @@ public enum HairCore {
         // forehead to the brow, short sides close round the ear, a pointed sideburn, short nape
         d["Pixie Side Swept"] = GuideStyle(name: "Pixie Side Swept", part: 0.04, shortTop: 0.085, shortSide: 0.014, fringeTo: 0.072,
                                            volume: 0.012, sweep: -1, flyaways: 0.08, jitter: 0.06)
+        // From Joseph's references today (wigs.com styles, his photos): a low loose updo draped over the ears; a long
+        // style with one side clipped close; a chin bob with a wispy curtain fringe; a short feathered cut; long
+        // layered waves with side-swept bangs; a shoulder-length layered cut; an afro; a high coily puff; a close crop
+        d["Low Loose Updo"] = GuideStyle(name: "Low Loose Updo", part: 0.0, backTie: true, volume: 0.009, fall: .straight, bun: true, tieY: -0.3,
+                                         earPieces: 0.1, flyaways: 0.3, jitter: 0.14, overEars: true, bunSize: 1.15)
+        d["Side Undercut"] = GuideStyle(name: "Side Undercut", part: 0.035, hem: 0.26, backExtra: 0.02, volume: 0.008,
+                                        fall: .waves(amp: 0.006, period: 0.12), endTurn: -0.1, flyaways: 0.12, jitter: 0.08, undercut: 1)
+        d["Curtain Bangs Bob"] = GuideStyle(name: "Curtain Bangs Bob", part: 0.0, hem: 0.07, backExtra: -0.02, fringeTo: 0.055, volume: 0.009,
+                                            fall: .waves(amp: 0.003, period: 0.12), endTurn: 0.3, flyaways: 0.2, jitter: 0.08, curtain: true)
+        d["Feathered Short"] = GuideStyle(name: "Feathered Short", part: 0.03, shortTop: 0.1, shortSide: 0.05, fringeTo: 0.07, volume: 0.014,
+                                          sweep: 1, flyaways: 0.3, jitter: 0.22)
+        d["Long Layered Waves"] = GuideStyle(name: "Long Layered Waves", part: 0.04, hem: 0.36, backExtra: 0.04, fringeTo: 0.06, volume: 0.01,
+                                             fall: .waves(amp: 0.016, period: 0.1), endTurn: -0.2, sweep: -1, flyaways: 0.22, jitter: 0.1)
+        d["Shoulder Layered"] = GuideStyle(name: "Shoulder Layered", part: 0.02, hem: 0.2, backExtra: 0.02, volume: 0.007,
+                                           fall: .waves(amp: 0.002, period: 0.15), endTurn: 0.15, flyaways: 0.12, jitter: 0.06)
+        d["Afro"] = GuideStyle(name: "Afro", pack: "DMX Studio Generated Hair Pack", part: nil, volume: 0.02, flyaways: 0.3, jitter: 0.1, afro: 0.085, tiles: ("gen_coil_4a", "gen_kinky_4c", "gen_curl_edge", "gen_flyaways"))
+        d["Coily Puff"] = GuideStyle(name: "Coily Puff", pack: "DMX Studio Generated Hair Pack", part: nil, backTie: true, volume: 0.006, fall: .straight, bun: true, tieY: 0.85,
+                                     flyaways: 0.2, jitter: 0.08, bunSize: 1.9, tiles: ("gen_coil_4a", "gen_kinky_4c", "gen_curl_edge", "gen_flyaways"))
+        d["Close Crop"] = GuideStyle(name: "Close Crop", pack: "DMX Studio Generated Hair Pack", part: nil, combBack: true, shortTop: 0.018, shortSide: 0.008, volume: 0.003,
+                                     flyaways: 0.02, jitter: 0.1, tiles: ("gen_kinky_4c", "gen_kinky_4c", "gen_coil_4a", "gen_edge_baby"))
         return d
     }()
-    public static let styleOrder = ["Pixie Side Swept", "Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
+    public static let styleOrder = ["Low Loose Updo", "Side Undercut", "Curtain Bangs Bob", "Feathered Short", "Long Layered Waves",
+                                    "Shoulder Layered", "Afro", "Coily Puff", "Close Crop", "Pixie Side Swept", "Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
 
 
     /// Grow a hairstyle on a body. `head` is the head joint (it sits at the top of the ears).
@@ -228,7 +254,16 @@ public enum HairCore {
         guard var style = guideStyles[styleName], !cards.isEmpty else { return nil }
         // coily textures use the curl tiles (pack fallback: any tile)
         if let pt = profile.pattern, pt.index >= 6 {
-            style.tiles = ("defined_curl", pt.index >= 9 ? "tight_coil" : "defined_curl", "curl_edge", "tight_coil")
+            // our generated pack's ringlet / coil tiles (strand_generator.py); other packs fall back by role
+            let lock: String
+            switch pt {
+            case .p3A, .p3B: lock = "gen_ringlet_3a"
+            case .p3C: lock = "gen_corkscrew_3c"
+            case .p4A: lock = "gen_coil_4a"
+            case .p4B: lock = "gen_zigzag_4b"
+            default: lock = "gen_kinky_4c"
+            }
+            style.tiles = (lock, lock, "gen_curl_edge", "gen_flyaways")
         }
         let wCal = (profile.caliber / 70).squareRoot()           // finer / coarser strands
         let H = head
@@ -406,6 +441,32 @@ public enum HairCore {
                 if root.y < H.y { return style.shortSide * (0.45 + 0.55 * max(0, (root.y - H.y + 0.045) / 0.045)) }   // the nape: short, lying flat
                 return root.y > H.y + 0.12 ? top : style.shortSide + (top - style.shortSide) * max(0, (root.y - H.y - 0.03) / 0.09)
             }
+            // undercut side: clipped close above the ear (the painted cap shows as the fade)
+            if style.undercut != 0 && (root.x - H.x) * style.undercut > 0.035 && root.y < H.y + 0.085 {
+                var q = onHead(root, 0.0008); pts.append(q)
+                let dd = simd_normalize(SIMD3<Float>(0, -1, -0.3))
+                for _ in 0..<2 { q = onHead(q + dd * 0.0035, 0.0008); pts.append(q) }
+                return pts
+            }
+            // natural rounded shape (afro): the hair stands out from the scalp, coiling, to an even rounded outline
+            if style.afro > 0 {
+                let d0 = simd_normalize(root - C)
+                // up and out on top, out at the sides, a shorter nape; the outline stays rounded
+                let len = style.afro * (root.y < H.y + 0.02 ? 0.55 : 1) * lengthScale * rnd(0.85, 1.05)
+                var q = onHead(root, 0.001); pts.append(q)
+                let n = 14
+                let ph = rnd(0, 6.28)
+                for k in 1...n {
+                    let u = Float(k) / Float(n)
+                    var dirOut = simd_normalize(d0 + SIMD3(0, 0.25, 0))
+                    if root.z > H.z + 0.03 && root.y < H.y + 0.12 { dirOut = simd_normalize(dirOut + SIMD3(0, 0.6, -0.4)) }  // off the face
+                    let side = simd_normalize(simd_cross(dirOut, SIMD3(0, 1, 0.0001)))
+                    q = root + dirOut * (len * u) + side * (0.006 * sin(ph + u * 9)) + simd_cross(dirOut, side) * (0.006 * cos(ph + u * 9))
+                    clearFace(&q); keepOffHead(&q, 0.004 + 0.01 * u)
+                    pts.append(q)
+                }
+                return pts
+            }
             let maxLen: Float = (shortLen.map { $0 * (1 - shrink * 0.5) } ?? 1.2) * lengthScale
             var onSkull = true
             var lastDir = SIMD3<Float>(0, -1, 0)
@@ -417,9 +478,10 @@ public enum HairCore {
                 } else if tied {
                     want = tie - p                                                     // to the tie
                     // round the ear: hair in front of and beside the ear sweeps up and back above it, never over it
-                    if abs(p.x - H.x) > 0.05 && p.z > H.z - 0.07 && p.y < H.y + 0.045 { want.y += 0.9 * simd_length(want) }
+                    if !style.overEars && abs(p.x - H.x) > 0.05 && p.z > H.z - 0.07 && p.y < H.y + 0.045 { want.y += 0.9 * simd_length(want) }
                 } else if fringe {
-                    want = style.sweep != 0 ? SIMD3(style.sweep * 0.9, -0.45, 0.55)        // swept across the forehead
+                    want = style.curtain ? SIMD3((root.x >= H.x ? 1 : -1) * 0.9, -0.55, 0.45)  // curtain: out from the centre
+                         : style.sweep != 0 ? SIMD3(style.sweep * 0.9, -0.45, 0.55)        // swept across the forehead
                                             : SIMD3(0, -0.15, 1)                                // bangs forward
                 } else if let px = partX {
                     let side: Float = p.x >= px ? 1 : -1
@@ -476,7 +538,7 @@ public enum HairCore {
                 // coiled round the tie: a loose spiral standing off the head, each lock its own turn
                 let axis = tieDir
                 let u1 = simd_normalize(simd_cross(axis, SIMD3<Float>(1, 0, 0))), u2 = simd_cross(axis, u1)
-                let a0 = rnd(0, .pi * 2), turns = rnd(0.9, 1.7) * lengthScale, r0 = rnd(0.02, 0.032)
+                let a0 = rnd(0, .pi * 2), turns = rnd(0.9, 1.7) * lengthScale, r0 = rnd(0.02, 0.032) * style.bunSize
                 let n = 36
                 for k in 1...n {
                     let t = Float(k) / Float(n), ang = a0 + t * turns * 2 * .pi
@@ -577,6 +639,11 @@ public enum HairCore {
             if let r = curRoot, tt < curRootLen * 1.6 { let k = tt / (curRootLen * 1.6); c = r + (c - r) * (k * k * (3 - 2 * k)) }
             return c
         }          // per-vertex value: under-layers and roots darker (depth between locks)
+        /// The first role/tile id the pack has (a pack without the baby-hair tile uses its flyaways)
+        func pickFirst(_ roles: [String]) -> Card {
+            for r in roles where cards.contains(where: { $0.role == r || $0.kind == r }) { return pick(r) }
+            return pick(roles.last ?? "Flyaways")
+        }
         func pick(_ role: String) -> Card {
             let pool = cards.filter { $0.role == role || $0.kind == role }
             let p = pool.isEmpty ? cards : pool
@@ -778,7 +845,7 @@ public enum HairCore {
                         p = onHead(p + dir * (len / 5), 0.0008)
                         pts.append(p)
                     }
-                    strip(pts, width: temple ? rnd(0.0018, 0.003) : rnd(0.0025, 0.0045), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
+                    strip(pts, width: temple ? rnd(0.0018, 0.003) : rnd(0.0025, 0.0045), card: pickFirst(["Edge", "Flyaways"]), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
                 }
             }
         }
@@ -802,7 +869,7 @@ public enum HairCore {
                             var side = simd_cross(simd_normalize(p - C), tn); side = simd_normalize(side)
                             let d = simd_normalize(tn * cos(twist) + side * sin(twist))
                             let segA = p - d * 0.014, segB = p + d * 0.014
-                            strip([segA, (segA + segB) / 2 + simd_normalize(p - C) * 0.004, segB], width: 0.016, card: pick("Primary Layer"), tilt: 0,
+                            strip([segA, (segA + segB) / 2 + simd_normalize(p - C) * 0.004, segB], width: 0.016, card: pickFirst(["Braid", "Primary Layer"]), tilt: 0,
                                   influence: body.influences[scalpPts[0]])
                         }
                     }

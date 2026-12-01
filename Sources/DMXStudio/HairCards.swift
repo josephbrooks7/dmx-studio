@@ -192,7 +192,8 @@ extension MHCharacter {
     /// The texture pack a style uses.
     static func sheet(for style: String, profile: HairCore.Profile? = nil) -> HairSheet? {
         // coily textures use the original pack's curl and coil tiles
-        if let pt = profile?.pattern, pt.coily, let s = HairSheet.all.first(where: { $0.name == "DMX Studio Original Hair Texture Pack" }) { return s }
+        if let pt = profile?.pattern, pt.coily, let s = HairSheet.all.first(where: { $0.name == "DMX Studio Generated Hair Pack" })
+            ?? HairSheet.all.first(where: { $0.name == "DMX Studio Original Hair Texture Pack" }) { return s }
         if let p = guideStyles[style]?.pack, let s = HairSheet.all.first(where: { $0.name == p }) { return s }
         return HairSheet.shared
     }
