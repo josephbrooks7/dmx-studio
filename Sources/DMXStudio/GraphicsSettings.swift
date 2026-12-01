@@ -44,6 +44,7 @@ struct GraphicsSettings: Codable, Equatable {
     var hairSoftEdges = true                // blended second pass for strand tips
     var hairFibers = true                   // flyaways / fuzzy hairline on library hair
     var characterIdle = true                // breathing / idle animation
+    var layeredHair = false                 // library hairstyles rebuilt in layers with Joseph's hair textures (testing)
     // Live performance protection
     var liveReducesGraphics = true          // while a song plays: lighter rendering, never affects audio/DMX timing
     /// Settings the adaptive optimiser (planned) must never change.
@@ -140,7 +141,7 @@ final class GraphicsSettingsStore: ObservableObject {
     @Published var settings: GraphicsSettings { didSet { save() } }
 
     private init() {
-        if let d = UserDefaults.standard.data(forKey: GraphicsSettings.key), let s = try? JSONDecoder().decode(GraphicsSettings.self, from: d) {
+        if let d = UserDefaults.standard.data(forKey: GraphicsSettings.key), let s = GraphicsSettingsStore.decodeTolerant(d) {
             settings = s
         } else {
             // first run on this computer: Automatic = the hardware's recommendation; an older "HQ" off choice is kept
@@ -150,6 +151,17 @@ final class GraphicsSettingsStore: ObservableObject {
             }
             settings = s
         }
+    }
+
+    /// Saved settings from an older version (missing newer keys) keep their values; new keys take defaults.
+    static func decodeTolerant(_ d: Data) -> GraphicsSettings? {
+        if let s = try? JSONDecoder().decode(GraphicsSettings.self, from: d) { return s }
+        guard let saved = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let defData = try? JSONEncoder().encode(GraphicsSettings()),
+              var merged = try? JSONSerialization.jsonObject(with: defData) as? [String: Any] else { return nil }
+        for (k, v) in saved { merged[k] = v }
+        guard let md = try? JSONSerialization.data(withJSONObject: merged) else { return nil }
+        return try? JSONDecoder().decode(GraphicsSettings.self, from: md)
     }
 
     private func save() {
@@ -188,7 +200,7 @@ final class GraphicsSettingsStore: ObservableObject {
     func importProfile() {
         let p = NSOpenPanel(); p.allowedFileTypes = ["json"]
         guard p.runModal() == .OK, let url = p.url, let d = try? Data(contentsOf: url),
-              let s = try? JSONDecoder().decode(GraphicsSettings.self, from: d) else { return }
+              let s = GraphicsSettingsStore.decodeTolerant(d) else { return }
         settings = s
     }
     func exportDiagnostics() {
@@ -319,6 +331,9 @@ struct SettingsRootView: View {
                 }
                 row("Flyaways and fuzzy hairline", "Implemented", "On library hairstyles.") {
                     Toggle("", isOn: Binding(get: { s.hairFibers }, set: { store.set(\.hairFibers, $0) })).labelsHidden()
+                }
+                row("Layered hair (new, testing)", "Partial", "Library hairstyles keep their shape and get your hair texture pack in layers: base, locks, tufts, flyaways.") {
+                    Toggle("", isOn: Binding(get: { s.layeredHair }, set: { store.set(\.layeredHair, $0) })).labelsHidden()
                 }
                 row("Idle animation (breathing, weight shift)", "Partial", "Applies to characters built after the change.") {
                     Toggle("", isOn: Binding(get: { s.characterIdle }, set: { store.set(\.characterIdle, $0) })).labelsHidden()
