@@ -279,8 +279,6 @@ public enum HairCore {
         let scalpOut: [UInt32] = scalpTris.filter { t in
             let a = body.positions[t.0], b = body.positions[t.1], c = body.positions[t.2]
             if [a, b, c].contains(where: { $0.z > H.z + 0.015 && $0.y < H.y + 0.14 }) { return false }
-            // the part shows scalp, not the painted hair cap
-            if let d = partDist((a + b + c) / 3), d < 0.006 { return false }
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
@@ -369,7 +367,7 @@ public enum HairCore {
                 p = p + dir * step
                 travelled += step
                 // volume rises from the root, then the hair lies on the hair under it
-                let v = off + style.volume * min(1, travelled / 0.04)
+                let v = off + style.volume * 0.55 * min(1, travelled / 0.05)
                 p = onHead(p, v)
                 keepOffEars(&p, 0.005 + v)
                 pts.append(p)
@@ -435,7 +433,9 @@ public enum HairCore {
             let startFall = tied ? pts.count - Int(fallen / step) - 1 : max(1, pts.count - Int(fallen / step) - 1)
             guard pts.count - startFall > 3 else { return pts }
             let n0 = pts.count - startFall
-            let phase = rnd(0, .pi * 2)
+            // the wave's timing follows position on the head, so neighbouring locks wave together in broad S-curves
+            // (a random phase per lock read as overlapping scales)
+            let phase = root.x * 26 + root.z * 17 + root.y * 9 + rnd(-0.35, 0.35)
             for k in 0..<n0 {
                 let i = startFall + k
                 let s = Float(k) * step, u = Float(k) / Float(max(1, n0 - 1))
@@ -519,7 +519,7 @@ public enum HairCore {
             let d = SIMD3<Float>(rr * cos(a), y, rr * sin(a))
             let q = C + d * R(d)
             guard onScalp(q) else { continue }
-            if let d = partDist(q), d < 0.0025 { continue }     // the part line itself is bare
+            if let d = partDist(q), d < 0.0015 { continue }     // the part line itself: a thin line
             // skin binding from the nearest scalp point
             var best = 0; var bd: Float = .greatestFiniteMagnitude
             for (j, sp) in scalpPos.enumerated() { let dd = simd_length_squared(sp - q); if dd < bd { bd = dd; best = j } }
@@ -570,7 +570,10 @@ public enum HairCore {
         //   + hairline: short, fine, flat strands softening the edge at the forehead, the sides and the neck.
         for (q, vi) in roots {
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
-            let off = (0.0015 + 0.006 * layer) * (style.sleek ? 0.35 : 1)
+            // hair lies a few millimetres deep (it stood 1.5 cm+ off the head: slabs and a ledge over the forehead);
+            // closest to the skin at the hairline and beside the part
+            let atEdge = onHairline(q) || (partDist(q) ?? 1) < 0.012
+            let off = (0.001 + 0.0032 * layer) * (style.sleek ? 0.35 : 1) * (atEdge ? 0.4 : 1)
             let inf = body.influences[vi]
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
             let depth: Float = 0.92 + 0.12 * min(1, layer * 1.3)
@@ -590,13 +593,13 @@ public enum HairCore {
             // near the part the hair is finer and sparser too (roots and scalp show), like the hairline
             let nearPart = (partDist(q) ?? 1) < 0.012
             let edge = onHairline(q) || nearPart
-            let edgeW: Float = edge ? 0.45 : 1
+            let edgeW: Float = onHairline(q) ? 0.45 : (nearPart ? 0.75 : 1)
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
                   tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.25)
             // 2 second layer: two locks leaning over the base
-            if rng.next() < (edge ? 0.35 : 0.8) {
-                let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0018 }
+            if rng.next() < (onHairline(q) ? 0.35 : (nearPart ? 0.65 : 0.8)) {
+                let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }
                 let lean: Float = messy ? 0.3 : 0.12          // lying with the hair (cards at an angle caught light as sections)
                 strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: lean, influence: inf,
                       shade: value, taper: 0.6)
@@ -605,7 +608,7 @@ public enum HairCore {
             }
             // 3 third layer: sparse tufts a little off the shape
             if !edge && rng.next() < 0.3 {
-                let g3 = guideCurve(q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005)), off: off + 0.004, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
+                let g3 = guideCurve(q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005)), off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
                 strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.01, 0.014) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
                       influence: inf, shade: min(1.05, value * 1.05), taper: 0.8)
             }
