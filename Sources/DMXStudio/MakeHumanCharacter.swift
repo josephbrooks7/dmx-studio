@@ -2368,6 +2368,11 @@ enum MHCharacter {
 
         var index: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { index[b.name] = i }
+        // Card hair follows the body: lengths lag, swing and settle as the head and body move.
+        if p.parts.contains(where: { $0.name == "mh_hair" && ($0.item?.id.hasPrefix("dmx_hair_") ?? false) }), let hi = index["head"] {
+            let hairNodes = rigRoot.childNodes.filter { $0.name == "mh_hair" || $0.name == "mh_hair_soft" }
+            HairMotion.attach(hair: hairNodes, head: boneNodes[hi], center: boneHeads[hi] + SIMD3(0, 0.075, -0.01), driver: rigRoot)
+        }
         if let style = a.accessory, ["Choker", "Tattoo Choker", "Lace Choker", "Layered Chokers"].contains(style), let n = index["neck01"] {
             let profile = p.neckProfile.isEmpty ? [Float](repeating: p.neck.radius, count: 48) : p.neckProfile
             let node: SCNNode
@@ -2823,7 +2828,7 @@ enum MHPose {
         }
         sway("spine03", x: -0.018, y: 0, z: 0, period: 4.2)
         sway("spine01", x: 0.01, y: 0, z: 0, period: 4.2)
-        sway("head", x: 0.012, y: 0.05, z: 0, period: 7.5)
+        sway("head", x: 0.005, y: 0.018, z: 0, period: 9.0)   // calm drift, not a nod
     }
 }
 
