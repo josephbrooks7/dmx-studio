@@ -1,6 +1,7 @@
 name: Character renders (macOS)
 # Renders MakeHuman characters with the app's own Swift/SceneKit code on a Mac and commits the
-# images, so the in-app result can be checked without a release.
+# images, so the in-app result can be checked without a release. Hair shape alone (Sources/HairCore, hair packs)
+# is checked faster on Linux by hair-tests.yml; run this by hand (Actions ▸ Run workflow) for the final in-app check.
 on:
   push:
     branches-ignore: [main]
@@ -9,8 +10,6 @@ on:
       - 'Sources/DMXStudio/HeadwearFitter.swift'
       - 'Sources/DMXStudio/HairRealism.swift'
       - 'Sources/DMXStudio/HairCards.swift'
-      - 'Sources/HairCore/**'
-      - 'packaging/character-reference/hair-packs/**'
       - 'Sources/DMXStudio/Stage3D.swift'
       - 'Sources/DMXStudio/StageView.swift'
       - 'Sources/DMXStudio/Models.swift'
