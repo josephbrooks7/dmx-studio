@@ -1,0 +1,108 @@
+MH_HAIRDBG Pixie Side Swept H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.044294357
+MH_CARDHAIR Pixie Side Swept roots 1201 triangles 43736
+HAIRTEST Pixie Side Swept: 43736 triangles in 0.61 s
+MH_HAIRDBG Tucked Lob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Tucked Lob roots 690 triangles 115064
+HAIRTEST Tucked Lob: 115064 triangles in 1.46 s
+MH_HAIRDBG Half Up H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Half Up roots 701 triangles 123094
+HAIRTEST Half Up: 123094 triangles in 1.51 s
+MH_HAIRDBG Updo With Face Framing H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Updo With Face Framing roots 693 triangles 186732
+HAIRTEST Updo With Face Framing: 186732 triangles in 2.28 s
+MH_HAIRDBG Sleek Low Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Sleek Low Bun roots 701 triangles 182292
+HAIRTEST Sleek Low Bun: 182292 triangles in 2.33 s
+MH_HAIRDBG Sleek High Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Sleek High Bun roots 701 triangles 197576
+HAIRTEST Sleek High Bun: 197576 triangles in 2.41 s
+MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Side-Part Waves roots 690 triangles 193818
+HAIRTEST Side-Part Waves: 193818 triangles in 2.41 s
+MH_HAIRDBG Layered Side Fringe H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Layered Side Fringe roots 689 triangles 110606
+HAIRTEST Layered Side Fringe: 110606 triangles in 1.35 s
+MH_HAIRDBG Layered Shag H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Layered Shag roots 689 triangles 113174
+HAIRTEST Layered Shag: 113174 triangles in 1.6 s
+MH_HAIRDBG Messy Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Messy Bun roots 701 triangles 190998
+HAIRTEST Messy Bun: 190998 triangles in 2.36 s
+MH_HAIRDBG Tousled Swept Back H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.044294357
+MH_CARDHAIR Tousled Swept Back roots 1217 triangles 63962
+HAIRTEST Tousled Swept Back: 63962 triangles in 0.81 s
+MH_HAIRDBG Collarbone Cut H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Collarbone Cut roots 693 triangles 132184
+HAIRTEST Collarbone Cut: 132184 triangles in 1.59 s
+MH_HAIRDBG Side-Swept Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Side-Swept Bob roots 690 triangles 61746
+HAIRTEST Side-Swept Bob: 61746 triangles in 0.76 s
+MH_HAIRDBG Pulled Back H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Pulled Back roots 692 triangles 96458
+HAIRTEST Pulled Back: 96458 triangles in 1.16 s
+MH_HAIRDBG Braided Ponytail H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Braided Ponytail roots 701 triangles 204576
+HAIRTEST Braided Ponytail: 204576 triangles in 2.49 s
+MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.042464375
+MH_CARDHAIR Curly Fringe roots 701 triangles 163434
+HAIRTEST Curly Fringe: 163434 triangles in 2.01 s
+MH_HAIRDBG Textured Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.044294357
+MH_CARDHAIR Textured Crop roots 1217 triangles 41494
+HAIRTEST Textured Crop: 41494 triangles in 0.54 s
+MH_HAIRDBG Short Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 666 back lowest y-H -0.059159994 roots lowest y-H -0.044294357
+MH_CARDHAIR Short Crop roots 1199 triangles 35062
+HAIRTEST Short Crop: 35062 triangles in 0.47 s
+MH_HAIRDBG Pixie Side Swept H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.04148519
+MH_CARDHAIR Pixie Side Swept roots 1183 triangles 44302
+HAIRTEST Pixie Side Swept: 44302 triangles in 0.61 s
+MH_HAIRDBG Tucked Lob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Tucked Lob roots 686 triangles 115472
+HAIRTEST Tucked Lob: 115472 triangles in 1.39 s
+MH_HAIRDBG Half Up H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Half Up roots 693 triangles 126436
+HAIRTEST Half Up: 126436 triangles in 1.49 s
+MH_HAIRDBG Updo With Face Framing H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Updo With Face Framing roots 686 triangles 185700
+HAIRTEST Updo With Face Framing: 185700 triangles in 2.17 s
+MH_HAIRDBG Sleek Low Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Sleek Low Bun roots 693 triangles 189460
+HAIRTEST Sleek Low Bun: 189460 triangles in 2.23 s
+MH_HAIRDBG Sleek High Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Sleek High Bun roots 693 triangles 198562
+HAIRTEST Sleek High Bun: 198562 triangles in 2.32 s
+MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Side-Part Waves roots 686 triangles 195866
+HAIRTEST Side-Part Waves: 195866 triangles in 2.28 s
+MH_HAIRDBG Layered Side Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Layered Side Fringe roots 683 triangles 110746
+HAIRTEST Layered Side Fringe: 110746 triangles in 1.27 s
+MH_HAIRDBG Layered Shag H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Layered Shag roots 685 triangles 113294
+HAIRTEST Layered Shag: 113294 triangles in 1.32 s
+MH_HAIRDBG Messy Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Messy Bun roots 693 triangles 196594
+HAIRTEST Messy Bun: 196594 triangles in 2.27 s
+MH_HAIRDBG Tousled Swept Back H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.04148519
+MH_CARDHAIR Tousled Swept Back roots 1200 triangles 62988
+HAIRTEST Tousled Swept Back: 62988 triangles in 0.76 s
+MH_HAIRDBG Collarbone Cut H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Collarbone Cut roots 686 triangles 129656
+HAIRTEST Collarbone Cut: 129656 triangles in 1.52 s
+MH_HAIRDBG Side-Swept Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Side-Swept Bob roots 686 triangles 62096
+HAIRTEST Side-Swept Bob: 62096 triangles in 0.75 s
+MH_HAIRDBG Pulled Back H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Pulled Back roots 685 triangles 100696
+HAIRTEST Pulled Back: 100696 triangles in 1.17 s
+MH_HAIRDBG Braided Ponytail H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Braided Ponytail roots 693 triangles 207622
+HAIRTEST Braided Ponytail: 207622 triangles in 2.47 s
+MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.037921667
+MH_CARDHAIR Curly Fringe roots 693 triangles 166236
+HAIRTEST Curly Fringe: 166236 triangles in 1.94 s
+MH_HAIRDBG Textured Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.04148519
+MH_CARDHAIR Textured Crop roots 1200 triangles 41442
+HAIRTEST Textured Crop: 41442 triangles in 0.51 s
+MH_HAIRDBG Short Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 879 back lowest y-H -0.05593002 roots lowest y-H -0.04148519
+MH_CARDHAIR Short Crop roots 1187 triangles 36268
+HAIRTEST Short Crop: 36268 triangles in 0.47 s
