@@ -317,6 +317,11 @@ struct TopBar: View {
                 Text(model.connected ? (model.output.rememberedDevice?.name ?? "Lights connected") : "Not connected")
                     .font(.caption).foregroundColor(Theme.subtle).lineLimit(1)
             }
+            Button { openAppSettings() } label: {
+                Image(systemName: "gearshape").frame(width: 28, height: 28).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).foregroundColor(Theme.subtle)
+            .help("Settings (⌘,) — graphics & performance, diagnostics")
             Button { model.toggleFullScreen() } label: {
                 Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: 28, height: 28).contentShape(Rectangle())
             }

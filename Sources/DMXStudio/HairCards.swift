@@ -108,6 +108,8 @@ struct HairSheet {
 extension MHCharacter {
     /// DMX Studio card hairstyles (shown in the hair picker; an appearance's hairItem names one of these).
     static let cardStyles = ["DMX Side Sweep"]
+    /// Card density from Settings ▸ Characters (1 = High). Part of the build cache key.
+    static var hairDetailFactor: Float = GraphicsSettingsStore.shared.effective.hairDetail.factor
     static func isCardStyle(_ name: String?) -> Bool { name.map { cardStyles.contains($0) } ?? false }
 
     static func cardHairItem(_ name: String) -> MHItem {
@@ -294,7 +296,7 @@ extension MHCharacter {
             let n = simd_normalize(nrm[a] * (1 - u - v) + nrm[b] * u + nrm[c] * v)
             return (p, n, a)
         }
-        let areaCm2 = total * 10000
+        let areaCm2 = total * 10000 * hairDetailFactor            // Settings ▸ Hair card density (same shape and colour)
         // layers (counts scale with the scalp area): primary blocks the scalp, secondary adds volume,
         // tertiary thins out the surface, flyaways break the silhouette
         let layers: [(count: Int, offset: Float, width: ClosedRange<Float>, lenScale: Float, cards: [HairSheet.Card], jitter: Float, tent: Bool)] = [

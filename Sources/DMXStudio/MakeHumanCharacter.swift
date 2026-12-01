@@ -832,7 +832,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "",
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
@@ -1944,7 +1944,7 @@ enum MHCharacter {
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
             }
             // Fibres: flyaways over the hair and a fuzzy hairline along the scalp layer's edge (HairRealism.swift).
-            if !fitted[hairIdx].0.id.hasPrefix("dmx_hair_"), let cr = crown(heads: boneHeads, lib: lib) {    // card hair has its own flyaways and root cards
+            if !fitted[hairIdx].0.id.hasPrefix("dmx_hair_"), GraphicsSettingsStore.shared.effective.hairFibers, let cr = crown(heads: boneHeads, lib: lib) {    // card hair has its own flyaways and root cards
                 var seed: UInt64 = 1469598103934665603
                 for b in fitted[hairIdx].0.id.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
                 let fibers = hairFibers(hair: hair, scalp: scalp.triangles.isEmpty ? nil : scalp, crown: cr, seed: seed)
@@ -2308,7 +2308,7 @@ enum MHCharacter {
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
             if part.name != "mh_scalp", let slot = part.item?.slot, slot == "hair" || slot == "eyebrows" || slot == "eyelashes" || slot == "glasses" { node.renderingOrder = 10 }
             if part.name == "mh_hairfibers" { node.renderingOrder = 12 }
-            if part.name == "mh_hair", !unlit {
+            if part.name == "mh_hair", !unlit, GraphicsSettingsStore.shared.effective.hairSoftEdges {
                 // soft strand tips the main pass cut away, blended over it
                 let soft = skinned(part, material: hairSoftPass(material, cut: (part.item?.id.hasPrefix("dmx_hair_") ?? false) ? 0.3 : 0.55), boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
                 soft.name = "mh_hair_soft"; soft.renderingOrder = 11
@@ -2389,6 +2389,8 @@ enum MHCharacter {
             let extra = armClearance(p, bones: boneNodes, index: index, heads: boneHeads)
             if !extra.isEmpty { clip.apply(to: boneNodes, index: index, seed: Int(truncatingIfNeeded: seed >> 8), extra: extra) }
             supportBust(a, female: p.female, bones: boneNodes, index: index)
+            // Settings ▸ Idle animation off: keep the natural stance, stop the breathing / weight-shift loop
+            if !GraphicsSettingsStore.shared.effective.characterIdle { boneNodes.forEach { $0.removeAnimation(forKey: "mh_idle") } }
         } else {
             MHPose.apply(stance, bones: boneNodes, index: index, heads: boneHeads, tails: boneTails)
             if MHRenderCLI.kneeBend > 0 { MHPose.bendKnees(MHRenderCLI.kneeBend, bones: boneNodes, index: index, heads: boneHeads, rig: rigRoot) }

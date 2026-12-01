@@ -1906,6 +1906,7 @@ final class StageSCNView: SCNView {
 }
 
 struct Stage3DView: NSViewRepresentable {
+    @ObservedObject private var graphics = GraphicsSettingsStore.shared   // Settings changes re-apply quality
     @ObservedObject var model: AppModel
 
     func makeCoordinator() -> Coordinator { Coordinator(model: model) }
@@ -1922,7 +1923,7 @@ struct Stage3DView: NSViewRepresentable {
         v.scene = context.coordinator.scene
         v.backgroundColor = .black
         v.allowsCameraControl = true
-        context.coordinator.applyQuality(model.stageHighQuality && model.playingSongID == nil, to: v)
+        context.coordinator.applyQuality(model.stageHighQuality, playing: model.playingSongID != nil, to: v)
         v.pointOfView = context.coordinator.camera
         v.onSelect = { [weak model] id in model?.selectedStageItem = id }
         v.onDrag = { [weak model] id, x, z in
@@ -1939,7 +1940,7 @@ struct Stage3DView: NSViewRepresentable {
         guard model.stagePageVisible else { v.isPlaying = false; return }
         // Keep live audio responsive: expensive postprocessing is restored
         // when playback ends, without changing the saved quality preference.
-        context.coordinator.applyQuality(model.stageHighQuality && model.playingSongID == nil, to: v)
+        context.coordinator.applyQuality(model.stageHighQuality, playing: model.playingSongID != nil, to: v)
         v.isPlaying = true
         // Geometry edits are deferred during playback; the timer continues live lighting.
         if model.playingSongID == nil { context.coordinator.sync() }
@@ -1987,20 +1988,28 @@ struct Stage3DView: NSViewRepresentable {
 
         func stop() { timer?.invalidate(); timer = nil; view?.isPlaying = false; view?.scene = nil; screenVideo?.pause() }
 
-        private var quality: Bool?
-        /// Light mode: no glow/HDR, no smoothing, 30 fps, fewer real light sources.
-        func applyQuality(_ high: Bool, to v: SCNView) {
-            guard quality != high else { return }
-            quality = high
-            v.antialiasingMode = high ? .multisampling4X : .none
-            v.preferredFramesPerSecond = high ? 60 : 30
-            camera.camera?.wantsHDR = high
-            camera.camera?.bloomIntensity = high ? 0.5 : 0
-            lightPools = high
-            scene.lightingEnvironment.contents = high ? Self.studioEnvironment : nil
+        private var qualitySig: String?
+        /// Rendering quality from Settings ▸ Graphics & Performance (per computer). The toolbar's HQ switch off, or
+        /// a playing song with "lighter rendering during a show", gives light mode: no glow/HDR, no smoothing, fewer
+        /// real light sources. None of this touches DMX output, audio or timing.
+        func applyQuality(_ hq: Bool, playing: Bool, to v: SCNView) {
+            let g = GraphicsSettingsStore.shared.effective
+            let light = !hq || (playing && g.liveReducesGraphics)
+            let sig = "\(light)|\(g.maxFPS)|\(g.antialiasing)|\(g.hdrBloom)|\(g.ambientOcclusion)|\(g.environmentReflections)|\(g.lightPools)|\(g.showStatistics)"
+            guard qualitySig != sig else { return }
+            qualitySig = sig
+            v.showsStatistics = g.showStatistics
+            v.antialiasingMode = light ? .none : g.antialiasing.scn
+            let fps = g.maxFPS == 0 ? 120 : g.maxFPS
+            v.preferredFramesPerSecond = light ? min(30, fps) : fps
+            let hdr = !light && g.hdrBloom
+            camera.camera?.wantsHDR = hdr
+            camera.camera?.bloomIntensity = hdr ? 0.5 : 0
+            lightPools = !light && g.lightPools
+            scene.lightingEnvironment.contents = (!light && g.environmentReflections) ? Self.studioEnvironment : nil
             // Kept low: the reflection map lights every surface in neutral grey, which washed out the fixture colors.
             scene.lightingEnvironment.intensity = 0.28
-            camera.camera?.screenSpaceAmbientOcclusionIntensity = high ? 0.65 : 0
+            camera.camera?.screenSpaceAmbientOcclusionIntensity = (!light && g.ambientOcclusion) ? 0.65 : 0
             camera.camera?.screenSpaceAmbientOcclusionRadius = 0.35
         }
 
@@ -2400,7 +2409,7 @@ struct Stage3DView: NSViewRepresentable {
                 return
             }
             if let v = view {
-                applyQuality(model.stageHighQuality && model.playingSongID == nil, to: v)
+                applyQuality(model.stageHighQuality, playing: model.playingSongID != nil, to: v)
                 if !v.isPlaying { v.isPlaying = true }
             }
 

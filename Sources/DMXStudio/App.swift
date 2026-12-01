@@ -261,6 +261,9 @@ struct DMXStudioApp: App {
                     .keyboardShortcut("b", modifiers: .command)
             }
         }
+        Settings {
+            SettingsRootView().preferredColorScheme(.dark)
+        }
     }
 }
 
