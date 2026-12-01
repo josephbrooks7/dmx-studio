@@ -54,6 +54,7 @@ if let v = num("TEMPLES") { profile.templeRecession = v }
 if let v = num("NAPE") { profile.napeHeight = v }
 if let v = num("SIDEBURNS") { profile.sideburn = v }
 if let v = num("NAPE_UNDERCUT") { profile.napeUndercut = v }
+if let v = num("NAPE_WISPS") { profile.napeWisps = v }
 profile.hairline = env["HAIRLINE"].flatMap(HairCore.HairlineShape.init(rawValue:)) ?? .rounded
 let hex = env["BASE"] ?? "472613"
 let baseC = SIMD3<Float>(Float(Int(hex.prefix(2), radix: 16) ?? 71) / 255, Float(Int(hex.dropFirst(2).prefix(2), radix: 16) ?? 38) / 255,

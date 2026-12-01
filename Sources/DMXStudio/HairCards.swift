@@ -242,6 +242,7 @@ extension MHCharacter {
         if let v = a.napeHeight { p.napeHeight = Float(v) }
         if let v = a.sideburns { p.sideburn = Float(v) }
         if let v = a.napeUndercut { p.napeUndercut = Float(v) }
+        if let v = a.napeWisps { p.napeWisps = Float(v) }
         let c = hairBaseTone(a)
         let light = c + (SIMD3<Float>(0.85, 0.7, 0.45) - c) * 0.55      // a lighter, warmer tone of the same hair
         var r = HairCore.ColorRecipe(base: [c])

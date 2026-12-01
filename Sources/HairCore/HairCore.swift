@@ -141,6 +141,7 @@ public enum HairCore {
         public var templeRecession: Float = 0           // 0 full temples … 1 recessed corners
         public var napeHeight: Float = 0                // −1 lower … +1 higher nape hairline
         public var sideburn: Float = 1                  // 0 none … 1 to mid-ear … 1.5 longer
+        public var napeWisps: Float = 0                 // nape baby hairs: 0 short … 1 long loose wisps (5–10 cm)
         public var napeUndercut: Float = 0              // nape clipped short below a line: 0 none … 1 up to ~5 cm above the nape
         public var color: ColorRecipe? = nil
         public init() {}
@@ -1013,10 +1014,12 @@ public enum HairCore {
                     let spread: Float = front ? 0.5 : (nape ? 0.45 : 0.3)
                     var dir = simd_normalize(base + SIMD3(rnd(-spread, spread), rnd(-spread, spread), rnd(-spread, spread)))
                     let start = onHead(q - outDir * rnd(0.002, 0.006) + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)), 0.0006)
-                    let len = temple ? rnd(0.005, 0.012) : (nape ? rnd(0.012, 0.035) : (front ? rnd(0.006, 0.025) : rnd(0.008, 0.02)))
+                    // some people's nape hairs grow long and hang loose below an updo (Joseph's reference)
+                    let longWisp = nape && rng.next() < 0.45 * profile.napeWisps
+                    let len = temple ? rnd(0.005, 0.012) : (nape ? (longWisp ? rnd(0.04, 0.05 + 0.05 * profile.napeWisps) : rnd(0.012, 0.035)) : (front ? rnd(0.006, 0.025) : rnd(0.008, 0.02)))
                     let curl = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (nape ? 0.35 : 0.25)
                     let lift: Float = rng.next() < 0.3 ? rnd(0.002, 0.005) : 0     // some stand a little off the skin
-                    let segs = nape ? 8 : 5
+                    let segs = longWisp ? 14 : (nape ? 8 : 5)
                     var pts = [start]; var p = start
                     for k in 1...segs {
                         dir = simd_normalize(dir + curl * 0.3)

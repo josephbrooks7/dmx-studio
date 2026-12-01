@@ -830,7 +830,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         var hairParts: [String] = [a.hairline ?? "", a.hairTexture ?? "", a.hairColorStyle ?? ""]
-        hairParts += [a.hairCaliber, a.hairDensity, a.hairGrey, a.templeRecession, a.napeHeight, a.sideburns, a.napeUndercut].map { $0.map { String($0) } ?? "-" }
+        hairParts += [a.hairCaliber, a.hairDensity, a.hairGrey, a.templeRecession, a.napeHeight, a.sideburns, a.napeUndercut, a.napeWisps].map { $0.map { String($0) } ?? "-" }
         let hairKey = hairParts.joined(separator: ",")
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
                 a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", hairKey, a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
