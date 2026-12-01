@@ -979,19 +979,33 @@ public enum HairCore {
                 let outDir = hairlineOut(q)
                 // temples (in front of and above the ear): more and finer hairs growing down and slightly forward
                 let temple = abs(q.x - H.x) > 0.048 && q.z > H.z - 0.01 && q.y < H.y + 0.1 && q.y > H.y + 0.012
-                for _ in 0..<(temple ? 5 : (style.shortTop != nil ? 4 : 6)) {
-                    let base = temple ? simd_normalize(SIMD3<Float>(0, -1, 0.35)) * rnd(0.5, 0.8) + outDir * rnd(0.2, 0.5) : outDir * rnd(0.5, 0.9) + grow * rnd(0.2, 0.6)
-                    var dir = simd_normalize(base + SIMD3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)))
+                // nape and behind the ears (Joseph's references): longer fine wisps lying down the neck, some curving or
+                // lifting; front hairline: many short fine hairs in every direction, thinning into the skin
+                let nape = q.y < H.y + 0.005 || (q.z < H.z - 0.03 && q.y < H.y + 0.03)
+                let front = q.z > H.z + 0.03 && !temple
+                let count = temple ? 5 : (nape ? 9 : (style.shortTop != nil ? 4 : (front ? 8 : 6)))
+                for _ in 0..<count {
+                    let base: SIMD3<Float>
+                    if temple { base = simd_normalize(SIMD3<Float>(0, -1, 0.35)) * rnd(0.5, 0.8) + outDir * rnd(0.2, 0.5) }
+                    else if nape { base = simd_normalize(SIMD3<Float>(0, -1, -0.2)) * rnd(0.6, 1.0) + outDir * rnd(0.1, 0.4) }
+                    else { base = outDir * rnd(0.4, 0.9) + grow * rnd(0.1, 0.6) }
+                    let spread: Float = front ? 0.5 : (nape ? 0.45 : 0.3)
+                    var dir = simd_normalize(base + SIMD3(rnd(-spread, spread), rnd(-spread, spread), rnd(-spread, spread)))
                     let start = onHead(q - outDir * rnd(0.002, 0.006) + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)), 0.0006)
-                    let len = temple ? rnd(0.005, 0.012) : rnd(0.008, 0.02)
-                    let curl = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * 0.25
+                    let len = temple ? rnd(0.005, 0.012) : (nape ? rnd(0.012, 0.035) : (front ? rnd(0.006, 0.025) : rnd(0.008, 0.02)))
+                    let curl = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (nape ? 0.35 : 0.25)
+                    let lift: Float = rng.next() < 0.3 ? rnd(0.002, 0.005) : 0     // some stand a little off the skin
+                    let segs = nape ? 8 : 5
                     var pts = [start]; var p = start
-                    for _ in 1...5 {
+                    for k in 1...segs {
                         dir = simd_normalize(dir + curl * 0.3)
-                        p = onHead(p + dir * (len / 5), 0.0008)
+                        p = p + dir * (len / Float(segs))
+                        let off = 0.0008 + lift * Float(k) / Float(segs)
+                        if p.y < H.y - 0.04 { pushOut(&p, off) } else { p = onHead(p, off) }
                         pts.append(p)
                     }
-                    strip(pts, width: temple ? rnd(0.0018, 0.003) : rnd(0.0025, 0.0045), card: pickFirst(["Edge", "Flyaways"]), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
+                    strip(pts, width: temple || front ? rnd(0.0015, 0.003) : rnd(0.0015, 0.0035), card: pickFirst(["Edge", "Flyaways"]), tilt: 0,
+                          influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
                 }
             }
         }
