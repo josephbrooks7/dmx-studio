@@ -172,7 +172,7 @@ jobs:
           r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
-          for st in "Side-Part Waves" "Collarbone Cut" "Curly Fringe" "Braided Ponytail" "Short Crop"; do
+          for st in "Side-Part Waves" "Collarbone Cut" "Side-Swept Bob" "Pulled Back" "Braided Ponytail" "Curly Fringe" "Textured Crop" "Short Crop"; do
             f=$(echo "$st" | tr ' A-Z' '-a-z')
             r guide-$f Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio
             r guide-$f-face Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio Face=1

@@ -180,6 +180,8 @@ extension MHCharacter {
         var part: Float? = 0.035           // parting x from the head centre (nil: no parting)
         var backTie = false                // everything combed back to a tie (ponytail)
         var braids = false                 // crown braids from the temples to the tie
+        var wisps = false                  // loose face-framing strands at the temples
+        var combBack = false               // combed up and back off the face (textured crop)
         var hem: Float = 0.3               // sides end this far below the head joint (m)
         var backExtra: Float = 0.04        // the back falls this much further
         var shortTop: Float? = nil         // short hair: length on top (no hem)
@@ -205,13 +207,18 @@ extension MHCharacter {
                                        backExtra: 0.03, fringeTo: 0.085, volume: 0.02, fall: .curls(radius: 0.012, period: 0.05),
                                        tiles: ("defined_curl", "defined_curl", "curl_edge", "tight_coil"))
         // Crown braids from the temples into a long crimped ponytail, face-framing wisps
-        d["Braided Ponytail"] = GuideStyle(name: "Braided Ponytail", part: nil, backTie: true, braids: true, volume: 0.003,
+        d["Braided Ponytail"] = GuideStyle(name: "Braided Ponytail", part: nil, backTie: true, braids: true, wisps: true, volume: 0.003,
                                            fall: .crimp, tail: 0.42)
         // Short crop: combed forward and over from a side part, tapered back and sides
         d["Short Crop"] = GuideStyle(name: "Short Crop", part: 0.035, shortTop: 0.06, shortSide: 0.018, volume: 0.008)
+        // From the video-game references: textured crop with faded sides, short side-swept bob, sleek pulled-back
+        d["Textured Crop"] = GuideStyle(name: "Textured Crop", part: nil, combBack: true, shortTop: 0.07, shortSide: 0.01, volume: 0.016)
+        d["Side-Swept Bob"] = GuideStyle(name: "Side-Swept Bob", part: 0.045, hem: 0.06, backExtra: -0.05, volume: 0.009,
+                                         fall: .waves(amp: 0.004, period: 0.12), endTurn: 0.35)
+        d["Pulled Back"] = GuideStyle(name: "Pulled Back", part: 0.03, backTie: true, wisps: true, volume: 0.003, fall: .waves(amp: 0.006, period: 0.1), tail: 0.14)
         return d
     }()
-    static let cardStyleOrder = ["Side-Part Waves", "Collarbone Cut", "Curly Fringe", "Braided Ponytail", "Short Crop"]
+    static let cardStyleOrder = ["Side-Part Waves", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
 
     static func cardStyle(for h: PerformerHair) -> String? {
         switch h {
@@ -341,7 +348,9 @@ extension MHCharacter {
             while travelled < maxLen && pts.count < 160 {
                 let d = simd_normalize(p - C)
                 var want: SIMD3<Float>
-                if style.backTie {
+                if style.combBack {
+                    want = SIMD3(0, front ? 0.35 : -0.2, -1)                           // up and back off the face
+                } else if style.backTie {
                     want = tie - p                                                     // to the tie
                 } else if fringe {
                     want = SIMD3(0, -0.15, 1)                                          // bangs forward
@@ -525,6 +534,8 @@ extension MHCharacter {
                     prev = p
                 }
             }
+        }
+        if style.wisps {
             // face-framing wisps from the temples
             for sx: Float in [-1, 1] {
                 for _ in 0..<3 {
