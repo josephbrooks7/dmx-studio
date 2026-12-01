@@ -1014,6 +1014,29 @@ public enum HairCore {
                 }
             }
         }
+        // Downy nape (Joseph's nape references): very fine short hairs carry on below the nape hairline onto the neck,
+        // thinning out over ~3 cm, so the hairline fades into the skin instead of ending in an edge
+        if let firstRoot = roots.first {
+            let inf0 = body.influences[firstRoot.1]
+            let napeTop = H.y - 0.045 + 0.016 * profile.napeHeight
+            let neck = used.map { body.positions[$0] }.filter { $0.z < H.z - 0.02 && $0.y < napeTop + 0.004 && $0.y > napeTop - 0.035 && abs($0.x - H.x) < 0.06 }
+            for p0 in neck {
+                let depth = (napeTop - p0.y) / 0.035                  // 0 at the hairline … 1 three cm down
+                guard rng.next() < 0.9 * (1 - depth) * (1 - depth) else { continue }
+                for _ in 0..<2 {
+                    var p = p0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), 0); pushOut(&p, 0.0006)
+                    var pts = [p]
+                    var dir = simd_normalize(SIMD3<Float>(rnd(-0.35, 0.35), -1, rnd(-0.2, 0.1)))
+                    let len = rnd(0.003, 0.009) * (1 - 0.5 * depth)
+                    for _ in 0..<3 {
+                        dir = simd_normalize(dir + SIMD3(rnd(-0.2, 0.2), 0, 0))
+                        p += dir * (len / 3); pushOut(&p, 0.0006); pts.append(p)
+                    }
+                    strip(pts, width: rnd(0.0008, 0.0016), card: pickFirst(["Edge", "Flyaways"]), tilt: 0, influence: inf0,
+                          shade: rnd(0.9, 1.05), taper: 0.95, rootWidth: 0.8)
+                }
+            }
+        }
         if let px = partLineX, let firstRoot = roots.first {
             let inf0 = body.influences[firstRoot.1]
             var line: [SIMD3<Float>] = []
