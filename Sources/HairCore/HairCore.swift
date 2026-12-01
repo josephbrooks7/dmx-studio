@@ -84,6 +84,7 @@ public enum HairCore {
         var tuck: Float = 0                // hair tucked behind the ear: −1 / +1 one side (x sign), 2 both, 0 over the ears
         var framing: Float = 0             // face-framing pieces: length below the head joint (0: none)
         var halfUp: Float? = nil           // half up: roots above this height (from the head joint) tied back, the rest falls
+        var sweep: Float = 0               // fringe swept to one side (−1 / +1 x sign), 0 straight bangs
         var earPieces: Float = 0           // loose pieces from the temple falling in front of and over the ear (length below the head joint)
         var flyaways: Float = 0.12         // share of locks with a stray strand lifting off
         var jitter: Float = 0.08           // how unevenly each lock is combed (tousled > 0.2)
@@ -141,9 +142,13 @@ public enum HairCore {
                                   fall: .waves(amp: 0.006, period: 0.12), endTurn: -0.6, halfUp: 0.07, flyaways: 0.08, jitter: 0.05)
         d["Updo With Face Framing"] = GuideStyle(name: "Updo With Face Framing", part: 0.0, backTie: true, volume: 0.01, fall: .straight,
                                                  bun: true, tieY: 0.75, framing: 0.12, earPieces: 0.1, flyaways: 0.25, jitter: 0.12)
+        // Short women's cut (Joseph's pixie reference): soft volume on top, a long fringe swept to one side across the
+        // forehead to the brow, short sides close round the ear, a pointed sideburn, short nape
+        d["Pixie Side Swept"] = GuideStyle(name: "Pixie Side Swept", part: 0.04, shortTop: 0.085, shortSide: 0.014, fringeTo: 0.072,
+                                           volume: 0.012, sweep: -1, flyaways: 0.08, jitter: 0.06)
         return d
     }()
-    public static let styleOrder = ["Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
+    public static let styleOrder = ["Pixie Side Swept", "Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
 
 
     /// Grow a hairstyle on a body. `head` is the head joint (it sits at the top of the ears).
@@ -245,7 +250,13 @@ public enum HairCore {
             if abs(q.x - H.x) > 0.064 && q.z > H.z - 0.06 && q.z < H.z + 0.022 && q.y < H.y + 0.024 { return false }  // ears (the whole ear, top included)
             if q.z < C.z - 0.015 { return q.y > H.y - 0.045 }                                    // back of the skull, to the nape
             if q.z < H.z - 0.035 { return q.y > H.y - 0.02 }                                     // behind the ears
-            if q.z > H.z + 0.02 { return q.y > H.y + 0.02 }                                      // temples / sideburns
+            if q.z > H.z + 0.02 {
+                // sideburn (Joseph's short-cut references): a tapered point just in front of the ear, down to about
+                // the middle of the ear, narrowing as it goes forward
+                let t = (q.z - (H.z + 0.02)) / 0.016
+                if t < 1 && abs(q.x - H.x) > 0.06 { return q.y > H.y - 0.022 + 0.045 * t }
+                return q.y > H.y + 0.02                                                          // temples
+            }
             return q.y > H.y + 0.012                                                             // above the ears
         }
         var scalpTris: [(Int, Int, Int)] = []
@@ -310,7 +321,8 @@ public enum HairCore {
                     // round the ear: hair in front of and beside the ear sweeps up and back above it, never over it
                     if abs(p.x - H.x) > 0.05 && p.z > H.z - 0.07 && p.y < H.y + 0.045 { want.y += 0.9 * simd_length(want) }
                 } else if fringe {
-                    want = SIMD3(0, -0.15, 1)                                          // bangs forward
+                    want = style.sweep != 0 ? SIMD3(style.sweep * 0.9, -0.45, 0.55)        // swept across the forehead
+                                            : SIMD3(0, -0.15, 1)                                // bangs forward
                 } else if let px = partX {
                     let side: Float = p.x >= px ? 1 : -1
                     // from the parting, across and down the side of the head; at the front the big side sweeps
