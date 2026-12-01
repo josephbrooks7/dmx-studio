@@ -390,7 +390,7 @@ public enum HairCore {
                 outward = simd_length(outward) > 1e-6 ? simd_normalize(outward) : SIMD3(0, 0, -1)
                 var side = simd_cross(outward, tn); side = simd_length(side) > 1e-6 ? simd_normalize(side) : SIMD3(1, 0, 0)
                 if tilt != 0 { side = simd_normalize(side * cos(tilt) + outward * sin(tilt)) }
-                let w = width * (1 - taper * tt * tt) / 2
+                let w = width * min(1, 0.25 + 0.75 * tt / 0.15) * (1 - taper * tt * tt) / 2
                 out.positions.append(q - side * w); out.positions.append(q + side * w)
                 // map the tile along the strip's real length (a short strip uses the root part of the tile)
                 // the whole tile along every strip: its tips taper at the strip's end (short strips cut off at the
@@ -411,20 +411,23 @@ public enum HairCore {
         let isShort = style.shortTop != nil
         let spacing: Float = (isShort ? 0.0095 : 0.0125) / detail.squareRoot()
         let wScale: Float = isShort ? 0.42 : 0.72
+        // Roots spread evenly over the head (golden-angle spiral of directions from the cranium centre), kept where the
+        // smooth hairline rule says hair grows. Roots taken from the head mesh's own points followed its triangles,
+        // and the hairline came out in steps and notches.
         var roots: [(SIMD3<Float>, Int)] = []
-        var taken = Set<SIMD3<Int32>>()
-        let order = scalpPts.map { ($0, rng.next()) }.sorted { $0.1 < $1.1 }.map(\.0)
-        for i in order {
-            let q = body.positions[i]
-            let k = SIMD3<Int32>(Int32((q.x / spacing).rounded()), Int32((q.y / spacing).rounded()), Int32((q.z / spacing).rounded()))
-            if taken.insert(k).inserted { roots.append((q, i)) }
-        }
-        // extra roots between scalp vertices (the head mesh is coarse): jittered copies inside each scalp triangle
-        for (ta, tb, tc) in scalpTris where rng.next() < 0.55 * detail {
-            var u = rng.next(), v = rng.next(); if u + v > 1 { u = 1 - u; v = 1 - v }
-            let q = body.positions[ta] * (1 - u - v) + body.positions[tb] * u + body.positions[tc] * v
-            let k = SIMD3<Int32>(Int32((q.x / spacing).rounded()), Int32((q.y / spacing).rounded()), Int32((q.z / spacing).rounded()))
-            if taken.insert(k).inserted { roots.append((q, u > 0.5 ? tb : (v > 0.5 ? tc : ta))) }
+        let nDirs = Int(0.14 / (spacing * spacing))
+        let golden = Float.pi * (3 - Float(5).squareRoot())
+        let scalpPos = scalpPts.map { body.positions[$0] }
+        for k in 0..<nDirs {
+            let y = 1 - 2 * (Float(k) + 0.5) / Float(nDirs), rr = (1 - y * y).squareRoot(), a = golden * Float(k)
+            let d = SIMD3<Float>(rr * cos(a), y, rr * sin(a))
+            let q = C + d * R(d)
+            guard onScalp(q) else { continue }
+            // skin binding from the nearest scalp point
+            var best = 0; var bd: Float = .greatestFiniteMagnitude
+            for (j, sp) in scalpPos.enumerated() { let dd = simd_length_squared(sp - q); if dd < bd { bd = dd; best = j } }
+            guard bd < 0.03 * 0.03 else { continue }
+            roots.append((q, scalpPts[best]))
         }
         roots.sort { $0.0.y < $1.0.y }
         let yLo = roots.first?.0.y ?? H.y, yHi = roots.last?.0.y ?? H.y + 0.18
@@ -450,6 +453,12 @@ public enum HairCore {
             return r
         }
         // A root is on the hairline when the scalp ends within ~1.2 cm of it (forehead, temples, around the ears, nape)
+        /// Direction out across the hairline (toward bare skin), zero inside the scalp.
+        func hairlineOut(_ q: SIMD3<Float>) -> SIMD3<Float> {
+            var o = SIMD3<Float>.zero
+            for e in [SIMD3<Float>(0.012, 0, 0), SIMD3(-0.012, 0, 0), SIMD3(0, -0.012, 0), SIMD3(0, 0.012, 0), SIMD3(0, 0, 0.012), SIMD3(0, 0, -0.012)] where !onScalp(q + e) { o += e }
+            return simd_length(o) > 1e-6 ? simd_normalize(o) : .zero
+        }
         func onHairline(_ q: SIMD3<Float>) -> Bool {
             for o in [SIMD3<Float>(0.012, 0, 0), SIMD3(-0.012, 0, 0), SIMD3(0, -0.012, 0), SIMD3(0, 0, 0.012), SIMD3(0, 0, -0.012)] {
                 if !onScalp(q + o) { return true }
@@ -495,14 +504,24 @@ public enum HairCore {
                 let g4 = guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
                 strip(g4, width: 0.004, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
             }
-            // hairline: two short fine strands lying flat along the growth direction (no hard stepped edge)
+            // Hairline baby hairs: many very fine, short, see-through hairs lying flat on the skin, starting a few mm
+            // inside the hairline and reaching out past it (forehead, temples, around the ears, nape), so the hair
+            // fades into the skin instead of ending in a hard edge
             if onHairline(q), g.count > 2 {
-                let dir = simd_normalize(g[min(2, g.count - 1)] - g[0])
-                for _ in 0..<2 {
-                    let start = onHead(q + SIMD3(rnd(-0.004, 0.004), rnd(-0.003, 0.003), rnd(-0.004, 0.004)), 0.0008)
-                    var pts = [start]
-                    for k in 1...4 { pts.append(onHead(start + dir * (0.006 * Float(k)), 0.0012 + 0.0004 * Float(k))) }
-                    strip(pts, width: rnd(0.008, 0.012), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * 0.95, taper: 0.9)
+                let grow = simd_normalize(g[min(2, g.count - 1)] - g[0])
+                let outDir = hairlineOut(q)
+                for _ in 0..<(style.shortTop != nil ? 4 : 6) {
+                    var dir = simd_normalize(outDir * rnd(0.5, 0.9) + grow * rnd(0.2, 0.6) + SIMD3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)))
+                    let start = onHead(q - outDir * rnd(0.002, 0.006) + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)), 0.0006)
+                    let len = rnd(0.008, 0.022)
+                    let curl = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * 0.25
+                    var pts = [start]; var p = start
+                    for _ in 1...5 {
+                        dir = simd_normalize(dir + curl * 0.3)
+                        p = onHead(p + dir * (len / 5), 0.0008)
+                        pts.append(p)
+                    }
+                    strip(pts, width: rnd(0.0025, 0.0045), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
                 }
             }
         }
