@@ -581,31 +581,61 @@ extension MHCharacter {
             }
             return r
         }
+        // A root is on the hairline when the scalp ends within ~1.2 cm of it (forehead, temples, around the ears, nape)
+        func onHairline(_ q: SIMD3<Float>) -> Bool {
+            for o in [SIMD3<Float>(0.012, 0, 0), SIMD3(-0.012, 0, 0), SIMD3(0, -0.012, 0), SIMD3(0, 0, 0.012), SIMD3(0, 0, -0.012)] {
+                if !onScalp(q + o) { return true }
+            }
+            return false
+        }
+        // Layered the way game hair is built (Blacksteinn, "Creating hair for a game character step by step"):
+        //   1 base: wide strips with the densest texture, close to the head, covering the scalp from every angle;
+        //   2 second layer: narrower locks over it, breaking up the outline and adding volume;
+        //   3 third layer: sparse tufts lifted a little off the shape, with visible separation;
+        //   4 strays: a few loose hairs, the sparsest texture;
+        //   + hairline: short, fine, flat strands softening the edge at the forehead, the sides and the neck.
         for (q, vi) in roots {
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
-            let off = 0.002 + 0.007 * layer
+            let off = 0.0015 + 0.006 * layer
             let inf = body.influences[vi]
-            // the under-layer (nape, low rows) is darker: depth under the top hair, like the references
-            let depth: Float = 0.76 + 0.24 * min(1, layer * 1.3)
-            let value = depth * rnd(0.9, 1.06)
-            let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? max(0.28, style.jitter) : style.jitter)
-            // layered lengths: each lock ends at its own length (split, uneven ends — never a straight cut)
-            let ls = isShort ? rnd(0.82, 1.08) : rnd(0.8, 1.05)
+            // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
+            let depth: Float = 0.84 + 0.16 * min(1, layer * 1.3)
+            let value = depth * rnd(0.94, 1.04)
+            let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? max(0.2, style.jitter * 0.7) : style.jitter * 0.6)
+            let ls = isShort ? rnd(0.88, 1.05) : rnd(0.86, 1.04)
             let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
             let g = clumped(g0, fallStart: lastFallStart, root: q)
-            // a lock: dense base strip, two lighter strips leaning over it, a narrower top strip
-            strip(g, width: rnd(0.024, 0.032) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.base), tilt: 0, influence: inf, shade: value * 0.88)
-            let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0015 }
-            strip(g2, width: rnd(0.016, 0.022) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: 0.35, influence: inf, shade: value, taper: 0.75)
-            strip(g2, width: rnd(0.016, 0.022) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: -0.35, influence: inf, shade: value, taper: 0.75)
-            if rng.next() < 0.6 {
-                let g3 = guideCurve(q + SIMD3(rnd(-0.006, 0.006), 0, rnd(-0.006, 0.006)), off: off + 0.003, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.4)
-                strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.008, 0.013) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0, influence: inf,
-                      shade: min(1.08, value * 1.08), taper: 0.85)
+            // 1 base: wide, dense, full to the ends
+            strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.75 : 1), card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
+                  tilt: 0, influence: inf, shade: value * 0.9, taper: 0.25)
+            // 2 second layer: two locks leaning over the base
+            if rng.next() < 0.8 {
+                let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0018 }
+                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: 0.3, influence: inf,
+                      shade: value, taper: 0.6)
+                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: -0.3, influence: inf,
+                      shade: value, taper: 0.6)
             }
-            if rng.next() < style.flyaways {
-                let g4 = guideCurve(q, off: off + 0.006, lengthScale: rnd(0.7, 1.05), jitter: jit * 2).map { $0 + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)) }
-                strip(g4, width: 0.005, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
+            // 3 third layer: sparse tufts a little off the shape
+            if rng.next() < 0.3 {
+                let g3 = guideCurve(q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005)), off: off + 0.004, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
+                strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.01, 0.014) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
+                      influence: inf, shade: min(1.05, value * 1.05), taper: 0.8)
+            }
+            // 4 strays: few
+            if rng.next() < style.flyaways * 0.3 {
+                let g4 = guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
+                strip(g4, width: 0.004, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
+            }
+            // hairline: two short fine strands lying flat along the growth direction (no hard stepped edge)
+            if onHairline(q), g.count > 2 {
+                let dir = simd_normalize(g[min(2, g.count - 1)] - g[0])
+                for _ in 0..<2 {
+                    let start = onHead(q + SIMD3(rnd(-0.004, 0.004), rnd(-0.003, 0.003), rnd(-0.004, 0.004)), 0.0008)
+                    var pts = [start]
+                    for k in 1...4 { pts.append(onHead(start + dir * (0.006 * Float(k)), 0.0012 + 0.0004 * Float(k))) }
+                    strip(pts, width: rnd(0.008, 0.012), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * 0.95, taper: 0.9)
+                }
             }
         }
         // Crown braids: alternating short angled strips along a guide from each temple to the tie

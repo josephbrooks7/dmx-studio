@@ -1167,10 +1167,43 @@ enum MHCharacter {
         let spec = a.tints?[hair.id] ?? a.tints?["hair"]
         let c = spec.flatMap { color(hex: String($0.prefix(7))) }
             ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
-        m.diffuse.contents = NSColor(deviceRed: c.redComponent * 0.35, green: c.greenComponent * 0.35, blue: c.blueComponent * 0.35, alpha: 1)
+        // Painted hair cap (game short-cut technique): fine strand streaks in the hair colour, so any gap between
+        // strips reads as short hair underneath instead of skin
+        m.diffuse.contents = hairCapImage(c)
+        m.diffuse.wrapS = .repeat; m.diffuse.wrapT = .repeat
+        m.diffuse.contentsTransform = SCNMatrix4MakeScale(18, 18, 1)
         if MHRenderCLI.scalpDebug { m.diffuse.contents = NSColor.red; m.emission.contents = NSColor(deviceRed: 0.6, green: 0, blue: 0, alpha: 1) }
         m.roughness.contents = 0.9; m.metalness.contents = 0.0
         return m
+    }
+
+    /// A small tileable texture of fine hair streaks: mostly the hair colour at half value, thin lighter and darker
+    /// strands over it (low contrast, so it reads as dense short hair, not a pattern).
+    static func hairCapImage(_ c: NSColor) -> NSImage {
+        let n = 128
+        var rng = FiberRandom(s: 9)
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        var val = [Float](repeating: 0.5, count: n * n)
+        for _ in 0..<900 {                                   // short streaks, mostly vertical, wrapping round the tile
+            let x0 = rng.next() * Float(n), y0 = rng.next() * Float(n), len = 6 + rng.next() * 14
+            let slope = (rng.next() - 0.5) * 0.35, v = 0.36 + rng.next() * 0.34
+            for t in 0..<Int(len) {
+                let x = (Int(x0 + slope * Float(t)) % n + n) % n, y = (Int(y0) + t) % n
+                val[y * n + x] = val[y * n + x] * 0.4 + v * 0.6
+            }
+        }
+        for i in 0..<(n * n) {
+            let v = val[i]
+            px[i * 4] = UInt8(min(255, c.redComponent * CGFloat(v) * 255))
+            px[i * 4 + 1] = UInt8(min(255, c.greenComponent * CGFloat(v) * 255))
+            px[i * 4 + 2] = UInt8(min(255, c.blueComponent * CGFloat(v) * 255))
+            px[i * 4 + 3] = 255
+        }
+        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                   isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: n * 4, bitsPerPixel: 32)!
+        px.withUnsafeBufferPointer { src in memcpy(rep.bitmapData!, src.baseAddress!, n * n * 4) }
+        let img = NSImage(size: NSSize(width: n, height: n)); img.addRepresentation(rep)
+        return img
     }
 
     static func itemMaterial(_ item: MHItem, _ a: PerformerAppearance, lib: MHLibrary) -> SCNMaterial {
