@@ -327,14 +327,17 @@ extension MHCharacter {
 
         // Scalp: where hair grows
         func onScalp(_ q: SIMD3<Float>) -> Bool {
-            if q.y < H.y + 0.01 { return false }
+            if q.y < H.y - 0.004 { return false }
             if q.z > H.z + 0.03 {
                 // front hairline: highest in the middle, curving down at the temples (a straight one read as receding)
                 let k = min(1, max(0, (abs(q.x - H.x) - 0.03) / 0.035))
                 return q.y > H.y + 0.102 - 0.04 * k
             }
             if abs(q.x - H.x) > 0.062 && q.z > H.z - 0.035 && q.z < H.z + 0.02 && q.y < H.y + 0.07 { return false }  // ears
-            if q.z < H.z - 0.01 { return q.y > H.y + 0.015 }                                     // nape
+            // the back of the skull, behind the cranium centre: hair grows down to the nape (it stopped at the top of
+            // the ears, leaving a bare band all round the back of buns, crops and the swept-back cut)
+            if q.z < C.z - 0.015 { return q.y > H.y - 0.004 }
+            if q.z < H.z - 0.035 { return q.y > H.y + 0.012 }                                    // behind the ears
             if q.z > H.z + 0.02 { return q.y > H.y + 0.05 }                                      // temples / sideburns
             return q.y > H.y + 0.045
         }
@@ -370,6 +373,8 @@ extension MHCharacter {
             lastFallStart = 10_000            // no fall (fringe, short hair): nothing to gather into locks
             let front = root.z > H.z + 0.03
             let fringe = style.fringeTo != nil && front && abs(root.x - H.x) < 0.055 && root.y > H.y + 0.095
+            // choppy fringe: each piece ends at its own height (one height read as a hard straight bar)
+            let fringeEnd = (style.fringeTo ?? 0.09) + rnd(-0.014, 0.012)
             var p = onHead(root, off)
             pts.append(p)
             let step: Float = 0.01
@@ -417,7 +422,7 @@ extension MHCharacter {
                 let v = off + style.volume * min(1, travelled / 0.04)
                 p = onHead(p, v)
                 pts.append(p)
-                if fringe, p.y <= H.y + (style.fringeTo ?? 0.09) { onSkull = false; break }
+                if fringe, p.y <= H.y + fringeEnd { onSkull = false; break }
                 // left the skull: at the sides below the temples, at the back below the occiput
                 if shortLen == nil && !style.backTie && (d.y < -0.05 || (p.y < H.y + 0.06 && abs(p.x - C.x) > 0.06)) { break }
             }
@@ -639,6 +644,11 @@ extension MHCharacter {
             }
         }
         lastCardShade = shades
+        if debugLog {
+            let back = scalpPts.map { body.positions[$0] }.filter { $0.z < C.z - 0.015 }
+            print("MH_HAIRDBG", styleName, "H", H, "C", C, "scalp verts", scalpPts.count, "back lowest y-H",
+                  (back.map(\.y).min() ?? 0) - H.y, "roots lowest y-H", (roots.first?.0.y ?? 0) - H.y)
+        }
         if debugLog { print("MH_CARDHAIR", styleName, "roots", roots.count, "triangles", out.triangles.count / 3) }
         return out.triangles.isEmpty ? nil : out
     }
