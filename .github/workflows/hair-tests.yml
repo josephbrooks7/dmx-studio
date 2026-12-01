@@ -42,6 +42,7 @@ jobs:
         run: |
           set -o pipefail
           swift build -c release --product hairtest 2>&1 | tail -30
+          shopt -s nullglob
           for b in packaging/hair/test-bodies/*.json; do
             n=$(basename "$b" .json)
             .build/release/hairtest "$b" packaging/character-reference/hair-packs "/tmp/hair-$n" | tee -a /tmp/hairtest.log
