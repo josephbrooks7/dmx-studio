@@ -1012,6 +1012,10 @@ struct PerformerAppearance: Codable, Hashable {
     var templeRecession: Double? = nil
     var napeHeight: Double? = nil
     var sideburns: Double? = nil
+    /// Nape wisps: baby hairs at the nape, 0 short … 1 long loose wisps (nil = short)
+    var napeWisps: Double? = nil
+    /// Nape undercut: clipped short below a line at the back, 0 none … 1 high (nil = none)
+    var napeUndercut: Double? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none
@@ -1073,20 +1077,25 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
     var appearance: PerformerAppearance
 
     static var starters: [SavedPerformer] {
-        func make(_ name: String, _ role: PerformerRole, _ body: String, _ fashion: String, _ hair: PerformerHair, _ skin: Int, _ color: Int, _ hairColor: Int, _ accessory: String) -> SavedPerformer {
+        func make(_ name: String, _ role: PerformerRole, _ body: String, _ fashion: String, _ hair: PerformerHair, _ skin: Int, _ color: Int, _ hairColor: Int, _ accessory: String,
+                  style: String? = nil) -> SavedPerformer {
             var a = PerformerAppearance()
             a.role = role; a.bodyStyle = body; a.clothingStyle = fashion
             a.hair = hair; a.skin = skin; a.outfit = color; a.hairColor = hairColor
+            a.hairItem = style                 // a hairstyle from the strand-style presets (Joseph's styles, converted)
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
         return [
-            make("Pop Vocalist", .vocalist, "Feminine", "Glam", .ponytail, 1, 1, 3, "Choker"),
-            make("Rock Guitarist", .guitarist, "Masculine", "Rock Jacket", .curly, 2, 0, 0, "Top Hat"),
-            make("Indie Bassist", .bassist, "Androgynous", "Casual", .swept, 3, 2, 1, "Glasses"),
+            make("Pop Vocalist", .vocalist, "Feminine", "Glam", .long, 1, 1, 3, "Choker", style: "Long Soft Waves"),
+            make("Rock Guitarist", .guitarist, "Masculine", "Rock Jacket", .curly, 2, 0, 0, "Top Hat", style: "Long Curls"),
+            make("Indie Bassist", .bassist, "Androgynous", "Casual", .swept, 3, 2, 1, "Glasses", style: "Shoulder Waves"),
             make("Studio Drummer", .drummer, "Masculine", "Casual", .short, 4, 0, 0, "None"),
-            make("Synth Player", .keyboardist, "Feminine", "Formal", .short, 2, 4, 4, "None"),
-            make("Fantasy Dancer", .dancer, "Feminine", "Fantasy", .long, 0, 4, 2, "Wings")
+            make("Synth Player", .keyboardist, "Feminine", "Formal", .short, 2, 4, 0, "None", style: "Side-Part Chin Bob"),
+            make("Fantasy Dancer", .dancer, "Feminine", "Fantasy", .long, 0, 4, 2, "Wings", style: "Extra Long Waves"),
+            make("Soul Singer", .vocalist, "Feminine", "Formal", .long, 4, 0, 0, "None", style: "Shoulder Side Part"),
+            make("Indie Keys", .keyboardist, "Androgynous", "Casual", .swept, 1, 3, 1, "None", style: "Soft Layered Shoulder"),
+            make("Backing Vocalist", .vocalist, "Feminine", "Glam", .long, 3, 4, 1, "None", style: "Wavy Chin Bob")
         ]
     }
 

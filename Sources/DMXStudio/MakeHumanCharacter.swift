@@ -830,7 +830,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         var hairParts: [String] = [a.hairline ?? "", a.hairTexture ?? "", a.hairColorStyle ?? ""]
-        hairParts += [a.hairCaliber, a.hairDensity, a.hairGrey, a.templeRecession, a.napeHeight, a.sideburns].map { $0.map { String($0) } ?? "-" }
+        hairParts += [a.hairCaliber, a.hairDensity, a.hairGrey, a.templeRecession, a.napeHeight, a.sideburns, a.napeUndercut, a.napeWisps].map { $0.map { String($0) } ?? "-" }
         let hairKey = hairParts.joined(separator: ",")
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
                 a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", hairKey, a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
@@ -1189,7 +1189,8 @@ enum MHCharacter {
         var val = [Float](repeating: 0.5, count: n * n)
         for _ in 0..<900 {                                   // short streaks, mostly vertical, wrapping round the tile
             let x0 = rng.next() * Float(n), y0 = rng.next() * Float(n), len = 6 + rng.next() * 14
-            let slope = (rng.next() - 0.5) * 0.35, v = 0.36 + rng.next() * 0.34
+            // low contrast: a darker, even hair colour (high-contrast streaks read as grey stubble — Joseph)
+            let slope = (rng.next() - 0.5) * 0.35, v = 0.42 + rng.next() * 0.14
             for t in 0..<Int(len) {
                 let x = (Int(x0 + slope * Float(t)) % n + n) % n, y = (Int(y0) + t) % n
                 val[y * n + x] = val[y * n + x] * 0.4 + v * 0.6
@@ -2368,6 +2369,11 @@ enum MHCharacter {
 
         var index: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { index[b.name] = i }
+        // Card hair follows the body: lengths lag, swing and settle as the head and body move.
+        if p.parts.contains(where: { $0.name == "mh_hair" && ($0.item?.id.hasPrefix("dmx_hair_") ?? false) }), let hi = index["head"] {
+            let hairNodes = rigRoot.childNodes.filter { $0.name == "mh_hair" || $0.name == "mh_hair_soft" }
+            HairMotion.attach(hair: hairNodes, head: boneNodes[hi], center: boneHeads[hi] + SIMD3(0, 0.075, -0.01), driver: rigRoot)
+        }
         if let style = a.accessory, ["Choker", "Tattoo Choker", "Lace Choker", "Layered Chokers"].contains(style), let n = index["neck01"] {
             let profile = p.neckProfile.isEmpty ? [Float](repeating: p.neck.radius, count: 48) : p.neckProfile
             let node: SCNNode
@@ -2823,7 +2829,7 @@ enum MHPose {
         }
         sway("spine03", x: -0.018, y: 0, z: 0, period: 4.2)
         sway("spine01", x: 0.01, y: 0, z: 0, period: 4.2)
-        sway("head", x: 0.012, y: 0.05, z: 0, period: 7.5)
+        sway("head", x: 0.005, y: 0.018, z: 0, period: 9.0)   // calm drift, not a nod
     }
 }
 
