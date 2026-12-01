@@ -381,7 +381,12 @@ public enum HairCore {
             return H.y + 0.1 - 0.012 * ss(0, 0.04, ax) - 0.066 * ss(0.035, 0.078, ax) + recess
         }
         func onScalp(_ q: SIMD3<Float>) -> Bool {
-            let napeY = H.y - 0.045 + 0.016 * profile.napeHeight
+            // nape hairline shape (Joseph's nape references): a soft dip at the centre, a small point each side of the
+            // neck, then rising toward the back of the ear
+            let ax = abs(q.x - H.x)
+            func g(_ x: Float, _ c: Float, _ w: Float) -> Float { let t = (x - c) / w; return exp(-t * t) }
+            let napeShape = -0.006 * g(ax, 0, 0.015) - 0.007 * g(ax, 0.038, 0.012)
+            let napeY = H.y - 0.045 + 0.016 * profile.napeHeight + napeShape
             if q.y < min(napeY, H.y - 0.02) { return false }
             if q.z > H.z + 0.03 { return q.y > hairlineY(abs(q.x - H.x)) }
             if abs(q.x - H.x) > 0.064 && q.z > H.z - 0.06 && q.z < H.z + 0.022 && q.y < H.y + 0.024 { return false }  // ears (the whole ear, top included)
