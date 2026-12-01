@@ -12,9 +12,10 @@ import simd
 /// A hair texture pack (CharacterReference/hair-packs/<id>: manifest.json, maps/, dmx_cards.json written by
 /// packaging/hair/import_pack.py). Several packs can sit side by side; more will come from Joseph.
 struct HairSheet {
-    struct Card { let kind: String; let u: Float; let v: Float; let w: Float; let h: Float }
+    struct Card { let kind: String; let role: String; let u: Float; let v: Float; let w: Float; let h: Float }
     struct Colorway { let name: String; let file: URL; let rgb: SIMD3<Float> }
     let name: String
+    let version: Double
     let cards: [Card]
     let colorways: [Colorway]
     let neutral: String
@@ -25,7 +26,8 @@ struct HairSheet {
         roots.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("packaging/character-reference/hair-packs"))
         for root in roots {
             guard let dirs = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { continue }
-            let packs = dirs.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap(load)
+            // newest pack first (packs carry a version; Joseph may add more)
+            let packs = dirs.compactMap(load).sorted { $0.version > $1.version }
             if !packs.isEmpty { return packs }
         }
         return []
@@ -39,15 +41,22 @@ struct HairSheet {
         let cards = tiles.compactMap { c -> Card? in
             guard let k = c["id"] as? String, let u = (c["u"] as? NSNumber)?.floatValue, let v = (c["v"] as? NSNumber)?.floatValue,
                   let w = (c["w"] as? NSNumber)?.floatValue, let h = (c["h"] as? NSNumber)?.floatValue else { return nil }
-            return Card(kind: k, u: u, v: v, w: w, h: h)
+            return Card(kind: k, role: (c["role"] as? String) ?? "Secondary Layer", u: u, v: v, w: w, h: h)
         }
         let colorways = cw.compactMap { (name, d) -> Colorway? in
             guard let f = d["file"] as? String, let rgb = d["rgb"] as? [NSNumber], rgb.count == 3 else { return nil }
             return Colorway(name: name, file: dir.appendingPathComponent(f), rgb: SIMD3(rgb[0].floatValue, rgb[1].floatValue, rgb[2].floatValue))
         }
         guard !cards.isEmpty, !colorways.isEmpty else { return nil }
-        return HairSheet(name: (obj["pack"] as? String) ?? dir.lastPathComponent, cards: cards, colorways: colorways,
+        let version = Double((obj["version"] as? String) ?? "") ?? (obj["version"] as? NSNumber)?.doubleValue ?? 1
+        return HairSheet(name: (obj["pack"] as? String) ?? dir.lastPathComponent, version: version, cards: cards, colorways: colorways,
                          neutral: (obj["neutral"] as? String) ?? colorways[0].name)
+    }
+
+    /// Tiles with this layer role (Base, Primary, Secondary, Tertiary Layer, Flyaways).
+    func role(_ r: String) -> [Card] {
+        let c = cards.filter { $0.role == r }
+        return c.isEmpty ? cards : c
     }
 
     /// Tiles of these kinds (pack tile ids), in the order asked, falling back to any tile.
@@ -167,7 +176,7 @@ extension MHCharacter {
         // Scalp: above the hairline in front, above the ears at the sides (ears excluded), the back of the head.
         func onScalp(_ q: SIMD3<Float>) -> Bool {
             if q.y < H.y + 0.01 { return false }
-            if q.z > H.z + 0.03 { return q.y > H.y + 0.135 }
+            if q.z > H.z + 0.03 { return q.y > H.y + 0.122 }   // front hairline
             if abs(q.x - H.x) > 0.06 && q.z > H.z - 0.035 && q.y < H.y + 0.085 { return false }   // ears
             if q.z < H.z - 0.01 { return q.y > H.y + 0.015 }
             return q.y > H.y + 0.06
@@ -213,10 +222,10 @@ extension MHCharacter {
         }
 
         var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
-        // pack tiles (DMX Studio Original Hair Texture Pack): dense base, tapered locks, wispy top and hairline, flyaways
-        let base = sheet.cards(["straight_dense"]), locks = sheet.cards(["tapered_straight", "straight_dense"])
-        let tertiary = sheet.cards(["wispy_hairline", "tapered_straight"])
-        let fly = sheet.cards(["flyaways"]), short = sheet.cards(["wispy_hairline"])
+        // pack tiles by layer role (Joseph's packs): base closest to the scalp, primary locks, secondary overlaps,
+        // tertiary tufts (also the hairline), flyaways at the silhouette
+        let base = sheet.role("Base Layer"), locks = sheet.role("Primary Layer"), secondary = sheet.role("Secondary Layer")
+        let tertiary = sheet.role("Tertiary Layer"), fly = sheet.role("Flyaways"), short = sheet.role("Tertiary Layer")
 
         func grow(root: SIMD3<Float>, rootN: SIMD3<Float>, dir0: SIMD3<Float>, length: Float, lift: Float, offset: Float,
                   width: Float, card: HairSheet.Card, jitter: Float, tilt: Float = 0, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) {
@@ -232,16 +241,17 @@ extension MHCharacter {
                 var n = rootN
                 if let j = nearest(p) {
                     n = nrm[j]
-                    // stay outside the skin: layer offset plus the style's lift (volume near the roots)
+                    // lie at this layer's height over the skin (plus the style's lift near the roots): pushed out
+                    // where it would sink in, drawn back where the head curves away (else locks stuck out like spikes)
                     let hgt = simd_dot(p - body.positions[j], n)
                     let want = offset + lift * sin(min(1, tt * 2.2) * .pi / 2) * (1 - 0.4 * tt)
-                    if hgt < want { p += n * (want - hgt) }
+                    if hgt < want { p += n * (want - hgt) } else if hgt > want + 0.004 { p -= n * (hgt - want - 0.004) }
                 }
                 pts.append((p, n))
                 // next: follow the flow along the surface, a little gravity toward the tips, some per-card wander
                 var nd = d + SIMD3(0, -0.25 * tt * tt, 0) + side0 * tt
-                nd -= n * min(0, simd_dot(nd, n)) * 1.0                  // never dive into the head
-                d = simd_normalize(nd)
+                nd -= n * simd_dot(nd, n)                                // follow the head's surface
+                d = simd_length(nd) > 1e-5 ? simd_normalize(nd) : d
                 p += d * step
             }
             let base = UInt32(out.positions.count)
@@ -256,7 +266,9 @@ extension MHCharacter {
                 // cards curve slightly round the head across their width
                 out.positions.append(q - side * w - n * w * 0.15)
                 out.positions.append(q + side * w - n * w * 0.15)
-                let vImg = card.v + card.h * tt                         // sheet: root at the top
+                // short cards (faded sides, nape) use the root part of the tile only: the whole tile squeezed into a
+                // centimetre showed every lock's tapered tip as a scale pattern
+                let vImg = card.v + card.h * tt * min(1, length / 0.12)
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(influence); out.influences.append(influence)
             }
@@ -288,7 +300,8 @@ extension MHCharacter {
         let layers: [(count: Int, offset: Float, width: ClosedRange<Float>, lenScale: Float, cards: [HairSheet.Card], jitter: Float, tent: Bool)] = [
             (Int(areaCm2 / 1.4), 0.0025, 0.016...0.024, 1.0, base, 0.15, false),        // dense base: blocks the scalp
             (Int(areaCm2 / 5.0), 0.007, 0.012...0.02, 0.95, locks, 0.25, true),         // locks (3 cards each)
-            (Int(areaCm2 / 5.0), 0.011, 0.006...0.012, 0.9, tertiary, 0.4, false),
+            (Int(areaCm2 / 4.0), 0.009, 0.009...0.015, 0.92, secondary, 0.35, false),   // narrower overlapping locks
+            (Int(areaCm2 / 6.0), 0.012, 0.006...0.011, 0.88, tertiary, 0.45, false),
             (Int(areaCm2 / 18), 0.014, 0.004...0.007, 1.05, fly.isEmpty ? tertiary : fly, 0.9, false),
         ]
         for layer in layers where !layer.cards.isEmpty {

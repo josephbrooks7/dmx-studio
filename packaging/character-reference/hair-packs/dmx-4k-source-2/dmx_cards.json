@@ -1,0 +1,205 @@
+{
+ "pack": "DMX Studio 4K Hair Source Atlas",
+ "version": "2.0",
+ "size": [
+  2048,
+  2048
+ ],
+ "tiles": [
+  {
+   "id": "single_straight",
+   "role": "Flyaways",
+   "u": 0.062255859375,
+   "v": 0.03564453125,
+   "w": 0.0048828125,
+   "h": 0.34619140625,
+   "coverage": 0.007
+  },
+  {
+   "id": "single_bent",
+   "role": "Flyaways",
+   "u": 0.175537109375,
+   "v": 0.041015625,
+   "w": 0.02294921875,
+   "h": 0.394287109375,
+   "coverage": 0.003
+  },
+  {
+   "id": "paired_fibers",
+   "role": "Flyaways",
+   "u": 0.30078125,
+   "v": 0.014892578125,
+   "w": 0.023681640625,
+   "h": 0.401123046875,
+   "coverage": 0.011
+  },
+  {
+   "id": "loose_fibers",
+   "role": "Flyaways",
+   "u": 0.404541015625,
+   "v": 0.0146484375,
+   "w": 0.062744140625,
+   "h": 0.4404296875,
+   "coverage": 0.018
+  },
+  {
+   "id": "fine_tuft",
+   "role": "Tertiary Layer",
+   "u": 0.544677734375,
+   "v": 0.013671875,
+   "w": 0.034912109375,
+   "h": 0.46630859375,
+   "coverage": 0.038
+  },
+  {
+   "id": "split_tuft",
+   "role": "Tertiary Layer",
+   "u": 0.66259765625,
+   "v": 0.013427734375,
+   "w": 0.05419921875,
+   "h": 0.437255859375,
+   "coverage": 0.068
+  },
+  {
+   "id": "loose_bundle",
+   "role": "Tertiary Layer",
+   "u": 0.77783203125,
+   "v": 0.01416015625,
+   "w": 0.070556640625,
+   "h": 0.465576171875,
+   "coverage": 0.112
+  },
+  {
+   "id": "medium_bundle",
+   "role": "Secondary Layer",
+   "u": 0.911376953125,
+   "v": 0.013671875,
+   "w": 0.05322265625,
+   "h": 0.466064453125,
+   "coverage": 0.172
+  },
+  {
+   "id": "medium_split",
+   "role": "Secondary Layer",
+   "u": 0.0263671875,
+   "v": 0.51318359375,
+   "w": 0.07568359375,
+   "h": 0.466796875,
+   "coverage": 0.207
+  },
+  {
+   "id": "swept_bundle",
+   "role": "Secondary Layer",
+   "u": 0.15673828125,
+   "v": 0.51318359375,
+   "w": 0.0703125,
+   "h": 0.466796875,
+   "coverage": 0.267
+  },
+  {
+   "id": "tapered_bundle",
+   "role": "Secondary Layer",
+   "u": 0.276123046875,
+   "v": 0.51318359375,
+   "w": 0.07568359375,
+   "h": 0.466796875,
+   "coverage": 0.319
+  },
+  {
+   "id": "full_bundle",
+   "role": "Primary Layer",
+   "u": 0.4013671875,
+   "v": 0.512939453125,
+   "w": 0.076904296875,
+   "h": 0.467041015625,
+   "coverage": 0.357
+  },
+  {
+   "id": "dense_split",
+   "role": "Primary Layer",
+   "u": 0.5244140625,
+   "v": 0.513427734375,
+   "w": 0.08056640625,
+   "h": 0.466552734375,
+   "coverage": 0.32
+  },
+  {
+   "id": "dense_swept",
+   "role": "Primary Layer",
+   "u": 0.653076171875,
+   "v": 0.512939453125,
+   "w": 0.075927734375,
+   "h": 0.467041015625,
+   "coverage": 0.403
+  },
+  {
+   "id": "dense_taper",
+   "role": "Base Layer",
+   "u": 0.7744140625,
+   "v": 0.512939453125,
+   "w": 0.079345703125,
+   "h": 0.467041015625,
+   "coverage": 0.438
+  },
+  {
+   "id": "scalp_fill",
+   "role": "Base Layer",
+   "u": 0.894287109375,
+   "v": 0.51318359375,
+   "w": 0.087158203125,
+   "h": 0.466796875,
+   "coverage": 0.584
+  }
+ ],
+ "colorways": {
+  "espresso": {
+   "file": "maps/espresso_basecolor.png",
+   "rgb": [
+    0.2833,
+    0.1854,
+    0.1382
+   ]
+  },
+  "copper": {
+   "file": "maps/copper_basecolor.png",
+   "rgb": [
+    0.5215,
+    0.2758,
+    0.1543
+   ]
+  },
+  "warm_blonde": {
+   "file": "maps/warm_blonde_basecolor.png",
+   "rgb": [
+    0.6494,
+    0.5106,
+    0.3186
+   ]
+  },
+  "silver_gray": {
+   "file": "maps/silver_gray_basecolor.png",
+   "rgb": [
+    0.5435,
+    0.5318,
+    0.5256
+   ]
+  },
+  "rose": {
+   "file": "maps/rose_basecolor.png",
+   "rgb": [
+    0.4167,
+    0.173,
+    0.3131
+   ]
+  },
+  "teal": {
+   "file": "maps/teal_basecolor.png",
+   "rgb": [
+    0.1078,
+    0.3073,
+    0.3918
+   ]
+  }
+ },
+ "neutral": "silver_gray"
+}
