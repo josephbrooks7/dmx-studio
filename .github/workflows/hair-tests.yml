@@ -27,7 +27,7 @@ concurrency:
 jobs:
   hair:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,7 +56,7 @@ jobs:
           S="${{ github.event.inputs.styles }}"
           # a push renders one showcase style (minutes); run the workflow by hand for every style
           ALL=0
-          if [ "${{ github.event_name }}" = "push" ]; then S="side-part-waves,chin-bob,side-part-chin-bob,shoulder-straight,shoulder-side-part,shoulder-waves,long-side-part,long-soft-waves,long-curls,extra-long-straight,extra-long-waves,extra-long-curls"; elif [ -z "$S" ]; then ALL=1; fi
+          if [ "${{ github.event_name }}" = "push" ]; then S="side-part-waves,side-part-chin-bob,shoulder-straight,shoulder-side-part,shoulder-waves,long-soft-waves,long-curls,extra-long-waves,extra-long-curls,soft-layered-shoulder,long-blended-waves,wavy-chin-bob,side-part-lob,long-centre-part,long-natural-fall,soft-centre-bob"; elif [ -z "$S" ]; then ALL=1; fi
           # long and tied styles on the feminine body, short cuts on the masculine body (both in brown)
           python packaging/hair/render_turntable.py packaging/hair/test-bodies/feminine.json /tmp/hair-feminine packaging/hair/test-renders --color 1 ${S:+--styles "$S"} \
             | tee -a /tmp/render.log

@@ -756,6 +756,20 @@ public enum HairCore {
         }
         func strip(_ pts: [SIMD3<Float>], width: Float, card: Card, tilt: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float = 1, taper: Float = 0.55, rootWidth: Float = 0.25) {
             guard pts.count > 1 else { return }
+            // fewer points where the strip runs straight (real-time budget): keep one every ~1 cm, or sooner where it
+            // bends more than ~10°; the ends always stay
+            var pts = pts
+            if pts.count > 4 {
+                var kept = [pts[0]]; var lastDir = simd_normalize(pts[1] - pts[0] + SIMD3(0, 1e-7, 0)); var run: Float = 0
+                for i in 1..<(pts.count - 1) {
+                    run += simd_length(pts[i] - pts[i - 1])
+                    let d = pts[i + 1] - pts[i]
+                    let dir = simd_length(d) > 1e-7 ? simd_normalize(d) : lastDir
+                    if run >= 0.01 || simd_dot(dir, lastDir) < 0.985 { kept.append(pts[i]); lastDir = dir; run = 0 }
+                }
+                kept.append(pts[pts.count - 1])
+                pts = kept
+            }
             var len: [Float] = [0]
             for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
             let total = max(1e-4, len.last!)
@@ -788,7 +802,7 @@ public enum HairCore {
         // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
         let detail = max(0.4, detailFactor)
         let isShort = style.shortTop != nil
-        let spacing: Float = (isShort ? 0.0085 : 0.0105) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
+        let spacing: Float = (isShort ? 0.009 : 0.0115) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
         let wScale: Float = isShort ? 0.42 : 0.72
         // Roots spread evenly over the head (golden-angle spiral of directions from the cranium centre), kept where the
         // smooth hairline rule says hair grows. Roots taken from the head mesh's own points followed its triangles,
@@ -954,7 +968,7 @@ public enum HairCore {
             // fine top layer: thin strand cards over everything, each a few millimetres off its neighbours, so the
             // surface reads as many fine hairs instead of wide strips (Joseph: "much finer thinner hairs")
             if !isShort || style.shortTop.map({ $0 > 0.03 }) == true {
-                let nFine = detail >= 1 ? 3 : 1
+                let nFine = detail >= 1.3 ? 2 : 1
                 for _ in 0..<nFine {
                     let j = SIMD3<Float>(rnd(-0.004, 0.004), rnd(-0.002, 0.002), rnd(-0.004, 0.004))
                     let gf = g.enumerated().map { i, p -> SIMD3<Float> in

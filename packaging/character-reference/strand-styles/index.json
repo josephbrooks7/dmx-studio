@@ -1,9 +1,5 @@
 [
  {
-  "name": "Chin Bob",
-  "file": "jb-hair-055-chin-straight"
- },
- {
   "name": "Side-Part Chin Bob",
   "file": "jb-hair-029-chin-straight"
  },
@@ -20,10 +16,6 @@
   "file": "jb-hair-040-shoulder-wavy"
  },
  {
-  "name": "Long Side Part",
-  "file": "jb-hair-005-extra-long-straight"
- },
- {
   "name": "Long Soft Waves",
   "file": "jb-hair-047-long-wavy"
  },
@@ -32,15 +24,39 @@
   "file": "jb-hair-038-long-curly"
  },
  {
-  "name": "Extra Long Straight",
-  "file": "jb-hair-018-extra-long-straight"
- },
- {
   "name": "Extra Long Waves",
   "file": "jb-hair-109-extra-long-wavy"
  },
  {
   "name": "Extra Long Curls",
   "file": "jb-hair-130-extra-long-curly"
+ },
+ {
+  "name": "Soft Layered Shoulder",
+  "file": "gen-soft-layered-shoulder"
+ },
+ {
+  "name": "Long Blended Waves",
+  "file": "gen-long-layered-waves"
+ },
+ {
+  "name": "Wavy Chin Bob",
+  "file": "gen-wavy-chin-bob"
+ },
+ {
+  "name": "Side-Part Lob",
+  "file": "gen-lob"
+ },
+ {
+  "name": "Long Centre Part",
+  "file": "gen-random-21"
+ },
+ {
+  "name": "Long Natural Fall",
+  "file": "gen-random-42"
+ },
+ {
+  "name": "Soft Centre Bob",
+  "file": "gen-random-3"
  }
 ]

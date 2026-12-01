@@ -183,9 +183,9 @@ extension MHCharacter {
         case .bald: return nil
         case .short, .spiked, .shaved: return "Short Crop"
         case .swept: return "Collarbone Cut"
-        case .long: return "Side-Part Waves"
+        case .long: return "Long Soft Waves"            // from Joseph's strand styles (strand-styles/index.json)
         case .ponytail: return "Braided Ponytail"
-        case .curly: return "Curly Fringe"
+        case .curly: return "Long Curls"
         }
     }
 
