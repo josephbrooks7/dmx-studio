@@ -1860,11 +1860,13 @@ enum MHCharacter {
             }
         }
         // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
+        var cardShade: [Float] = []
         if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
             if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed) {
                 fitted.append((cardHairItem(style), cards))
+                cardShade = lastCardShade
             }
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
@@ -1875,6 +1877,8 @@ enum MHCharacter {
                 var g = g0
                 if let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
                     var src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
+                    // darker under-layer and roots (vertex colours multiply the strand texture)
+                    if cardShade.count == mesh.positions.count { src = src.filter { $0.semantic != .color } + [cardShadeSource(cardShade)] }
                     g = SCNGeometry(sources: src, elements: (0..<g0.elementCount).map { g0.element(at: $0) })
                 }
                 pt = replacing(pt, geometry: g)
@@ -2821,6 +2825,7 @@ enum MHSheetCLI {
 enum MHRenderCLI {
     static var studio = false
     static var face = false
+    static var turn = false
     static var sit = false
     static var arms = ""
     static var kneeBend: Float = 0       // test pose: knee bend in degrees (CI renders)
@@ -2856,6 +2861,7 @@ enum MHRenderCLI {
             case "Curl": MHPose.fingerCurl = Float(v) ?? 22
             case "Lighting": MHCharacter.unlit = v == "unlit"; MHRenderCLI.studio = v == "studio"
             case "Face": MHRenderCLI.face = v == "1"
+            case "Turn": MHRenderCLI.turn = v == "1"
             case "Time": MHRenderCLI.time = Double(v) ?? 1
             case "Knees": MHRenderCLI.kneeBend = Float(v) ?? 0
             case "Sit": MHRenderCLI.sit = v == "1"
@@ -2909,11 +2915,17 @@ enum MHRenderCLI {
         _ = MHCharacter.build(taller)
         print("MH_TIME rebuild after height change seconds", String(format: "%.3f", Date().timeIntervalSince(reshape)))
         MHCharacter.overrideItems = []
-        let size = CGSize(width: 600, height: 900)
-        let images = [0.0, 90.0, 180.0].map { snapshot(character, height: CGFloat(a.height), angle: $0, size: size) }
-        let sheet = NSImage(size: NSSize(width: size.width * 3, height: size.height))
+        // Turn=1: a turntable, eight views 45° apart in two rows (every hairstyle has to hold up all the way round)
+        let size = turn ? CGSize(width: 480, height: 560) : CGSize(width: 600, height: 900)
+        let angles: [Double] = turn ? stride(from: 0.0, to: 360.0, by: 45.0).map { $0 } : [0.0, 90.0, 180.0]
+        let images = angles.map { snapshot(character, height: CGFloat(a.height), angle: $0, size: size) }
+        let cols = turn ? 4 : 3, rows = turn ? 2 : 1
+        let sheet = NSImage(size: NSSize(width: size.width * CGFloat(cols), height: size.height * CGFloat(rows)))
         sheet.lockFocus()
-        for (i, img) in images.enumerated() { img.draw(in: NSRect(x: CGFloat(i) * size.width, y: 0, width: size.width, height: size.height)) }
+        for (i, img) in images.enumerated() {
+            let row = i / cols, col = i % cols
+            img.draw(in: NSRect(x: CGFloat(col) * size.width, y: CGFloat(rows - 1 - row) * size.height, width: size.width, height: size.height))
+        }
         sheet.unlockFocus()
         guard let tiff = sheet.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
               let png = rep.representation(using: .png, properties: [:]) else { return false }

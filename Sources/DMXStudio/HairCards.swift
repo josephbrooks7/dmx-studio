@@ -212,13 +212,17 @@ extension MHCharacter {
         // Short crop: combed forward and over from a side part, tapered back and sides
         d["Short Crop"] = GuideStyle(name: "Short Crop", part: 0.035, shortTop: 0.06, shortSide: 0.018, volume: 0.008)
         // From the video-game references: textured crop with faded sides, short side-swept bob, sleek pulled-back
-        d["Textured Crop"] = GuideStyle(name: "Textured Crop", part: nil, combBack: true, shortTop: 0.07, shortSide: 0.01, volume: 0.016)
+        d["Textured Crop"] = GuideStyle(name: "Textured Crop", part: nil, combBack: true, shortTop: 0.07, shortSide: 0.02, volume: 0.016)
         d["Side-Swept Bob"] = GuideStyle(name: "Side-Swept Bob", part: 0.045, hem: 0.06, backExtra: -0.05, volume: 0.009,
                                          fall: .waves(amp: 0.004, period: 0.12), endTurn: 0.35)
         d["Pulled Back"] = GuideStyle(name: "Pulled Back", part: 0.03, backTie: true, wisps: true, volume: 0.003, fall: .waves(amp: 0.006, period: 0.1), tail: 0.14)
+        // From the Schell Games real-time hair demo: layered medium cut, deep part, lift at the crown, a long
+        // side-swept fringe falling past the cheek, ends flicking out in uneven layers
+        d["Layered Side Fringe"] = GuideStyle(name: "Layered Side Fringe", part: 0.05, hem: 0.14, backExtra: 0.01, volume: 0.013,
+                                              fall: .waves(amp: 0.006, period: 0.1), endTurn: -0.25)
         return d
     }()
-    static let cardStyleOrder = ["Side-Part Waves", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
+    static let cardStyleOrder = ["Side-Part Waves", "Layered Side Fringe", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
 
     static func cardStyle(for h: PerformerHair) -> String? {
         switch h {
@@ -239,6 +243,16 @@ extension MHCharacter {
 
     /// Scalp triangles of the last card hair build (the hair-coloured scalp layer covers exactly these).
     static var lastCardScalp: [UInt32] = []
+    /// Per-vertex value of the last card hair build (1 = full colour; under-layers and roots darker).
+    static var lastCardShade: [Float] = []
+
+    /// Vertex colours from the shade values (SceneKit multiplies the hair texture by them).
+    static func cardShadeSource(_ shades: [Float]) -> SCNGeometrySource {
+        var flat: [Float] = []; flat.reserveCapacity(shades.count * 4)
+        for v in shades { flat += [v, v, v, 1] }
+        return SCNGeometrySource(data: flat.withUnsafeBufferPointer { Data(buffer: $0) }, semantic: .color, vectorCount: shades.count,
+                                 usesFloatComponents: true, componentsPerVector: 4, bytesPerComponent: 4, dataOffset: 0, dataStride: 16)
+    }
 
     static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64) -> Mesh? {
         guard let style = guideStyles[styleName], let sheet = sheet(for: styleName),
@@ -260,9 +274,12 @@ extension MHCharacter {
         for i in used {
             let q = body.positions[i]
             guard q.y > H.y - 0.01, simd_length(q - C) < 0.16 else { continue }
+            // the skull only: the nose, brows and cheeks made the shell bulge in front of the face, so a fringe
+            // projected onto it floated out at nose depth (a dark bar across the eye)
+            if q.z > H.z + 0.03 && q.y < H.y + 0.105 { continue }
             let b = bin(simd_normalize(q - C)); radius[b] = max(radius[b], simd_length(q - C))
         }
-        for _ in 0..<3 {     // fill empty bins from neighbours
+        for _ in 0..<10 {    // fill empty bins from neighbours (the face directions take the forehead's)
             for b in radius.indices where radius[b] == 0 {
                 let r = b / bins, c = b % bins
                 var acc: Float = 0, n: Float = 0
@@ -331,9 +348,11 @@ extension MHCharacter {
             p.x = H.x + (p.x >= H.x ? halfW : -halfW)
         }
 
+        var lastFallStart = 0
         /// The guide curve for a root: along the head (combed), then falling (gravity, waves), ends turned.
-        func guideCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float) -> [SIMD3<Float>] {
+        func guideCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float, jitter: SIMD3<Float> = .zero) -> [SIMD3<Float>] {
             var pts: [SIMD3<Float>] = []
+            lastFallStart = 10_000            // no fall (fringe, short hair): nothing to gather into locks
             let front = root.z > H.z + 0.03
             let fringe = style.fringeTo != nil && front && abs(root.x - H.x) < 0.055 && root.y > H.y + 0.095
             var p = onHead(root, off)
@@ -370,6 +389,8 @@ extension MHCharacter {
                     if front { want = SIMD3(p.x >= H.x ? 1 : -1, -0.4, -0.3) }
                 }
                 if style.backTie && simd_length(tie - p) < 0.02 { break }
+                // each lock combs a little differently (a uniform comb read as a moulded shell from behind)
+                want = simd_length(want) > 1e-5 ? simd_normalize(want) + jitter : want
                 // follow the surface: tangent component only
                 want -= d * simd_dot(want, d)
                 if simd_length(want) < 1e-5 { want = SIMD3(0, -1, 0) - d * d.y }
@@ -397,6 +418,7 @@ extension MHCharacter {
             }
             _ = onSkull
             var fallen: Float = 0
+            lastFallStart = pts.count - 1
             while p.y > hemY && pts.count < 200 {
                 dir = simd_normalize(dir * 0.75 + SIMD3(0, -1, 0) * 0.25)
                 // long hair falls in toward the body rather than straight out from the head
@@ -443,12 +465,13 @@ extension MHCharacter {
 
         // Strips along a curve
         var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
+        var shades: [Float] = []          // per-vertex value: under-layers and roots darker (depth between locks)
         func pick(_ role: String) -> HairSheet.Card {
             let pool = sheet.cards.filter { $0.role == role || $0.kind == role }
             let p = pool.isEmpty ? sheet.cards : pool
             return p[Int(rng.next() * Float(p.count)) % p.count]
         }
-        func strip(_ pts: [SIMD3<Float>], width: Float, card: HairSheet.Card, tilt: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) {
+        func strip(_ pts: [SIMD3<Float>], width: Float, card: HairSheet.Card, tilt: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float = 1, taper: Float = 0.55) {
             guard pts.count > 1 else { return }
             var len: [Float] = [0]
             for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
@@ -462,7 +485,7 @@ extension MHCharacter {
                 outward = simd_length(outward) > 1e-6 ? simd_normalize(outward) : SIMD3(0, 0, -1)
                 var side = simd_cross(outward, tn); side = simd_length(side) > 1e-6 ? simd_normalize(side) : SIMD3(1, 0, 0)
                 if tilt != 0 { side = simd_normalize(side * cos(tilt) + outward * sin(tilt)) }
-                let w = width * (1 - 0.25 * tt) / 2
+                let w = width * (1 - taper * tt * tt) / 2
                 out.positions.append(q - side * w); out.positions.append(q + side * w)
                 // map the tile along the strip's real length (a short strip uses the root part of the tile)
                 // the whole tile along every strip: its tips taper at the strip's end (short strips cut off at the
@@ -470,15 +493,19 @@ extension MHCharacter {
                 let vImg = card.v + card.h * (len[i] / total)
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(influence); out.influences.append(influence)
+                // darker at the root (shadowed by the hair over it), full colour from a fifth of the way down
+                let s = shade * (0.72 + 0.28 * min(1, tt / 0.2))
+                shades.append(s); shades.append(s)
             }
             for i in 0..<UInt32(pts.count - 1) { let a = base + i * 2; out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2] }
         }
 
-        // Roots in rows from the nape up (lower rows lie under the higher ones)
+        // Roots in rows from the nape up (lower rows lie under the higher ones). Many narrow strips (the Schell
+        // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
         let detail = max(0.4, hairDetailFactor)
         let isShort = style.shortTop != nil
-        let spacing: Float = (isShort ? 0.011 : 0.016) / detail.squareRoot()
-        let wScale: Float = isShort ? 0.45 : 1
+        let spacing: Float = (isShort ? 0.0095 : 0.0125) / detail.squareRoot()
+        let wScale: Float = isShort ? 0.42 : 0.72
         var roots: [(SIMD3<Float>, Int)] = []
         var taken = Set<SIMD3<Int32>>()
         let order = scalpPts.map { ($0, rng.next()) }.sorted { $0.1 < $1.1 }.map(\.0)
@@ -487,25 +514,61 @@ extension MHCharacter {
             let k = SIMD3<Int32>(Int32((q.x / spacing).rounded()), Int32((q.y / spacing).rounded()), Int32((q.z / spacing).rounded()))
             if taken.insert(k).inserted { roots.append((q, i)) }
         }
+        // extra roots between scalp vertices (the head mesh is coarse): jittered copies inside each scalp triangle
+        for (ta, tb, tc) in scalpTris where rng.next() < 0.55 * detail {
+            var u = rng.next(), v = rng.next(); if u + v > 1 { u = 1 - u; v = 1 - v }
+            let q = body.positions[ta] * (1 - u - v) + body.positions[tb] * u + body.positions[tc] * v
+            let k = SIMD3<Int32>(Int32((q.x / spacing).rounded()), Int32((q.y / spacing).rounded()), Int32((q.z / spacing).rounded()))
+            if taken.insert(k).inserted { roots.append((q, u > 0.5 ? tb : (v > 0.5 ? tc : ta))) }
+        }
         roots.sort { $0.0.y < $1.0.y }
         let yLo = roots.first?.0.y ?? H.y, yHi = roots.last?.0.y ?? H.y + 0.18
+        // Locks: neighbouring roots gather toward one guide as they fall, so the hair parts into locks with
+        // darker gaps between them (all round the head, not only at the front)
+        var clumpGuide: [SIMD3<Int32>: ([SIMD3<Float>], Int)] = [:]
+        let clumpCell: Float = isShort ? 0.03 : 0.034
+        func clumped(_ g: [SIMD3<Float>], fallStart: Int, root: SIMD3<Float>) -> [SIMD3<Float>] {
+            guard !isShort, !style.braids else { return g }
+            let k = SIMD3<Int32>(Int32((root.x / clumpCell).rounded()), Int32((root.y / clumpCell).rounded()), Int32((root.z / clumpCell).rounded()))
+            guard let cg = clumpGuide[k] else { clumpGuide[k] = (g, fallStart); return g }
+            let guide = cg.0, gStart = cg.1
+            var r = g
+            let n = g.count - fallStart
+            guard n > 2 else { return g }
+            for i in fallStart..<g.count {
+                let u = Float(i - fallStart) / Float(n - 1)
+                let j = min(guide.count - 1, gStart + (i - fallStart))
+                let w: Float = 0.6 * pow(u, 1.3)
+                r[i] = g[i] * (1 - w) + guide[j] * w
+                clearFace(&r[i])
+            }
+            return r
+        }
         for (q, vi) in roots {
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
             let off = 0.002 + 0.007 * layer
             let inf = body.influences[vi]
-            let g = guideCurve(q, off: off, lengthScale: rnd(0.93, 1.05))
+            // the under-layer (nape, low rows) is darker: depth under the top hair, like the references
+            let depth: Float = 0.62 + 0.38 * min(1, layer * 1.3)
+            let value = depth * rnd(0.9, 1.06)
+            let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? 0.28 : 0.08)
+            // layered lengths: each lock ends at its own length (split, uneven ends — never a straight cut)
+            let ls = isShort ? rnd(0.82, 1.08) : rnd(0.8, 1.05)
+            let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
+            let g = clumped(g0, fallStart: lastFallStart, root: q)
             // a lock: dense base strip, two lighter strips leaning over it, a narrower top strip
-            strip(g, width: rnd(0.026, 0.034) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.base), tilt: 0, influence: inf)
+            strip(g, width: rnd(0.024, 0.032) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.base), tilt: 0, influence: inf, shade: value * 0.88)
             let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0015 }
-            strip(g2, width: rnd(0.018, 0.024) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: 0.35, influence: inf)
-            strip(g2, width: rnd(0.018, 0.024) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: -0.35, influence: inf)
+            strip(g2, width: rnd(0.016, 0.022) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: 0.35, influence: inf, shade: value, taper: 0.75)
+            strip(g2, width: rnd(0.016, 0.022) * wScale, card: pick(isShort ? "Tertiary Layer" : style.tiles.lock), tilt: -0.35, influence: inf, shade: value, taper: 0.75)
             if rng.next() < 0.6 {
-                let g3 = guideCurve(q + SIMD3(rnd(-0.006, 0.006), 0, rnd(-0.006, 0.006)), off: off + 0.003, lengthScale: rnd(0.85, 1.0))
-                strip(g3, width: rnd(0.01, 0.016) * (isShort ? 0.7 : 1), card: pick(style.tiles.top), tilt: 0, influence: inf)
+                let g3 = guideCurve(q + SIMD3(rnd(-0.006, 0.006), 0, rnd(-0.006, 0.006)), off: off + 0.003, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.4)
+                strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.008, 0.013) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0, influence: inf,
+                      shade: min(1.08, value * 1.08), taper: 0.85)
             }
             if rng.next() < 0.12 {
-                let g4 = guideCurve(q, off: off + 0.006, lengthScale: rnd(0.7, 1.05)).map { $0 + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)) }
-                strip(g4, width: 0.006, card: pick(style.tiles.fly), tilt: 0, influence: inf)
+                let g4 = guideCurve(q, off: off + 0.006, lengthScale: rnd(0.7, 1.05), jitter: jit * 2).map { $0 + SIMD3(rnd(-0.004, 0.004), rnd(-0.004, 0.004), rnd(-0.004, 0.004)) }
+                strip(g4, width: 0.005, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
             }
         }
         // Crown braids: alternating short angled strips along a guide from each temple to the tie
@@ -546,6 +609,7 @@ extension MHCharacter {
                 }
             }
         }
+        lastCardShade = shades
         if debugLog { print("MH_CARDHAIR", styleName, "roots", roots.count, "triangles", out.triangles.count / 3) }
         return out.triangles.isEmpty ? nil : out
     }
