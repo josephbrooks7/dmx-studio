@@ -200,19 +200,23 @@ def render_style(h, body, args, tone, tmp):
         lo.parent = rig
         lo.location = (loc[0], loc[1], loc[2])
     frames = []
-    for i, ang in enumerate(range(0, 360, 45)):
+    # eight views round the head, then from above and from the front, high (bald patches on top show there)
+    views = [(ang, 0.0) for ang in range(0, 360, 45)] + [(0, 80.0), (20, 40.0)]
+    for i, (ang, elev) in enumerate(views):
         a = math.radians(ang)
+        e = math.radians(elev)
         # app: angle 0 = front; the camera circles the head
-        ax, az = math.sin(a), math.cos(a)
-        cam.location = (center[0] + ax * 2.0, center[1] - az * 2.0, center[2])
+        ax, az = math.sin(a) * math.cos(e), math.cos(a) * math.cos(e)
+        cam.location = (center[0] + ax * 2.0, center[1] - az * 2.0, center[2] + math.sin(e) * 2.0)
         rig.rotation_euler = (0, 0, a)
         f = os.path.join(tmp, "view%d.png" % i)
         sc.render.filepath = f
         bpy.ops.render.render(write_still=True)
         frames.append(f)
-    sheet = Image.new("RGB", (w * 4, hgt * 2))
-    for i, f in enumerate(frames):
-        sheet.paste(Image.open(f).convert("RGB"), ((i % 4) * w, (i // 4) * hgt))
+    sheet = Image.new("RGB", (w * 5, hgt * 2))
+    order = [0, 1, 2, 3, 8, 4, 5, 6, 7, 9]               # top row: front … back-left + top view; bottom row: … + high front
+    for slot, i in enumerate(order):
+        sheet.paste(Image.open(frames[i]).convert("RGB"), ((slot % 5) * w, (slot // 5) * hgt))
     return sheet
 
 

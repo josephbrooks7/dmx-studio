@@ -411,7 +411,7 @@ public enum HairCore {
             let a = body.positions[t.0], b = body.positions[t.1], c = body.positions[t.2]
             // only the last centimetre at the face hairline goes without the cap (its triangle edge showed as steps
             // there); the rest of the front keeps it, or gaps between strips showed bare skin
-            if [a, b, c].contains(where: { $0.z > H.z + 0.015 && $0.y < hairlineY(abs($0.x - H.x)) + 0.012 }) { return false }
+            if [a, b, c].allSatisfy({ $0.z > H.z + 0.015 && $0.y < hairlineY(abs($0.x - H.x)) + 0.008 }) { return false }
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
@@ -517,7 +517,7 @@ public enum HairCore {
                 if tied && simd_length(tie - p) < 0.02 { break }
                 // the forehead stays clear (only a fringe comes down onto it): hair reaching the front hairline turns
                 // to the side, over the temple (it came down across the brows and fell from there as a ledge)
-                if !fringe && !style.combBack && p.z > H.z + 0.03 && p.y < H.y + 0.105 && abs(p.x - H.x) < 0.07 {
+                if !fringe && !style.combBack && p.z > H.z + 0.03 && p.y < hairlineY(abs(p.x - H.x)) - 0.006 && abs(p.x - H.x) < 0.07 {
                     want = SIMD3((p.x >= H.x ? 1 : -1) * 0.6, -0.45, -0.65)            // back and down along the temple
                 }
                 // tucked behind the ear: hair reaching the ear from above or in front goes back over its top and behind it
@@ -789,7 +789,7 @@ public enum HairCore {
             let layer = (q.y - yLo) / max(0.01, yHi - yLo)            // 0 nape … 1 crown
             // hair lies a few millimetres deep (it stood 1.5 cm+ off the head: slabs and a ledge over the forehead);
             // closest to the skin at the hairline and beside the part
-            let atEdge = onHairline(q) || (partDist(q) ?? 1) < 0.012
+            let atEdge = onHairline(q)
             let off = (0.001 + 0.0032 * layer) * (style.sleek ? 0.35 : 1) * (atEdge ? 0.4 : 1)
             let inf = body.influences[vi]
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
@@ -810,12 +810,12 @@ public enum HairCore {
             // near the part the hair is finer and sparser too (roots and scalp show), like the hairline
             let nearPart = (partDist(q) ?? 1) < 0.012
             let edge = onHairline(q) || nearPart
-            let edgeW: Float = onHairline(q) ? 0.45 : (nearPart ? 0.75 : 1)
+            let edgeW: Float = onHairline(q) ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
                   tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5)
             // 2 second layer: two locks leaning over the base
-            if rng.next() < (onHairline(q) ? 0.35 : (nearPart ? 0.65 : 0.8)) {
+            if rng.next() < (onHairline(q) ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }
                 let lean: Float = messy ? 0.3 : 0.12          // lying with the hair (cards at an angle caught light as sections)
                 strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: lean, influence: inf,
