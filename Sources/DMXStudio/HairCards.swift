@@ -350,7 +350,11 @@ extension MHCharacter {
             if on == 3 || (on == 2 && !front) { scalpTris.append((a, b, c)) }
         }
         guard !scalpTris.isEmpty else { return nil }
-        lastCardScalp = scalpTris.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
+        // the painted cap stays back from the face hairline: its triangle edge showed as steps at the temples (the
+        // strands cover the front on their own)
+        lastCardScalp = scalpTris.filter { t in
+            ![t.0, t.1, t.2].contains { i in let q = body.positions[i]; return q.z > H.z + 0.015 && q.y < H.y + 0.14 }
+        }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
         scalpPts.sort()
 
@@ -531,7 +535,7 @@ extension MHCharacter {
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(influence); out.influences.append(influence)
                 // darker at the root (shadowed by the hair over it), full colour from a fifth of the way down
-                let s = shade * (0.84 + 0.16 * min(1, tt / 0.2))
+                let s = shade * (0.88 + 0.12 * min(1, tt / 0.2))
                 shades.append(s); shades.append(s)
             }
             for i in 0..<UInt32(pts.count - 1) { let a = base + i * 2; out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2] }
@@ -599,15 +603,15 @@ extension MHCharacter {
             let off = 0.0015 + 0.006 * layer
             let inf = body.influences[vi]
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
-            let depth: Float = 0.84 + 0.16 * min(1, layer * 1.3)
+            let depth: Float = 0.92 + 0.12 * min(1, layer * 1.3)
             let value = depth * rnd(0.94, 1.04)
             let jit = SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (isShort || style.combBack ? max(0.2, style.jitter * 0.7) : style.jitter * 0.6)
             let ls = isShort ? rnd(0.88, 1.05) : rnd(0.86, 1.04)
             let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
             let g = clumped(g0, fallStart: lastFallStart, root: q)
             // 1 base: wide, dense, full to the ends
-            strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.75 : 1), card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
-                  tilt: 0, influence: inf, shade: value * 0.9, taper: 0.25)
+            strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1), card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
+                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.25)
             // 2 second layer: two locks leaning over the base
             if rng.next() < 0.8 {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.0018 }
