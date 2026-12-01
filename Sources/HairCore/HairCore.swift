@@ -181,9 +181,11 @@ public enum HairCore {
         var bunSize: Float = 1             // bun size (puff > 1)
         var natural: Float = 1             // how much of a real strand's own bends each lock gets (Joseph's strand shapes)
         var tiles: (base: String, lock: String, top: String, fly: String) = ("Base Layer", "Primary Layer", "Secondary Layer", "Flyaways")
+        var strands: String? = nil         // converted strand style (strand-styles/<file>.json): roots follow its guides
     }
 
-    public static let guideStyles: [String: GuideStyle] = {
+    public static var guideStyles: [String: GuideStyle] { handStyles.merging(strandGuideStyles) { a, _ in a } }
+    static let handStyles: [String: GuideStyle] = {
         var d: [String: GuideStyle] = [:]
         // Long, deep side part: smooth on top, past the shoulders, big soft waves turning under at the ends
         d["Side-Part Waves"] = GuideStyle(name: "Side-Part Waves", part: 0.045, hem: 0.33, backExtra: 0.05, volume: 0.007,
@@ -261,13 +263,17 @@ public enum HairCore {
         return d
     }()
     public static let styleOrder = ["Low Loose Updo", "Side Undercut", "Curtain Bangs Bob", "Feathered Short", "Long Layered Waves",
-                                    "Shoulder Layered", "Afro", "Coily Puff", "Close Crop", "Pixie Side Swept", "Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"]
+                                    "Shoulder Layered", "Afro", "Coily Puff", "Close Crop", "Pixie Side Swept", "Tucked Lob", "Half Up", "Updo With Face Framing", "Sleek Low Bun", "Sleek High Bun", "Side-Part Waves", "Layered Side Fringe", "Layered Shag", "Messy Bun", "Tousled Swept Back", "Collarbone Cut", "Side-Swept Bob", "Pulled Back", "Braided Ponytail", "Curly Fringe", "Textured Crop", "Short Crop"] + strandStyleEntries.map(\.name)
 
 
     /// Grow a hairstyle on a body. `head` is the head joint (it sits at the top of the ears).
     public static func build(_ styleName: String, body: Body, head: SIMD3<Float>, cards: [Card], seed: UInt64, detailFactor: Float,
                              profile: Profile = Profile()) -> Result? {
         guard var style = guideStyles[styleName], !cards.isEmpty else { return nil }
+        // a converted strand style keeps its own parting (measured by the converter), mapped onto this head
+        if let file = style.strands, let sg = loadGuides(file) {
+            if let px = sg.partX, let cr = fitCranium(body, head: head) { style.part = cr.centre.x + px * cr.radii.x - head.x } else { style.part = nil }
+        }
         // coily textures use the curl tiles (pack fallback: any tile)
         if let pt = profile.pattern, pt.index >= 6 {
             // our generated pack's ringlet / coil tiles (strand_generator.py); other packs fall back by role
@@ -430,6 +436,47 @@ public enum HairCore {
         }
 
         var lastFallStart = 0
+        // Strand-driven style: the converted guides mapped onto this head (cranium ellipsoid to cranium ellipsoid)
+        var strandRoots: [SIMD3<Float>] = [], strandCurves: [[SIMD3<Float>]] = []
+        if let file = style.strands, let sg = loadGuides(file), let cr = fitCranium(body, head: H) {
+            strandCurves = sg.curves.map { c in c.map { cr.centre + $0 * cr.radii } }
+            strandRoots = strandCurves.map { $0[0] }
+        }
+        /// A root's curve from the nearest converted guides: their shapes (from their own roots) blended by distance,
+        /// skipping a neighbour that grows the other way (across the part), then kept off the head, ears, face and body.
+        func strandCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float) -> [SIMD3<Float>] {
+            var best: [(Float, Int)] = []
+            for (i, r) in strandRoots.enumerated() {
+                let d = simd_length_squared(r - root)
+                if best.count < 4 { best.append((d, i)); best.sort { $0.0 < $1.0 } }
+                else if d < best[3].0 { best[3] = (d, i); best.sort { $0.0 < $1.0 } }
+            }
+            guard let first = best.first else { return [onHead(root, off)] }
+            let c0 = strandCurves[first.1], n = c0.count
+            func startDir(_ c: [SIMD3<Float>]) -> SIMD3<Float> { let v = c[min(2, c.count - 1)] - c[0]; return simd_length(v) > 1e-6 ? simd_normalize(v) : .zero }
+            let d0 = startDir(c0)
+            var acc = [SIMD3<Float>](repeating: .zero, count: n); var wsum: Float = 0
+            for (d, i) in best {
+                let c = strandCurves[i]
+                if i != first.1 && simd_dot(startDir(c), d0) < 0.3 { continue }
+                let w = 1 / pow(d.squareRoot() + 0.004, 2)
+                for k in 0..<n { acc[k] += (c[k] - c[0]) * w }
+                wsum += w
+            }
+            var pts: [SIMD3<Float>] = []
+            let p0 = onHead(root, off)
+            for k in 0..<n {
+                let u = Float(k) / Float(max(1, n - 1))
+                var p = p0 + acc[k] / max(wsum, 1e-6) * lengthScale
+                keepOffHead(&p, off + 0.002 * u)
+                keepOffEars(&p, off + 0.004)
+                pushOut(&p, 0.004)
+                clearFace(&p)
+                pts.append(p)
+            }
+            lastFallStart = max(1, n / 4)
+            return pts
+        }
         /// The guide curve for a root: along the head (combed), then falling (gravity, waves), ends turned.
         func guideCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float, jitter: SIMD3<Float> = .zero) -> [SIMD3<Float>] {
             var pts: [SIMD3<Float>] = []
@@ -804,7 +851,7 @@ public enum HairCore {
             let messy = style.jitter > 0.15
             let jit = flow * (jAmp * 0.6) + SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (messy ? jAmp * 0.5 : jAmp * 0.12)
             let ls = isShort ? rnd(0.88, 1.05) : rnd(0.86, 1.04)
-            let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
+            let g0 = strandCurves.isEmpty ? guideCurve(q, off: off, lengthScale: ls, jitter: jit) : strandCurve(q, off: off, lengthScale: ls)
             let g = clumped(g0, fallStart: lastFallStart, root: q)
             // the hairline thins out: roots in the last ~1.2 cm get narrow, sparser strips (skin shows between them)
             // near the part the hair is finer and sparser too (roots and scalp show), like the hairline
@@ -825,13 +872,15 @@ public enum HairCore {
             }
             // 3 third layer: sparse tufts a little off the shape
             if !edge && rng.next() < 0.3 {
-                let g3 = guideCurve(q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005)), off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
+                let q3 = q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005))
+            let g3 = strandCurves.isEmpty ? guideCurve(q3, off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
+                : strandCurve(q3, off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0))
                 strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.01, 0.014) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
                       influence: inf, shade: min(1.05, value * 1.05), taper: 0.8)
             }
             // 4 strays: few
             if rng.next() < style.flyaways * 0.3 {
-                let g4 = guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
+                let g4 = (strandCurves.isEmpty ? guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6) : strandCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0))).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
                 strip(g4, width: 0.004, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
             }
             // A few fine hairs at the part lie across it (a part is never a ruled line)

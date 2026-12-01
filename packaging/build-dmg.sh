@@ -32,6 +32,7 @@ mkdir -p "$APP/Contents/Resources/CharacterReference"
 cp packaging/character-reference/*.json "$APP/Contents/Resources/CharacterReference/"
 # hair texture packs (DMX Studio's own; packaging/hair/import_pack.py)
 cp -R packaging/character-reference/hair-packs "$APP/Contents/Resources/CharacterReference/hair-packs"
+cp -R packaging/character-reference/strand-styles "$APP/Contents/Resources/CharacterReference/strand-styles"
 CHAR="$APP/Contents/Resources/Characters"
 mkdir -p "$CHAR"
 # Prefer DMX Studio-owned, preconverted release assets. This directory is

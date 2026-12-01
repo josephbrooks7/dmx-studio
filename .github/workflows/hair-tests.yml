@@ -11,6 +11,7 @@ on:
       - 'packaging/hair/render_turntable.py'
       - 'packaging/hair/test-bodies/**'
       - 'packaging/character-reference/hair-packs/**'
+      - 'packaging/character-reference/strand-styles/**'
       - '.github/workflows/hair-tests.yml'
   workflow_dispatch:
     inputs:
@@ -55,7 +56,7 @@ jobs:
           S="${{ github.event.inputs.styles }}"
           # a push renders one showcase style (minutes); run the workflow by hand for every style
           ALL=0
-          if [ "${{ github.event_name }}" = "push" ]; then S="side-part-waves"; elif [ -z "$S" ]; then ALL=1; fi
+          if [ "${{ github.event_name }}" = "push" ]; then S="side-part-waves,long-soft-waves,chin-bob"; elif [ -z "$S" ]; then ALL=1; fi
           # long and tied styles on the feminine body, short cuts on the masculine body (both in brown)
           python packaging/hair/render_turntable.py packaging/hair/test-bodies/feminine.json /tmp/hair-feminine packaging/hair/test-renders --color 1 ${S:+--styles "$S"} \
             | tee -a /tmp/render.log
