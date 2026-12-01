@@ -420,10 +420,7 @@ public enum HairCore {
             // there); the rest of the front keeps it, or gaps between strips showed bare skin
             // the part shows real scalp: no painted cap on the triangles the part line runs through (the hair lining
             // it starts 1.5 mm each side, so ~3 mm of skin shows, not a grey stubbly strip)
-            if let px = partLineX, [a, b, c].allSatisfy({ $0.y > H.y + 0.1 && $0.z > H.z - 0.05 }) {
-                let xs = [a.x, b.x, c.x]
-                if xs.min()! - 0.002 < px && xs.max()! + 0.002 > px { return false }
-            }
+            _ = (a, b, c)
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
@@ -784,7 +781,7 @@ public enum HairCore {
         // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
         let detail = max(0.4, detailFactor)
         let isShort = style.shortTop != nil
-        let spacing: Float = (isShort ? 0.0095 : 0.0125) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
+        let spacing: Float = (isShort ? 0.0085 : 0.0105) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
         let wScale: Float = isShort ? 0.42 : 0.72
         // Roots spread evenly over the head (golden-angle spiral of directions from the cranium centre), kept where the
         // smooth hairline rule says hair grows. Roots taken from the head mesh's own points followed its triangles,
@@ -891,7 +888,7 @@ public enum HairCore {
             let atEdge = onHairline(q)
             // beside the part the hair starts right at the scalp and builds out gradually away from it
             let partRamp: Float = { guard let d = partDist(q) else { return 1 }; let t = min(1, d / 0.025); return 0.15 + 0.85 * t * t * (3 - 2 * t) }()
-            let off = (0.001 + 0.0032 * layer) * (style.sleek ? 0.35 : 1) * (atEdge ? 0.4 : 1) * partRamp
+            let off = (0.0008 + 0.0022 * layer) * (style.sleek ? 0.35 : 1) * (atEdge ? 0.4 : 1) * partRamp
             let inf = body.influences[vi]
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
             let depth: Float = 0.92 + 0.12 * min(1, layer * 1.3)
@@ -913,15 +910,15 @@ public enum HairCore {
             let edge = onHairline(q) || nearPart
             let edgeW: Float = onHairline(q) ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
-            strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
+            strip(g, width: rnd(0.022, 0.028) * (isShort ? 0.5 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
                   tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5, rootWidth: nearPart ? 0.85 : 0.25)
             // 2 second layer: two locks leaning over the base
             if rng.next() < (onHairline(q) ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }
                 let lean: Float = messy ? 0.3 : 0.12          // lying with the hair (cards at an angle caught light as sections)
-                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: lean, influence: inf,
+                strip(g2, width: rnd(0.01, 0.014) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: lean, influence: inf,
                       shade: value, taper: 0.6)
-                strip(g2, width: rnd(0.018, 0.024) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: -lean, influence: inf,
+                strip(g2, width: rnd(0.01, 0.014) * (isShort ? 0.7 : 1), card: pick(isShort ? "Primary Layer" : style.tiles.lock), tilt: -lean, influence: inf,
                       shade: value, taper: 0.6)
             }
             // 3 third layer: sparse tufts a little off the shape
@@ -929,8 +926,22 @@ public enum HairCore {
                 let q3 = q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005))
             let g3 = strandCurves.isEmpty ? guideCurve(q3, off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
                 : strandCurve(q3, off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0))
-                strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.01, 0.014) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
+                strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.006, 0.009) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
                       influence: inf, shade: min(1.05, value * 1.05), taper: 0.8)
+            }
+            // fine top layer: thin strand cards over everything, each a few millimetres off its neighbours, so the
+            // surface reads as many fine hairs instead of wide strips (Joseph: "much finer thinner hairs")
+            if !isShort || style.shortTop.map({ $0 > 0.03 }) == true {
+                let nFine = detail >= 1 ? 3 : 1
+                for _ in 0..<nFine {
+                    let j = SIMD3<Float>(rnd(-0.004, 0.004), rnd(-0.002, 0.002), rnd(-0.004, 0.004))
+                    let gf = g.enumerated().map { i, p -> SIMD3<Float> in
+                        let u = Float(i) / Float(max(1, g.count - 1))
+                        return p + j * u + simd_normalize(p - C) * (0.0015 + 0.0015 * u)
+                    }
+                    strip(gf, width: rnd(0.0025, 0.005), card: pickFirst(["Flyaways", "Edge"]), tilt: 0, influence: inf,
+                          shade: value * rnd(0.92, 1.1), taper: 0.85, rootWidth: 0.5)
+                }
             }
             // 4 strays: few
             if rng.next() < style.flyaways * 0.3 {
@@ -982,6 +993,27 @@ public enum HairCore {
                     }
                     strip(pts, width: temple ? rnd(0.0018, 0.003) : rnd(0.0025, 0.0045), card: pickFirst(["Edge", "Flyaways"]), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
                 }
+            }
+        }
+        if let px = partLineX, let firstRoot = roots.first {
+            let inf0 = body.influences[firstRoot.1]
+            var line: [SIMD3<Float>] = []
+            var z = H.z + 0.12
+            let ph = rnd(0, 6.28)
+            while z > H.z - 0.045 {
+                // the head point straight below (x, z), the line wavering a little side to side
+                let want = SIMD2<Float>(px + 0.0007 * sin(ph + z * 260) + 0.0004 * sin(ph * 2 + z * 610), z)
+                var probe = SIMD3<Float>(want.x, C.y + 0.1, want.y)
+                var q = onHead(probe, 0.0004)
+                for _ in 0..<4 { probe.x += want.x - q.x; probe.z += want.y - q.z; q = onHead(probe, 0.0004) }
+                if onScalp(q) && q.y > H.y + 0.1 { line.append(q) }
+                z -= 0.003
+            }
+            if line.count > 3 {
+                let saveMid = curMid, saveRoot = curRoot, saveTip = curTip
+                curMid = SIMD3<Float>(0.52, 0.4, 0.34) * 0.8; curRoot = nil; curTip = nil      // scalp, in the hair's shadow
+                strip(line, width: 0.0016, card: pick("Base Layer"), tilt: 0, influence: inf0, shade: 1, taper: 0.7, rootWidth: 1)
+                curMid = saveMid; curRoot = saveRoot; curTip = saveTip
             }
         }
         curMid = baseTone                      // braids, wisps and framing pieces in the base tone
