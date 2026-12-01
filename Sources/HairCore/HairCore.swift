@@ -63,9 +63,9 @@ public enum HairCore {
     public enum CurlPattern: String, CaseIterable {
         case p1A = "1A", p1B = "1B", p1C = "1C", p2A = "2A", p2B = "2B", p2C = "2C"
         case p3A = "3A", p3B = "3B", p3C = "3C", p4A = "4A", p4B = "4B", p4C = "4C"
-        var index: Int { Self.allCases.firstIndex(of: self)! }
+        public var index: Int { Self.allCases.firstIndex(of: self)! }
         /// Guide shape for the falling hair (engineering ranges from the reference, metres)
-        var fall: Fall {
+        public var fall: Fall {
             switch self {
             case .p1A: return .straight
             case .p1B: return .waves(amp: 0.003, period: 0.15)
@@ -82,10 +82,10 @@ public enum HairCore {
             }
         }
         /// Typical shrinkage (relaxed extent vs real length); editable per character
-        var shrinkage: Float { [0.03, 0.05, 0.08, 0.1, 0.15, 0.22, 0.3, 0.38, 0.46, 0.55, 0.62, 0.7][index] }
+        public var shrinkage: Float { [0.03, 0.05, 0.08, 0.1, 0.15, 0.22, 0.3, 0.38, 0.46, 0.55, 0.62, 0.7][index] }
         /// How far coily hair stands out from the head instead of falling (volume)
-        var lift: Float { max(0, Float(index - 6)) * 0.13 }
-        var coily: Bool { index >= 6 }
+        public var lift: Float { max(0, Float(index - 6)) * 0.13 }
+        public var coily: Bool { index >= 6 }
     }
 
     public enum HighlightPlace: String, CaseIterable { case all, top, halo }
