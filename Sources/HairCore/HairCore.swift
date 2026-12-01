@@ -25,6 +25,7 @@ public enum HairCore {
     public struct Result {
         public var positions: [SIMD3<Float>], uvs: [Float], triangles: [UInt32], influences: [Influence]
         public var shades: [Float], colors: [SIMD3<Float>], scalp: [UInt32], info: String
+        public var partLine: Float? = nil      // parting x (body space), nil: none
     }
     struct BuildMesh { var positions: [SIMD3<Float>]; var uvs: [Float]; var triangles: [UInt32]; var influences: [Influence] }
 
@@ -417,7 +418,12 @@ public enum HairCore {
             let a = body.positions[t.0], b = body.positions[t.1], c = body.positions[t.2]
             // only the last centimetre at the face hairline goes without the cap (its triangle edge showed as steps
             // there); the rest of the front keeps it, or gaps between strips showed bare skin
-            if [a, b, c].allSatisfy({ $0.z > H.z + 0.015 && $0.y < hairlineY(abs($0.x - H.x)) + 0.008 }) { return false }
+            // the part shows real scalp: no painted cap on the triangles the part line runs through (the hair lining
+            // it starts 1.5 mm each side, so ~3 mm of skin shows, not a grey stubbly strip)
+            if let px = partLineX, [a, b, c].allSatisfy({ $0.y > H.y + 0.1 && $0.z > H.z - 0.05 }) {
+                let xs = [a.x, b.x, c.x]
+                if xs.min()! - 0.002 < px && xs.max()! + 0.002 > px { return false }
+            }
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
@@ -472,12 +478,13 @@ public enum HairCore {
                 let u = Float(k) / Float(max(1, n - 1))
                 var p = p0 + acc[k] / max(wsum, 1e-6) * lengthScale + carry
                 // a fringe ends at the brows: hair never crosses the eyes (pushed sideways it made bars over the face)
-                if k > 1 && p.z > H.z + 0.015 && p.y < H.y + 0.095 && p.y > H.y - 0.12 && abs(p.x - H.x) < 0.05 { break }
+                let overFace = p.z > H.z + 0.015 && p.y > H.y - 0.12 && abs(p.x - H.x) < 0.05
+                if k > 1 && overFace && p.y < H.y + 0.06 { break }
                 let before = p
                 keepOffHead(&p, off + 0.002 * u)
                 keepOffEars(&p, off + 0.004)
                 pushOut(&p, 0.004)
-                clearFace(&p)
+                if p.y < H.y + 0.06 { clearFace(&p) }
                 carry += (p - before) * 0.9
                 pts.append(p)
             }
@@ -786,7 +793,7 @@ public enum HairCore {
             while z > H.z - 0.05 {
                 for sx: Float in [-1, 1] {
                     // the head point straight below (x, z): project, then correct x and z a few times
-                    let want = SIMD2<Float>(px + sx * 0.003, z)
+                    let want = SIMD2<Float>(px + sx * 0.0015, z)
                     var probe = SIMD3<Float>(want.x, C.y + 0.1, want.y)
                     var q = onHead(probe, 0)
                     for _ in 0..<4 { probe.x += want.x - q.x; probe.z += want.y - q.z; q = onHead(probe, 0) }
@@ -863,7 +870,9 @@ public enum HairCore {
             // hair lies a few millimetres deep (it stood 1.5 cm+ off the head: slabs and a ledge over the forehead);
             // closest to the skin at the hairline and beside the part
             let atEdge = onHairline(q)
-            let off = (0.001 + 0.0032 * layer) * (style.sleek ? 0.35 : 1) * (atEdge ? 0.4 : 1)
+            // beside the part the hair starts right at the scalp and builds out gradually away from it
+            let partRamp: Float = { guard let d = partDist(q) else { return 1 }; let t = min(1, d / 0.025); return 0.15 + 0.85 * t * t * (3 - 2 * t) }()
+            let off = (0.001 + 0.0032 * layer) * (style.sleek ? 0.35 : 1) * (atEdge ? 0.4 : 1) * partRamp
             let inf = body.influences[vi]
             // soft depth: lower rows and the base a little darker (low contrast — hard dark/light jumps look fake)
             let depth: Float = 0.92 + 0.12 * min(1, layer * 1.3)
@@ -1032,6 +1041,6 @@ public enum HairCore {
         let info = "MH_HAIRDBG \(styleName) H \(H) C \(C) scalp verts \(scalpPts.count) back lowest y-H \((back.map(\.y).min() ?? 0) - H.y) roots lowest y-H \((roots.first?.0.y ?? 0) - H.y)\nMH_CARDHAIR \(styleName) roots \(roots.count) triangles \(out.triangles.count / 3)"
         guard !out.triangles.isEmpty else { return nil }
         return Result(positions: out.positions, uvs: out.uvs, triangles: out.triangles, influences: out.influences, shades: shades, colors: colors,
-                      scalp: scalpOut, info: info)
+                      scalp: scalpOut, info: info, partLine: partLineX)
     }
 }

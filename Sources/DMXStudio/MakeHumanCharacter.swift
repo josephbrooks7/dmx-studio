@@ -1189,7 +1189,8 @@ enum MHCharacter {
         var val = [Float](repeating: 0.5, count: n * n)
         for _ in 0..<900 {                                   // short streaks, mostly vertical, wrapping round the tile
             let x0 = rng.next() * Float(n), y0 = rng.next() * Float(n), len = 6 + rng.next() * 14
-            let slope = (rng.next() - 0.5) * 0.35, v = 0.36 + rng.next() * 0.34
+            // low contrast: a darker, even hair colour (high-contrast streaks read as grey stubble — Joseph)
+            let slope = (rng.next() - 0.5) * 0.35, v = 0.42 + rng.next() * 0.14
             for t in 0..<Int(len) {
                 let x = (Int(x0 + slope * Float(t)) % n + n) % n, y = (Int(y0) + t) % n
                 val[y * n + x] = val[y * n + x] * 0.4 + v * 0.6
