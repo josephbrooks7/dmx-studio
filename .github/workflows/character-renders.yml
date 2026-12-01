@@ -175,11 +175,6 @@ jobs:
           r feet-casual-woman Body=Feminine Hair=Ponytail Clothing=Casual Lighting=studio Feet=1
           r collar-suit-man Body=Masculine Hair=Short Clothing=Glam Lighting=studio Face=1
           r collar-shirt-man Body=Masculine Hair=Short Clothing=Casual Lighting=studio Face=1
-          for h in Short Long Ponytail Swept Curly; do
-            r layered-$h Body=Feminine Hair=$h HairColor=1 Clothing=Casual Lighting=studio Face=1 Layered=1
-            r original-$h Body=Feminine Hair=$h HairColor=1 Clothing=Casual Lighting=studio Face=1
-          done
-          r layered-man-short Body=Masculine Hair=Short HairColor=0 Clothing=Casual Lighting=studio Face=1 Layered=1
           r cardhair-man Body=Masculine "HairItem=DMX Side Sweep" HairColor=1 Clothing=Casual Lighting=studio Face=1
           r cardhair-man-full Body=Masculine "HairItem=DMX Side Sweep" HairColor=1 Clothing=Casual Lighting=studio
           r cardhair-woman Body=Feminine "HairItem=DMX Side Sweep" HairColor=2 Clothing=Casual Lighting=studio Face=1

@@ -44,7 +44,6 @@ struct GraphicsSettings: Codable, Equatable {
     var hairSoftEdges = true                // blended second pass for strand tips
     var hairFibers = true                   // flyaways / fuzzy hairline on library hair
     var characterIdle = true                // breathing / idle animation
-    var layeredHair = false                 // library hairstyles rebuilt in layers with Joseph's hair textures (testing)
     // Live performance protection
     var liveReducesGraphics = true          // while a song plays: lighter rendering, never affects audio/DMX timing
     /// Settings the adaptive optimiser (planned) must never change.
@@ -331,9 +330,6 @@ struct SettingsRootView: View {
                 }
                 row("Flyaways and fuzzy hairline", "Implemented", "On library hairstyles.") {
                     Toggle("", isOn: Binding(get: { s.hairFibers }, set: { store.set(\.hairFibers, $0) })).labelsHidden()
-                }
-                row("Layered hair (new, testing)", "Partial", "Library hairstyles keep their shape and get your hair texture pack in layers: base, locks, tufts, flyaways.") {
-                    Toggle("", isOn: Binding(get: { s.layeredHair }, set: { store.set(\.layeredHair, $0) })).labelsHidden()
                 }
                 row("Idle animation (breathing, weight shift)", "Partial", "Applies to characters built after the change.") {
                     Toggle("", isOn: Binding(get: { s.characterIdle }, set: { store.set(\.characterIdle, $0) })).labelsHidden()

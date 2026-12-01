@@ -832,7 +832,7 @@ enum MHCharacter {
     static func cacheKey(_ a: PerformerAppearance) -> String {
         let body = a.body.map { "\($0.heightCm)/\($0.weightKg ?? 0)" } ?? "-"
         return [a.bodyStyle ?? "", String(format: "%.3f", a.height), String(format: "%.3f", a.build), body,
-                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers), String(layeredHair),
+                a.clothingStyle ?? "", a.hair.rawValue, a.accessory ?? "", a.chokerCharm ?? "", a.facialHair ?? "", a.hairItem ?? "", a.nails ?? "", a.outfitItem ?? "", a.skinTexture ?? "", a.eyebrows ?? "", a.eyelashes ?? "", overrideItems.joined(separator: ","), a.trouserHem ?? "", String(hairDetailFactor), String(GraphicsSettingsStore.shared.effective.hairFibers),
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
@@ -1251,8 +1251,7 @@ enum MHCharacter {
         }
         // Hair: strand highlights instead of flat matte (HairRealism.swift); the main pass keeps the solid part.
         if item.slot == "hair" { applyHairShading(m, cut: 0.55) }
-        // layered hair: the original style becomes the shadowed base layer under the new locks
-        if item.slot == "hair", layeredHair { m.multiply.contents = NSColor(white: 0.8, alpha: 1) }
+
         return m
     }
 
@@ -1862,14 +1861,6 @@ enum MHCharacter {
                 }
             }
         }
-        // Layered upgrade of a library hairstyle: locks from the texture pack over the style's own surface
-        if layeredHair, let hi = fitted.firstIndex(where: { $0.0.slot == "hair" && !$0.0.id.hasPrefix("dmx_hair_") }) {
-            var seed: UInt64 = 1469598103934665603
-            for b in fitted[hi].0.id.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
-            if let cards = buildLayeredHair(shell: fitted[hi].1, heads: boneHeads, lib: lib, seed: seed) {
-                fitted.append((layeredHairItem(fitted[hi].0), cards))
-            }
-        }
         // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
         if isCardStyle(a.hairItem), let style = a.hairItem {
             var seed: UInt64 = 1469598103934665603
@@ -1886,7 +1877,6 @@ enum MHCharacter {
                 var g = g0
                 if let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
                     var src = g0.sources.filter { $0.semantic != .normal } + [bentNormals(mesh, center: boneHeads[hb] + SIMD3(0, 0.085, -0.01))]
-                    if item.id.hasPrefix("dmx_hair_layer_"), layeredFade.count == mesh.positions.count { src.append(fadeSource(layeredFade)) }
                     g = SCNGeometry(sources: src, elements: (0..<g0.elementCount).map { g0.element(at: $0) })
                 }
                 pt = replacing(pt, geometry: g)
@@ -1955,7 +1945,7 @@ enum MHCharacter {
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
             }
             // Fibres: flyaways over the hair and a fuzzy hairline along the scalp layer's edge (HairRealism.swift).
-            if !fitted[hairIdx].0.id.hasPrefix("dmx_hair_"), !layeredHair, GraphicsSettingsStore.shared.effective.hairFibers, let cr = crown(heads: boneHeads, lib: lib) {    // card hair has its own flyaways and root cards
+            if !fitted[hairIdx].0.id.hasPrefix("dmx_hair_"), GraphicsSettingsStore.shared.effective.hairFibers, let cr = crown(heads: boneHeads, lib: lib) {    // card hair has its own flyaways and root cards
                 var seed: UInt64 = 1469598103934665603
                 for b in fitted[hairIdx].0.id.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
                 let fibers = hairFibers(hair: hair, scalp: scalp.triangles.isEmpty ? nil : scalp, crown: cr, seed: seed)
@@ -2830,7 +2820,6 @@ enum MHRenderCLI {
     static var studio = false
     static var face = false
     static var sit = false
-    static var layeredHair = false
     static var arms = ""
     static var kneeBend: Float = 0       // test pose: knee bend in degrees (CI renders)
     static var time: Double = 1          // scene time of the snapshot (idle animation check)
@@ -2868,7 +2857,6 @@ enum MHRenderCLI {
             case "Time": MHRenderCLI.time = Double(v) ?? 1
             case "Knees": MHRenderCLI.kneeBend = Float(v) ?? 0
             case "Sit": MHRenderCLI.sit = v == "1"
-            case "Layered": MHRenderCLI.layeredHair = v == "1"
             case "Arms": MHRenderCLI.arms = v
             case "Feet": MHRenderCLI.feet = v == "1"
             case "Hands": MHRenderCLI.hands = v == "1"
