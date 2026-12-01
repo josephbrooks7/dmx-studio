@@ -474,18 +474,22 @@ public enum HairCore {
             // a push off the head, ears or body carries on down the rest of the strand, so the hair drapes over the
             // shoulders and slides round the ears (pushing each point alone crumpled it into chunks there)
             var carry = SIMD3<Float>.zero
+            // a fringe ends just above the brows, each piece at its own height (one cut height read as a hard band)
+            let fringeEnd = H.y + 0.06 + rnd(0, 0.03)
             for k in 0..<n {
                 let u = Float(k) / Float(max(1, n - 1))
                 var p = p0 + acc[k] / max(wsum, 1e-6) * lengthScale + carry
                 // a fringe ends at the brows: hair never crosses the eyes (pushed sideways it made bars over the face)
                 let overFace = p.z > H.z + 0.015 && p.y > H.y - 0.12 && abs(p.x - H.x) < 0.05
-                if k > 1 && overFace && p.y < H.y + 0.06 { break }
+                if k > 1 && overFace && p.y < fringeEnd { break }
                 let before = p
                 keepOffHead(&p, off + 0.002 * u)
                 keepOffEars(&p, off + 0.004)
                 pushOut(&p, 0.004)
-                if p.y < H.y + 0.06 { clearFace(&p) }
-                carry += (p - before) * 0.9
+                carry += (p - before) * 0.9          // only real contacts carry on down the strand
+                // beside the eyes (not below them): out to the outer corner, without carrying sideways — pushed all
+                // the way down to the chin, locks hanging in front of the body were dragged across it as bands
+                if p.y < H.y + 0.06 && p.y > H.y - 0.005 { clearFace(&p) }
                 pts.append(p)
             }
             // Drape: smooth the lengths and collide again a few times, so hair resting on the shoulders and back lies in
@@ -498,7 +502,7 @@ public enum HairCore {
                     sm[pts.count - 1] = pts[pts.count - 1] * 0.5 + pts[pts.count - 2] * 0.5
                     for k in fixed..<sm.count {
                         keepOffEars(&sm[k], off + 0.004); pushOut(&sm[k], 0.006)
-                        if sm[k].y < H.y + 0.06 { clearFace(&sm[k]) }
+                        if sm[k].y < H.y + 0.06 && sm[k].y > H.y - 0.005 { clearFace(&sm[k]) }
                     }
                     pts = sm
                 }
