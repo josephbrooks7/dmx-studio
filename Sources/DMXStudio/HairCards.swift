@@ -292,7 +292,11 @@ extension MHCharacter {
         // Scalp: where hair grows
         func onScalp(_ q: SIMD3<Float>) -> Bool {
             if q.y < H.y + 0.01 { return false }
-            if q.z > H.z + 0.03 { return q.y > H.y + 0.102 }                                   // front hairline
+            if q.z > H.z + 0.03 {
+                // front hairline: highest in the middle, curving down at the temples (a straight one read as receding)
+                let k = min(1, max(0, (abs(q.x - H.x) - 0.03) / 0.035))
+                return q.y > H.y + 0.102 - 0.04 * k
+            }
             if abs(q.x - H.x) > 0.062 && q.z > H.z - 0.035 && q.z < H.z + 0.02 && q.y < H.y + 0.07 { return false }  // ears
             if q.z < H.z - 0.01 { return q.y > H.y + 0.015 }                                     // nape
             if q.z > H.z + 0.02 { return q.y > H.y + 0.05 }                                      // temples / sideburns
@@ -452,7 +456,9 @@ extension MHCharacter {
                 let w = width * (1 - 0.25 * tt) / 2
                 out.positions.append(q - side * w); out.positions.append(q + side * w)
                 // map the tile along the strip's real length (a short strip uses the root part of the tile)
-                let vImg = card.v + card.h * min(1, len[i] / max(total, 0.12))
+                // the whole tile along every strip: its tips taper at the strip's end (short strips cut off at the
+                // dense root part of a tile ended in hard bars — the fringe and the short crop's comb-like edge)
+                let vImg = card.v + card.h * (len[i] / total)
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
                 out.influences.append(influence); out.influences.append(influence)
             }

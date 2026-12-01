@@ -177,6 +177,8 @@ jobs:
             r guide-$f Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio
             r guide-$f-face Body=Feminine "HairItem=$st" HairColor=1 Clothing=Casual Lighting=studio Face=1
           done
+          r guide-waves-blonde Body=Feminine "HairItem=Side-Part Waves" HairColor=2 Clothing=Casual Lighting=studio Face=1
+          r guide-collar-red Body=Feminine "HairItem=Collarbone Cut" HairColor=3 Clothing=Casual Lighting=studio Face=1
           r guide-short-crop-man Body=Masculine "HairItem=Short Crop" HairColor=0 Clothing=Casual Lighting=studio Face=1
           r feet-booties-dress Body=Feminine Hair=Short Clothing=Glam "OutfitItem=elvs long halterdress1" Lighting=studio Feet=1
           r feet-suit-cuff Body=Masculine Hair=Short Clothing=Glam Cuff=Single\ cuff Lighting=studio Feet=1
