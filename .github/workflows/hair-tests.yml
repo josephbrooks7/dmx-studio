@@ -50,13 +50,16 @@ jobs:
       - name: Render turntables
         run: |
           set -o pipefail
-          rm -rf packaging/hair/test-renders && mkdir -p packaging/hair/test-renders
+          mkdir -p packaging/hair/test-renders
           [ -f packaging/hair/test-bodies/feminine.json ] || { echo "no test bodies yet (the Mac character renders save them)"; exit 0; }
           S="${{ github.event.inputs.styles }}"
+          # a push renders one showcase style (minutes); run the workflow by hand for every style
+          ALL=0
+          if [ "${{ github.event_name }}" = "push" ]; then S="side-part-waves"; elif [ -z "$S" ]; then ALL=1; fi
           # long and tied styles on the feminine body, short cuts on the masculine body (both in brown)
           python packaging/hair/render_turntable.py packaging/hair/test-bodies/feminine.json /tmp/hair-feminine packaging/hair/test-renders --color 1 ${S:+--styles "$S"} \
             | tee -a /tmp/render.log
-          if [ -f packaging/hair/test-bodies/masculine.json ]; then
+          if [ "$ALL" = 1 ] && [ -f packaging/hair/test-bodies/masculine.json ]; then
             python packaging/hair/render_turntable.py packaging/hair/test-bodies/masculine.json /tmp/hair-masculine packaging/hair/test-renders/masculine --color 1 \
               --styles "${S:-short-crop,textured-crop,tousled-swept-back}" | tee -a /tmp/render.log
           fi

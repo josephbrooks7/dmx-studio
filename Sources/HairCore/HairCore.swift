@@ -270,8 +270,18 @@ public enum HairCore {
         guard !scalpTris.isEmpty else { return nil }
         // the painted cap stays back from the face hairline: its triangle edge showed as steps at the temples (the
         // strands cover the front on their own)
+        /// The parting: a line of bare scalp from the front hairline back to the crown (Joseph's part close-ups)
+        let partLineX = style.part.map { H.x + $0 }
+        func partDist(_ q: SIMD3<Float>) -> Float? {
+            guard let px = partLineX, q.y > H.y + 0.1, q.z > H.z - 0.05 else { return nil }
+            return abs(q.x - px)
+        }
         let scalpOut: [UInt32] = scalpTris.filter { t in
-            ![t.0, t.1, t.2].contains { i in let q = body.positions[i]; return q.z > H.z + 0.015 && q.y < H.y + 0.14 }
+            let a = body.positions[t.0], b = body.positions[t.1], c = body.positions[t.2]
+            if [a, b, c].contains(where: { $0.z > H.z + 0.015 && $0.y < H.y + 0.14 }) { return false }
+            // the part shows scalp, not the painted hair cap
+            if let d = partDist((a + b + c) / 3), d < 0.006 { return false }
+            return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
         scalpPts.sort()
@@ -509,6 +519,7 @@ public enum HairCore {
             let d = SIMD3<Float>(rr * cos(a), y, rr * sin(a))
             let q = C + d * R(d)
             guard onScalp(q) else { continue }
+            if let d = partDist(q), d < 0.0025 { continue }     // the part line itself is bare
             // skin binding from the nearest scalp point
             var best = 0; var bd: Float = .greatestFiniteMagnitude
             for (j, sp) in scalpPos.enumerated() { let dd = simd_length_squared(sp - q); if dd < bd { bd = dd; best = j } }
@@ -576,7 +587,9 @@ public enum HairCore {
             let g0 = guideCurve(q, off: off, lengthScale: ls, jitter: jit)
             let g = clumped(g0, fallStart: lastFallStart, root: q)
             // the hairline thins out: roots in the last ~1.2 cm get narrow, sparser strips (skin shows between them)
-            let edge = onHairline(q)
+            // near the part the hair is finer and sparser too (roots and scalp show), like the hairline
+            let nearPart = (partDist(q) ?? 1) < 0.012
+            let edge = onHairline(q) || nearPart
             let edgeW: Float = edge ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
@@ -600,6 +613,18 @@ public enum HairCore {
             if rng.next() < style.flyaways * 0.3 {
                 let g4 = guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
                 strip(g4, width: 0.004, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
+            }
+            // A few fine hairs at the part lie across it (a part is never a ruled line)
+            if nearPart, g.count > 1, rng.next() < 0.35, let px = partLineX {
+                let across = SIMD3<Float>(q.x >= px ? -1 : 1, 0, 0)
+                var dir = simd_normalize(across * rnd(0.6, 1) + simd_normalize(g[1] - g[0]) * rnd(0.3, 0.7))
+                var pts = [onHead(q, 0.0008)]; var p = pts[0]
+                let len = rnd(0.008, 0.016)
+                for _ in 1...5 {
+                    dir = simd_normalize(dir + SIMD3(rnd(-0.15, 0.15), 0, rnd(-0.15, 0.15)))
+                    p = onHead(p + dir * (len / 5), 0.001); pts.append(p)
+                }
+                strip(pts, width: rnd(0.002, 0.0035), card: pick("Flyaways"), tilt: 0, influence: inf, shade: value * rnd(0.95, 1.05), taper: 0.95)
             }
             // Hairline baby hairs: many very fine, short, see-through hairs lying flat on the skin, starting a few mm
             // inside the hairline and reaching out past it (forehead, temples, around the ears, nape), so the hair
