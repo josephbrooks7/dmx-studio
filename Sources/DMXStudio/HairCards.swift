@@ -206,6 +206,9 @@ extension MHCharacter {
         }
     }
 
+    /// Scalp triangles of the last card hair build (the hair-coloured scalp layer covers exactly these).
+    static var lastCardScalp: [UInt32] = []
+
     static func buildCardHair(_ style: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64) -> Mesh? {
         guard let sheet = HairSheet.shared, let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
         let spec = cardSpecs[style] ?? cardSpecs["Short Crop"]!
@@ -227,6 +230,7 @@ extension MHCharacter {
             if onScalp(body.positions[a]) && onScalp(body.positions[b]) && onScalp(body.positions[c]) { scalpTris.append((a, b, c)) }
         }
         guard !scalpTris.isEmpty else { return nil }
+        lastCardScalp = scalpTris.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         // skin lookup over head, neck and shoulders (long hair falls over them)
         var grid: [SIMD3<Int32>: [Int]] = [:]
         func cell(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.02).rounded(.down)), Int32((p.y / 0.02).rounded(.down)), Int32((p.z / 0.02).rounded(.down))) }
@@ -240,11 +244,12 @@ extension MHCharacter {
         }
         let tie = H + SIMD3<Float>(0, 0.075, -0.105)           // ponytail tie: high on the back of the head
 
+        func isFringe(_ q: SIMD3<Float>) -> Bool { q.z > H.z + 0.02 && abs(q.x - H.x) < 0.055 && q.y > H.y + 0.09 }
         /// Combing direction at a root (along the scalp, before gravity).
         func comb(_ q: SIMD3<Float>) -> SIMD3<Float> {
             let front = q.z > H.z + 0.03
             if spec.ponytail { return simd_normalize(tie - q) }
-            if let f = spec.fringe, front, q.y > H.y + 0.1 { _ = f; return simd_normalize(SIMD3(0, -0.2, 1)) }   // bangs fall forward
+            if spec.fringe != nil, isFringe(q) { return simd_normalize(SIMD3(0, -0.2, 1)) }   // bangs fall forward
             if let part = spec.part {
                 let side: Float = q.x >= H.x + part ? 1 : -1
                 return simd_normalize(SIMD3(side, -0.25, front ? 0.15 : -0.35))
@@ -257,7 +262,7 @@ extension MHCharacter {
         /// How long the hair from this root is, and where it stops.
         func reach(_ q: SIMD3<Float>) -> (length: Float, hemY: Float?) {
             if spec.ponytail { return (simd_length(tie - q) + spec.tail, nil) }
-            if let f = spec.fringe, q.z > H.z + 0.03, q.y > H.y + 0.1 { return (0.2, H.y + f) }
+            if let f = spec.fringe, isFringe(q) { return (0.2, H.y + f) }
             if let hem = spec.hem {
                 let back = min(1, max(0, (H.z - q.z) / 0.08))
                 return (0.6, H.y - hem - spec.backHemExtra * back)
@@ -284,6 +289,7 @@ extension MHCharacter {
             let wander = SIMD3<Float>(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5) * jitter
             var pts: [(SIMD3<Float>, SIMD3<Float>)] = []
             var travelled: Float = 0
+            var tied = false
             for i in 0...maxSegs {
                 var n = rootN
                 if let j = nearest(p) {
@@ -298,12 +304,18 @@ extension MHCharacter {
                 if let hem = r.hemY, p.y <= hem, i > 0 { break }
                 if i == maxSegs { break }
                 // ponytail: once at the tie, the hair falls from it
-                let atTie = spec.ponytail && simd_length(p - tie) < 0.02
-                var nd = atTie ? SIMD3<Float>(0, -1, -0.15) : d
+                if spec.ponytail && !tied && simd_length(p - tie) < 0.025 {
+                    // gathered at the tie: every strand leaves from the band
+                    tied = true
+                    p = tie + SIMD3(rng.next() - 0.5, rng.next() - 0.5, rng.next() - 0.5) * 0.018
+                }
+                var nd = tied ? SIMD3<Float>(0, -1, -0.12) : d
                 let g = min(1, travelled / max(0.01, spec.gravity * 0.12))
                 nd += SIMD3(0, -1, 0) * g * (spec.hem != nil || spec.ponytail ? 0.8 : 0.25) + wander * 0.3
                 // in front of the face, hair moves to the side instead of over it (fringe excepted)
-                if spec.fringe == nil && p.z > H.z + 0.05 && p.y < H.y + 0.1 { nd.x += (p.x >= H.x ? 0.8 : -0.8); nd.z -= 0.3 }
+                if !(spec.fringe != nil && isFringe(root)) && p.z > H.z + 0.05 && p.y < H.y + 0.1 { nd.x += (p.x >= H.x ? 0.8 : -0.8); nd.z -= 0.3 }
+                // below the head, long hair falls in toward the body (covers the nape instead of hanging off it)
+                if p.y < H.y - 0.02 { let toAxis = SIMD3<Float>(H.x - p.x, 0, H.z - 0.02 - p.z); nd += toAxis * 2.5 }
                 if let j = nearest(p) { let n2 = nrm[j]; let dn = simd_dot(nd, n2); if dn < 0 { nd -= n2 * dn } }
                 d = simd_length(nd) > 1e-5 ? simd_normalize(nd) : d
                 let s = min(step, length - travelled)

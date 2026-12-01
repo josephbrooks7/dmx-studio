@@ -1931,10 +1931,14 @@ enum MHCharacter {
                 return false
             }
             var scalp = bodyMesh; scalp.triangles = []
-            var t = 0
-            while t + 2 < bodyMesh.triangles.count {
-                let tri = bodyMesh.triangles[t..<t + 3]; t += 3
-                if tri.allSatisfy({ under(bodyMesh.positions[Int($0)]) }) { scalp.triangles += tri }
+            if fitted[hairIdx].0.id.hasPrefix("dmx_hair_") {
+                scalp.triangles = lastCardScalp          // card hair: exactly the scalp it grows from
+            } else {
+                var t = 0
+                while t + 2 < bodyMesh.triangles.count {
+                    let tri = bodyMesh.triangles[t..<t + 3]; t += 3
+                    if tri.allSatisfy({ under(bodyMesh.positions[Int($0)]) }) { scalp.triangles += tri }
+                }
             }
             if !scalp.triangles.isEmpty {
                 let n = normals(scalp.positions, scalp.triangles)
