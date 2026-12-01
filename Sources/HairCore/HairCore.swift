@@ -350,7 +350,7 @@ public enum HairCore {
                 // the forehead stays clear (only a fringe comes down onto it): hair reaching the front hairline turns
                 // to the side, over the temple (it came down across the brows and fell from there as a ledge)
                 if !fringe && !style.combBack && p.z > H.z + 0.03 && p.y < H.y + 0.105 && abs(p.x - H.x) < 0.07 {
-                    want = SIMD3(p.x >= H.x ? 1 : -1, 0.15, -0.35)
+                    want = SIMD3((p.x >= H.x ? 1 : -1) * 0.6, -0.45, -0.65)            // back and down along the temple
                 }
                 // tucked behind the ear: hair reaching the ear from above or in front goes back over its top and behind it
                 if !tied, tucked(p.x), let e = ear(p.x - H.x >= 0 ? 1 : -1), p.z > e.c.z - e.r.z - 0.012, p.y < e.c.y + e.r.y + 0.02,
@@ -425,8 +425,13 @@ public enum HairCore {
                 clearFace(&p)
                 // slide over what it met (shoulders, back): keep going the way it was pushed, instead of pushing into the
                 // shoulder again every step (the ends crumpled there)
+                // keep falling, split round the shoulder: hair in front of the shoulder line goes down the front, the rest
+                // down the back (following the push sideways piled it into a shelf on the shoulders)
                 let moved = p - before
-                if simd_length(moved) > 1e-5 { dir = simd_normalize(moved) }
+                if simd_length(moved) > 1e-5 {
+                    let split: Float = p.z > H.z - 0.02 ? 0.35 : -0.35
+                    dir = simd_normalize(simd_normalize(moved) * 0.35 + SIMD3(0, -1, split) * 0.65)
+                }
                 pts.append(p)
             }
             // 3. Shape: waves / curls / crimp across the falling part, ends turned under or flipped
@@ -596,7 +601,7 @@ public enum HairCore {
             let edgeW: Float = onHairline(q) ? 0.45 : (nearPart ? 0.75 : 1)
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
-                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.25)
+                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5)
             // 2 second layer: two locks leaning over the base
             if rng.next() < (onHairline(q) ? 0.35 : (nearPart ? 0.65 : 0.8)) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }
