@@ -465,13 +465,20 @@ public enum HairCore {
             }
             var pts: [SIMD3<Float>] = []
             let p0 = onHead(root, off)
+            // a push off the head, ears or body carries on down the rest of the strand, so the hair drapes over the
+            // shoulders and slides round the ears (pushing each point alone crumpled it into chunks there)
+            var carry = SIMD3<Float>.zero
             for k in 0..<n {
                 let u = Float(k) / Float(max(1, n - 1))
-                var p = p0 + acc[k] / max(wsum, 1e-6) * lengthScale
+                var p = p0 + acc[k] / max(wsum, 1e-6) * lengthScale + carry
+                // a fringe ends at the brows: hair never crosses the eyes (pushed sideways it made bars over the face)
+                if k > 1 && p.z > H.z + 0.015 && p.y < H.y + 0.095 && p.y > H.y - 0.12 && abs(p.x - H.x) < 0.05 { break }
+                let before = p
                 keepOffHead(&p, off + 0.002 * u)
                 keepOffEars(&p, off + 0.004)
                 pushOut(&p, 0.004)
                 clearFace(&p)
+                carry += (p - before) * 0.9
                 pts.append(p)
             }
             lastFallStart = max(1, n / 4)
@@ -717,7 +724,7 @@ public enum HairCore {
             let p = pool.isEmpty ? cards : pool
             return p[Int(rng.next() * Float(p.count)) % p.count]
         }
-        func strip(_ pts: [SIMD3<Float>], width: Float, card: Card, tilt: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float = 1, taper: Float = 0.55) {
+        func strip(_ pts: [SIMD3<Float>], width: Float, card: Card, tilt: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float = 1, taper: Float = 0.55, rootWidth: Float = 0.25) {
             guard pts.count > 1 else { return }
             var len: [Float] = [0]
             for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
@@ -731,7 +738,7 @@ public enum HairCore {
                 outward = simd_length(outward) > 1e-6 ? simd_normalize(outward) : SIMD3(0, 0, -1)
                 var side = simd_cross(outward, tn); side = simd_length(side) > 1e-6 ? simd_normalize(side) : SIMD3(1, 0, 0)
                 if tilt != 0 { side = simd_normalize(side * cos(tilt) + outward * sin(tilt)) }
-                let w = width * wCal * min(1, 0.25 + 0.75 * tt / 0.15) * (1 - taper * tt * tt) / 2
+                let w = width * wCal * min(1, rootWidth + (1 - rootWidth) * tt / 0.15) * (1 - taper * tt * tt) / 2
                 out.positions.append(q - side * w); out.positions.append(q + side * w)
                 // map the tile along the strip's real length (a short strip uses the root part of the tile)
                 // the whole tile along every strip: its tips taper at the strip's end (short strips cut off at the
@@ -771,6 +778,25 @@ public enum HairCore {
             for (j, sp) in scalpPos.enumerated() { let dd = simd_length_squared(sp - q); if dd < bd { bd = dd; best = j } }
             guard bd < 0.03 * 0.03 else { continue }
             roots.append((q, scalpPts[best]))
+        }
+        // Both sides of the part lined with roots every 4 mm, 3 mm from the line: the spiral's ~1 cm spacing left
+        // gaps there, and the part read as a wide bald strip (Joseph: "bald patches on the middle of the head")
+        if let px = partLineX {
+            var z = H.z + 0.11
+            while z > H.z - 0.05 {
+                for sx: Float in [-1, 1] {
+                    // the head point straight below (x, z): project, then correct x and z a few times
+                    let want = SIMD2<Float>(px + sx * 0.003, z)
+                    var probe = SIMD3<Float>(want.x, C.y + 0.1, want.y)
+                    var q = onHead(probe, 0)
+                    for _ in 0..<4 { probe.x += want.x - q.x; probe.z += want.y - q.z; q = onHead(probe, 0) }
+                    guard onScalp(q), q.y > H.y + 0.1 else { continue }
+                    var best = 0; var bd: Float = .greatestFiniteMagnitude
+                    for (j, sp) in scalpPos.enumerated() { let dd = simd_length_squared(sp - q); if dd < bd { bd = dd; best = j } }
+                    if bd < 0.03 * 0.03 { roots.append((q, scalpPts[best])) }
+                }
+                z -= 0.004
+            }
         }
         roots.sort { $0.0.y < $1.0.y }
         let yLo = roots.first?.0.y ?? H.y, yHi = roots.last?.0.y ?? H.y + 0.18
@@ -860,7 +886,7 @@ public enum HairCore {
             let edgeW: Float = onHairline(q) ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.034, 0.042) * (isShort ? 0.42 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
-                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5)
+                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5, rootWidth: nearPart ? 0.85 : 0.25)
             // 2 second layer: two locks leaning over the base
             if rng.next() < (onHairline(q) ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }
