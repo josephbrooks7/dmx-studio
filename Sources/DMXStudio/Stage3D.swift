@@ -1591,9 +1591,14 @@ struct CharacterModelPreview: NSViewRepresentable {
         var yaw: CGFloat = 0, pitch: CGFloat = 0, zoom: CGFloat = 1, lift: CGFloat = 0, liftRange: CGFloat = 1
         var lastRotation: Double?
         var navObserver: NSObjectProtocol?
+        var guardObserver: NSObjectProtocol?
         /// Spin: the camera circles the character slowly, all the way round (to see a hairstyle or outfit from every side)
         var spinTimer: Timer?
-        deinit { spinTimer?.invalidate(); if let navObserver { NotificationCenter.default.removeObserver(navObserver) } }
+        deinit {
+            spinTimer?.invalidate()
+            if let navObserver { NotificationCenter.default.removeObserver(navObserver) }
+            if let guardObserver { NotificationCenter.default.removeObserver(guardObserver) }
+        }
         var target = SCNVector3(0, 1, 0), baseDistance: CGFloat = 3
         func placeCamera() {
             guard let cam = camera else { return }
@@ -1672,6 +1677,17 @@ struct CharacterModelPreview: NSViewRepresentable {
         scene.lightingEnvironment.intensity = 0.12
         scene.rootNode.addChildNode(camera); view.pointOfView = camera
         context.coordinator.camera = camera
+        // adaptive protection: the preview follows the frame-rate cap, smoothing and shading the Mac can afford
+        let fitToMac = { [weak view, weak camera] in
+            guard let view else { return }
+            let g = GraphicsSettingsStore.shared.effective
+            view.preferredFramesPerSecond = g.maxFPS == 0 ? 60 : min(60, g.maxFPS)
+            view.antialiasingMode = g.antialiasing == .off ? .none : .multisampling2X
+            camera?.camera?.screenSpaceAmbientOcclusionIntensity = g.ambientOcclusion ? 0.45 : 0
+            camera?.camera?.wantsHDR = g.hdrBloom
+        }
+        fitToMac()
+        context.coordinator.guardObserver = NotificationCenter.default.addObserver(forName: .graphicsSettingsChanged, object: nil, queue: .main) { _ in fitToMac() }
         let ambient = SCNNode(); ambient.light = SCNLight()
         ambient.light?.type = .ambient; ambient.light?.intensity = 45
         scene.rootNode.addChildNode(ambient)
@@ -2012,6 +2028,7 @@ struct Stage3DView: NSViewRepresentable {
         /// a playing song with "lighter rendering during a show", gives light mode: no glow/HDR, no smoothing, fewer
         /// real light sources. None of this touches DMX output, audio or timing.
         func applyQuality(_ hq: Bool, playing: Bool, to v: SCNView) {
+            PerformanceGuard.shared.showRunning = playing        // stricter protection during a show
             let g = GraphicsSettingsStore.shared.effective
             let light = !hq || (playing && g.liveReducesGraphics)
             let sig = "\(light)|\(g.maxFPS)|\(g.antialiasing)|\(g.hdrBloom)|\(g.ambientOcclusion)|\(g.environmentReflections)|\(g.lightPools)|\(g.showStatistics)"

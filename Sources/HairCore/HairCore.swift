@@ -800,7 +800,7 @@ public enum HairCore {
 
         // Roots in rows from the nape up (lower rows lie under the higher ones). Many narrow strips (the Schell
         // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
-        let detail = max(0.4, detailFactor)
+        let detail = max(0.2, detailFactor)      // the app lowers it to stay inside the Mac's budget
         let isShort = style.shortTop != nil
         let spacing: Float = (isShort ? 0.009 : 0.0115) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
         let wScale: Float = isShort ? 0.42 : 0.72

@@ -46,6 +46,7 @@ struct GraphicsSettings: Codable, Equatable {
     var characterIdle = true                // breathing / idle animation
     // Live performance protection
     var liveReducesGraphics = true          // while a song plays: lighter rendering, never affects audio/DMX timing
+    var protectMac = true                   // adaptive protection (PerformanceGuard): on by default, automatic
     /// Settings the adaptive optimiser (planned) must never change.
     var locked: Set<String> = []
 
@@ -150,6 +151,7 @@ final class GraphicsSettingsStore: ObservableObject {
             }
             settings = s
         }
+        DispatchQueue.main.async { PerformanceGuard.shared.start() }
     }
 
     /// Saved settings from an older version (missing newer keys) keep their values; new keys take defaults.
@@ -169,13 +171,16 @@ final class GraphicsSettingsStore: ObservableObject {
         NotificationCenter.default.post(name: .graphicsSettingsChanged, object: nil)
     }
 
-    /// The values in force (Automatic resolves to the recommended preset's values).
-    var effective: GraphicsSettings {
+    /// The values chosen (Automatic resolves to the recommended preset's values), before adaptive protection.
+    var chosen: GraphicsSettings {
         guard settings.preset == .automatic else { return settings }
         var s = GraphicsSettings.values(for: HardwareInfo.current.recommended)
         s.showStatistics = settings.showStatistics; s.locked = settings.locked; s.preset = .automatic
+        s.protectMac = settings.protectMac
         return s
     }
+    /// The values in force: the chosen ones, lightened by adaptive protection while the Mac is working hard.
+    var effective: GraphicsSettings { PerformanceGuard.shared.adjust(chosen) }
 
     func apply(_ p: GraphicsPreset) {
         if p == .custom { settings.preset = .custom; return }
@@ -186,7 +191,7 @@ final class GraphicsSettingsStore: ObservableObject {
 
     /// Change one value: the preset becomes Custom (other settings untouched).
     func set<T>(_ kp: WritableKeyPath<GraphicsSettings, T>, _ v: T) {
-        var s = settings.preset == .automatic ? effective : settings
+        var s = settings.preset == .automatic ? chosen : settings
         s[keyPath: kp] = v; s.preset = .custom
         settings = s
     }
@@ -207,7 +212,9 @@ final class GraphicsSettingsStore: ObservableObject {
         guard p.runModal() == .OK, let url = p.url else { return }
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         let s = (try? enc.encode(effective)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        let text = "DMX Studio diagnostics\n\(Date())\n\n\(HardwareInfo.current.report)\n\nGraphics settings in force:\n\(s)\n"
+        let pg = PerformanceGuard.shared
+        let text = "DMX Studio diagnostics\n\(Date())\n\n\(HardwareInfo.current.report)\n\nAdaptive protection: \(pg.statusLine)\n" +
+            pg.events.joined(separator: "\n") + "\n\nGraphics settings in force:\n\(s)\n"
         try? text.write(to: url, atomically: true, encoding: .utf8)
     }
 }
@@ -306,13 +313,23 @@ struct SettingsRootView: View {
                 row("Dynamic light pools", "Implemented", "Real light sources for the pools under fixtures. Off: fixture beams still show.") {
                     Toggle("", isOn: Binding(get: { s.lightPools }, set: { store.set(\.lightPools, $0) })).labelsHidden()
                 }
+                row("Adaptive protection (recommended)", "Implemented",
+                    "Automatic: watches CPU, memory, graphics memory and heat, and lightens the visuals before the Mac is overloaded, with safe limits it never exceeds. Never affects DMX, audio or timing.") {
+                    Toggle("", isOn: Binding(get: { store.settings.protectMac }, set: { v in var x = store.settings; x.protectMac = v; store.settings = x })).labelsHidden()
+                }
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(PerformanceGuard.shared.statusLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        ForEach(PerformanceGuard.shared.events.prefix(4), id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
+                    }
+                }
                 row("Lighter rendering during a show", "Implemented", "While a song plays, effects drop to keep playback and DMX smooth (they never depend on the frame rate).") {
                     Toggle("", isOn: Binding(get: { s.liveReducesGraphics }, set: { store.set(\.liveReducesGraphics, $0) })).labelsHidden()
                 }
                 Divider()
                 Text("Not built yet").font(.headline)
                 planned(["Texture resolution per asset type (hair, skin, clothing, venue …)", "Shadow resolution and distance", "Volumetric beams, haze and particles quality",
-                         "Level of detail (LOD 0–4) for characters and venues", "Performance benchmark", "Adaptive performance mode (with locks)",
+                         "Level of detail (LOD 0–4) for characters and venues", "Performance benchmark",
                          "Mode-specific profiles (Character Creator, Venue Designer, Live, Cinematic, Background)"],
                         note: "These are part of the plan in docs/graphics-settings.md and will appear here as each stage lands.")
             }
