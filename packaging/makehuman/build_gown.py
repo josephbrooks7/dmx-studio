@@ -61,7 +61,9 @@ def build_gown(v, tris, joint):
         a, b = sh[s], wr[s]
         d = b - a
         t = float(np.dot(p - a, d) / np.dot(d, d))
-        dist = float(np.linalg.norm(p - (a + d * min(max(t, 0), 1))))
+        # the hand too (past the wrist): hanging at hip height it was measured as hips, and the skirt flared out
+        # like a shelf at the waist to clear it
+        dist = float(np.linalg.norm(p - (a + d * min(max(t, 0), 1.6))))
         return t, dist
     side_x = {s: abs(float(sh[s][0]) - cx) for s in (1, -1)}
     is_arm = np.array([any(((p[0] - cx) * s > side_x[s] - 0.35) and arm_t(p, s)[1] < 0.95 and arm_t(p, s)[0] > -0.15 for s in (1, -1)) for p in v])
