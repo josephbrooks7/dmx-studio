@@ -1186,6 +1186,7 @@ enum MHCharacter {
         let m = SCNMaterial(); m.name = "mh_scalp"; m.lightingModel = .physicallyBased
         let spec = a.tints?[hair.id] ?? a.tints?["hair"]
         let c = spec.flatMap { color(hex: String($0.prefix(7))) }
+            ?? (a.hairColorStyle == "Rainbow" ? NSColor(deviceRed: 0.2, green: 0.55, blue: 0.6, alpha: 1) : nil)     // teal, like her roots
             ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
         // Painted hair cap (game short-cut technique): fine strand streaks in the hair colour, so any gap between
         // strips reads as short hair underneath instead of skin

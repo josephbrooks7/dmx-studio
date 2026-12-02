@@ -136,6 +136,9 @@ extension MHCharacter {
         m.blendMode = .alpha
         m.writesToDepthBuffer = true
         applyHairShading(m, cut: 0.3)          // pack guide: a low cut-off keeps the fine ends
+        // multi-colour hair: brighter, so the colours read as vivid as dyed hair under the stage lights (the hair's
+        // strand lighting takes in less light than skin; fine for natural colours, dull for pastels and brights)
+        if let c = profile.color, !c.rootPalette.isEmpty || !c.tipPalette.isEmpty { m.diffuse.intensity = 1.5 }
         return m
     }
 
@@ -262,7 +265,7 @@ extension MHCharacter {
             func c(_ r: Float, _ g: Float, _ b: Float) -> SIMD3<Float> { SIMD3(r, g, b) }
             r.base = [c(0.93, 0.9, 0.86), c(0.9, 0.88, 0.92), c(0.78, 0.66, 0.92), c(0.62, 0.86, 0.66), c(0.96, 0.88, 0.5),
                       c(0.98, 0.72, 0.6), c(0.95, 0.62, 0.78), c(0.55, 0.75, 0.95)]
-            r.rootPalette = [c(0.1, 0.4, 0.9), c(0.05, 0.62, 0.7), c(0.25, 0.78, 0.3), c(0.66, 0.9, 0.22), c(0.95, 0.85, 0.25), c(0.45, 0.3, 0.85)]
+            r.rootPalette = [c(0.25, 0.55, 1.0), c(0.2, 0.8, 0.85), c(0.45, 0.9, 0.4), c(0.8, 1.0, 0.35), c(1.0, 0.92, 0.4), c(0.6, 0.45, 1.0)]
             r.rootLength = 0.3
             r.tipPalette = [c(0.93, 0.38, 0.55), c(0.95, 0.5, 0.42), c(0.96, 0.78, 0.36), c(0.8, 0.5, 0.86), c(0.98, 0.62, 0.66)]
         default: break
