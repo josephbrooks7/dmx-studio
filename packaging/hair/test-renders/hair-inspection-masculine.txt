@@ -1,49 +1,49 @@
-Hair inspection — 48 styles, 0 with problems
-HAIRQA PASS Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · 179458 tris
-HAIRQA PASS Side Undercut: front 100 % · crown 100 % · throat 0 · eyes 2 · 169970 tris
-HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 5 · 107126 tris
-HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · 95246 tris
-HAIRQA PASS Long Layered Waves: front 100 % · crown 100 % · throat 0 · eyes 3 · 174740 tris
-HAIRQA PASS Shoulder Layered: front 100 % · crown 100 % · throat 0 · eyes 2 · 172168 tris
-HAIRQA PASS Afro: front 100 % · crown 100 % · throat 0 · eyes 0 · 99360 tris
-HAIRQA PASS Coily Puff: front 100 % · crown 100 % · throat 0 · eyes 0 · 162616 tris
-HAIRQA PASS Close Crop: front 100 % · crown 100 % · throat 0 · eyes 2 · 15612 tris
-HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · 72412 tris
-HAIRQA PASS Tucked Lob: front 100 % · crown 100 % · throat 12 · eyes 7 · 168812 tris
-HAIRQA PASS Half Up: front 100 % · crown 100 % · throat 0 · eyes 0 · 160780 tris
-HAIRQA PASS Updo With Face Framing: front 88 % · crown 100 % · throat 0 · eyes 0 · 174724 tris
-HAIRQA PASS Sleek Low Bun: front 100 % · crown 100 % · throat 0 · eyes 1 · 163958 tris
-HAIRQA PASS Sleek High Bun: front 94 % · crown 100 % · throat 0 · eyes 6 · 165400 tris
-HAIRQA PASS Side-Part Waves: front 100 % · crown 100 % · throat 0 · eyes 8 · 165564 tris
-HAIRQA PASS Layered Side Fringe: front 100 % · crown 100 % · throat 0 · eyes 10 · 167278 tris
-HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · 174818 tris
-HAIRQA PASS Messy Bun: front 88 % · crown 100 % · throat 0 · eyes 2 · 160386 tris
-HAIRQA PASS Tousled Swept Back: front 100 % · crown 100 % · throat 0 · eyes 0 · 90634 tris
-HAIRQA PASS Collarbone Cut: front 100 % · crown 100 % · throat 0 · eyes 0 · 174566 tris
-HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 4 · eyes 6 · 112530 tris
-HAIRQA PASS Pulled Back: front 100 % · crown 100 % · throat 0 · eyes 0 · 175714 tris
-HAIRQA PASS Braided Ponytail: front 100 % · crown 100 % · throat 0 · eyes 0 · 167486 tris
-HAIRQA PASS Curly Fringe: front 100 % · crown 100 % · throat 0 · eyes 10 · 161494 tris
-HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 60248 tris
-HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 58938 tris
-HAIRQA PASS Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 64630 tris
-HAIRQA PASS Shoulder Straight: front 88 % · crown 100 % · throat 0 · eyes 2 · 72418 tris
-HAIRQA PASS Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 2 · 68266 tris
-HAIRQA PASS Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 68242 tris
-HAIRQA PASS Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 71952 tris
-HAIRQA PASS Long Curls: front 88 % · crown 96 % · throat 0 · eyes 0 · 66416 tris
-HAIRQA PASS Extra Long Waves: front 100 % · crown 100 % · throat 0 · eyes 6 · 70490 tris
-HAIRQA PASS Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 16 · 66956 tris
-HAIRQA PASS Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · 109704 tris
-HAIRQA PASS Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 134496 tris
-HAIRQA PASS Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 108988 tris
-HAIRQA PASS Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · 114862 tris
-HAIRQA PASS Long Centre Part: front 100 % · crown 100 % · throat 0 · eyes 2 · 132616 tris
-HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · 125416 tris
-HAIRQA PASS Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 100524 tris
-HAIRQA PASS Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 4 · 77026 tris
-HAIRQA PASS Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 2 · 67932 tris
-HAIRQA PASS Soft Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 76242 tris
-HAIRQA PASS Long Spiral Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · 75906 tris
-HAIRQA PASS Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 78428 tris
-HAIRQA PASS Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 2 · 69262 tris
+Hair inspection — 48 styles, 19 with problems
+HAIRQA PASS Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 115738 tris
+HAIRQA FAIL Side Undercut: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 88, layer 312) · 169264 tris — knots at x 2 y -9 z -10 cm (layer 63, 52 %), x 3 y -9 z -10 cm (layer 98, 50 %), x 5 y 7 z 8 cm (layer 10, 52 %)
+HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 235 (baby 149, downy 20, layer 65, part 1) · 105220 tris
+HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 213, layer 187) · 92164 tris
+HAIRQA FAIL Long Layered Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 88, layer 312) · 171124 tris — knots at x -8 y -7 z -3 cm (layer 19, 52 %), x -9 y -12 z -7 cm (layer 46, 54 %)
+HAIRQA PASS Shoulder Layered: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 334 (baby 113, downy 17, layer 203, part 1) · 165276 tris
+HAIRQA FAIL Afro: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 6 · standing 0 · folds cut 400 (baby 117, layer 283) · 51424 tris — knots at x -3 y -1 z -6 cm (layer 10, 52 %), x -3 y 1 z -7 cm (layer 24, 51 %), x -8 y 7 z 2 cm (layer 35, 53 %), x 2 y 0 z -7 cm (layer 16, 54 %), x 3 y 1 z -7 cm (layer 13, 52 %), x 8 y 8 z 0 cm (layer 19, 54 %)
+HAIRQA PASS Coily Puff: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 91, layer 309) · 67758 tris
+HAIRQA FAIL Close Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 55 (baby 20, downy 23, layer 12) · 15338 tris — knot at x 0 y 5 z -10 cm (layer 26, 52 %)
+HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 325 (baby 211, downy 22, layer 91, part 1) · 71286 tris
+HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 2 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 142, layer 258) · 177290 tris — knots at x -11 y -13 z 0 cm (layer 12, 51 %), x -2 y -6 z -6 cm (layer 12, 51 %), x -9 y -9 z -6 cm (layer 35, 53 %)
+HAIRQA PASS Half Up: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 151, layer 249) · 153958 tris
+HAIRQA PASS Updo With Face Framing: front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 86, layer 314) · 106424 tris
+HAIRQA PASS Sleek Low Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 103, layer 297) · 91284 tris
+HAIRQA PASS Sleek High Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 85, layer 315) · 82770 tris
+HAIRQA PASS Side-Part Waves: front 100 % · crown 100 % · throat 0 · eyes 3 · knots 0 · standing 0 · folds cut 400 (baby 76, layer 324) · 166810 tris
+HAIRQA PASS Layered Side Fringe: front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 152, downy 13, layer 235) · 178920 tris
+HAIRQA FAIL Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 381 (baby 137, downy 22, layer 221, part 1) · 168286 tris — knot at x 6 y -3 z -1 cm (layer 51, 54 %)
+HAIRQA PASS Messy Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 86, layer 314) · 96656 tris
+HAIRQA PASS Tousled Swept Back: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 190, layer 210) · 84688 tris
+HAIRQA FAIL Collarbone Cut: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 390 (baby 127, downy 16, layer 246, part 1) · 173178 tris — knot at x -9 y -19 z -3 cm (layer 13, 48 %)
+HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 135, layer 265) · 105532 tris
+HAIRQA PASS Pulled Back: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 83, layer 317) · 126608 tris
+HAIRQA PASS Braided Ponytail: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 91, layer 309) · 109932 tris
+HAIRQA PASS Curly Fringe: front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 163022 tris
+HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 205, layer 195) · 58292 tris
+HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 284 (baby 217, downy 14, layer 52, part 1) · 57500 tris
+HAIRQA FAIL Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 265 (baby 134, downy 12, layer 118, part 1) · 61052 tris — knot at x -8 y 4 z 1 cm (card 16 layer 12, 54 %)
+HAIRQA FAIL Shoulder Straight: front 88 % · crown 100 % · throat 0 · eyes 0 · knots 7 · standing 0 · folds cut 261 (baby 140, card 2, downy 22, layer 96, part 1) · 67904 tris — knots at x -6 y -3 z -4 cm (card 13, 53 %), x -8 y 4 z 1 cm (layer 11, 48 %), x -9 y 1 z 0 cm (layer 39, 51 %), x -9 y 2 z -1 cm (layer 32, 49 %), x -9 y 4 z 2 cm (layer 18, 54 %), x -9 y 5 z 2 cm (layer 18, 54 %)
+HAIRQA PASS Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 261 (baby 139, downy 17, layer 105) · 64986 tris
+HAIRQA PASS Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 298 (baby 131, downy 18, layer 148, part 1) · 64294 tris
+HAIRQA FAIL Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 218 (baby 129, card 2, downy 22, layer 64, part 1) · 69606 tris — knot at x 9 y 2 z -1 cm (card 3 layer 17, 51 %)
+HAIRQA FAIL Long Curls: front 83 % · crown 96 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 227 (baby 148, downy 20, layer 59) · 63372 tris — bare patch at the front hairline (83 % covered)
+HAIRQA PASS Extra Long Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · knots 0 · standing 0 · folds cut 181 (baby 139, downy 14, layer 27, part 1) · 68108 tris
+HAIRQA PASS Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 16 · knots 0 · standing 0 · folds cut 190 (baby 128, downy 23, layer 38, part 1) · 63654 tris
+HAIRQA FAIL Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 117, layer 283) · 92580 tris — knot at x -9 y 1 z 0 cm (layer 124, 53 %)
+HAIRQA PASS Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 126, layer 274) · 127570 tris
+HAIRQA FAIL Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 121, layer 279) · 92650 tris — knot at x -9 y 1 z 1 cm (layer 10, 50 %)
+HAIRQA FAIL Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 123, layer 277) · 103990 tris — knots at x -9 y 2 z 0 cm (layer 125, 54 %), x -9 y 2 z 1 cm (layer 80, 54 %)
+HAIRQA PASS Long Centre Part: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 127, layer 273) · 125400 tris
+HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 125, layer 275) · 115368 tris
+HAIRQA FAIL Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 9 · standing 0 · folds cut 400 (baby 119, layer 281) · 90568 tris — knots at x -2 y 4 z -12 cm (layer 63, 52 %), x -5 y 2 z -10 cm (layer 75, 53 %), x -9 y 5 z 1 cm (layer 120, 48 %), x 2 y 4 z -10 cm (layer 127, 51 %), x 2 y 5 z -10 cm (layer 54, 53 %), x 8 y 1 z -4 cm (layer 62, 52 %)
+HAIRQA FAIL Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 6 · knots 3 · standing 0 · folds cut 258 (baby 145, downy 21, layer 91, part 1) · 73178 tris — knots at x -6 y -3 z 5 cm (card 89, 50 %), x 9 y 4 z 2 cm (layer 34, 52 %), x 9 y 5 z 1 cm (card 30 layer 37, 46 %)
+HAIRQA FAIL Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 281 (baby 130, downy 23, layer 127, part 1) · 63118 tris — knots at x -6 y -3 z -4 cm (card 58 layer 7, 47 %), x 8 y 4 z 1 cm (card 12 layer 20, 51 %)
+HAIRQA FAIL Soft Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 355 (baby 139, downy 21, layer 194, part 1) · 69346 tris — knots at x -8 y 4 z 1 cm (card 15 layer 17, 51 %), x -8 y 5 z -1 cm (card 8 layer 31, 52 %)
+HAIRQA PASS Long Spiral Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 163 (baby 128, downy 19, layer 15, part 1) · 73422 tris
+HAIRQA PASS Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 351 (baby 140, downy 20, layer 191) · 72940 tris
+HAIRQA FAIL Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 136, layer 264) · 60996 tris — knot at x 9 y 1 z 0 cm (card 9 layer 32, 44 %)
