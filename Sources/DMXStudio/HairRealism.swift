@@ -80,13 +80,20 @@ extension MHCharacter {
     """
 
     /// Turn a hair material into strand shading (keeps its texture, alpha and tint).
+    /// The room's soft light on the hair, as the room's reflection light falls on skin and clothes (they use the
+    /// realistic lighting model, which takes it in; the hair's strand lighting only took in the direct lights). Without
+    /// it the hair took its whole colour from the show lights: golden-blonde in a front wash, dull brown when the
+    /// moving heads swung away (Joseph's recording) — the lights should tint it, not change it.
+    static let hairRoomLight: Float = 0.22
+    static let hairRoomLightCode = "_output.color.rgb += _surface.diffuse.rgb * _output.color.a * \(hairRoomLight);"
+
     static func applyHairShading(_ m: SCNMaterial, cut: Float) {
         m.lightingModel = .blinn
         m.specular.contents = NSColor.white
         m.shininess = 0.2
         m.shaderModifiers = [
             .lightingModel: hairLighting,
-            .fragment: "if (_output.color.a < \(cut)) { discard_fragment(); }",
+            .fragment: "if (_output.color.a < \(cut)) { discard_fragment(); } " + hairRoomLightCode,
         ]
     }
 
@@ -97,7 +104,7 @@ extension MHCharacter {
         m.blendMode = .alpha
         m.shaderModifiers = [
             .lightingModel: hairLighting,
-            .fragment: "if (_output.color.a >= \(cut) || _output.color.a < \(cut < 0.4 ? 0.05 : 0.25)) { discard_fragment(); }",
+            .fragment: "if (_output.color.a >= \(cut) || _output.color.a < \(cut < 0.4 ? 0.05 : 0.25)) { discard_fragment(); } " + hairRoomLightCode,
         ]
         return m
     }
