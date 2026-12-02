@@ -95,8 +95,8 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
         let c = cell(q)
         for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
             for j in grid[c &+ SIMD3(dx, dy, dz)] ?? [] {
-                let v = r.positions[j] - q, h = simd_dot(v, n)
-                if h > -0.002 && h < 0.014 && simd_length_squared(v - n * h) < 0.006 * 0.006 { return true }
+                let v = r.positions[j] - q, h = (v * n).sum()
+                if h > -0.002 && h < 0.014 && ((v - n * h) * (v - n * h)).sum() < 0.006 * 0.006 { return true }
             }
         } } }
         return false
