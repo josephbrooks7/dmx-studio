@@ -934,6 +934,7 @@ final class AppModel: ObservableObject {
         for j in songs[i].shows.indices {
             var secs = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: songs[i].shows[j].style, variation: songs[i].shows[j].variation, design: songs[i].shows[j].design)
             if useLibraryInShows { ShowGenerator.enrich(&secs, a, presets: presets, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&secs, a, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&secs, variation: songs[i].shows[j].variation)
             ShowGenerator.fit(&secs, to: onLights.filter { $0.effectiveBehavior == .sequence })
             songs[i].shows[j].sections = secs
             songs[i].shows[j].fixtureIDs = onLights.isEmpty ? nil : onLights.map(\.id)
@@ -2615,6 +2616,7 @@ final class AppModel: ObservableObject {
         var secs = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: songs[i].shows[j].style, variation: songs[i].shows[j].variation,
                                                 design: songs[i].shows[j].design)
         if useLibraryInShows { ShowGenerator.enrich(&secs, a, presets: presets, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&secs, a, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&secs, variation: songs[i].shows[j].variation)
         ShowGenerator.fit(&secs, to: onLights.filter { $0.effectiveBehavior == .sequence })
         songs[i].shows[j].sections = secs
         songs[i].shows[j].builtFor = rigDescription
@@ -2632,6 +2634,7 @@ final class AppModel: ObservableObject {
         let blend = design ?? songs[i].activeShow?.design
         var sections = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: st, variation: variation, design: blend)
         if useLibraryInShows { ShowGenerator.enrich(&sections, a, presets: presets, variation: variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&sections, a, variation: variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&sections, variation: variation)
         ShowGenerator.fit(&sections, to: onLights.filter { $0.effectiveBehavior == .sequence })
         var show = LightShow(name: name, style: st, variation: variation, sections: sections,
                              fixtureIDs: onLights.isEmpty ? nil : onLights.map(\.id))
@@ -3032,6 +3035,7 @@ final class AppModel: ObservableObject {
             for j in songs[i].shows.indices {
                 var secs = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: songs[i].shows[j].style, variation: songs[i].shows[j].variation, design: songs[i].shows[j].design)
                 if useLibraryInShows { ShowGenerator.enrich(&secs, a, presets: presets, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&secs, a, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&secs, variation: songs[i].shows[j].variation)
                 ShowGenerator.fit(&secs, to: seq)
                 songs[i].shows[j].sections = secs
                 songs[i].shows[j].fixtureIDs = onLights.isEmpty ? nil : onLights.map(\.id)

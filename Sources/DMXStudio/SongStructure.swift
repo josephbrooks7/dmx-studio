@@ -273,6 +273,62 @@ enum SongStructure {
         shorten("Pre-Chorus", keepLastBars: true, max: 8, rest: "Verse")
         shorten("Post-Chorus", keepLastBars: false, max: 8, rest: "Verse")
 
+        // ---- 4c. no real verse is longer than ~24 bars. A longer "verse" has swallowed the parts after it —
+        //          typically when the last chorus is much bigger than the earlier ones (performance tracks have no
+        //          singing to help), so the earlier choruses and pre-choruses fell short of "chorus" loudness and
+        //          merged into one long verse (Joseph: verse, pre-chorus and chorus all shown as Verse 1).
+        //          Inside it, phrases that lift clearly above how the verse started, or repeat the chorus's
+        //          chords, are choruses; the phrase that leads into each one is its pre-chorus.
+        let chorusHeads = merged.filter { $0.role == "Chorus" && !silent($0) }.map { (a: $0.a, b: min($0.a + 4, $0.b)) }
+        var split2: [Seg] = []
+        for s in merged {
+            let n = s.b - s.a
+            guard s.role == "Verse", !silent(s), n > 24, s.a >= 0, s.b <= bars.count else { split2.append(s); continue }
+            var ph: [(a: Int, b: Int)] = []
+            var k = s.a
+            while k < s.b { ph.append((a: k, b: min(k + 4, s.b))); k += 4 }
+            let pe = ph.map { p in (p.a..<p.b).map(barE).reduce(0, +) / Double(max(1, p.b - p.a)) }
+            let opening = pe.prefix(2).reduce(0, +) / Double(min(2, pe.count))
+            let hi = pe.sorted()[Int(Double(pe.count - 1) * 0.65)]
+            var isCh = ph.indices.map { j -> Bool in
+                guard j >= 2 else { return false }    // a verse runs at least 8 bars before anything else
+                let lift = pe[j] - opening
+                let chords = !oneLoop && (chorusHeads.map { chordSim(ph[j], $0) }.max() ?? 0) > 0.8
+                return (pe[j] >= hi && lift > 0.1) || (chords && lift > 0.04)
+            }
+            // a chorus lasts at least 8 bars: a lone loud phrase is a push, not a chorus
+            let raw = isCh
+            for j in ph.indices where raw[j] {
+                if !(j > 0 && raw[j - 1]) && !(j + 1 < ph.count && raw[j + 1]) { isCh[j] = false }
+            }
+            guard isCh.contains(true) else { split2.append(s); continue }
+            func part(_ j: Int, _ q: Int, _ role: String) -> Seg {
+                var x = s
+                x.a = ph[j].a; x.b = ph[q].b
+                x.start = j == 0 ? s.start : bars[ph[j].a]
+                x.end = q == ph.count - 1 ? s.end : bars[ph[q + 1].a]
+                x.energy = mean(an.energy, x.start, x.end); x.role = role
+                return x
+            }
+            var j = 0
+            while j < ph.count {
+                var q = j
+                while q + 1 < ph.count && isCh[q + 1] == isCh[j] { q += 1 }
+                if isCh[j] { split2.append(part(j, q, "Chorus")) }
+                else if q + 1 < ph.count && q > j {
+                    split2.append(part(j, q - 1, "Verse")); split2.append(part(q, q, "Pre-Chorus"))
+                } else { split2.append(part(j, q, "Verse")) }
+                j = q + 1
+            }
+        }
+        merged = []
+        for s in split2 {
+            if let last = merged.last, last.role == s.role, !silent(s), !silent(last) {
+                merged[merged.count - 1].b = s.b; merged[merged.count - 1].end = s.end
+                merged[merged.count - 1].energy = mean(an.energy, merged[merged.count - 1].start, s.end)
+            } else { merged.append(s) }
+        }
+
         let numbered: Set<String> = ["Verse", "Chorus", "Pre-Chorus"]
         var counts: [String: Int] = [:]
         let totals = Dictionary(grouping: merged.filter { !silent($0) }, by: \.role).mapValues(\.count)
