@@ -1592,12 +1592,14 @@ struct CharacterModelPreview: NSViewRepresentable {
         var lastRotation: Double?
         var navObserver: NSObjectProtocol?
         var guardObserver: NSObjectProtocol?
+        var frameObserver: NSObjectProtocol?
         /// Spin: the camera circles the character slowly, all the way round (to see a hairstyle or outfit from every side)
         var spinTimer: Timer?
         deinit {
             spinTimer?.invalidate()
             if let navObserver { NotificationCenter.default.removeObserver(navObserver) }
             if let guardObserver { NotificationCenter.default.removeObserver(guardObserver) }
+            if let frameObserver { NotificationCenter.default.removeObserver(frameObserver) }
         }
         var target = SCNVector3(0, 1, 0), baseDistance: CGFloat = 3
         func placeCamera() {
@@ -1714,6 +1716,13 @@ struct CharacterModelPreview: NSViewRepresentable {
         let floorMaterial = SCNMaterial(); floorMaterial.lightingModel = .shadowOnly; floorMaterial.diffuse.contents = NSColor.white
         floor.materials = [floorMaterial]
         scene.rootNode.addChildNode(SCNNode(geometry: floor))
+        // Frame again once the view has its real size, and whenever it's resized: framed at zero size (before layout)
+        // the character opened tiny and far away (Joseph: "character creator starts like this too far away").
+        view.postsFrameChangedNotifications = true
+        context.coordinator.frameObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: view, queue: .main) { [weak view] _ in
+            guard let view else { return }
+            self.updateNSView(view, context: context)
+        }
         updateNSView(view, context: context)
         return view
     }
@@ -1732,6 +1741,8 @@ struct CharacterModelPreview: NSViewRepresentable {
             if c.lastRotation != nil { c.yaw = 0; c.pitch = 0; c.zoom = 1; c.lift = 0; c.placeCamera() }
             c.lastRotation = rotation
         }
+        // not laid out yet: wait for the real size (the frame-change observer frames it then)
+        guard view.bounds.width > 20, view.bounds.height > 20 else { return }
         let aspect = max(0.25, view.bounds.width / max(1, view.bounds.height))
         if modelChanged || c.closeup != faceCloseup || c.framedHeight != appearance.height || c.framedAspect != aspect {
             let height = CGFloat(appearance.height)
