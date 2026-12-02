@@ -891,7 +891,7 @@ public enum HairCore {
                 var sd = sides[i] - tn * simd_dot(sides[i], tn)
                 sd = simd_length(sd) > 1e-6 ? simd_normalize(sd) : simd_normalize(simd_cross(simd_normalize(q - C), tn) + SIMD3(0, 1e-6, 0))
                 // a soft start at the root and a taper to the tip
-                let w = widths[i] * wCal * min(1, 0.35 + 0.65 * tt / 0.12) * (1 - 0.55 * tt * tt) / 2
+                let w = widths[i] * wCal * min(1, 0.35 + 0.65 * tt / 0.12) * (1 - 0.55 * tt * tt) * min(1, 0.12 + 0.88 * (1 - tt) / 0.15) / 2
                 out.positions.append(q - sd * w); out.positions.append(q + sd * w)
                 let vImg = card.v + card.h * tt
                 out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
@@ -1229,6 +1229,30 @@ public enum HairCore {
                     pts.append(p); sides.append(c.sides[i]); widths.append(min(c.widths[i], wTop))
                 }
                 guard pts.count > 2 else { continue }
+                // Knots behind the ear: the ear and head pushes bent a card back and forth until it folded on itself.
+                // Smooth the path (root kept), push it out once more without carry, then drop any point where it doubles back.
+                for _ in 0..<3 {
+                    var q = pts
+                    for i in 1..<(pts.count - 1) { q[i] = pts[i - 1] * 0.25 + pts[i] * 0.5 + pts[i + 1] * 0.25 }
+                    q[pts.count - 1] = pts[pts.count - 2] * 0.3 + pts[pts.count - 1] * 0.7
+                    for i in 1..<q.count { keepOffEars(&q[i], 0.004); pushOut(&q[i], 0.004) }
+                    pts = q
+                }
+                var keep = [0]
+                for i in 1..<pts.count {
+                    let a = pts[keep.last!], b = pts[i]
+                    if simd_length(b - a) < 0.002 { continue }
+                    if keep.count >= 2 {
+                        let prev = simd_normalize(a - pts[keep[keep.count - 2]]), next = simd_normalize(b - a)
+                        if simd_dot(prev, next) < 0.35 { break }        // turns back on itself (> ~70°): end the card here
+                    }
+                    keep.append(i)
+                }
+                pts = keep.map { pts[$0] }; sides = keep.map { sides[$0] }; widths = keep.map { widths[$0] }
+                // stubs left by a cut read as flat tabs standing on the head (crown): leave them out
+                var cardLen: Float = 0
+                for i in 1..<max(1, pts.count) { cardLen += simd_length(pts[i] - pts[i - 1]) }
+                guard pts.count > 2, cardLen > 0.035 else { continue }
                 // skin binding from the nearest scalp point
                 var best = 0; var bd: Float = .greatestFiniteMagnitude
                 for (j, sp) in scalpPosAll.enumerated() { let dd = simd_length_squared(sp - root); if dd < bd { bd = dd; best = j } }
