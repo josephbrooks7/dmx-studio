@@ -898,6 +898,18 @@ public enum HairCore {
         // darker gaps between them (all round the head, not only at the front)
         var clumpGuide: [SIMD3<Int32>: ([SIMD3<Float>], Int)] = [:]
         let clumpCell: Float = isShort ? 0.03 : 0.034
+        /// Every style (hand-made or converted): below the chin a lock stays on the side of the neck it reached the chin
+        /// on — it hangs over the shoulder or down the chest, never across the throat (the hair inspection found it on
+        /// eight hand-made styles).
+        func offThroat(_ g: [SIMD3<Float>]) -> [SIMD3<Float>] {
+            var side: Float? = nil
+            return g.map { p0 in
+                var p = p0
+                if side == nil && p.y < H.y - 0.05 { side = p.x >= H.x ? 1 : -1 }
+                if let side, p.y < H.y - 0.07, p.z > H.z - 0.03, (p.x - H.x) * side < 0.07 { p.x = H.x + side * 0.07 }
+                return p
+            }
+        }
         func clumped(_ g: [SIMD3<Float>], fallStart: Int, root: SIMD3<Float>) -> [SIMD3<Float>] {
             // converted strand styles carry their own natural locks; pulling neighbours together here crossed locks
             // from either side of the centre line under the chin (the X across the throat in Joseph's screenshots)
@@ -991,7 +1003,7 @@ public enum HairCore {
             let jit = flow * (jAmp * 0.6) + SIMD3<Float>(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)) * (messy ? jAmp * 0.5 : jAmp * 0.12)
             let ls = isShort ? rnd(0.88, 1.05) : rnd(0.86, 1.04)
             let g0 = strandCurves.isEmpty ? guideCurve(q, off: off, lengthScale: ls, jitter: jit) : strandCurve(q, off: off, lengthScale: ls)
-            let g = clumped(g0, fallStart: lastFallStart, root: q)
+            let g = offThroat(clumped(g0, fallStart: lastFallStart, root: q))
             // the hairline thins out: roots in the last ~1.2 cm get narrow, sparser strips (skin shows between them)
             // near the part the hair is finer and sparser too (roots and scalp show), like the hairline
             let nearPart = (partDist(q) ?? 1) < 0.012
@@ -1016,7 +1028,7 @@ public enum HairCore {
                 let q3 = q + SIMD3(rnd(-0.005, 0.005), 0, rnd(-0.005, 0.005))
             let g3 = strandCurves.isEmpty ? guideCurve(q3, off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0), jitter: jit * 1.3)
                 : strandCurve(q3, off: off + 0.0025, lengthScale: ls * rnd(0.85, 1.0))
-                strip(clumped(g3, fallStart: lastFallStart, root: q), width: rnd(0.006, 0.009) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
+                strip(offThroat(clumped(g3, fallStart: lastFallStart, root: q)), width: rnd(0.006, 0.009) * (isShort ? 0.75 : 1), card: pick(style.tiles.top), tilt: 0,
                       influence: inf, shade: min(1.05, value * 1.05), taper: 0.8)
             }
             // fine top layer: thin strand cards over everything, each a few millimetres off its neighbours, so the

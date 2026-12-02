@@ -137,9 +137,12 @@ for style in styles {
     let pack = (profile.pattern?.coily ?? false) ? (packs.first { $0.name == "DMX Studio Generated Hair Pack" } ?? packs[0])
         : (HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0])
     let t0 = Date()
-    guard let r = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7, detailFactor: 1, profile: profile) else {
+    guard var r = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7, detailFactor: 1, profile: profile) else {
         print("HAIRTEST \(style): no hair built"); continue
     }
+    // same ceiling as the app: over 180k triangles the style is grown again at the detail that fits
+    if r.triangles.count / 3 > 180_000, let r2 = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7,
+                                                               detailFactor: Float(180_000) / Float(r.triangles.count / 3) * 0.95, profile: profile) { r = r2 }
     let o: [String: Any] = [
         "style": style, "head": [head.x, head.y, head.z].map(Double.init),
         "pack_dir": pack.dir.path, "colorways": pack.json["colorways"] ?? [:], "neutral": pack.json["neutral"] ?? "",
