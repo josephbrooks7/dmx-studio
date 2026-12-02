@@ -1163,10 +1163,13 @@ public enum HairCore {
                 if onScalp(q) && q.y > H.y + 0.1 { line.append(q) }
                 z -= 0.003
             }
+            // the line starts ~9 mm behind the hairline and tapers in from a point, so the two sides of the part meet the
+            // front in an even, rounded turn instead of a square end (Joseph: "an even transition … threads coming together")
+            if line.count > 6 { line.removeFirst(3) }
             if line.count > 3 {
                 let saveMid = curMid, saveRoot = curRoot, saveTip = curTip
                 curMid = SIMD3<Float>(0.52, 0.4, 0.34) * 0.8; curRoot = nil; curTip = nil      // scalp, in the hair's shadow
-                strip(line, width: 0.0016, card: pick("Base Layer"), tilt: 0, influence: inf0, shade: 1, taper: 0.7, rootWidth: 1)
+                strip(line, width: 0.0016, card: pick("Base Layer"), tilt: 0, influence: inf0, shade: 1, taper: 0.7, rootWidth: 0.1)
                 curMid = saveMid; curRoot = saveRoot; curTip = saveTip
             }
         }
