@@ -1098,7 +1098,7 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
         return [
             // Sparkle Glitch (Joseph's fairy photoshoot): the look, not the person — her own invented face. Long rainbow
             // mermaid waves with a curled fringe and space buns, a flowing goddess gown in butter yellow, fairy wings.
-            make("Sparkle Glitch", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Wings", style: "Fairy Mermaid Waves",
+            make("Sparkle Glitch", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Clear Fairy Wings", style: "Fairy Mermaid Waves",
                  face: ["face-width": -0.2, "face-length": 0.1, "jaw": -0.4, "chin": -0.1, "cheekbones": 0.3, "cheeks": 0.35, "nose-size": -0.25,
                         "nose-width": -0.1, "nose-length": -0.15, "nose-bridge": -0.2, "nose-tip": 0.45, "nose-depth": -0.2, "nose-curve": -0.3,
                         "nose-tip-width": -0.35, "nostrils": -0.2, "nose-septum": 0.3, "lips": 0.35, "mouth-width": -0.15,
