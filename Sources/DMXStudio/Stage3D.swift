@@ -1992,9 +1992,9 @@ struct Stage3DView: NSViewRepresentable {
         private var itemSnapshot: [UUID: StageItem] = [:]
         private var fixtureParts: [UUID: (head: SCNNode, lenses: [SCNNode], light: SCNNode?)] = [:]
         private var spotTargets: [UUID: SCNNode] = [:]
-        /// Stage items outside the camera's view (Joseph: "if I'm not looking at the back of the venue, then the back
-        /// of the venue shouldn't be using CPU power"): paused — no animations, idle, hair motion or per-frame fixture
-        /// updates — until they come back into view. Visual only; DMX output is computed elsewhere and never skipped.
+        /// Performers and props outside the camera's view (Joseph: "if I'm not looking at the back of the venue, then the
+        /// back of the venue shouldn't be using CPU power"): paused — no animations, idle or hair motion — until they come
+        /// back into view. DMX fixtures are never paused (the light show always renders); DMX output is never affected.
         private var offscreen: Set<UUID> = []
         private var lastCull: CFTimeInterval = 0
         func cullOffscreen(_ v: SCNView) {
@@ -2002,8 +2002,10 @@ struct Stage3DView: NSViewRepresentable {
             guard t - lastCull > 0.25, let pov = v.pointOfView else { return }
             lastCull = t
             for (id, n) in itemNodes {
-                // a fixture whose light pool lands in view still counts as in view (it lights what you see)
-                let vis = v.isNode(n, insideFrustumOf: pov) || (spotTargets[id].map { v.isNode($0, insideFrustumOf: pov) } ?? false)
+                // DMX fixtures are the show: always updated and drawn, even off camera (a beam can cross the frame
+                // from a fixture outside it). Only performers and props pause.
+                if fixtureParts[id] != nil { continue }
+                let vis = v.isNode(n, insideFrustumOf: pov)
                 if vis {
                     if offscreen.remove(id) != nil { n.isPaused = false }
                 } else if !offscreen.contains(id) {
@@ -2547,7 +2549,7 @@ struct Stage3DView: NSViewRepresentable {
             SCNTransaction.begin()
             SCNTransaction.disableActions = true
             for item in model.stage.items {
-                guard let fid = item.fixtureID, let parts = fixtureParts[item.id], !offscreen.contains(item.id),
+                guard let fid = item.fixtureID, let parts = fixtureParts[item.id],
                       let fi = model.fixtures.firstIndex(where: { $0.id == fid }), fi < preview.count else { continue }
                 let fx = model.fixtures[fi]
                 let rf = preview[fi]

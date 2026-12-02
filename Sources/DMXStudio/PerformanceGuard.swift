@@ -7,7 +7,7 @@ import Metal
 ///
 /// Every second it measures the app's own CPU use (share of the whole machine), its memory footprint, the Mac's
 /// thermal state and the system's memory-pressure warnings. When the Mac is working too hard it steps the *visuals*
-/// down (frame rate, smoothing, glow, reflections, light pools, idle and hair motion), one level at a time, and steps
+/// down — venue and background first, performers next, the DMX fixtures' light show never — one level at a time, and steps
 /// back up after a calm stretch. It never touches DMX output, audio or song timing.
 ///
 /// Always on by default and fully automatic (Joseph: "it needs to adjust based on the available CPU and RAM
@@ -141,20 +141,24 @@ final class PerformanceGuard {
         guard enabled, level > 0 else { return s }
         var g = s
         func lock(_ k: String) -> Bool { s.locked.contains(k) }
-        // The room and background give way first, the performers last (Joseph: "adjust things in the room first rather
-        // than the character"): 1 room effects · 2 light pools, smoothing, frame rate · 3 lowest, then character extras.
+        // Priority (Joseph): 1 the DMX fixtures putting on the show — their beams, glow and light pools always render;
+        // 2 the performers; 3 everything else (venue, background, ambient light, reflections), which gives way first.
+        //   level 1: venue reflections, ambient occlusion, lighter smoothing
+        //   level 2: no smoothing, frame rate 30
+        //   level 3: performers' extras (soft hair edges, idle, hair motion), frame rate 24, and last the glow
+        // Light pools are never switched off by protection.
         if !lock("environmentReflections") { g.environmentReflections = false }
         if !lock("ambientOcclusion") { g.ambientOcclusion = false }
-        if !lock("hdrBloom") { g.hdrBloom = false }
+        if !lock("antialiasing"), g.antialiasing == .x4 { g.antialiasing = .x2 }
         if level >= 2 {
-            if !lock("lightPools") { g.lightPools = false }
             if !lock("antialiasing") { g.antialiasing = .off }
-            let cap = level >= 3 ? 20 : 30
-            if !lock("maxFPS") { g.maxFPS = g.maxFPS == 0 ? cap : min(g.maxFPS, cap) }
+            if !lock("maxFPS") { g.maxFPS = g.maxFPS == 0 ? 30 : min(g.maxFPS, 30) }
         }
         if level >= 3 {
             if !lock("hairSoftEdges") { g.hairSoftEdges = false }
             if !lock("characterIdle") { g.characterIdle = false }
+            if !lock("maxFPS") { g.maxFPS = min(g.maxFPS, 24) }
+            if !lock("hdrBloom") { g.hdrBloom = false }
         }
         return g
     }
@@ -168,7 +172,7 @@ final class PerformanceGuard {
         return ram * busy
     }
 
-    /// Character extras (hair motion) pause only at the last level: the room gives way first.
+    /// Performers' extras (hair motion) pause only at the last level: the room gives way first, the lights never.
     var pauseExtras: Bool { enabled && level >= 3 }
 
     var statusLine: String {
