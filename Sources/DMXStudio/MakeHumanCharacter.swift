@@ -1271,6 +1271,9 @@ enum MHCharacter {
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
+        } else if item.slot == "outfit" || item.slot == "dress", let spec = a.tints?["outfit"], let d = item.diffuse, let img = lib.dyed(d, spec: spec) {
+            // a dyed dress or outfit (only when a dye is chosen: other outfits keep their own fabric)
+            m.diffuse.contents = img
         } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), item.slot != "underwear", let d = item.diffuse {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray

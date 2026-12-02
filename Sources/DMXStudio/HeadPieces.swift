@@ -467,3 +467,57 @@ extension MHCharacter {
         return out
     }
 }
+
+// MARK: - Outfit dye (Joseph's fairy photoshoot: a pastel tie-dye organza gown)
+extension MHLibrary {
+    private static var dyeCache: [String: CGImage] = [:]
+    private static let dyeLock = NSLock()
+
+    /// A garment's own fabric (its folds and shading kept), dyed: "pastel-tie-dye" (butter yellow washed with pink and
+    /// lavender blotches) or a "#RRGGBB" colour.
+    func dyed(_ relative: String, spec: String) -> CGImage? {
+        let key = relative + "|" + spec
+        MHLibrary.dyeLock.lock(); if let c = MHLibrary.dyeCache[key] { MHLibrary.dyeLock.unlock(); return c }; MHLibrary.dyeLock.unlock()
+        guard let ci = CIImage(contentsOf: url(relative)),
+              let src = CIContext(options: [.workingColorSpace: NSNull()]).createCGImage(ci, from: ci.extent) else { return nil }
+        let w = src.width, h = src.height
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = ctx.data else { return nil }
+        ctx.draw(src, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let px = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        // the fabric's brightness carries its folds; the dye gives the colour
+        var lum: [Float] = []; lum.reserveCapacity(w * h)
+        var mean: Float = 0
+        for i in 0..<(w * h) {
+            let o = i * 4
+            let l: Float = (0.3 * Float(px[o]) + 0.59 * Float(px[o + 1]) + 0.11 * Float(px[o + 2])) / 255
+            lum.append(l); mean += l
+        }
+        mean = max(0.05, mean / Float(w * h))
+        let hex = spec.hasPrefix("#") ? MHCharacter.color(hex: spec) : nil
+        let solid: SIMD3<Float>? = hex.flatMap { $0.usingColorSpace(.deviceRGB) }.map { SIMD3(Float($0.redComponent), Float($0.greenComponent), Float($0.blueComponent)) }
+        let yellow = SIMD3<Float>(1.0, 0.86, 0.5), pink = SIMD3<Float>(1.0, 0.66, 0.8), lilac = SIMD3<Float>(0.8, 0.7, 1.0)
+        for y in 0..<h {
+            for x in 0..<w {
+                let i = y * w + x, o = i * 4
+                let u = Float(x) / Float(w), v = Float(y) / Float(h)
+                var c: SIMD3<Float>
+                if let solid { c = solid } else {
+                    // soft blotches, like dye soaked into sheer fabric
+                    let s1: Float = 0.5 + 0.5 * sin(u * 9.1 + sin(v * 7.3) * 1.7 + 1.3) * sin(v * 6.2 + sin(u * 5.1) * 2.1)
+                    let s2: Float = 0.5 + 0.5 * sin(u * 13.7 + v * 4.9 + sin(u * 3.3 + v * 8.1) * 2.3)
+                    let k1: Float = s1 * s1 * (3 - 2 * s1), k2: Float = max(0, s2 - 0.55) / 0.45
+                    c = yellow + (pink - yellow) * k1
+                    c = c + (lilac - c) * (k2 * 0.7)
+                }
+                let shade: Float = min(1.25, lum[i] / mean * 0.85)
+                let a = Float(px[o + 3])
+                px[o] = UInt8(min(a, c.x * shade * a)); px[o + 1] = UInt8(min(a, c.y * shade * a)); px[o + 2] = UInt8(min(a, c.z * shade * a))
+            }
+        }
+        guard let img = ctx.makeImage() else { return nil }
+        MHLibrary.dyeLock.lock(); MHLibrary.dyeCache[key] = img; MHLibrary.dyeLock.unlock()
+        return img
+    }
+}
