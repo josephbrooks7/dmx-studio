@@ -91,12 +91,12 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     func cell(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.006).rounded(.down)), Int32((p.y / 0.006).rounded(.down)), Int32((p.z / 0.006).rounded(.down))) }
     for (i, p) in r.positions.enumerated() { grid[cell(p), default: []].append(i) }
     /// hair within 6 mm sideways and 0–14 mm out from this skin point
-    func covered(_ q: SIMD3<Float>, _ n: SIMD3<Float>) -> Bool {
+    func covered(_ q: SIMD3<Float>, _ n: SIMD3<Float>, out: Float = 0.014) -> Bool {
         let c = cell(q)
         for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
             for j in grid[c &+ SIMD3(dx, dy, dz)] ?? [] {
                 let v = r.positions[j] - q, h = (v * n).sum()
-                if h > -0.002 && h < 0.014 && ((v - n * h) * (v - n * h)).sum() < 0.006 * 0.006 { return true }
+                if h > -0.002 && h < out && ((v - n * h) * (v - n * h)).sum() < 0.006 * 0.006 { return true }
             }
         } } }
         return false
@@ -113,6 +113,13 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     for i in scalpPts where body.positions[i].y > C.y + 0.03 {
         crownN += 1; if covered(body.positions[i], bodyN[i]) { crownHit += 1 }
     }
+    // bald patches anywhere on the scalp (Joseph: "major bald patches on the head"): hair has to lie close over the
+    // skin (within 9 mm); hair floating higher above it (a bun, a coil) does not hide the scalp from the side
+    var scalpN = 0, scalpHit = 0
+    for i in scalpPts where body.positions[i].y > H.y - 0.02 {
+        scalpN += 1; if covered(body.positions[i], bodyN[i], out: 0.009) { scalpHit += 1 }
+    }
+    let scalpPct = scalpN > 0 ? Double(scalpHit) / Double(scalpN) * 100 : 100
     let frontPct = frontN > 0 ? Double(frontHit) / Double(frontN) * 100 : 100
     let crownPct = crownN > 0 ? Double(crownHit) / Double(crownN) * 100 : 100
     // throat: hair crossing in front of the neck below the chin (locks hang over the shoulders or down the chest, not across)
@@ -168,6 +175,7 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     var cutKinds: [String: Int] = [:]
     for k in r.knotCuts { cutKinds[String(k.split(separator: " ").first ?? ""), default: 0] += 1 }
     var problems: [String] = []
+    if scalpPct < 94 { problems.append("bald patches (\(Int(scalpPct)) % of the scalp under hair)") }
     if !piles.isEmpty { problems.append("knot\(piles.count > 1 ? "s" : "") at " + piles.sorted().prefix(6).joined(separator: ", ")) }
     if standing > 8 { problems.append("hair standing up off the crown (\(standing) pieces)") }
     if frontN > 0 && frontPct < 85 { problems.append("bare patch at the front hairline (\(Int(frontPct)) % covered)") }

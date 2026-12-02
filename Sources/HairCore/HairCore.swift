@@ -637,28 +637,6 @@ public enum HairCore {
             let fringeEnd = (style.fringeTo ?? 0.09) + rnd(-0.014, 0.012)
             var p = onHead(root, off)
             pts.append(p)
-            // Space buns (Joseph's fairy photos): two small twisted buns on top, one each side of the crown. Roots near a
-            // bun are combed to its base and coiled round it; the rest of the hair falls loose.
-            if style.spaceBuns > 0 && !fringe {
-                for sx: Float in [-1, 1] {
-                    let bd = simd_normalize(SIMD3<Float>(0.42 * sx, 0.88, 0.2))
-                    let base = C + bd * R(bd)
-                    guard simd_length(onHead(root, 0) - base) < 0.02 * style.spaceBuns else { continue }
-                    kindNow = 9
-                    for k in 1...3 { pts.append(onHead(p + (base - p) * Float(k) / 3, off + 0.002 * Float(k))) }
-                    let u1 = simd_normalize(simd_cross(bd, SIMD3<Float>(0, 0, 1))), u2 = simd_cross(bd, u1)
-                    // wider than the roots it takes, sitting down on the head, so it covers its own base (scalp showed)
-                    let a0 = rnd(0, .pi * 2), turns = rnd(1.5, 2.4), r0 = rnd(0.019, 0.025) * style.spaceBuns
-                    let n = 40
-                    for k in 1...n {
-                        let t = Float(k) / Float(n), ang = a0 + t * turns * 2 * .pi
-                        var q = base + bd * (0.003 + 0.026 * sin(t * .pi * 0.85) * rnd(0.85, 1.1)) + (u1 * cos(ang) + u2 * sin(ang)) * r0 * (1 - 0.4 * t)
-                        keepOffHead(&q, 0.005)
-                        pts.append(q)
-                    }
-                    return pts
-                }
-            }
             let step: Float = 0.01
             // the person's texture for this zone of the head (nape, temples, else overall)
             let pat: CurlPattern? = (root.y < H.y + 0.01 ? profile.napePattern : nil)
@@ -719,7 +697,8 @@ public enum HairCore {
                 } else if fringe {
                     want = style.curtain ? SIMD3((root.x >= H.x ? 1 : -1) * 0.9, -0.55, 0.45)  // curtain: out from the centre
                          : style.sweep != 0 ? SIMD3(style.sweep * 0.9, -0.45, 0.55)        // swept across the forehead
-                                            : SIMD3(0, -0.15, 1)                                // bangs forward
+                                            : SIMD3((root.x - H.x) * 5, -0.75, 0.65)            // bangs: down from each root, fanning out a little
+                                                                                                // (straight forward pulled them all into a V)
                 } else if let px = partX {
                     let side: Float = p.x >= px ? 1 : -1
                     // from the parting, across and down the side of the head; at the front the big side sweeps
@@ -1404,6 +1383,36 @@ public enum HairCore {
                 let tile = wMid > 0.014 ? pick(style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base) : (wMid > 0.007 ? pick(style.tiles.lock) : pickFirst([style.tiles.top, "Flyaways"]))
                 let depth: Float = 0.86 + 0.18 * Float(rank) / total            // inner cards darker (shadowed by the outer ones)
                 ribbon(pts, sides: sides, widths: widths, card: tile, influence: inf, shade: depth * rnd(0.95, 1.05))
+            }
+        }
+        // Space buns (Joseph's fairy photos): two small twisted buns on top, one each side of the crown, added over the
+        // full head of hair (taking the roots near each bun into it left bald patches round them)
+        if style.spaceBuns > 0, !roots.isEmpty {
+            kindNow = 9
+            for sx: Float in [-1, 1] {
+                let bd = simd_normalize(SIMD3<Float>(0.42 * sx, 0.88, 0.2))
+                let base = C + bd * (R(bd) + style.volume * 0.6)
+                var best = 0; var bd2: Float = .greatestFiniteMagnitude
+                for (k, r) in roots.enumerated() { let dd = simd_length_squared(r.0 - base); if dd < bd2 { bd2 = dd; best = k } }
+                let inf = body.influences[roots[best].1]
+                let u1 = simd_normalize(simd_cross(bd, SIMD3<Float>(0, 0, 1))), u2 = simd_cross(bd, u1)
+                let nLocks = Int(46 * min(1.5, max(0.5, detail)))
+                for _ in 0..<nLocks {
+                    setTone(base)
+                    // from a spot round the base, gathered in, then coiled round and up, each lock its own turn
+                    let a0 = rnd(0, .pi * 2), turns = rnd(1.3, 2.2), r0 = rnd(0.016, 0.023) * style.spaceBuns
+                    var pts: [SIMD3<Float>] = []
+                    let start = onHead(base + (u1 * cos(a0) + u2 * sin(a0)) * 0.022 * style.spaceBuns, style.volume * 0.6)
+                    pts.append(start)
+                    let n = 34
+                    for k in 1...n {
+                        let t = Float(k) / Float(n), ang = a0 + t * turns * 2 * .pi
+                        var q = base + bd * (0.002 + 0.024 * style.spaceBuns * sin(t * .pi * 0.85) * rnd(0.85, 1.1)) + (u1 * cos(ang) + u2 * sin(ang)) * r0 * (1 - 0.45 * t)
+                        keepOffHead(&q, 0.004)
+                        pts.append(q)
+                    }
+                    strip(pts, width: rnd(0.008, 0.012), card: pick(style.tiles.lock), tilt: rnd(-0.3, 0.3), influence: inf, shade: rnd(0.9, 1.05), taper: 0.6)
+                }
             }
         }
         kindNow = 3
