@@ -44,15 +44,24 @@ for r in header["targets"]:
 # (Nose 01, Ears 01, Cheek 01, Arms 01, Hands 01). Only these named adjustments ship, not whole groups.
 SLIDER_GROUPS = {
     "head": ["head-scale-horiz-decr", "head-scale-horiz-incr", "head-scale-vert-decr", "head-scale-vert-incr", "head-age-decr", "head-age-incr"],
-    "chin": ["chin-width-decr", "chin-width-incr", "chin-prominent-decr", "chin-prominent-incr"],
+    "chin": ["chin-width-decr", "chin-width-incr", "chin-prominent-decr", "chin-prominent-incr", "chin-height-decr", "chin-height-incr"],
     "cheek": ["l-cheek-bones-decr", "l-cheek-bones-incr", "r-cheek-bones-decr", "r-cheek-bones-incr",
-              "l-cheek-volume-decr", "l-cheek-volume-incr", "r-cheek-volume-decr", "r-cheek-volume-incr"],
+              "l-cheek-volume-decr", "l-cheek-volume-incr", "r-cheek-volume-decr", "r-cheek-volume-incr",
+              "l-cheek-inner-decr", "l-cheek-inner-incr", "r-cheek-inner-decr", "r-cheek-inner-incr"],
     "nose": ["nose-volume-decr", "nose-volume-incr", "nose-scale-horiz-decr", "nose-scale-horiz-incr", "nose-scale-vert-decr",
-             "nose-scale-vert-incr", "nose-hump-decr", "nose-hump-incr", "nose-point-down", "nose-point-up"],
+             "nose-scale-vert-incr", "nose-hump-decr", "nose-hump-incr", "nose-point-down", "nose-point-up",
+             # more nose shapes (Joseph: faces too alike, more noses): projection, nostrils, tip width, flare, bridge curve,
+             # septum angle, bridge width — MakeHuman's own nose targets (CC0)
+             "nose-scale-depth-decr", "nose-scale-depth-incr", "nose-nostrils-width-decr", "nose-nostrils-width-incr", "nose-point-width-decr", "nose-point-width-incr", "nose-flaring-decr", "nose-flaring-incr", "nose-curve-concave", "nose-curve-convex", "nose-septumangle-decr", "nose-septumangle-incr", "nose-width1-decr", "nose-width1-incr"],
     "mouth": ["mouth-upperlip-volume-decr", "mouth-upperlip-volume-incr", "mouth-lowerlip-volume-decr", "mouth-lowerlip-volume-incr",
-              "mouth-scale-horiz-decr", "mouth-scale-horiz-incr"],
-    "eyes": ["l-eye-scale-decr", "l-eye-scale-incr", "r-eye-scale-decr", "r-eye-scale-incr"],
-    "eyebrows": ["eyebrows-trans-down", "eyebrows-trans-up"],
+              "mouth-scale-horiz-decr", "mouth-scale-horiz-incr",
+              # lip shape: cupid's bow, upper lip height, mouth corners
+              "mouth-cupidsbow-decr", "mouth-cupidsbow-incr", "mouth-upperlip-height-decr", "mouth-upperlip-height-incr",
+              "mouth-angles-down", "mouth-angles-up"],
+    "eyes": ["l-eye-scale-decr", "l-eye-scale-incr", "r-eye-scale-decr", "r-eye-scale-incr",
+             # eye shape: outer corner tilt, opening, upper lid fold
+             "l-eye-corner1-down", "l-eye-corner1-up", "r-eye-corner1-down", "r-eye-corner1-up", "l-eye-height2-decr", "l-eye-height2-incr", "r-eye-height2-decr", "r-eye-height2-incr", "l-eye-eyefold-angle-down", "l-eye-eyefold-angle-up", "r-eye-eyefold-angle-down", "r-eye-eyefold-angle-up"],
+    "eyebrows": ["eyebrows-trans-down", "eyebrows-trans-up", "eyebrows-angle-down", "eyebrows-angle-up"],
     "ears": ["l-ear-scale-decr", "l-ear-scale-incr", "r-ear-scale-decr", "r-ear-scale-incr", "l-ear-wing-decr", "l-ear-wing-incr",
              "r-ear-wing-decr", "r-ear-wing-incr"],
     "neck": ["neck-scale-vert-decr", "neck-scale-vert-incr"],
@@ -76,6 +85,11 @@ for g in cat["targets"]:
         idx_all.append(arr["index"][s0:s0 + c]); d_all.append(arr["delta"][s0:s0 + c])
         ranges.append({"name": r["name"], "start": n, "count": c, "license": r.get("license", ""), "source": r.get("source", "")})
         n += c
+# every named slider adjustment must be in the pack (a slider without its target would do nothing in the app)
+have = {r["name"].split("/", 1)[-1] for r in ranges}
+missing = [f"{g}/{t}" for g, want in SLIDER_GROUPS.items() if want for t in want if t not in have]
+if missing:
+    print("WARNING slider targets missing from the library (the app hides those sliders):", ", ".join(missing))
 write_bin(out / "targets.bin", {"kind": "targets", "group": "adult-macro+sliders", "targets": ranges},
           {"index": np.concatenate(idx_all), "delta": np.concatenate(d_all).astype(np.float32)})
 print("targets:", len(ranges))

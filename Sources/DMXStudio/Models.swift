@@ -1016,6 +1016,10 @@ struct PerformerAppearance: Codable, Hashable {
     var napeWisps: Double? = nil
     /// Nape undercut: clipped short below a line at the back, 0 none … 1 high (nil = none)
     var napeUndercut: Double? = nil
+    /// Elf ear tips on the top of the ears (nil = off) and flowers in the hair: "Flower headband", "Flower clips"
+    /// (nil = none) — Joseph's fairy photoshoot
+    var elfEars: Bool? = nil
+    var hairFlowers: String? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none
@@ -1078,24 +1082,66 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
 
     static var starters: [SavedPerformer] {
         func make(_ name: String, _ role: PerformerRole, _ body: String, _ fashion: String, _ hair: PerformerHair, _ skin: Int, _ color: Int, _ hairColor: Int, _ accessory: String,
-                  style: String? = nil) -> SavedPerformer {
+                  style: String? = nil, face: [String: Double] = [:], heritage: [String: Double]? = nil, colorStyle: String? = nil) -> SavedPerformer {
             var a = PerformerAppearance()
             a.role = role; a.bodyStyle = body; a.clothingStyle = fashion
             a.hair = hair; a.skin = skin; a.outfit = color; a.hairColor = hairColor
             a.hairItem = style                 // a hairstyle from the strand-style presets (Joseph's styles, converted)
+            // each starter has its own face (Joseph: the faces were too similar — same nose and features)
+            if !face.isEmpty { a.shapeSliders = face }
+            a.ancestry = heritage
+            a.hairColorStyle = colorStyle
+            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570" }   // 5'2"
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
         return [
-            make("Pop Vocalist", .vocalist, "Feminine", "Glam", .long, 1, 1, 3, "Choker", style: "Long Soft Waves"),
-            make("Rock Guitarist", .guitarist, "Masculine", "Rock Jacket", .curly, 2, 0, 0, "Top Hat", style: "Long Curls"),
-            make("Indie Bassist", .bassist, "Androgynous", "Casual", .swept, 3, 0, 1, "Glasses", style: "Shoulder Waves"),
-            make("Studio Drummer", .drummer, "Masculine", "Casual", .short, 4, 0, 0, "None"),
-            make("Synth Player", .keyboardist, "Feminine", "Formal", .short, 2, 4, 0, "None", style: "Side-Part Chin Bob"),
-            make("Fantasy Dancer", .dancer, "Feminine", "Fantasy", .long, 0, 4, 2, "Wings", style: "Extra Long Waves"),
-            make("Soul Singer", .vocalist, "Feminine", "Formal", .long, 4, 0, 0, "None", style: "Shoulder Side Part"),
-            make("Indie Keys", .keyboardist, "Androgynous", "Casual", .swept, 1, 3, 1, "None", style: "Soft Layered Shoulder"),
-            make("Backing Vocalist", .vocalist, "Feminine", "Glam", .long, 3, 4, 1, "None", style: "Wavy Chin Bob")
+            // Sparkle Glitch (Joseph's fairy photoshoot): the look, not the person — her own invented face. Long rainbow
+            // mermaid waves with a curled fringe and space buns, a flowing goddess gown in butter yellow, fairy wings.
+            make("Sparkle Glitch", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Clear Fairy Wings", style: "Fairy Mermaid Waves",
+                 face: ["face-width": -0.15, "face-length": 0.05, "face-age": -0.3, "jaw": -0.2, "chin": 0.15, "chin-height": 0.1,
+                        "cheekbones": 0.45, "cheeks": 0.25, "cheek-apples": 0.35, "nose-size": -0.15, "nose-width": -0.15,
+                        "nose-length": -0.05, "nose-bridge": -0.15, "nose-tip": 0.25, "nose-bridge-width": -0.2, "nose-curve": -0.1,
+                        "nose-tip-width": 0.1, "nostrils": -0.1, "nose-septum": 0.15, "lips": 0.45, "cupids-bow": 0.4,
+                        "upper-lip": 0.1, "mouth-corners": 0.1, "mouth-width": 0.05, "eyes": 0.2, "eye-tilt": 0.15,
+                        "eye-opening": -0.1, "eye-lid": -0.2, "brow-angle": 0.1],
+                 heritage: ["african": 0.05, "asian": 0.1, "caucasian": 0.85], colorStyle: "Rainbow"),
+            make("Pop Vocalist", .vocalist, "Feminine", "Glam", .long, 1, 1, 3, "Choker", style: "Long Soft Waves",
+                 face: ["face-width": -0.3, "face-length": 0.2, "jaw": -0.3, "chin": 0.2, "cheekbones": 0.5, "nose-size": -0.4, "nose-width": -0.3,
+                        "nose-tip": 0.4, "lips": 0.5, "mouth-width": 0.1, "eyes": 0.3, "brows": 0.2],
+                 heritage: ["african": 0.2, "asian": 0.2, "caucasian": 0.6]),
+            make("Rock Guitarist", .guitarist, "Masculine", "Rock Jacket", .curly, 2, 0, 0, "Top Hat", style: "Long Curls",
+                 face: ["face-width": 0.2, "face-length": 0.4, "jaw": 0.6, "chin": 0.4, "cheekbones": 0.3, "nose-size": 0.5, "nose-length": 0.4,
+                        "nose-bridge": 0.6, "nose-tip": -0.3, "lips": -0.2, "eyes": -0.2, "brows": 0.5, "ears": 0.2],
+                 heritage: ["african": 0.1, "asian": 0.1, "caucasian": 0.8]),
+            make("Indie Bassist", .bassist, "Androgynous", "Casual", .swept, 3, 0, 1, "Glasses", style: "Shoulder Waves",
+                 face: ["face-width": -0.1, "face-length": -0.2, "jaw": -0.1, "chin": -0.3, "cheekbones": 0.2, "cheeks": 0.3, "nose-size": 0.1,
+                        "nose-width": 0.3, "nose-length": -0.3, "nose-bridge": -0.4, "nose-tip": 0.2, "lips": 0.2, "mouth-width": -0.2, "eyes": 0.4],
+                 heritage: ["african": 0.3, "asian": 0.4, "caucasian": 0.3]),
+            make("Studio Drummer", .drummer, "Masculine", "Casual", .short, 4, 0, 0, "None",
+                 face: ["face-width": 0.5, "face-length": -0.1, "jaw": 0.5, "chin": -0.2, "cheeks": 0.4, "nose-size": 0.4, "nose-width": 0.6,
+                        "nose-length": -0.2, "nose-bridge": -0.2, "lips": 0.6, "mouth-width": 0.4, "eyes": -0.1, "brows": 0.3, "ears-out": 0.3],
+                 heritage: ["african": 0.8, "asian": 0.05, "caucasian": 0.15]),
+            make("Synth Player", .keyboardist, "Feminine", "Formal", .short, 2, 4, 0, "None", style: "Side-Part Chin Bob",
+                 face: ["face-width": 0.1, "face-length": -0.3, "jaw": -0.4, "chin": -0.2, "cheekbones": 0.6, "cheeks": 0.2, "nose-size": -0.3,
+                        "nose-width": 0.1, "nose-length": -0.4, "nose-bridge": -0.5, "lips": 0.1, "eyes": -0.4, "brows": -0.2],
+                 heritage: ["african": 0.05, "asian": 0.85, "caucasian": 0.1]),
+            make("Fantasy Dancer", .dancer, "Feminine", "Fantasy", .long, 0, 4, 2, "Wings", style: "Extra Long Waves",
+                 face: ["face-width": -0.4, "face-length": 0.4, "jaw": -0.5, "chin": 0.5, "cheekbones": 0.7, "nose-size": -0.5, "nose-length": 0.2,
+                        "nose-bridge": 0.2, "nose-tip": 0.5, "lips": 0.3, "mouth-width": -0.3, "eyes": 0.6, "brows": 0.4],
+                 heritage: ["african": 0.15, "asian": 0.25, "caucasian": 0.6]),
+            make("Soul Singer", .vocalist, "Feminine", "Formal", .long, 4, 0, 0, "None", style: "Shoulder Side Part",
+                 face: ["face-width": 0.3, "face-length": 0.1, "jaw": 0.1, "chin": 0.1, "cheekbones": 0.4, "cheeks": 0.5, "nose-size": 0.3,
+                        "nose-width": 0.7, "nose-length": -0.1, "nose-tip": 0.3, "lips": 0.8, "mouth-width": 0.5, "eyes": 0.2, "brows": 0.1],
+                 heritage: ["african": 0.85, "asian": 0.05, "caucasian": 0.1]),
+            make("Indie Keys", .keyboardist, "Androgynous", "Casual", .swept, 1, 3, 1, "None", style: "Soft Layered Shoulder",
+                 face: ["face-width": -0.2, "face-length": 0.3, "jaw": 0.2, "chin": 0.6, "cheekbones": -0.2, "nose-size": 0.6, "nose-width": -0.2,
+                        "nose-length": 0.6, "nose-bridge": 0.8, "nose-tip": -0.5, "lips": -0.4, "mouth-width": 0.1, "eyes": -0.3, "brows": 0.6, "ears": 0.4],
+                 heritage: ["african": 0.1, "asian": 0.2, "caucasian": 0.7]),
+            make("Backing Vocalist", .vocalist, "Feminine", "Glam", .long, 3, 4, 1, "None", style: "Wavy Chin Bob",
+                 face: ["face-width": 0.4, "face-length": -0.4, "jaw": -0.2, "chin": -0.4, "cheekbones": 0.1, "cheeks": 0.6, "nose-size": -0.1,
+                        "nose-width": 0.4, "nose-length": -0.5, "nose-bridge": -0.3, "nose-tip": 0.6, "lips": 0.4, "mouth-width": 0.3, "eyes": 0.5],
+                 heritage: ["african": 0.35, "asian": 0.35, "caucasian": 0.3])
         ]
     }
 

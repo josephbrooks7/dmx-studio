@@ -124,7 +124,10 @@ extension MHCharacter {
         m.name = "mh_hair"
         // tinted to the colour recipe's lightest tones; each strand darkens from it by its vertex colour
         let profile = hairProfile(a)
-        let ref = profile.color?.reference ?? hairBaseTone(a)
+        var ref = profile.color?.reference ?? hairBaseTone(a)
+        // multi-colour hair (Rainbow): the strand texture lifted almost to white, so each lock's own colour reads true
+        // (tinted only to the palette's lightest tones, the texture's darker strands muddied the colours)
+        if let c = profile.color, !c.rootPalette.isEmpty || !c.tipPalette.isEmpty { ref = simd_min(ref * 1.6, SIMD3(repeating: 1)) }
         let base = NSColor(deviceRed: CGFloat(ref.x), green: CGFloat(ref.y), blue: CGFloat(ref.z), alpha: 1)
         let styleName = cardStyles.first { cardHairItem($0).id == item.id } ?? ""
         m.diffuse.contents = (sheet(for: styleName, profile: profile) ?? HairSheet.shared)?.image(tone: base) ?? base
@@ -133,6 +136,9 @@ extension MHCharacter {
         m.blendMode = .alpha
         m.writesToDepthBuffer = true
         applyHairShading(m, cut: 0.3)          // pack guide: a low cut-off keeps the fine ends
+        // multi-colour hair: brighter, so the colours read as vivid as dyed hair under the stage lights (the hair's
+        // strand lighting takes in less light than skin; fine for natural colours, dull for pastels and brights)
+        if let c = profile.color, !c.rootPalette.isEmpty || !c.tipPalette.isEmpty { m.diffuse.intensity = 1.5 }
         return m
     }
 
@@ -221,7 +227,7 @@ extension MHCharacter {
     }
 
     /// Colour recipes offered in the hair panel (wig colour system, docs/wig-reference.md)
-    static let hairColorStyles = ["Natural", "Blended", "Soft roots", "Highlights", "Highlights and roots", "Face-framing highlights", "Sun-kissed ends"]
+    static let hairColorStyles = ["Natural", "Blended", "Soft roots", "Highlights", "Highlights and roots", "Face-framing highlights", "Sun-kissed ends", "Rainbow"]
 
     /// The hair colour as SIMD (preset or tint)
     static func hairBaseTone(_ a: PerformerAppearance) -> SIMD3<Float> {
@@ -253,6 +259,15 @@ extension MHCharacter {
         case "Highlights and roots": r.highlight = light; r.highlightShare = 0.3; r.root = c * 0.6; r.rootLength = 0.18
         case "Face-framing highlights": r.highlight = light; r.highlightShare = 0.75; r.highlightPlace = .halo
         case "Sun-kissed ends": r.tips = light
+        case "Rainbow":
+            // Joseph's fairy photos: blue, teal and green at the roots and fringe; platinum and pastels through the
+            // lengths; pink, coral, gold and lilac at the ends. Each lock its own mix (the hair colour above is not used).
+            func c(_ r: Float, _ g: Float, _ b: Float) -> SIMD3<Float> { SIMD3(r, g, b) }
+            r.base = [c(0.93, 0.9, 0.86), c(0.9, 0.88, 0.92), c(0.78, 0.66, 0.92), c(0.62, 0.86, 0.66), c(0.96, 0.88, 0.5),
+                      c(0.98, 0.72, 0.6), c(0.95, 0.62, 0.78), c(0.55, 0.75, 0.95)]
+            r.rootPalette = [c(0.25, 0.55, 1.0), c(0.2, 0.8, 0.85), c(0.45, 0.9, 0.4), c(0.8, 1.0, 0.35), c(1.0, 0.92, 0.4), c(0.6, 0.45, 1.0)]
+            r.rootLength = 0.3
+            r.tipPalette = [c(0.93, 0.38, 0.55), c(0.95, 0.5, 0.42), c(0.96, 0.78, 0.36), c(0.8, 0.5, 0.86), c(0.98, 0.62, 0.66)]
         default: break
         }
         r.grey = Float(a.hairGrey ?? 0)
@@ -272,8 +287,10 @@ extension MHCharacter {
         let detail = hairDetailFactor * PerformanceGuard.shared.hairBudget
         guard var r = HairCore.build(styleName, body: hbody, head: heads[hb], cards: cards, seed: seed, detailFactor: detail, profile: profile) else { return nil }
         let maxTriangles = 180_000
-        if r.triangles.count / 3 > maxTriangles {
-            let fit = detail * Float(maxTriangles) / Float(r.triangles.count / 3) * 0.95
+        // grown again until it fits (the count doesn't fall exactly in step with the detail)
+        var fit = detail
+        for _ in 0..<3 where r.triangles.count / 3 > maxTriangles {
+            fit *= Float(maxTriangles) / Float(r.triangles.count / 3) * 0.9
             if let r2 = HairCore.build(styleName, body: hbody, head: heads[hb], cards: cards, seed: seed, detailFactor: fit, profile: profile) { r = r2 }
         }
         lastCardScalp = r.scalp

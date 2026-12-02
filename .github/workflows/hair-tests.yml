@@ -25,6 +25,21 @@ concurrency:
   group: hair-tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Quick: grow every style on every test body and inspect it (bare patches, throat, eyes, weight) — results in minutes
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect every hairstyle
+        run: |
+          swift build -c release --product hairtest 2>&1 | tail -5
+          shopt -s nullglob
+          for b in packaging/hair/test-bodies/*.json; do
+            n=$(basename "$b" .json)
+            echo "== $n"
+            .build/release/hairtest "$b" packaging/character-reference/hair-packs "/tmp/inspect-$n" | grep HAIRQA
+          done
   hair:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -66,6 +81,8 @@ jobs:
           fi
           rm -rf packaging/hair/test-renders/.tmp packaging/hair/test-renders/masculine/.tmp
           cp /tmp/hairtest.log packaging/hair/test-renders/hairtest.log
+          # inspection of every style on every body (problems only: bare patches, throat, eyes, weight)
+          for n in feminine masculine; do [ -f /tmp/hair-$n/hair-inspection.txt ] && cp /tmp/hair-$n/hair-inspection.txt packaging/hair/test-renders/hair-inspection-$n.txt; done
       - name: Hair geometry (for measuring problems)
         if: always()
         uses: actions/upload-artifact@v4

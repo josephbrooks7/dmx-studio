@@ -465,10 +465,26 @@ enum MHCharacter {
             s("nose-length", "Nose length", true, one("nose", "nose-scale-vert")),
             s("nose-bridge", "Nose bridge (straight ↔ hump)", true, one("nose", "nose-hump")),
             s("nose-tip", "Nose tip (down ↔ up)", true, one("nose", "nose-point", "down", "up")),
+            s("nose-depth", "Nose projection (flat ↔ prominent)", true, one("nose", "nose-scale-depth")),
+            s("nose-bridge-width", "Nose bridge width", true, one("nose", "nose-width1")),
+            s("nose-curve", "Nose bridge curve (concave ↔ convex)", true, one("nose", "nose-curve", "concave", "convex")),
+            s("nose-tip-width", "Nose tip width (fine ↔ round)", true, one("nose", "nose-point-width")),
+            s("nostrils", "Nostril width", true, one("nose", "nose-nostrils-width")),
+            s("nose-flare", "Nostril flare", true, one("nose", "nose-flaring")),
+            s("nose-septum", "Nose septum angle", true, one("nose", "nose-septumangle")),
+            s("chin-height", "Chin length", true, one("chin", "chin-height")),
+            s("cheek-apples", "Cheek apples", true, lr("cheek", "cheek-inner", "decr", "incr")),
             s("lips", "Lip fullness", true, lips),
+            s("cupids-bow", "Cupid's bow", true, one("mouth", "mouth-cupidsbow")),
+            s("upper-lip", "Upper lip height", true, one("mouth", "mouth-upperlip-height")),
+            s("mouth-corners", "Mouth corners (down ↔ up)", true, one("mouth", "mouth-angles", "down", "up")),
             s("mouth-width", "Mouth width", true, one("mouth", "mouth-scale-horiz")),
             s("eyes", "Eye size", true, lr("eyes", "eye-scale", "decr", "incr")),
+            s("eye-tilt", "Eye corner tilt (down ↔ up)", true, lr("eyes", "eye-corner1", "down", "up")),
+            s("eye-opening", "Eye opening (narrow ↔ open)", true, lr("eyes", "eye-height2", "decr", "incr")),
+            s("eye-lid", "Upper lid (hooded ↔ open)", true, lr("eyes", "eye-eyefold-angle", "down", "up")),
             s("brows", "Brow height", true, one("eyebrows", "eyebrows-trans", "down", "up")),
+            s("brow-angle", "Brow angle", true, one("eyebrows", "eyebrows-angle", "down", "up")),
             s("ears", "Ear size", true, lr("ears", "ear-scale", "decr", "incr")),
             s("ears-out", "Ears stick out", true, lr("ears", "ear-wing", "decr", "incr")),
             s("neck-length", "Neck length", false, one("neck", "neck-scale-vert")),
@@ -837,7 +853,7 @@ enum MHCharacter {
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
-                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "",
+                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "", (a.elfEars ?? false) ? "elf" : "", a.hairFlowers ?? "",
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
 
@@ -886,7 +902,8 @@ enum MHCharacter {
     static let outfitColors: [NSColor] = [
         NSColor(white: 0.16, alpha: 1), NSColor(calibratedRed: 0.86, green: 0.16, blue: 0.16, alpha: 1),
         NSColor(calibratedRed: 0.2, green: 0.34, blue: 0.86, alpha: 1), NSColor(white: 0.96, alpha: 1),
-        NSColor(calibratedRed: 0.56, green: 0.26, blue: 0.84, alpha: 1), NSColor(calibratedRed: 0.2, green: 0.7, blue: 0.3, alpha: 1)]
+        NSColor(calibratedRed: 0.56, green: 0.26, blue: 0.84, alpha: 1), NSColor(calibratedRed: 0.2, green: 0.7, blue: 0.3, alpha: 1),
+        NSColor(calibratedRed: 0.98, green: 0.86, blue: 0.52, alpha: 1), NSColor(calibratedRed: 0.97, green: 0.7, blue: 0.8, alpha: 1)]
     static let hairColors: [NSColor] = [
         NSColor(calibratedRed: 0.06, green: 0.05, blue: 0.045, alpha: 1), NSColor(calibratedRed: 0.28, green: 0.15, blue: 0.08, alpha: 1),
         NSColor(calibratedRed: 0.78, green: 0.6, blue: 0.32, alpha: 1), NSColor(calibratedRed: 0.55, green: 0.16, blue: 0.06, alpha: 1),
@@ -1169,6 +1186,7 @@ enum MHCharacter {
         let m = SCNMaterial(); m.name = "mh_scalp"; m.lightingModel = .physicallyBased
         let spec = a.tints?[hair.id] ?? a.tints?["hair"]
         let c = spec.flatMap { color(hex: String($0.prefix(7))) }
+            ?? (a.hairColorStyle == "Rainbow" ? NSColor(deviceRed: 0.2, green: 0.55, blue: 0.6, alpha: 1) : nil)     // teal, like her roots
             ?? hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB) ?? .black
         // Painted hair cap (game short-cut technique): fine strand streaks in the hair colour, so any gap between
         // strips reads as short hair underneath instead of skin
@@ -1254,6 +1272,9 @@ enum MHCharacter {
             if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
                 m.diffuse.contents = img
             }
+        } else if item.slot == "outfit" || item.slot == "dress", let spec = a.tints?["outfit"], let d = item.diffuse, let img = lib.dyed(d, spec: spec) {
+            // a dyed dress or outfit (only when a dye is chosen: other outfits keep their own fabric)
+            m.diffuse.contents = img
         } else if (item.slot == "top" || item.id.hasPrefix("dmx_")), item.slot != "underwear", let d = item.diffuse {
             // Outfit color: tint the garment's own (usually light) fabric.
             let c = (outfitColors[min(max(a.outfit, 0), outfitColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.gray
@@ -1912,6 +1933,8 @@ enum MHCharacter {
             }
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
+        // elf ear tips and flowers in the hair (our own pieces, on this body and this hairstyle)
+        parts += headPieceParts(a, body: bodyMesh, hair: fitted.first(where: { $0.0.slot == "hair" })?.1, heads: boneHeads, lib: lib)
         for (item, mesh) in fitted {
             var pt = part(mesh, name: "mh_" + item.slot, item: item)
             if item.id.hasPrefix("dmx_hair_") {
@@ -2353,7 +2376,10 @@ enum MHCharacter {
             inverseBind.append(NSValue(scnMatrix4: SCNMatrix4MakeTranslation(CGFloat(-h.x), CGFloat(-h.y), CGFloat(-h.z))))
         }
         for part in p.parts {
-            let material = part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
+            let material = part.name.hasPrefix("mh_headpiece_") ? headPieceMaterial(part.name)
+                : part.name == "mh_wings_clear" ? clearWingMaterial()
+                : part.name == "mh_elfears" ? skinMaterial(a, female: p.female, lib: lib)
+                : part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
                 : part.name == "mh_hairfibers" ? fiberMaterial(part.item!, a)
                 : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))
             let node = skinned(part, material: material, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
@@ -2376,7 +2402,7 @@ enum MHCharacter {
                 shade.diffuse.contents = NSColor.black
                 shade.transparent.contents = material.diffuse.contents      // the frame's own alpha: lenses stay clear
                 shade.transparencyMode = .aOne
-                shade.transparency = 0.28
+                shade.transparency = 0.38
                 shade.blendMode = .alpha
                 shade.writesToDepthBuffer = false
                 shade.isDoubleSided = true
@@ -2388,7 +2414,9 @@ enum MHCharacter {
                     float3 p = _geometry.position.xyz;
                     float3 toHead = normalize(headCentre - p);
                     // onto the skin behind the frame, a touch wider so the shadow edge is soft
-                    _geometry.position.xyz = p + toHead * 0.0045 + (p - headCentre) * 0.015;
+                    // the front of the frame is ~1.5 cm off the face: press its shadow back onto the skin (the temples
+                    // go behind the skin and simply don't show)
+                    _geometry.position.xyz = p + toHead * 0.012 + (p - headCentre) * 0.02;
                     """]
                 shade.setValue(NSValue(scnVector3: SCNVector3(c)), forKey: "headCentre")
                 let shadow = skinned(part, material: shade, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
@@ -2924,6 +2952,14 @@ enum MHRenderCLI {
                 if let l = SavedPerformer.photoLooks.first(where: { $0.name.lowercased() == v.lowercased() }) {
                     let pose = a.pose; a = l.appearance; if a.pose == nil { a.pose = pose }
                 } else { print("MH_RENDER unknown look", v) }
+            case "Starter":
+                // a starter character by name (Character Studio's starters); later flags still override it
+                if let st = SavedPerformer.starters.first(where: { $0.name.lowercased() == v.lowercased() }) {
+                    let pose = a.pose; a = st.appearance; if a.pose == nil { a.pose = pose }
+                } else { print("MH_RENDER unknown starter", v) }
+            case "HairColorStyle": a.hairColorStyle = v
+            case "ElfEars": a.elfEars = v == "1" || v.lowercased() == "true"
+            case "HairFlowers": a.hairFlowers = v
             case "SkinHex": a.skinHex = v
             case "EyeHex": a.eyeHex = v
             case "Body": a.bodyStyle = v
