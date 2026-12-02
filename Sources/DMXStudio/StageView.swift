@@ -347,6 +347,8 @@ struct StageInspector: View {
     var characterOnly = false
     @EnvironmentObject var model: AppModel
     @AppStorage("stage.savedPerformers.v1") private var savedCharacterData: Data = Data()
+    /// Height shown and entered in centimetres or feet and inches (Joseph: "allow choosing height in CM or the other one")
+    @AppStorage("characterHeightUnit") private var heightUnit = "ft"
     @State private var characterNotice = ""
     @State private var characterPreviewOpen = false
     @State private var characterFaceCloseup = false
@@ -461,7 +463,7 @@ struct StageInspector: View {
                                                                 .buttonStyle(.link).font(.caption)
                                                         }
                                                     }
-                                                    slider("Height", a.height, 1.4...2.1, "m") { v in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.height = v; $0.performerAppearance = p } }
+                                                    heightSlider(a.height) { v in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.height = v; $0.performerAppearance = p } }
                                                     slider("Body build", a.build, 0.7...1.4, "×") { v in model.updateStageItem(id) { var p = $0.performerAppearance ?? PerformerAppearance(); p.build = v; $0.performerAppearance = p } }
                                                     Divider()
                                                     Text("Hairstyle, hair color, skin tone and outfit color are set in the panel on the right.").font(.caption).foregroundColor(Theme.subtle)
@@ -784,7 +786,24 @@ struct StageInspector: View {
                             let heightFeet = inches / 12
                             let heightInches = inches % 12
                             let heightCentimeters = Int((appearance.height * 100).rounded())
-                            Text("Height: \(heightFeet) ft \(heightInches) in · \(heightCentimeters) cm").font(.caption)
+                            let setHeight: (Double) -> Void = { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.height = min(2.1, max(1.4, v)); $0.performerAppearance = a } }
+                            HStack {
+                                Text("Height").font(.caption)
+                                Picker("", selection: $heightUnit) { Text("ft / in").tag("ft"); Text("cm").tag("cm") }
+                                    .pickerStyle(.segmented).labelsHidden().frame(width: 110)
+                                Spacer()
+                                if heightUnit == "cm" {
+                                    Stepper("\(heightCentimeters) cm", value: Binding(get: { heightCentimeters }, set: { setHeight(Double($0) / 100) }), in: 140...210)
+                                        .font(.caption).monospacedDigit()
+                                } else {
+                                    Stepper("\(heightFeet) ft", value: Binding(get: { heightFeet }, set: { setHeight(Double($0 * 12 + heightInches) * 0.0254) }), in: 4...6)
+                                        .font(.caption).monospacedDigit()
+                                    Stepper("\(heightInches) in", value: Binding(get: { heightInches }, set: { v in
+                                        // past 11 in rolls into the next foot (and back)
+                                        let total = heightFeet * 12 + v; setHeight(Double(total) * 0.0254) }), in: -1...12)
+                                        .font(.caption).monospacedDigit()
+                                }
+                            }
                             Slider(value: Binding(get: { appearance.height }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.height = v; $0.performerAppearance = a } }), in: 1.4...2.1, step: 0.01)
                             let heightRatio: Double = appearance.height / 1.75
                             let baseWeight: Double = 73.0 * heightRatio * heightRatio
@@ -812,6 +831,25 @@ struct StageInspector: View {
                             Text("Face").font(.headline)
                             Text("Independent face meshes are not available for the current bundled models. Use Face view to inspect the authored face.").font(.caption).foregroundColor(Theme.subtle)
                             slider("Body build", appearance.build, 0.7...1.4, "×") { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.build = v; $0.performerAppearance = a } }
+    }
+
+    /// Height in the chosen unit (cm, or ft and in), 1 cm steps
+    private func heightText(_ m: Double) -> String {
+        if heightUnit == "cm" { return "\(Int((m * 100).rounded())) cm" }
+        let inches = Int((m / 0.0254).rounded())
+        return "\(inches / 12) ft \(inches % 12) in"
+    }
+    private func heightSlider(_ value: Double, set: @escaping (Double) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text("Height").font(.caption)
+                Picker("", selection: $heightUnit) { Text("ft / in").tag("ft"); Text("cm").tag("cm") }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 100)
+                Spacer()
+                Text(heightText(value)).font(.caption).monospacedDigit().foregroundColor(Theme.subtle)
+            }
+            Slider(value: Binding(get: { value }, set: { set(($0 * 100).rounded() / 100) }), in: 1.4...2.1)
+        }
     }
 
     private func slider(_ label: String, _ value: Double, _ range: ClosedRange<Double>, _ unit: String, set: @escaping (Double) -> Void) -> some View {
