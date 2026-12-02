@@ -205,11 +205,8 @@ extension MHCharacter {
     }
 
     /// Scalp triangles of the last card hair build (the hair-coloured scalp layer covers exactly these).
-    static var lastCardScalp: [UInt32] = []
     /// Per-vertex value of the last card hair build (1 = full colour; under-layers and roots darker).
-    static var lastCardShade: [Float] = []
     /// Per-vertex colour of the last card hair build (shade × strand colour ÷ recipe reference)
-    static var lastCardColor: [SIMD3<Float>] = []
 
     static func cardColorSource(_ cols: [SIMD3<Float>]) -> SCNGeometrySource {
         var flat: [Float] = []; flat.reserveCapacity(cols.count * 4)
@@ -275,8 +272,13 @@ extension MHCharacter {
         return p
     }
 
+    /// One character's card hair: the mesh with its own strand colours, shading and the scalp it grows from.
+    /// (These used to come back through shared statics; with several performers built at once on stage, one could
+    /// pick up another's colours and scalp — the wrong hair colour and bald spots in Joseph's stage screenshots.)
+    struct CardHair { var mesh: Mesh; var shade: [Float]; var color: [SIMD3<Float>]; var scalp: [UInt32] }
+
     static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64, appearance: PerformerAppearance,
-                              clothes: [(positions: [SIMD3<Float>], triangles: [UInt32])] = []) -> Mesh? {
+                              clothes: [(positions: [SIMD3<Float>], triangles: [UInt32])] = []) -> CardHair? {
         // the builder lives in HairCore (plain Swift, also built on Linux for the fast hair test renders)
         let profile = hairProfile(appearance)
         guard let sheet = sheet(for: styleName, profile: profile), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
@@ -293,14 +295,13 @@ extension MHCharacter {
             fit *= Float(maxTriangles) / Float(r.triangles.count / 3) * 0.9
             if let r2 = HairCore.build(styleName, body: hbody, head: heads[hb], cards: cards, seed: seed, detailFactor: fit, profile: profile) { r = r2 }
         }
-        lastCardScalp = r.scalp
         // vertex colour = shade × strand colour ÷ the recipe's reference (the texture is tinted to the reference)
         let ref = profile.color?.reference ?? SIMD3(1, 1, 1)
-        lastCardShade = r.shades
-        lastCardColor = zip(r.shades, r.colors).map { s, c in c / simd_max(ref, SIMD3(repeating: 0.02)) * s }
+        let color = zip(r.shades, r.colors).map { s, c in c / simd_max(ref, SIMD3(repeating: 0.02)) * s }
         if debugLog { print(r.info) }
         if let path = MHRenderCLI.dumpBody { dumpTestBody(path, body: body, head: heads[hb]) }
-        return Mesh(positions: r.positions, uvs: r.uvs, triangles: r.triangles, influences: r.influences)
+        return CardHair(mesh: Mesh(positions: r.positions, uvs: r.uvs, triangles: r.triangles, influences: r.influences),
+                        shade: r.shades, color: color, scalp: r.scalp)
     }
 
     /// Save the body the hair grows on (positions, triangles, head joint) for the Linux hair test renders.

@@ -57,6 +57,31 @@ private enum Mat {
 // MARK: - Models
 
 enum Build {
+    /// The pattern an RGB LED throws on a surface: three soft discs — red, green, blue — each nudged a little toward
+    /// its emitter's side. Where all three overlap (most of the pool) they add to white, so the light shows its mixed
+    /// colour; only the rim splits into the component colours, like a real LED bar on a ceiling. Made once, shared.
+    static let ledFringeGobo: NSImage = {
+        let n = 256
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: cs,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return NSImage() }
+        ctx.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: n, height: n))
+        ctx.setBlendMode(.plusLighter)
+        let c = CGFloat(n) / 2, r = CGFloat(n) * 0.40, off = CGFloat(n) * 0.035
+        let chans: [(CGFloat, CGFloat, CGFloat)] = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+        for (k, ch) in chans.enumerated() {
+            let ang = CGFloat(k) * 2 * .pi / 3 + .pi / 2
+            let cx = c + cos(ang) * off, cy = c + sin(ang) * off
+            // soft edge: full inside 80% of the radius, fading to nothing at the rim
+            let cols = [CGColor(red: ch.0, green: ch.1, blue: ch.2, alpha: 1), CGColor(red: ch.0, green: ch.1, blue: ch.2, alpha: 1),
+                        CGColor(red: 0, green: 0, blue: 0, alpha: 0)] as CFArray
+            guard let g = CGGradient(colorsSpace: cs, colors: cols, locations: [0, 0.8, 1]) else { continue }
+            ctx.drawRadialGradient(g, startCenter: CGPoint(x: cx, y: cy), startRadius: 0,
+                                   endCenter: CGPoint(x: cx, y: cy), endRadius: r, options: [])
+        }
+        guard let img = ctx.makeImage() else { return NSImage() }
+        return NSImage(cgImage: img, size: NSSize(width: n, height: n))
+    }()
     static func cyl(_ r: CGFloat, _ h: CGFloat, _ m: SCNMaterial) -> SCNNode {
         let g = SCNCylinder(radius: r, height: h); g.materials = [m]; return SCNNode(geometry: g)
     }
@@ -2008,6 +2033,10 @@ struct Stage3DView: NSViewRepresentable {
         private var itemNodes: [UUID: SCNNode] = [:]
         private var itemSnapshot: [UUID: StageItem] = [:]
         private var fixtureParts: [UUID: (head: SCNNode, lenses: [SCNNode], light: SCNNode?)] = [:]
+        /// Beam bars: a light per group of heads (left four, right four), each coloured by its own heads, so a rainbow
+        /// chase lights a performer blue on one side and red on the other instead of one averaged colour
+        /// (performer lighting brief: never average fixture colours into a uniform tint)
+        private var barGroupLights: [UUID: [(light: SCNNode, heads: Range<Int>)]] = [:]
         private var spotTargets: [UUID: SCNNode] = [:]
         /// Performers and props outside the camera's view (Joseph: "if I'm not looking at the back of the venue, then the
         /// back of the venue shouldn't be using CPU power"): paused — no animations, idle or hair motion — until they come
@@ -2327,7 +2356,7 @@ struct Stage3DView: NSViewRepresentable {
             let items = model.stage.items
             let ids = Set(items.map(\.id))
             for (id, n) in itemNodes where !ids.contains(id) {
-                n.removeFromParentNode(); itemNodes[id] = nil; itemSnapshot[id] = nil; fixtureParts[id] = nil
+                n.removeFromParentNode(); itemNodes[id] = nil; itemSnapshot[id] = nil; fixtureParts[id] = nil; barGroupLights[id] = nil
             }
             var built = 0
             // Synchronize performers first so character edits are never deferred behind props.
@@ -2396,16 +2425,39 @@ struct Stage3DView: NSViewRepresentable {
             light.light?.spotOuterAngle = fx.colorWheel != nil ? 11 : 40
             light.light?.spotInnerAngle = fx.colorWheel != nil ? 10 : 4
             light.light?.intensity = 0
-            light.light?.attenuationEndDistance = 20
-            light.light?.attenuationStartDistance = 0.5
+            // Light falls off with distance (Joseph: a beam right next to the singer lights her much more than one across
+            // the stage): full at the lens, nothing at the end distance, squared in between — close to a real fixture's
+            // inverse-square falloff over a stage's distances. Followspots throw from far back, so they reach further.
+            light.light?.attenuationStartDistance = 0
+            light.light?.attenuationEndDistance = fx.colorWheel != nil ? 30 : 14
+            light.light?.attenuationFalloffExponent = 2
             light.light?.shadowMapSize = CGSize(width: 512, height: 512)
             light.light?.shadowRadius = 3
+            // LED fixtures mix red, green and blue emitters that sit side by side: in the beam they read as one colour,
+            // but where the light lands the emitters' slightly different angles show as red, green and blue fringes at
+            // the pool's edge (Joseph: "look at the ceiling you could see… 3 colors"). The pattern is projected by the
+            // light, so it only changes what the pool looks like — no extra lights, no effect on timing.
+            if fx.colorWheel == nil { light.light?.gobo?.contents = Build.ledFringeGobo; light.light?.gobo?.intensity = 1 }
             if fx.profileName.hasPrefix("SHEHDS") || fx.headCount == 8 {
                 let (bar, head, lenses) = Build.shehdsBar()
                 root.addChildNode(bar)
                 light.eulerAngles.x = .pi / 2        // a spot shines along its -Z: turned +90° it points along +Y, the way the lenses face
                 head.addChildNode(light)
                 fixtureParts[item.id] = (head, lenses, light)
+                // a second light for the other half of the bar; each sits at the middle of its own heads
+                let half = max(1, lenses.count / 2)
+                let light2 = light.clone()
+                light2.light = light.light?.copy() as? SCNLight
+                light2.light?.gobo?.contents = Build.ledFringeGobo; light2.light?.gobo?.intensity = 1
+                head.addChildNode(light2)
+                func centre(_ r: Range<Int>) -> SCNVector3 {
+                    let ps = r.filter { $0 < lenses.count }.map { lenses[$0].position }
+                    guard !ps.isEmpty else { return SCNVector3Zero }
+                    let k = CGFloat(ps.count)
+                    return SCNVector3(ps.map(\.x).reduce(0, +) / k, ps.map(\.y).reduce(0, +) / k, ps.map(\.z).reduce(0, +) / k)
+                }
+                light.position = centre(0..<half); light2.position = centre(half..<lenses.count)
+                barGroupLights[item.id] = [(light, 0..<half), (light2, half..<lenses.count)]
             } else if fx.colorWheel != nil {
                 let (spot, head, lens) = Build.followspot(onStand: item.onStand ?? true)
                 root.addChildNode(spot)
@@ -2576,6 +2628,18 @@ struct Stage3DView: NSViewRepresentable {
                 if fx.colorWheel != nil {
                     // Followspot aims at the performer
                     parts.head.look(at: aim, up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
+                    // Iris and focus are knobs on the real light (not DMX): the user sets them to match, and the circle's
+                    // size and edge follow — on the light pool and on the visible beam
+                    let iris = min(1, max(0.2, item.spotIris ?? 1)), soft = min(1, max(0, item.spotFocus ?? 0))
+                    let outer = 12 * iris
+                    if let l = parts.light?.light {
+                        l.spotOuterAngle = CGFloat(outer)
+                        l.spotInnerAngle = CGFloat(outer * (0.92 - 0.6 * soft))
+                    }
+                    if let beam = parts.lenses.first?.childNode(withName: "beam", recursively: false) {
+                        let k = CGFloat(iris)
+                        if abs(beam.scale.x - k) > 0.001 { beam.scale = SCNVector3(k, 1, k) }
+                    }
                 } else {
                     // SHEHDS head tilts through 180°
                     parts.head.eulerAngles.x = CGFloat((rf.tilt - 0.5) * .pi)
@@ -2610,12 +2674,31 @@ struct Stage3DView: NSViewRepresentable {
                     }
                     avg.r += st.color.r * level; avg.g += st.color.g * level; avg.b += st.color.b * level; avg.i += level
                 }
-                if let l = parts.light?.light {
+                // brightness set for the distance falloff: about as before a couple of metres from the fixture, brighter
+                // right next to it, much dimmer across the stage
+                let near: Double = 1.25
+                if let groups = barGroupLights[item.id] {
+                    // each group of heads lights with its own colour and level; together they give the bar's whole light
+                    for g in groups {
+                        guard let l = g.light.light else { continue }
+                        var c = (r: 0.0, g: 0.0, b: 0.0, i: 0.0)
+                        for h in g.heads {
+                            let st = h < rf.heads.count ? rf.heads[h] : (rf.heads.first ?? .off)
+                            let level = st.intensity * master * gate
+                            c.r += st.color.r * level; c.g += st.color.g * level; c.b += st.color.b * level; c.i += level
+                        }
+                        let n = Double(max(1, g.heads.count))
+                        let mx = max(c.r, c.g, c.b, 0.0001)
+                        l.color = NSColor(calibratedRed: c.r / mx, green: c.g / mx, blue: c.b / mx, alpha: 1)
+                        l.intensity = CGFloat(c.i / n * 4000 * near / Double(groups.count)) * (lightPools ? 1 : 0.65)
+                        l.castsShadow = false
+                    }
+                } else if let l = parts.light?.light {
                     let n = Double(max(1, parts.lenses.count))
                     let mx = max(avg.r, avg.g, avg.b, 0.0001)
                     l.color = NSColor(calibratedRed: avg.r / mx, green: avg.g / mx, blue: avg.b / mx, alpha: 1)
                     // Keep direct surface illumination active during playback and low quality. Only expensive shadows are optional.
-                    l.intensity = CGFloat(avg.i / n * (fx.colorWheel != nil ? 3500 : 4000)) * (lightPools ? 1 : 0.65)
+                    l.intensity = CGFloat(avg.i / n * (fx.colorWheel != nil ? 3500 : 4000 * near)) * (lightPools ? 1 : 0.65)
                     l.castsShadow = lightPools && fx.colorWheel != nil
                 }
             }

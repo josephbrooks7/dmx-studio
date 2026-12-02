@@ -1020,6 +1020,8 @@ struct PerformerAppearance: Codable, Hashable {
     /// (nil = none) — Joseph's fairy photoshoot
     var elfEars: Bool? = nil
     var hairFlowers: String? = nil
+    /// Fabric flowers down the gown's bodice and skirt (nil = none)
+    var dressFlowers: Bool? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none
@@ -1091,7 +1093,10 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             if !face.isEmpty { a.shapeSliders = face }
             a.ancestry = heritage
             a.hairColorStyle = colorStyle
-            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570" }   // 5'2"
+            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570"
+                // one flowing gown, neckline to floor, with long draped sleeves (not a top and a skirt), flowers down the front
+                a.outfitItem = "dmx_fairy_gown"; a.dressFlowers = true
+                a.skinHex = "#ECC4AC" }                  // her fair skin, warm and peachy-pink (not grey)   // 5'2"
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
@@ -1189,6 +1194,8 @@ struct StageItem: Identifiable, Codable, Hashable {
     var hanging: Bool = false  // lights: upside down on a truss
     var upright: Bool? = nil   // bars: standing on end (on a truss leg, with the foot brackets) — tilt sweeps side to side
     var onStand: Bool? = nil   // followspot: on its tripod (default) or just the light on its yoke
+    var spotIris: Double? = nil    // followspot: circle size, set to match the iris knob on the light (1 = fully open)
+    var spotFocus: Double? = nil   // followspot: edge, set to match the focus knob (0 = sharp, 1 = soft)
     var backdropStyle: BackdropStyle? = nil   // backdrop: LED wall (default), projection, banner, blank
     var panels: [Int]? = nil                  // LED wall made of 50 cm panels: [columns, rows] (nil = 16:9, 5.3 m wide)
 }
