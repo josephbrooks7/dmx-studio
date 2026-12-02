@@ -403,17 +403,21 @@ public enum HairCore {
             ears.append(Ear(c: (lo + hi) / 2, r: pointwiseMax((hi - lo) / 2, SIMD3(0.006, 0.01, 0.01))))
         }
         func keepOffEars(_ p: inout SIMD3<Float>, _ m: Float) {
-            // Out of the ear always outward and back, never forward: pushed straight out from the ear's centre, hair
-            // landing on top of the ear went forward on one side of the centre and back on the other, crossed, and
-            // piled into a knot above the ear (Joseph's screenshots)
+            // The ear as a smooth bump the hair drapes over (Joseph: "weird knot here"): every point near the ear is
+            // lifted outward by an amount that fades smoothly away from it, so neighbouring points move together and a
+            // lock stays a smooth curve. Pushing each point out to the ear's surface on its own made the points of a
+            // lock jump about the ear, zigzag, and pile into a knot over it.
             for e in ears {
-                let rel = (p - e.c) / (e.r + m), l = simd_length(rel)
-                guard l < 1, l > 1e-5 else { continue }
                 let sx: Float = e.c.x >= H.x ? 1 : -1
-                let r0 = p - e.c
-                let dir = simd_normalize(SIMD3(sx * max(r0.x * sx, 0.006), r0.y * 0.6, min(r0.z, 0) - 0.004))
-                let t = 1 / simd_length(dir / (e.r + m))
-                p = e.c + dir * t
+                // fades out quicker in front of the ear (sideburns and temple hair stay on the skin)
+                let dy = (p.y - e.c.y) / (e.r.y + m), dz = (p.z - e.c.z) / (e.r.z + m) * (p.z > e.c.z ? 1.7 : 1)
+                let rho = (dy * dy + dz * dz).squareRoot()
+                guard rho < 1.45 else { continue }
+                let w: Float = rho <= 1 ? 1 : { let t = (rho - 1) / 0.45; return 1 - t * t * (3 - 2 * t) }()
+                let target = (e.c.x - H.x) * sx + e.r.x + m          // how far out from the head's middle the hair must be
+                let now = (p.x - H.x) * sx
+                guard now > target * 0.45 else { continue }            // this ear's side of the head only
+                if now < target { p.x += sx * (target - now) * w }
             }
         }
         func ear(_ sx: Float) -> Ear? { ears.first { ($0.c.x - H.x) * sx > 0 } }
