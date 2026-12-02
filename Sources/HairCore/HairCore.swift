@@ -1009,9 +1009,16 @@ public enum HairCore {
             let nearPart = (partDist(q) ?? 1) < 0.012
             let edge = onHairline(q) || nearPart
             let edgeW: Float = onHairline(q) ? 0.45 : 1
-            // 1 base: wide, dense, full to the ends
-            strip(g, width: rnd(0.022, 0.028) * (isShort ? 0.5 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
-                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5,
+            // 1 base: wide, dense, full to the ends. Each strip at its own depth and with a slight twist down its length,
+            // so neighbouring strips overlap like real layers: side by side in one plane they read as a few big flat
+            // panels from behind and at an angle (Joseph: "good straight on, a little off in other angles")
+            let depthJitter = rnd(0, 0.0035), twist = rnd(-0.18, 0.18)
+            let gBase = g.enumerated().map { i, p -> SIMD3<Float> in
+                let u = Float(i) / Float(max(1, g.count - 1))
+                return p + simd_normalize(p - C) * (depthJitter * u)
+            }
+            strip(gBase, width: rnd(0.022, 0.028) * (isShort ? 0.5 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
+                  tilt: isShort ? 0 : twist, influence: inf, shade: value * 0.95 * rnd(0.94, 1.04), taper: isShort ? 0.6 : 0.5,
                   // fuller at the root on top of the head, where you look straight down at the roots (Joseph: thin crown)
                   rootWidth: nearPart ? 0.85 : (q.y > H.y + 0.08 && !onHairline(q) ? 0.6 : 0.25))
             // 2 second layer: two locks leaning over the base
@@ -1047,8 +1054,10 @@ public enum HairCore {
             }
             // 4 strays: few
             if rng.next() < style.flyaways * 0.3 {
-                let g4 = (strandCurves.isEmpty ? guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6) : strandCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0))).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
-                strip(g4, width: 0.004, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value)
+                var g4 = (strandCurves.isEmpty ? guideCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0), jitter: jit * 1.6) : strandCurve(q, off: off + 0.005, lengthScale: rnd(0.75, 1.0))).map { $0 + SIMD3(rnd(-0.003, 0.003), rnd(-0.003, 0.003), rnd(-0.003, 0.003)) }
+                // a stray breaks off part way (full-length strays on long hair read as separate strings at an angle)
+                if g4.count > 6 { g4 = Array(g4.prefix(max(4, Int(Float(g4.count) * rnd(0.3, 0.6))))) }
+                strip(g4, width: 0.0025, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value, taper: 0.9)
             }
             // Right at the part (3D Scan Store part close-ups, Joseph): many very fine hairs rise from the line's edge and
             // lie away from it, dark at the root, so the line is soft and uneven instead of a cut edge
