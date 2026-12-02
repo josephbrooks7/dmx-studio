@@ -1,394 +1,394 @@
-MH_HAIRDBG Fairy Mermaid Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.030946612
-MH_CARDHAIR Fairy Mermaid Waves roots 395 triangles 160870
-HAIRTEST Fairy Mermaid Waves: 160870 triangles in 3.7 s
-HAIRQA FAIL Fairy Mermaid Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 53, layer 347) · 160870 tris — bald patches (92 % of the scalp under hair); knots at x 5 y 6 z 8 cm (layer 68, 48 %), x 6 y -9 z -4 cm (layer 18, 44 %), x 8 y -9 z -4 cm (layer 11, 44 %), x 9 y 3 z 0 cm (layer 14, 51 %)
+MH_HAIRDBG Fairy Mermaid Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049243927
+MH_CARDHAIR Fairy Mermaid Waves roots 384 triangles 159712
+HAIRTEST Fairy Mermaid Waves: 159712 triangles in 2.91 s
+HAIRQA PASS Fairy Mermaid Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 14 · knots 0 · standing 0 · folds cut 400 (baby 62, layer 338) · 159712 tris
 MH_HAIRDBG Low Loose Updo H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Low Loose Updo roots 907 triangles 101502
-HAIRTEST Low Loose Updo: 101502 triangles in 2.2 s
-HAIRQA PASS Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 83, layer 317) · 101502 tris
-MH_HAIRDBG Side Undercut H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.05062473
-MH_CARDHAIR Side Undercut roots 704 triangles 171610
-HAIRTEST Side Undercut: 171610 triangles in 3.79 s
-HAIRQA FAIL Side Undercut: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 102, layer 298) · 171610 tris — knot at x 5 y -8 z -6 cm (layer 74, 43 %)
+MH_CARDHAIR Low Loose Updo roots 907 triangles 101330
+HAIRTEST Low Loose Updo: 101330 triangles in 1.71 s
+HAIRQA PASS Low Loose Updo: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 83, layer 317) · 101330 tris
+MH_HAIRDBG Side Undercut H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.050307274
+MH_CARDHAIR Side Undercut roots 706 triangles 171956
+HAIRTEST Side Undercut: 171956 triangles in 2.9 s
+HAIRQA FAIL Side Undercut: scalp 99 % · front 100 % · crown 98 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 95, layer 305) · 171956 tris — knots at x 6 y -8 z 5 cm (layer 34, 52 %), x 8 y -8 z 7 cm (layer 23, 54 %)
 MH_HAIRDBG Curtain Bangs Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Curtain Bangs Bob roots 907 triangles 103600
-HAIRTEST Curtain Bangs Bob: 103600 triangles in 2.25 s
-HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 5 · eyes 0 · knots 0 · standing 0 · folds cut 266 (baby 133, downy 26, layer 106, part 1) · 103600 tris
+MH_CARDHAIR Curtain Bangs Bob roots 907 triangles 103650
+HAIRTEST Curtain Bangs Bob: 103650 triangles in 1.73 s
+HAIRQA PASS Curtain Bangs Bob: scalp 100 % · front 100 % · crown 100 % · throat 5 · eyes 0 · knots 0 · standing 0 · folds cut 267 (baby 133, downy 27, layer 106, part 1) · 103650 tris
 MH_HAIRDBG Feathered Short H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Feathered Short roots 1427 triangles 90998
-HAIRTEST Feathered Short: 90998 triangles in 2.07 s
-HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 152, layer 248) · 90998 tris
+MH_CARDHAIR Feathered Short roots 1427 triangles 90958
+HAIRTEST Feathered Short: 90958 triangles in 1.58 s
+HAIRQA PASS Feathered Short: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 152, layer 248) · 90958 tris
 MH_HAIRDBG Long Layered Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.03672099
-MH_CARDHAIR Long Layered Waves roots 563 triangles 179562
-HAIRTEST Long Layered Waves: 179562 triangles in 3.99 s
-HAIRQA FAIL Long Layered Waves: front 100 % · crown 100 % · throat 0 · eyes 4 · knots 4 · standing 0 · folds cut 365 (baby 63, downy 26, layer 275, part 1) · 179562 tris — knots at x -8 y -11 z 5 cm (layer 49, 54 %), x -9 y -12 z 5 cm (layer 39, 54 %), x 6 y -11 z 7 cm (layer 17, 46 %), x 6 y -12 z 7 cm (layer 21, 48 %)
+MH_CARDHAIR Long Layered Waves roots 563 triangles 179456
+HAIRTEST Long Layered Waves: 179456 triangles in 3.04 s
+HAIRQA FAIL Long Layered Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 4 · knots 4 · standing 0 · folds cut 357 (baby 63, downy 18, layer 275, part 1) · 179456 tris — knots at x -8 y -11 z 5 cm (layer 49, 54 %), x -9 y -12 z 5 cm (layer 39, 54 %), x 6 y -11 z 7 cm (layer 17, 46 %), x 6 y -12 z 7 cm (layer 21, 48 %)
 MH_HAIRDBG Shoulder Layered H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.045271277
-MH_CARDHAIR Shoulder Layered roots 762 triangles 167928
-HAIRTEST Shoulder Layered: 167928 triangles in 3.69 s
-HAIRQA PASS Shoulder Layered: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 122, layer 278) · 167928 tris
+MH_CARDHAIR Shoulder Layered roots 762 triangles 168138
+HAIRTEST Shoulder Layered: 168138 triangles in 2.8 s
+HAIRQA PASS Shoulder Layered: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 122, layer 278) · 168138 tris
 MH_HAIRDBG Afro H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Afro roots 832 triangles 51606
-HAIRTEST Afro: 51606 triangles in 1.16 s
-HAIRQA FAIL Afro: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 107, layer 293) · 51606 tris — knots at x -5 y 0 z -4 cm (layer 19, 52 %), x -6 y 5 z 4 cm (layer 10, 49 %), x -9 y 6 z 4 cm (layer 17, 48 %), x 2 y 0 z -6 cm (layer 16, 48 %)
+MH_CARDHAIR Afro roots 832 triangles 51586
+HAIRTEST Afro: 51586 triangles in 0.89 s
+HAIRQA FAIL Afro: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 107, layer 293) · 51586 tris — knots at x -5 y 0 z -4 cm (layer 19, 52 %), x -6 y 5 z 4 cm (layer 10, 49 %), x -9 y 6 z 4 cm (layer 17, 48 %), x 2 y 0 z -6 cm (layer 16, 48 %)
 MH_HAIRDBG Coily Puff H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Coily Puff roots 832 triangles 57258
-HAIRTEST Coily Puff: 57258 triangles in 1.28 s
-HAIRQA PASS Coily Puff: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 57258 tris
+MH_CARDHAIR Coily Puff roots 832 triangles 57078
+HAIRTEST Coily Puff: 57078 triangles in 0.98 s
+HAIRQA PASS Coily Puff: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 57078 tris
 MH_HAIRDBG Close Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Close Crop roots 1357 triangles 16064
-HAIRTEST Close Crop: 16064 triangles in 0.47 s
-HAIRQA PASS Close Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 56 (baby 16, downy 24, layer 16) · 16064 tris
+MH_CARDHAIR Close Crop roots 1357 triangles 16104
+HAIRTEST Close Crop: 16104 triangles in 0.37 s
+HAIRQA PASS Close Crop: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 56 (baby 16, downy 24, layer 16) · 16104 tris
 MH_HAIRDBG Pixie Side Swept H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Pixie Side Swept roots 1430 triangles 71294
-HAIRTEST Pixie Side Swept: 71294 triangles in 1.65 s
-HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 250 (baby 142, downy 14, layer 93, part 1) · 71294 tris
+MH_CARDHAIR Pixie Side Swept roots 1430 triangles 71376
+HAIRTEST Pixie Side Swept: 71376 triangles in 1.26 s
+HAIRQA PASS Pixie Side Swept: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 262 (baby 142, downy 26, layer 93, part 1) · 71376 tris
 MH_HAIRDBG Tucked Lob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Tucked Lob roots 903 triangles 176576
-HAIRTEST Tucked Lob: 176576 triangles in 3.79 s
-HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 2 · eyes 1 · knots 2 · standing 0 · folds cut 400 (baby 120, layer 280) · 176576 tris — knots at x -11 y -12 z -10 cm (layer 11, 50 %), x -9 y -14 z -3 cm (layer 40, 48 %)
+MH_CARDHAIR Tucked Lob roots 903 triangles 176536
+HAIRTEST Tucked Lob: 176536 triangles in 2.91 s
+HAIRQA FAIL Tucked Lob: scalp 99 % · front 100 % · crown 100 % · throat 2 · eyes 1 · knots 2 · standing 0 · folds cut 400 (baby 120, layer 280) · 176536 tris — knots at x -11 y -12 z -10 cm (layer 11, 50 %), x -9 y -14 z -3 cm (layer 40, 48 %)
 MH_HAIRDBG Half Up H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Half Up roots 832 triangles 147842
-HAIRTEST Half Up: 147842 triangles in 3.16 s
-HAIRQA PASS Half Up: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 126, layer 274) · 147842 tris
+MH_CARDHAIR Half Up roots 832 triangles 147938
+HAIRTEST Half Up: 147938 triangles in 2.42 s
+HAIRQA PASS Half Up: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 126, layer 274) · 147938 tris
 MH_HAIRDBG Updo With Face Framing H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Updo With Face Framing roots 907 triangles 85818
-HAIRTEST Updo With Face Framing: 85818 triangles in 1.87 s
-HAIRQA PASS Updo With Face Framing: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 85818 tris
+MH_CARDHAIR Updo With Face Framing roots 907 triangles 85970
+HAIRTEST Updo With Face Framing: 85970 triangles in 1.44 s
+HAIRQA PASS Updo With Face Framing: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 85970 tris
 MH_HAIRDBG Sleek Low Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Sleek Low Bun roots 832 triangles 80264
-HAIRTEST Sleek Low Bun: 80264 triangles in 1.73 s
-HAIRQA PASS Sleek Low Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 81, layer 319) · 80264 tris
+MH_CARDHAIR Sleek Low Bun roots 832 triangles 80166
+HAIRTEST Sleek Low Bun: 80166 triangles in 1.33 s
+HAIRQA PASS Sleek Low Bun: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 81, layer 319) · 80166 tris
 MH_HAIRDBG Sleek High Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Sleek High Bun roots 832 triangles 73570
-HAIRTEST Sleek High Bun: 73570 triangles in 1.6 s
-HAIRQA PASS Sleek High Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 91, layer 309) · 73570 tris
+MH_CARDHAIR Sleek High Bun roots 832 triangles 73562
+HAIRTEST Sleek High Bun: 73562 triangles in 1.23 s
+HAIRQA PASS Sleek High Bun: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 91, layer 309) · 73562 tris
 MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04146266
-MH_CARDHAIR Side-Part Waves roots 480 triangles 162982
-HAIRTEST Side-Part Waves: 162982 triangles in 3.59 s
-HAIRQA FAIL Side-Part Waves: front 100 % · crown 100 % · throat 0 · eyes 3 · knots 2 · standing 0 · folds cut 390 (baby 67, downy 33, layer 289, part 1) · 162982 tris — knots at x -9 y -11 z -4 cm (layer 18, 52 %), x -9 y 5 z 0 cm (layer 25, 51 %)
+MH_CARDHAIR Side-Part Waves roots 480 triangles 162914
+HAIRTEST Side-Part Waves: 162914 triangles in 2.79 s
+HAIRQA FAIL Side-Part Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 3 · knots 2 · standing 0 · folds cut 376 (baby 67, downy 19, layer 289, part 1) · 162914 tris — knots at x -9 y -11 z -4 cm (layer 18, 52 %), x -9 y 5 z 0 cm (layer 25, 51 %)
 MH_HAIRDBG Layered Side Fringe H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Layered Side Fringe roots 905 triangles 171426
-HAIRTEST Layered Side Fringe: 171426 triangles in 3.66 s
-HAIRQA FAIL Layered Side Fringe: front 100 % · crown 100 % · throat 0 · eyes 2 · knots 1 · standing 0 · folds cut 400 (baby 122, layer 278) · 171426 tris — knot at x -11 y -14 z -1 cm (layer 24, 52 %)
+MH_CARDHAIR Layered Side Fringe roots 905 triangles 171232
+HAIRTEST Layered Side Fringe: 171232 triangles in 2.83 s
+HAIRQA FAIL Layered Side Fringe: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 2 · knots 1 · standing 0 · folds cut 400 (baby 122, layer 278) · 171232 tris — knot at x -11 y -14 z -1 cm (layer 24, 52 %)
 MH_HAIRDBG Layered Shag H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Layered Shag roots 908 triangles 162684
-HAIRTEST Layered Shag: 162684 triangles in 3.48 s
-HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 119, layer 281) · 162684 tris
+MH_CARDHAIR Layered Shag roots 908 triangles 162758
+HAIRTEST Layered Shag: 162758 triangles in 2.7 s
+HAIRQA PASS Layered Shag: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 119, layer 281) · 162758 tris
 MH_HAIRDBG Messy Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Messy Bun roots 832 triangles 76182
-HAIRTEST Messy Bun: 76182 triangles in 1.66 s
-HAIRQA PASS Messy Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 76182 tris
+MH_CARDHAIR Messy Bun roots 832 triangles 76114
+HAIRTEST Messy Bun: 76114 triangles in 1.26 s
+HAIRQA PASS Messy Bun: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 82, layer 318) · 76114 tris
 MH_HAIRDBG Tousled Swept Back H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Tousled Swept Back roots 1357 triangles 80766
-HAIRTEST Tousled Swept Back: 80766 triangles in 1.82 s
-HAIRQA FAIL Tousled Swept Back: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 158, layer 242) · 80766 tris — knots at x 0 y 5 z -7 cm (layer 68, 53 %), x 0 y 6 z -7 cm (layer 53, 54 %)
+MH_CARDHAIR Tousled Swept Back roots 1357 triangles 80840
+HAIRTEST Tousled Swept Back: 80840 triangles in 1.41 s
+HAIRQA FAIL Tousled Swept Back: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 158, layer 242) · 80840 tris — knots at x 0 y 5 z -7 cm (layer 68, 53 %), x 0 y 6 z -7 cm (layer 53, 54 %)
 MH_HAIRDBG Collarbone Cut H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.03962767
-MH_CARDHAIR Collarbone Cut roots 718 triangles 169666
-HAIRTEST Collarbone Cut: 169666 triangles in 3.7 s
-HAIRQA FAIL Collarbone Cut: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 108, layer 292) · 169666 tris — knot at x 2 y 0 z -4 cm (layer 14, 51 %)
+MH_CARDHAIR Collarbone Cut roots 718 triangles 169606
+HAIRTEST Collarbone Cut: 169606 triangles in 2.89 s
+HAIRQA FAIL Collarbone Cut: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 108, layer 292) · 169606 tris — knot at x 2 y 0 z -4 cm (layer 14, 51 %)
 MH_HAIRDBG Side-Swept Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Swept Bob roots 903 triangles 104734
-HAIRTEST Side-Swept Bob: 104734 triangles in 2.27 s
-HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 9 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 104734 tris
+MH_CARDHAIR Side-Swept Bob roots 903 triangles 104684
+HAIRTEST Side-Swept Bob: 104684 triangles in 1.74 s
+HAIRQA PASS Side-Swept Bob: scalp 100 % · front 100 % · crown 100 % · throat 9 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 104684 tris
 MH_HAIRDBG Pulled Back H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Pulled Back roots 908 triangles 117664
-HAIRTEST Pulled Back: 117664 triangles in 2.53 s
-HAIRQA PASS Pulled Back: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 80, layer 320) · 117664 tris
+MH_CARDHAIR Pulled Back roots 908 triangles 117648
+HAIRTEST Pulled Back: 117648 triangles in 1.95 s
+HAIRQA PASS Pulled Back: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 80, layer 320) · 117648 tris
 MH_HAIRDBG Braided Ponytail H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Braided Ponytail roots 832 triangles 99134
-HAIRTEST Braided Ponytail: 99134 triangles in 2.19 s
-HAIRQA PASS Braided Ponytail: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 80, layer 320) · 99134 tris
+MH_CARDHAIR Braided Ponytail roots 832 triangles 99136
+HAIRTEST Braided Ponytail: 99136 triangles in 1.68 s
+HAIRQA FAIL Braided Ponytail: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 80, layer 320) · 99136 tris — knot at x -6 y 5 z 5 cm (framing 6 layer 8, 54 %)
 MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.05012667
-MH_CARDHAIR Curly Fringe roots 678 triangles 162032
-HAIRTEST Curly Fringe: 162032 triangles in 3.5 s
-HAIRQA PASS Curly Fringe: front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 92, layer 308) · 162032 tris
+MH_CARDHAIR Curly Fringe roots 678 triangles 161842
+HAIRTEST Curly Fringe: 161842 triangles in 2.71 s
+HAIRQA PASS Curly Fringe: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 92, layer 308) · 161842 tris
 MH_HAIRDBG Textured Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Textured Crop roots 1357 triangles 56586
-HAIRTEST Textured Crop: 56586 triangles in 1.33 s
-HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 176, layer 224) · 56586 tris
+MH_CARDHAIR Textured Crop roots 1357 triangles 56658
+HAIRTEST Textured Crop: 56658 triangles in 1.02 s
+HAIRQA PASS Textured Crop: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 176, layer 224) · 56658 tris
 MH_HAIRDBG Short Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Short Crop roots 1426 triangles 56342
-HAIRTEST Short Crop: 56342 triangles in 1.38 s
-HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 348 (baby 187, downy 29, layer 131, part 1) · 56342 tris
+MH_CARDHAIR Short Crop roots 1426 triangles 56446
+HAIRTEST Short Crop: 56446 triangles in 1.04 s
+HAIRQA PASS Short Crop: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 338 (baby 187, downy 19, layer 131, part 1) · 56446 tris
 MH_HAIRDBG Side-Part Chin Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Part Chin Bob roots 908 triangles 36058
-HAIRTEST Side-Part Chin Bob: 36058 triangles in 1.31 s
-HAIRQA FAIL Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 232 (baby 133, downy 15, layer 83, part 1) · 36058 tris — bald patches (89 % of the scalp under hair); knots at x -8 y 0 z 2 cm (layer 10, 53 %), x 8 y 0 z 2 cm (card 4 layer 9, 49 %)
+MH_CARDHAIR Side-Part Chin Bob roots 908 triangles 56348
+HAIRTEST Side-Part Chin Bob: 56348 triangles in 1.39 s
+HAIRQA FAIL Side-Part Chin Bob: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 246 (baby 136, downy 20, layer 89, part 1) · 56348 tris — knot at x 8 y 0 z 2 cm (card 6 layer 9, 50 %)
 MH_HAIRDBG Shoulder Straight H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Straight roots 907 triangles 32772
-HAIRTEST Shoulder Straight: 32772 triangles in 1.1 s
-HAIRQA FAIL Shoulder Straight: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 241 (baby 135, downy 24, layer 81, part 1) · 32772 tris — bald patches (91 % of the scalp under hair); knot at x 8 y 3 z 2 cm (layer 13, 50 %)
+MH_CARDHAIR Shoulder Straight roots 907 triangles 64794
+HAIRTEST Shoulder Straight: 64794 triangles in 1.39 s
+HAIRQA FAIL Shoulder Straight: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 250 (baby 135, downy 28, layer 86, part 1) · 64794 tris — knot at x 8 y 3 z 2 cm (layer 13, 50 %)
 MH_HAIRDBG Shoulder Side Part H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Side Part roots 903 triangles 37338
-HAIRTEST Shoulder Side Part: 37338 triangles in 1.29 s
-HAIRQA FAIL Shoulder Side Part: front 100 % · crown 98 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 227 (baby 127, downy 16, layer 83, part 1) · 37338 tris — bald patches (89 % of the scalp under hair)
+MH_CARDHAIR Shoulder Side Part roots 903 triangles 59954
+HAIRTEST Shoulder Side Part: 59954 triangles in 1.41 s
+HAIRQA PASS Shoulder Side Part: scalp 97 % · front 100 % · crown 98 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 237 (baby 127, downy 26, layer 83, part 1) · 59954 tris
 MH_HAIRDBG Shoulder Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Waves roots 906 triangles 32684
-HAIRTEST Shoulder Waves: 32684 triangles in 1.15 s
-HAIRQA FAIL Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 305 (baby 137, card 1, downy 31, layer 135, part 1) · 32684 tris — bald patches (89 % of the scalp under hair)
+MH_CARDHAIR Shoulder Waves roots 906 triangles 60092
+HAIRTEST Shoulder Waves: 60092 triangles in 1.38 s
+HAIRQA PASS Shoulder Waves: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 300 (baby 137, card 4, downy 23, layer 135, part 1) · 60092 tris
 MH_HAIRDBG Long Soft Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Soft Waves roots 909 triangles 37246
-HAIRTEST Long Soft Waves: 37246 triangles in 1.17 s
-HAIRQA FAIL Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 205 (baby 134, downy 22, layer 48, part 1) · 37246 tris — bald patches (89 % of the scalp under hair)
+MH_CARDHAIR Long Soft Waves roots 909 triangles 64458
+HAIRTEST Long Soft Waves: 64458 triangles in 1.37 s
+HAIRQA FAIL Long Soft Waves: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 208 (baby 134, card 2, downy 23, layer 48, part 1) · 64458 tris — knot at x -9 y 3 z 2 cm (card 2 layer 11, 52 %)
 MH_HAIRDBG Long Curls H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Curls roots 832 triangles 29244
-HAIRTEST Long Curls: 29244 triangles in 0.98 s
-HAIRQA FAIL Long Curls: front 85 % · crown 93 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 181 (baby 124, downy 21, layer 36) · 29244 tris — bald patches (87 % of the scalp under hair)
+MH_CARDHAIR Long Curls roots 832 triangles 57760
+HAIRTEST Long Curls: 57760 triangles in 1.25 s
+HAIRQA FAIL Long Curls: scalp 94 % · front 92 % · crown 97 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 193 (baby 124, card 4, downy 25, layer 40) · 57760 tris — bald patches (94 % of the scalp under hair)
 MH_HAIRDBG Extra Long Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Extra Long Waves roots 907 triangles 42950
-HAIRTEST Extra Long Waves: 42950 triangles in 1.29 s
-HAIRQA FAIL Extra Long Waves: front 100 % · crown 97 % · throat 0 · eyes 7 · knots 0 · standing 0 · folds cut 181 (baby 134, downy 19, layer 27, part 1) · 42950 tris — bald patches (91 % of the scalp under hair)
+MH_CARDHAIR Extra Long Waves roots 907 triangles 61918
+HAIRTEST Extra Long Waves: 61918 triangles in 1.34 s
+HAIRQA PASS Extra Long Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 9 · knots 0 · standing 0 · folds cut 190 (baby 135, downy 27, layer 27, part 1) · 61918 tris
 MH_HAIRDBG Extra Long Curls H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Extra Long Curls roots 907 triangles 38992
-HAIRTEST Extra Long Curls: 38992 triangles in 1.2 s
-HAIRQA FAIL Extra Long Curls: front 100 % · crown 97 % · throat 0 · eyes 4 · knots 0 · standing 0 · folds cut 180 (baby 138, downy 26, layer 15, part 1) · 38992 tris — bald patches (93 % of the scalp under hair)
+MH_CARDHAIR Extra Long Curls roots 907 triangles 58024
+HAIRTEST Extra Long Curls: 58024 triangles in 1.27 s
+HAIRQA PASS Extra Long Curls: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 14 · knots 0 · standing 0 · folds cut 173 (baby 138, downy 19, layer 15, part 1) · 58024 tris
 MH_HAIRDBG Soft Layered Shoulder H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Soft Layered Shoulder roots 910 triangles 96986
-HAIRTEST Soft Layered Shoulder: 96986 triangles in 2.29 s
-HAIRQA FAIL Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 121, layer 279) · 96986 tris — knot at x 8 y 0 z 1 cm (layer 20, 47 %)
+MH_CARDHAIR Soft Layered Shoulder roots 910 triangles 97166
+HAIRTEST Soft Layered Shoulder: 97166 triangles in 1.79 s
+HAIRQA FAIL Soft Layered Shoulder: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 126, layer 274) · 97166 tris — knot at x 8 y 0 z 1 cm (layer 20, 47 %)
 MH_HAIRDBG Long Blended Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Blended Waves roots 907 triangles 132130
-HAIRTEST Long Blended Waves: 132130 triangles in 2.98 s
-HAIRQA FAIL Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 132, layer 268) · 132130 tris — bald patches (93 % of the scalp under hair)
+MH_CARDHAIR Long Blended Waves roots 907 triangles 131788
+HAIRTEST Long Blended Waves: 131788 triangles in 2.34 s
+HAIRQA PASS Long Blended Waves: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 132, layer 268) · 131788 tris
 MH_HAIRDBG Wavy Chin Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Wavy Chin Bob roots 905 triangles 96450
-HAIRTEST Wavy Chin Bob: 96450 triangles in 2.29 s
-HAIRQA FAIL Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 123, layer 277) · 96450 tris — knots at x 8 y 0 z 1 cm (layer 20, 52 %), x 8 y 0 z 2 cm (layer 13, 48 %)
+MH_CARDHAIR Wavy Chin Bob roots 905 triangles 96360
+HAIRTEST Wavy Chin Bob: 96360 triangles in 1.8 s
+HAIRQA FAIL Wavy Chin Bob: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 123, layer 277) · 96360 tris — knots at x 8 y 0 z 1 cm (layer 23, 54 %), x 8 y 0 z 2 cm (layer 13, 48 %)
 MH_HAIRDBG Side-Part Lob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Part Lob roots 908 triangles 108912
-HAIRTEST Side-Part Lob: 108912 triangles in 2.52 s
-HAIRQA FAIL Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 131, layer 269) · 108912 tris — knots at x -8 y 3 z 2 cm (layer 48, 44 %), x -9 y 2 z 1 cm (layer 203, 53 %), x -9 y 3 z 2 cm (layer 178, 53 %)
+MH_CARDHAIR Side-Part Lob roots 908 triangles 108938
+HAIRTEST Side-Part Lob: 108938 triangles in 1.96 s
+HAIRQA FAIL Side-Part Lob: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 131, layer 269) · 108938 tris — knots at x -8 y 3 z 2 cm (layer 48, 44 %), x -9 y 3 z 2 cm (layer 188, 54 %)
 MH_HAIRDBG Long Centre Part H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Centre Part roots 906 triangles 128166
-HAIRTEST Long Centre Part: 128166 triangles in 2.94 s
-HAIRQA PASS Long Centre Part: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 129, layer 271) · 128166 tris
+MH_CARDHAIR Long Centre Part roots 906 triangles 127754
+HAIRTEST Long Centre Part: 127754 triangles in 2.26 s
+HAIRQA PASS Long Centre Part: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 129, layer 271) · 127754 tris
 MH_HAIRDBG Long Natural Fall H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Natural Fall roots 906 triangles 120880
-HAIRTEST Long Natural Fall: 120880 triangles in 2.77 s
-HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 134, layer 266) · 120880 tris
+MH_CARDHAIR Long Natural Fall roots 906 triangles 121014
+HAIRTEST Long Natural Fall: 121014 triangles in 2.14 s
+HAIRQA PASS Long Natural Fall: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 132, layer 268) · 121014 tris
 MH_HAIRDBG Soft Centre Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Soft Centre Bob roots 906 triangles 90968
-HAIRTEST Soft Centre Bob: 90968 triangles in 2.13 s
-HAIRQA FAIL Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 5 · standing 0 · folds cut 400 (baby 127, layer 273) · 90968 tris — knots at x -9 y 2 z 1 cm (layer 57, 54 %), x -9 y 5 z 1 cm (layer 151, 49 %), x 3 y 0 z -6 cm (layer 76, 54 %), x 9 y 2 z -3 cm (layer 59, 54 %), x 9 y 3 z 2 cm (layer 96, 53 %)
+MH_CARDHAIR Soft Centre Bob roots 906 triangles 91106
+HAIRTEST Soft Centre Bob: 91106 triangles in 1.65 s
+HAIRQA FAIL Soft Centre Bob: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 127, layer 273) · 91106 tris — knots at x -9 y 5 z 1 cm (layer 149, 50 %), x 3 y 0 z -6 cm (layer 76, 54 %), x 9 y 2 z -3 cm (layer 59, 54 %), x 9 y 3 z 2 cm (layer 95, 52 %)
 MH_HAIRDBG Deep Side Part Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Deep Side Part Waves roots 908 triangles 43262
-HAIRTEST Deep Side Part Waves: 43262 triangles in 1.31 s
-HAIRQA FAIL Deep Side Part Waves: front 100 % · crown 98 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 227 (baby 131, downy 27, layer 68, part 1) · 43262 tris — bald patches (92 % of the scalp under hair); knots at x -8 y 3 z 2 cm (card 22 layer 32, 54 %), x 8 y 0 z 1 cm (layer 12, 44 %)
+MH_CARDHAIR Deep Side Part Waves roots 908 triangles 67788
+HAIRTEST Deep Side Part Waves: 67788 triangles in 1.45 s
+HAIRQA FAIL Deep Side Part Waves: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 242 (baby 131, card 3, downy 39, layer 68, part 1) · 67788 tris — knot at x 8 y 0 z 1 cm (layer 12, 44 %)
 MH_HAIRDBG Centre Part Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Centre Part Bob roots 907 triangles 33346
-HAIRTEST Centre Part Bob: 33346 triangles in 1.2 s
-HAIRQA FAIL Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 271 (baby 135, downy 29, layer 106, part 1) · 33346 tris — bald patches (89 % of the scalp under hair); knot at x -6 y -3 z -3 cm (card 15 layer 1, 53 %)
+MH_CARDHAIR Centre Part Bob roots 907 triangles 59326
+HAIRTEST Centre Part Bob: 59326 triangles in 1.39 s
+HAIRQA FAIL Centre Part Bob: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 264 (baby 135, downy 24, layer 104, part 1) · 59326 tris — knot at x -6 y -3 z -3 cm (card 27 layer 1, 50 %)
 MH_HAIRDBG Soft Shoulder Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Soft Shoulder Waves roots 903 triangles 36782
-HAIRTEST Soft Shoulder Waves: 36782 triangles in 1.26 s
-HAIRQA FAIL Soft Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 283 (baby 132, downy 27, layer 123, part 1) · 36782 tris — knot at x -9 y 2 z 1 cm (card 8 layer 33, 51 %)
+MH_CARDHAIR Soft Shoulder Waves roots 903 triangles 64568
+HAIRTEST Soft Shoulder Waves: 64568 triangles in 1.47 s
+HAIRQA PASS Soft Shoulder Waves: scalp 96 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 287 (baby 132, downy 27, layer 127, part 1) · 64568 tris
 MH_HAIRDBG Long Spiral Curls H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Spiral Curls roots 905 triangles 38774
-HAIRTEST Long Spiral Curls: 38774 triangles in 1.2 s
-HAIRQA FAIL Long Spiral Curls: front 100 % · crown 96 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 165 (baby 135, downy 22, layer 7, part 1) · 38774 tris — bald patches (89 % of the scalp under hair)
+MH_CARDHAIR Long Spiral Curls roots 905 triangles 68108
+HAIRTEST Long Spiral Curls: 68108 triangles in 1.44 s
+HAIRQA PASS Long Spiral Curls: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 167 (baby 135, downy 22, layer 9, part 1) · 68108 tris
 MH_HAIRDBG Long Side Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Side Waves roots 909 triangles 40866
-HAIRTEST Long Side Waves: 40866 triangles in 1.28 s
-HAIRQA FAIL Long Side Waves: front 100 % · crown 98 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 321 (baby 143, downy 19, layer 158, part 1) · 40866 tris — bald patches (89 % of the scalp under hair); knot at x 9 y 2 z 1 cm (card 4 layer 34, 53 %)
+MH_CARDHAIR Long Side Waves roots 909 triangles 65706
+HAIRTEST Long Side Waves: 65706 triangles in 1.42 s
+HAIRQA PASS Long Side Waves: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 335 (baby 143, downy 31, layer 160, part 1) · 65706 tris
 MH_HAIRDBG Deep Side Part Shoulder H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Deep Side Part Shoulder roots 903 triangles 30480
-HAIRTEST Deep Side Part Shoulder: 30480 triangles in 1.13 s
-HAIRQA FAIL Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 134, layer 266) · 30480 tris — bald patches (88 % of the scalp under hair); knots at x -9 y 0 z 1 cm (card 3 layer 12, 52 %), x 8 y 3 z 2 cm (card 1 layer 37, 51 %)
-HAIRQA SUMMARY 28 of 49 styles with problems
-MH_HAIRDBG Fairy Mermaid Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.041043997
-MH_CARDHAIR Fairy Mermaid Waves roots 406 triangles 163198
-HAIRTEST Fairy Mermaid Waves: 163198 triangles in 3.75 s
-HAIRQA FAIL Fairy Mermaid Waves: front 100 % · crown 100 % · throat 0 · eyes 11 · knots 5 · standing 0 · folds cut 400 (baby 93, layer 307) · 163198 tris — bald patches (91 % of the scalp under hair); knots at x -6 y 7 z 5 cm (framing 10 layer 38, 53 %), x -6 y 8 z 7 cm (framing 7 layer 27, 52 %), x -8 y 5 z -1 cm (layer 66, 50 %), x 5 y 7 z 10 cm (layer 27, 51 %), x 6 y 7 z 5 cm (framing 4 layer 60, 49 %)
+MH_CARDHAIR Deep Side Part Shoulder roots 903 triangles 57006
+HAIRTEST Deep Side Part Shoulder: 57006 triangles in 1.34 s
+HAIRQA FAIL Deep Side Part Shoulder: scalp 96 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 134, layer 266) · 57006 tris — knots at x -9 y 0 z 1 cm (card 5 layer 12, 53 %), x 6 y -2 z -1 cm (card 28 layer 3, 48 %), x 6 y -2 z -3 cm (card 29, 50 %), x 8 y 3 z 2 cm (card 1 layer 37, 51 %)
+HAIRQA SUMMARY 20 of 49 styles with problems
+MH_HAIRDBG Fairy Mermaid Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.040105343
+MH_CARDHAIR Fairy Mermaid Waves roots 408 triangles 159114
+HAIRTEST Fairy Mermaid Waves: 159114 triangles in 2.96 s
+HAIRQA FAIL Fairy Mermaid Waves: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 9 · knots 2 · standing 0 · folds cut 400 (baby 91, layer 309) · 159114 tris — knots at x -6 y -12 z 11 cm (layer 16, 52 %), x -6 y 8 z 7 cm (framing 7 layer 22, 54 %)
 MH_HAIRDBG Low Loose Updo H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Low Loose Updo roots 893 triangles 113488
-HAIRTEST Low Loose Updo: 113488 triangles in 2.41 s
-HAIRQA FAIL Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 114, layer 286) · 113488 tris — knot at x 9 y 1 z 0 cm (ear piece 8 layer 4, 44 %)
+MH_CARDHAIR Low Loose Updo roots 893 triangles 113498
+HAIRTEST Low Loose Updo: 113498 triangles in 1.93 s
+HAIRQA FAIL Low Loose Updo: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 114, layer 286) · 113498 tris — knot at x 9 y 1 z 0 cm (ear piece 8 layer 4, 44 %)
 MH_HAIRDBG Side Undercut H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.03906429
-MH_CARDHAIR Side Undercut roots 703 triangles 167958
-HAIRTEST Side Undercut: 167958 triangles in 3.63 s
-HAIRQA FAIL Side Undercut: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 156, layer 244) · 167958 tris — knots at x 8 y -7 z -7 cm (layer 55, 53 %), x 8 y -7 z 4 cm (layer 31, 46 %)
+MH_CARDHAIR Side Undercut roots 703 triangles 167872
+HAIRTEST Side Undercut: 167872 triangles in 2.85 s
+HAIRQA FAIL Side Undercut: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 156, layer 244) · 167872 tris — knots at x 8 y -7 z -7 cm (layer 55, 53 %), x 8 y -7 z 4 cm (layer 31, 46 %)
 MH_HAIRDBG Curtain Bangs Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Curtain Bangs Bob roots 893 triangles 104832
-HAIRTEST Curtain Bangs Bob: 104832 triangles in 2.26 s
-HAIRQA FAIL Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 316 (baby 185, downy 22, layer 108, part 1) · 104832 tris — knot at x -3 y -1 z -4 cm (layer 15, 51 %)
+MH_CARDHAIR Curtain Bangs Bob roots 893 triangles 104830
+HAIRTEST Curtain Bangs Bob: 104830 triangles in 1.79 s
+HAIRQA FAIL Curtain Bangs Bob: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 314 (baby 185, downy 20, layer 108, part 1) · 104830 tris — knot at x -3 y -1 z -4 cm (layer 15, 51 %)
 MH_HAIRDBG Feathered Short H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Feathered Short roots 1405 triangles 86706
-HAIRTEST Feathered Short: 86706 triangles in 1.95 s
-HAIRQA FAIL Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 207, layer 193) · 86706 tris — knots at x -11 y 4 z -3 cm (layer 47, 54 %), x -9 y 4 z -3 cm (layer 592, 52 %), x 9 y 2 z -3 cm (layer 101, 52 %)
+MH_CARDHAIR Feathered Short roots 1405 triangles 86930
+HAIRTEST Feathered Short: 86930 triangles in 1.53 s
+HAIRQA FAIL Feathered Short: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 207, layer 193) · 86930 tris — knots at x -11 y 4 z -3 cm (layer 47, 54 %), x -9 y 4 z -3 cm (layer 592, 52 %), x 9 y 2 z -3 cm (layer 101, 52 %)
 MH_HAIRDBG Long Layered Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.042848587
-MH_CARDHAIR Long Layered Waves roots 589 triangles 174386
-HAIRTEST Long Layered Waves: 174386 triangles in 3.76 s
-HAIRQA FAIL Long Layered Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 6 · standing 0 · folds cut 400 (baby 131, layer 269) · 174386 tris — knots at x -11 y -12 z -9 cm (layer 12, 54 %), x -5 y -3 z -4 cm (layer 16, 50 %), x -8 y -12 z 5 cm (layer 55, 53 %), x -8 y -9 z -6 cm (layer 105, 53 %), x -9 y -10 z 4 cm (layer 30, 54 %), x 6 y -7 z -3 cm (layer 28, 47 %)
+MH_CARDHAIR Long Layered Waves roots 589 triangles 174388
+HAIRTEST Long Layered Waves: 174388 triangles in 2.98 s
+HAIRQA FAIL Long Layered Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 6 · standing 0 · folds cut 400 (baby 131, layer 269) · 174388 tris — knots at x -11 y -12 z -9 cm (layer 12, 54 %), x -5 y -3 z -4 cm (layer 16, 50 %), x -8 y -12 z 5 cm (layer 55, 53 %), x -8 y -9 z -6 cm (layer 105, 53 %), x -9 y -10 z 4 cm (layer 30, 54 %), x 6 y -7 z -3 cm (layer 28, 47 %)
 MH_HAIRDBG Shoulder Layered H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.039304495
-MH_CARDHAIR Shoulder Layered roots 752 triangles 171802
-HAIRTEST Shoulder Layered: 171802 triangles in 3.69 s
-HAIRQA FAIL Shoulder Layered: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 149, layer 251) · 171802 tris — knot at x -8 y 2 z 1 cm (layer 23, 54 %)
+MH_CARDHAIR Shoulder Layered roots 752 triangles 171678
+HAIRTEST Shoulder Layered: 171678 triangles in 2.94 s
+HAIRQA FAIL Shoulder Layered: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 149, layer 251) · 171678 tris — knot at x -8 y 2 z 1 cm (layer 23, 54 %)
 MH_HAIRDBG Afro H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Afro roots 818 triangles 50776
-HAIRTEST Afro: 50776 triangles in 1.13 s
-HAIRQA FAIL Afro: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 149, layer 251) · 50776 tris — knots at x -5 y 0 z -4 cm (layer 10, 52 %), x 2 y 0 z -7 cm (layer 10, 50 %), x 3 y 1 z -7 cm (layer 17, 50 %)
+MH_CARDHAIR Afro roots 818 triangles 50700
+HAIRTEST Afro: 50700 triangles in 0.88 s
+HAIRQA FAIL Afro: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 149, layer 251) · 50700 tris — knots at x -5 y 0 z -4 cm (layer 10, 52 %), x 2 y 0 z -7 cm (layer 10, 50 %), x 3 y 1 z -7 cm (layer 17, 50 %)
 MH_HAIRDBG Coily Puff H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Coily Puff roots 818 triangles 64682
-HAIRTEST Coily Puff: 64682 triangles in 1.42 s
-HAIRQA PASS Coily Puff: front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 64682 tris
+MH_CARDHAIR Coily Puff roots 818 triangles 64984
+HAIRTEST Coily Puff: 64984 triangles in 1.1 s
+HAIRQA PASS Coily Puff: scalp 97 % · front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 64984 tris
 MH_HAIRDBG Close Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Close Crop roots 1335 triangles 15538
-HAIRTEST Close Crop: 15538 triangles in 0.45 s
-HAIRQA FAIL Close Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 43 (baby 13, downy 22, layer 8) · 15538 tris — bald patches (93 % of the scalp under hair)
+MH_CARDHAIR Close Crop roots 1335 triangles 15570
+HAIRTEST Close Crop: 15570 triangles in 0.36 s
+HAIRQA PASS Close Crop: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 41 (baby 13, downy 20, layer 8) · 15570 tris
 MH_HAIRDBG Pixie Side Swept H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Pixie Side Swept roots 1408 triangles 69604
-HAIRTEST Pixie Side Swept: 69604 triangles in 1.58 s
-HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 265, layer 135) · 69604 tris
+MH_CARDHAIR Pixie Side Swept roots 1408 triangles 69544
+HAIRTEST Pixie Side Swept: 69544 triangles in 1.23 s
+HAIRQA PASS Pixie Side Swept: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 265, layer 135) · 69544 tris
 MH_HAIRDBG Tucked Lob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Tucked Lob roots 895 triangles 175192
-HAIRTEST Tucked Lob: 175192 triangles in 3.69 s
-HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 0 · eyes 1 · knots 2 · standing 0 · folds cut 400 (baby 177, layer 223) · 175192 tris — knots at x -8 y -10 z -1 cm (layer 10, 51 %), x 8 y 4 z -1 cm (layer 18, 52 %)
+MH_CARDHAIR Tucked Lob roots 895 triangles 175202
+HAIRTEST Tucked Lob: 175202 triangles in 2.91 s
+HAIRQA FAIL Tucked Lob: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 1 · knots 2 · standing 0 · folds cut 400 (baby 177, layer 223) · 175202 tris — knots at x -8 y -10 z -1 cm (layer 10, 51 %), x 8 y 4 z -1 cm (layer 18, 52 %)
 MH_HAIRDBG Half Up H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Half Up roots 818 triangles 151528
-HAIRTEST Half Up: 151528 triangles in 3.18 s
-HAIRQA FAIL Half Up: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 177, layer 223) · 151528 tris — knot at x -8 y 4 z 4 cm (layer 22, 54 %)
+MH_CARDHAIR Half Up roots 818 triangles 151242
+HAIRTEST Half Up: 151242 triangles in 2.5 s
+HAIRQA FAIL Half Up: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 177, layer 223) · 151242 tris — knot at x -8 y 4 z 4 cm (layer 22, 54 %)
 MH_HAIRDBG Updo With Face Framing H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Updo With Face Framing roots 893 triangles 98750
-HAIRTEST Updo With Face Framing: 98750 triangles in 2.13 s
-HAIRQA PASS Updo With Face Framing: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 98750 tris
+MH_CARDHAIR Updo With Face Framing roots 893 triangles 98634
+HAIRTEST Updo With Face Framing: 98634 triangles in 1.66 s
+HAIRQA PASS Updo With Face Framing: scalp 97 % · front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 115, layer 285) · 98634 tris
 MH_HAIRDBG Sleek Low Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Sleek Low Bun roots 818 triangles 87088
-HAIRTEST Sleek Low Bun: 87088 triangles in 1.85 s
-HAIRQA PASS Sleek Low Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 113, layer 287) · 87088 tris
+MH_CARDHAIR Sleek Low Bun roots 818 triangles 87366
+HAIRTEST Sleek Low Bun: 87366 triangles in 1.47 s
+HAIRQA PASS Sleek Low Bun: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 6 · knots 0 · standing 0 · folds cut 400 (baby 113, layer 287) · 87366 tris
 MH_HAIRDBG Sleek High Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Sleek High Bun roots 818 triangles 80896
-HAIRTEST Sleek High Bun: 80896 triangles in 1.72 s
-HAIRQA PASS Sleek High Bun: front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 122, layer 278) · 80896 tris
-MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.037963748
-MH_CARDHAIR Side-Part Waves roots 481 triangles 159522
-HAIRTEST Side-Part Waves: 159522 triangles in 3.5 s
-HAIRQA FAIL Side-Part Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · knots 1 · standing 0 · folds cut 400 (baby 89, layer 311) · 159522 tris — knot at x 9 y -18 z 4 cm (layer 10, 51 %)
+MH_CARDHAIR Sleek High Bun roots 818 triangles 80784
+HAIRTEST Sleek High Bun: 80784 triangles in 1.35 s
+HAIRQA PASS Sleek High Bun: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 122, layer 278) · 80784 tris
+MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.037459493
+MH_CARDHAIR Side-Part Waves roots 536 triangles 178594
+HAIRTEST Side-Part Waves: 178594 triangles in 3.0 s
+HAIRQA FAIL Side-Part Waves: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 5 · knots 2 · standing 0 · folds cut 400 (baby 109, layer 291) · 178594 tris — knots at x -8 y -19 z -12 cm (layer 51, 48 %), x 8 y -9 z -7 cm (layer 48, 52 %)
 MH_HAIRDBG Layered Side Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Layered Side Fringe roots 895 triangles 174212
-HAIRTEST Layered Side Fringe: 174212 triangles in 3.68 s
-HAIRQA PASS Layered Side Fringe: front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 179, layer 221) · 174212 tris
+MH_CARDHAIR Layered Side Fringe roots 895 triangles 174080
+HAIRTEST Layered Side Fringe: 174080 triangles in 2.87 s
+HAIRQA PASS Layered Side Fringe: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 179, layer 221) · 174080 tris
 MH_HAIRDBG Layered Shag H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Layered Shag roots 894 triangles 159990
-HAIRTEST Layered Shag: 159990 triangles in 3.4 s
-HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 183, layer 217) · 159990 tris
+MH_CARDHAIR Layered Shag roots 894 triangles 159904
+HAIRTEST Layered Shag: 159904 triangles in 2.64 s
+HAIRQA PASS Layered Shag: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 183, layer 217) · 159904 tris
 MH_HAIRDBG Messy Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Messy Bun roots 818 triangles 85102
-HAIRTEST Messy Bun: 85102 triangles in 1.81 s
-HAIRQA PASS Messy Bun: front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 114, layer 286) · 85102 tris
+MH_CARDHAIR Messy Bun roots 818 triangles 85078
+HAIRTEST Messy Bun: 85078 triangles in 1.41 s
+HAIRQA PASS Messy Bun: scalp 97 % · front 94 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 114, layer 286) · 85078 tris
 MH_HAIRDBG Tousled Swept Back H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Tousled Swept Back roots 1335 triangles 81652
-HAIRTEST Tousled Swept Back: 81652 triangles in 1.81 s
-HAIRQA PASS Tousled Swept Back: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 283, layer 117) · 81652 tris
+MH_CARDHAIR Tousled Swept Back roots 1335 triangles 81656
+HAIRTEST Tousled Swept Back: 81656 triangles in 1.42 s
+HAIRQA PASS Tousled Swept Back: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 283, layer 117) · 81656 tris
 MH_HAIRDBG Collarbone Cut H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.03960085
-MH_CARDHAIR Collarbone Cut roots 708 triangles 167956
-HAIRTEST Collarbone Cut: 167956 triangles in 3.6 s
-HAIRQA FAIL Collarbone Cut: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 173, layer 227) · 167956 tris — knot at x 3 y -1 z -4 cm (layer 15, 53 %)
+MH_CARDHAIR Collarbone Cut roots 708 triangles 168094
+HAIRTEST Collarbone Cut: 168094 triangles in 2.82 s
+HAIRQA FAIL Collarbone Cut: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 173, layer 227) · 168094 tris — knot at x 3 y -1 z -4 cm (layer 15, 53 %)
 MH_HAIRDBG Side-Swept Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Swept Bob roots 895 triangles 106210
-HAIRTEST Side-Swept Bob: 106210 triangles in 2.27 s
-HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 185, layer 215) · 106210 tris
+MH_CARDHAIR Side-Swept Bob roots 895 triangles 106202
+HAIRTEST Side-Swept Bob: 106202 triangles in 1.78 s
+HAIRQA PASS Side-Swept Bob: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 1 · knots 0 · standing 0 · folds cut 400 (baby 185, layer 215) · 106202 tris
 MH_HAIRDBG Pulled Back H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Pulled Back roots 893 triangles 129046
-HAIRTEST Pulled Back: 129046 triangles in 2.74 s
-HAIRQA PASS Pulled Back: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 116, layer 284) · 129046 tris
+MH_CARDHAIR Pulled Back roots 893 triangles 128976
+HAIRTEST Pulled Back: 128976 triangles in 2.15 s
+HAIRQA PASS Pulled Back: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 116, layer 284) · 128976 tris
 MH_HAIRDBG Braided Ponytail H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Braided Ponytail roots 818 triangles 110670
-HAIRTEST Braided Ponytail: 110670 triangles in 2.38 s
-HAIRQA PASS Braided Ponytail: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 116, layer 284) · 110670 tris
-MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.05053556
-MH_CARDHAIR Curly Fringe roots 677 triangles 151916
-HAIRTEST Curly Fringe: 151916 triangles in 3.27 s
-HAIRQA PASS Curly Fringe: front 100 % · crown 100 % · throat 0 · eyes 3 · knots 0 · standing 0 · folds cut 400 (baby 134, layer 266) · 151916 tris
+MH_CARDHAIR Braided Ponytail roots 818 triangles 110558
+HAIRTEST Braided Ponytail: 110558 triangles in 1.87 s
+HAIRQA PASS Braided Ponytail: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 116, layer 284) · 110558 tris
+MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.05023861
+MH_CARDHAIR Curly Fringe roots 678 triangles 158938
+HAIRTEST Curly Fringe: 158938 triangles in 2.7 s
+HAIRQA PASS Curly Fringe: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 2 · knots 0 · standing 0 · folds cut 400 (baby 133, layer 267) · 158938 tris
 MH_HAIRDBG Textured Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Textured Crop roots 1335 triangles 56998
-HAIRTEST Textured Crop: 56998 triangles in 1.31 s
-HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 270, layer 130) · 56998 tris
+MH_CARDHAIR Textured Crop roots 1335 triangles 56994
+HAIRTEST Textured Crop: 56994 triangles in 1.04 s
+HAIRQA PASS Textured Crop: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 270, layer 130) · 56994 tris
 MH_HAIRDBG Short Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Short Crop roots 1411 triangles 55870
-HAIRTEST Short Crop: 55870 triangles in 1.32 s
-HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 270, layer 130) · 55870 tris
+MH_CARDHAIR Short Crop roots 1411 triangles 55842
+HAIRTEST Short Crop: 55842 triangles in 1.04 s
+HAIRQA PASS Short Crop: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 270, layer 130) · 55842 tris
 MH_HAIRDBG Side-Part Chin Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Part Chin Bob roots 896 triangles 38064
-HAIRTEST Side-Part Chin Bob: 38064 triangles in 1.37 s
-HAIRQA FAIL Side-Part Chin Bob: front 100 % · crown 97 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 333 (baby 186, downy 26, layer 121) · 38064 tris — bald patches (90 % of the scalp under hair); knot at x -8 y 4 z 1 cm (card 17 layer 12, 46 %)
+MH_CARDHAIR Side-Part Chin Bob roots 896 triangles 58188
+HAIRTEST Side-Part Chin Bob: 58188 triangles in 1.43 s
+HAIRQA FAIL Side-Part Chin Bob: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 2 · knots 1 · standing 0 · folds cut 323 (baby 186, downy 16, layer 121) · 58188 tris — knot at x -8 y 4 z 1 cm (card 23 layer 12, 49 %)
 MH_HAIRDBG Shoulder Straight H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Straight roots 893 triangles 35688
-HAIRTEST Shoulder Straight: 35688 triangles in 1.17 s
-HAIRQA FAIL Shoulder Straight: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 314 (baby 178, downy 23, layer 112, part 1) · 35688 tris — bald patches (87 % of the scalp under hair); knot at x 9 y 1 z 0 cm (card 3 layer 51, 50 %)
+MH_CARDHAIR Shoulder Straight roots 893 triangles 66392
+HAIRTEST Shoulder Straight: 66392 triangles in 1.45 s
+HAIRQA FAIL Shoulder Straight: scalp 89 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 297 (baby 178, downy 10, layer 108, part 1) · 66392 tris — bald patches (89 % of the scalp under hair); knot at x 9 y 1 z 0 cm (card 6 layer 51, 50 %)
 MH_HAIRDBG Shoulder Side Part H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Side Part roots 894 triangles 39958
-HAIRTEST Shoulder Side Part: 39958 triangles in 1.36 s
-HAIRQA FAIL Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 328 (baby 176, downy 24, layer 127, part 1) · 39958 tris — bald patches (88 % of the scalp under hair)
+MH_CARDHAIR Shoulder Side Part roots 894 triangles 62282
+HAIRTEST Shoulder Side Part: 62282 triangles in 1.44 s
+HAIRQA FAIL Shoulder Side Part: scalp 95 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 327 (baby 176, downy 28, layer 122, part 1) · 62282 tris — knot at x 9 y 1 z -1 cm (card 15, 54 %)
 MH_HAIRDBG Shoulder Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Waves roots 894 triangles 35424
-HAIRTEST Shoulder Waves: 35424 triangles in 1.23 s
-HAIRQA FAIL Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 356 (baby 186, downy 15, layer 154, part 1) · 35424 tris — bald patches (89 % of the scalp under hair)
+MH_CARDHAIR Shoulder Waves roots 894 triangles 62502
+HAIRTEST Shoulder Waves: 62502 triangles in 1.42 s
+HAIRQA FAIL Shoulder Waves: scalp 95 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 370 (baby 186, downy 27, layer 156, part 1) · 62502 tris — knot at x 9 y 1 z 1 cm (card 15 layer 10, 48 %)
 MH_HAIRDBG Long Soft Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Soft Waves roots 896 triangles 39926
-HAIRTEST Long Soft Waves: 39926 triangles in 1.26 s
-HAIRQA FAIL Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 286 (baby 176, card 1, downy 16, layer 92, part 1) · 39926 tris — bald patches (89 % of the scalp under hair)
+MH_CARDHAIR Long Soft Waves roots 896 triangles 67272
+HAIRTEST Long Soft Waves: 67272 triangles in 1.44 s
+HAIRQA FAIL Long Soft Waves: scalp 95 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 286 (baby 176, card 2, downy 24, layer 83, part 1) · 67272 tris — knots at x -9 y 1 z 1 cm (card 11 layer 10, 50 %), x 8 y -1 z -4 cm (card 23, 50 %)
 MH_HAIRDBG Long Curls H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Curls roots 818 triangles 33174
-HAIRTEST Long Curls: 33174 triangles in 1.08 s
-HAIRQA FAIL Long Curls: front 72 % · crown 95 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 235 (baby 171, card 2, downy 24, layer 38) · 33174 tris — bald patches (87 % of the scalp under hair); bare patch at the front hairline (72 % covered)
+MH_CARDHAIR Long Curls roots 818 triangles 62826
+HAIRTEST Long Curls: 62826 triangles in 1.34 s
+HAIRQA FAIL Long Curls: scalp 93 % · front 88 % · crown 98 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 242 (baby 171, card 9, downy 19, layer 43) · 62826 tris — bald patches (93 % of the scalp under hair)
 MH_HAIRDBG Extra Long Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Extra Long Waves roots 892 triangles 48916
-HAIRTEST Extra Long Waves: 48916 triangles in 1.45 s
-HAIRQA FAIL Extra Long Waves: front 100 % · crown 98 % · throat 0 · eyes 6 · knots 0 · standing 0 · folds cut 225 (baby 187, downy 18, layer 20) · 48916 tris — bald patches (91 % of the scalp under hair)
+MH_CARDHAIR Extra Long Waves roots 892 triangles 67710
+HAIRTEST Extra Long Waves: 67710 triangles in 1.46 s
+HAIRQA PASS Extra Long Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 4 · knots 0 · standing 0 · folds cut 228 (baby 187, downy 19, layer 22) · 67710 tris
 MH_HAIRDBG Extra Long Curls H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Extra Long Curls roots 893 triangles 43708
-HAIRTEST Extra Long Curls: 43708 triangles in 1.32 s
-HAIRQA FAIL Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 8 · knots 0 · standing 0 · folds cut 231 (baby 182, downy 23, layer 25, part 1) · 43708 tris — bald patches (93 % of the scalp under hair)
+MH_CARDHAIR Extra Long Curls roots 893 triangles 63184
+HAIRTEST Extra Long Curls: 63184 triangles in 1.36 s
+HAIRQA PASS Extra Long Curls: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 16 · knots 0 · standing 0 · folds cut 222 (baby 182, downy 14, layer 25, part 1) · 63184 tris
 MH_HAIRDBG Soft Layered Shoulder H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Soft Layered Shoulder roots 897 triangles 91808
-HAIRTEST Soft Layered Shoulder: 91808 triangles in 2.17 s
-HAIRQA FAIL Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 178, layer 222) · 91808 tris — knot at x 9 y 4 z 2 cm (layer 69, 54 %)
+MH_CARDHAIR Soft Layered Shoulder roots 897 triangles 91802
+HAIRTEST Soft Layered Shoulder: 91802 triangles in 1.71 s
+HAIRQA FAIL Soft Layered Shoulder: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 178, layer 222) · 91802 tris — knot at x 9 y 4 z 2 cm (layer 69, 54 %)
 MH_HAIRDBG Long Blended Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Blended Waves roots 893 triangles 127048
-HAIRTEST Long Blended Waves: 127048 triangles in 2.87 s
-HAIRQA FAIL Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 190, layer 210) · 127048 tris — bald patches (93 % of the scalp under hair)
+MH_CARDHAIR Long Blended Waves roots 893 triangles 127124
+HAIRTEST Long Blended Waves: 127124 triangles in 2.28 s
+HAIRQA PASS Long Blended Waves: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 190, layer 210) · 127124 tris
 MH_HAIRDBG Wavy Chin Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Wavy Chin Bob roots 895 triangles 91502
-HAIRTEST Wavy Chin Bob: 91502 triangles in 2.19 s
-HAIRQA FAIL Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 180, layer 220) · 91502 tris — knots at x -9 y 5 z 1 cm (layer 128, 52 %), x 9 y 1 z 1 cm (layer 82, 48 %)
+MH_CARDHAIR Wavy Chin Bob roots 895 triangles 91628
+HAIRTEST Wavy Chin Bob: 91628 triangles in 1.75 s
+HAIRQA FAIL Wavy Chin Bob: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 3 · standing 0 · folds cut 400 (baby 180, layer 220) · 91628 tris — knots at x -9 y 1 z 0 cm (layer 169, 54 %), x -9 y 5 z 1 cm (layer 130, 53 %), x 9 y 1 z 1 cm (layer 85, 52 %)
 MH_HAIRDBG Side-Part Lob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Part Lob roots 895 triangles 102326
-HAIRTEST Side-Part Lob: 102326 triangles in 2.36 s
-HAIRQA FAIL Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 186, layer 214) · 102326 tris — knots at x -9 y 4 z 1 cm (layer 46, 52 %), x -9 y 4 z 2 cm (layer 90, 50 %)
+MH_CARDHAIR Side-Part Lob roots 895 triangles 102478
+HAIRTEST Side-Part Lob: 102478 triangles in 1.87 s
+HAIRQA FAIL Side-Part Lob: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 400 (baby 186, layer 214) · 102478 tris — knots at x -9 y 4 z 1 cm (layer 42, 50 %), x -9 y 4 z 2 cm (layer 85, 51 %)
 MH_HAIRDBG Long Centre Part H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Centre Part roots 895 triangles 122948
-HAIRTEST Long Centre Part: 122948 triangles in 2.81 s
-HAIRQA FAIL Long Centre Part: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 190, layer 210) · 122948 tris — bald patches (93 % of the scalp under hair)
+MH_CARDHAIR Long Centre Part roots 895 triangles 122910
+HAIRTEST Long Centre Part: 122910 triangles in 2.24 s
+HAIRQA PASS Long Centre Part: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 190, layer 210) · 122910 tris
 MH_HAIRDBG Long Natural Fall H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Natural Fall roots 895 triangles 114784
-HAIRTEST Long Natural Fall: 114784 triangles in 2.61 s
-HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 188, layer 212) · 114784 tris
+MH_CARDHAIR Long Natural Fall roots 895 triangles 114950
+HAIRTEST Long Natural Fall: 114950 triangles in 2.07 s
+HAIRQA PASS Long Natural Fall: scalp 100 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 400 (baby 188, layer 212) · 114950 tris
 MH_HAIRDBG Soft Centre Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Soft Centre Bob roots 894 triangles 89560
-HAIRTEST Soft Centre Bob: 89560 triangles in 2.09 s
-HAIRQA FAIL Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 181, layer 219) · 89560 tris — knots at x -9 y 5 z 1 cm (layer 114, 44 %), x 0 y 4 z -12 cm (layer 92, 53 %), x 6 y 1 z -6 cm (layer 82, 50 %), x 9 y 2 z -1 cm (layer 34, 49 %)
+MH_CARDHAIR Soft Centre Bob roots 894 triangles 89542
+HAIRTEST Soft Centre Bob: 89542 triangles in 1.67 s
+HAIRQA FAIL Soft Centre Bob: scalp 98 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 4 · standing 0 · folds cut 400 (baby 181, layer 219) · 89542 tris — knots at x -9 y 5 z 1 cm (layer 114, 44 %), x 0 y 4 z -12 cm (layer 92, 53 %), x 6 y 1 z -6 cm (layer 82, 50 %), x 9 y 2 z -1 cm (layer 34, 49 %)
 MH_HAIRDBG Deep Side Part Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Deep Side Part Waves roots 895 triangles 48230
-HAIRTEST Deep Side Part Waves: 48230 triangles in 1.45 s
-HAIRQA FAIL Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 6 · knots 1 · standing 0 · folds cut 286 (baby 172, downy 17, layer 97) · 48230 tris — bald patches (91 % of the scalp under hair); knot at x -6 y -3 z 5 cm (card 33, 54 %)
+MH_CARDHAIR Deep Side Part Waves roots 895 triangles 72246
+HAIRTEST Deep Side Part Waves: 72246 triangles in 1.57 s
+HAIRQA PASS Deep Side Part Waves: scalp 96 % · front 100 % · crown 100 % · throat 0 · eyes 12 · knots 0 · standing 0 · folds cut 296 (baby 172, downy 20, layer 103, part 1) · 72246 tris
 MH_HAIRDBG Centre Part Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Centre Part Bob roots 893 triangles 35422
-HAIRTEST Centre Part Bob: 35422 triangles in 1.26 s
-HAIRQA FAIL Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 337 (baby 189, downy 23, layer 124, part 1) · 35422 tris — bald patches (91 % of the scalp under hair); knot at x 8 y 4 z 1 cm (card 6 layer 16, 54 %)
+MH_CARDHAIR Centre Part Bob roots 893 triangles 61122
+HAIRTEST Centre Part Bob: 61122 triangles in 1.44 s
+HAIRQA PASS Centre Part Bob: scalp 96 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 338 (baby 189, downy 18, layer 130, part 1) · 61122 tris
 MH_HAIRDBG Soft Shoulder Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Soft Shoulder Waves roots 894 triangles 40118
-HAIRTEST Soft Shoulder Waves: 40118 triangles in 1.35 s
-HAIRQA FAIL Soft Shoulder Waves: front 94 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 395 (baby 187, downy 20, layer 187, part 1) · 40118 tris — bald patches (91 % of the scalp under hair); knots at x -8 y -9 z -3 cm (layer 68, 47 %), x 9 y 1 z 1 cm (card 1 layer 24, 48 %)
+MH_CARDHAIR Soft Shoulder Waves roots 894 triangles 67742
+HAIRTEST Soft Shoulder Waves: 67742 triangles in 1.55 s
+HAIRQA FAIL Soft Shoulder Waves: scalp 96 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 2 · standing 0 · folds cut 395 (baby 187, downy 20, layer 187, part 1) · 67742 tris — knots at x -8 y -9 z -3 cm (layer 68, 47 %), x 9 y 1 z 1 cm (card 4 layer 24, 48 %)
 MH_HAIRDBG Long Spiral Curls H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Spiral Curls roots 893 triangles 43518
-HAIRTEST Long Spiral Curls: 43518 triangles in 1.35 s
-HAIRQA FAIL Long Spiral Curls: front 100 % · crown 98 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 238 (baby 194, downy 20, layer 23, part 1) · 43518 tris — bald patches (90 % of the scalp under hair)
+MH_CARDHAIR Long Spiral Curls roots 893 triangles 73296
+HAIRTEST Long Spiral Curls: 73296 triangles in 1.58 s
+HAIRQA PASS Long Spiral Curls: scalp 99 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 241 (baby 193, downy 28, layer 19, part 1) · 73296 tris
 MH_HAIRDBG Long Side Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Side Waves roots 896 triangles 48192
-HAIRTEST Long Side Waves: 48192 triangles in 1.47 s
-HAIRQA FAIL Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 363 (baby 180, downy 19, layer 163, part 1) · 48192 tris — bald patches (90 % of the scalp under hair); knot at x 9 y 5 z 1 cm (card 34 layer 21, 54 %)
+MH_CARDHAIR Long Side Waves roots 896 triangles 72912
+HAIRTEST Long Side Waves: 72912 triangles in 1.58 s
+HAIRQA PASS Long Side Waves: scalp 97 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 0 · standing 0 · folds cut 362 (baby 180, downy 18, layer 163, part 1) · 72912 tris
 MH_HAIRDBG Deep Side Part Shoulder H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Deep Side Part Shoulder roots 894 triangles 33224
-HAIRTEST Deep Side Part Shoulder: 33224 triangles in 1.21 s
-HAIRQA FAIL Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 172, layer 228) · 33224 tris — bald patches (88 % of the scalp under hair); knot at x 9 y 1 z -1 cm (card 10 layer 4, 50 %)
-HAIRQA SUMMARY 33 of 49 styles with problems
+MH_CARDHAIR Deep Side Part Shoulder roots 894 triangles 59424
+HAIRTEST Deep Side Part Shoulder: 59424 triangles in 1.39 s
+HAIRQA FAIL Deep Side Part Shoulder: scalp 94 % · front 100 % · crown 100 % · throat 0 · eyes 0 · knots 1 · standing 0 · folds cut 400 (baby 172, layer 228) · 59424 tris — bald patches (94 % of the scalp under hair); knot at x -8 y 4 z 1 cm (card 16 layer 8, 51 %)
+HAIRQA SUMMARY 24 of 49 styles with problems
