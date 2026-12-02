@@ -832,6 +832,15 @@ final class AppModel: ObservableObject {
         case .micStand: item.z = 0
         case .performer:
             item.z = 0
+            // every new performer gets its own face (Joseph: the faces were too similar): moderate random features
+            var look = PerformerAppearance()
+            var face: [String: Double] = [:]
+            for k in ["face-width", "face-length", "jaw", "chin", "cheekbones", "cheeks", "nose-size", "nose-width", "nose-length",
+                      "nose-bridge", "nose-tip", "lips", "mouth-width", "eyes", "brows", "ears"] { face[k] = Double.random(in: -0.5...0.5) }
+            look.shapeSliders = face
+            let h = [Double.random(in: 0.05...1), Double.random(in: 0.05...1), Double.random(in: 0.05...1)]
+            look.ancestry = ["african": h[0] / h.reduce(0, +), "asian": h[1] / h.reduce(0, +), "caucasian": h[2] / h.reduce(0, +)]
+            item.performerAppearance = look
             // Spawn on the actual performance deck, not the venue origin.
             if let deck = stage.items.first(where: { $0.prop == .stage }) {
                 item.x = deck.x
