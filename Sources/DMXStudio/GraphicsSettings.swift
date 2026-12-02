@@ -317,7 +317,7 @@ struct SettingsRootView: View {
                     "Automatic: watches CPU, memory, graphics memory and heat, and lightens the visuals before the Mac is overloaded, with safe limits it never exceeds. Never affects DMX, audio or timing.") {
                     Toggle("", isOn: Binding(get: { store.settings.protectMac }, set: { v in var x = store.settings; x.protectMac = v; store.settings = x })).labelsHidden()
                 }
-                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                SwiftUI.TimelineView(.periodic(from: .now, by: 1)) { _ in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(PerformanceGuard.shared.statusLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                         ForEach(PerformanceGuard.shared.events.prefix(4), id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
