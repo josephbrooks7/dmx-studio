@@ -958,7 +958,9 @@ public enum HairCore {
             let edgeW: Float = onHairline(q) ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.022, 0.028) * (isShort ? 0.5 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
-                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5, rootWidth: nearPart ? 0.85 : 0.25)
+                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5,
+                  // fuller at the root on top of the head, where you look straight down at the roots (Joseph: thin crown)
+                  rootWidth: nearPart ? 0.85 : (q.y > H.y + 0.08 && !onHairline(q) ? 0.6 : 0.25))
             // 2 second layer: two locks leaning over the base
             if rng.next() < (onHairline(q) ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }
