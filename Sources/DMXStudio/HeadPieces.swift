@@ -126,9 +126,13 @@ extension MHCharacter {
         let hp = hair?.positions.filter { $0.y > H.y - 0.03 } ?? []
         func surface(_ d0: SIMD3<Float>) -> SIMD3<Float> {
             let d = simd_normalize(d0)
-            var r: Float = 0.09
-            for p in hp { let v = p - C, l = simd_length(v); if l > r, simd_dot(v / l, d) > 0.985 { r = l } }
-            return C + d * (r + 0.002)
+            // the hair's own surface there, not the tallest piece (a bun or a curl lifted the headband off the head)
+            var near: [Float] = []
+            for p in hp { let v = p - C, l = simd_length(v); if l > 0.05, simd_dot(v / l, d) > 0.985 { near.append(l) } }
+            guard !near.isEmpty else { return C + d * 0.092 }
+            near.sort()
+            let r = near[min(near.count - 1, Int(Float(near.count) * 0.7))]
+            return C + d * (max(r, 0.09) + 0.002)
         }
         var rng = HairCore.HairRandom(s: 0x5eed_f10e)
         func rnd(_ a: Float, _ b: Float) -> Float { a + (b - a) * rng.next() }

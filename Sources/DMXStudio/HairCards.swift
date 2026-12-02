@@ -124,7 +124,10 @@ extension MHCharacter {
         m.name = "mh_hair"
         // tinted to the colour recipe's lightest tones; each strand darkens from it by its vertex colour
         let profile = hairProfile(a)
-        let ref = profile.color?.reference ?? hairBaseTone(a)
+        var ref = profile.color?.reference ?? hairBaseTone(a)
+        // multi-colour hair (Rainbow): the strand texture lifted almost to white, so each lock's own colour reads true
+        // (tinted only to the palette's lightest tones, the texture's darker strands muddied the colours)
+        if let c = profile.color, !c.rootPalette.isEmpty || !c.tipPalette.isEmpty { ref = simd_min(ref * 1.6, SIMD3(repeating: 1)) }
         let base = NSColor(deviceRed: CGFloat(ref.x), green: CGFloat(ref.y), blue: CGFloat(ref.z), alpha: 1)
         let styleName = cardStyles.first { cardHairItem($0).id == item.id } ?? ""
         m.diffuse.contents = (sheet(for: styleName, profile: profile) ?? HairSheet.shared)?.image(tone: base) ?? base
