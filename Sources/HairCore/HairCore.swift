@@ -1613,8 +1613,14 @@ public enum HairCore {
                     let ph = rnd(0, 6.28)
                     while p.y > end && pts.count < 80 {
                         dir = simd_normalize(dir + SIMD3(sx * 0.02 * sin(ph + s0 / 0.05), 0, 0))
+                        let before = p
                         p += simd_normalize(dir) * 0.006; s0 += 0.006
                         pushOut(&p, 0.004); keepOffEars(&p, 0.004); clearFace(&p)
+                        // slide over the shoulder and keep falling (pushed out a little every step, a piece ran
+                        // straight out sideways along the shoulder like a stick — Joseph's top view)
+                        let moved = p - before
+                        if simd_length(moved) > 1e-5 { dir = simd_normalize(simd_normalize(moved) * 0.35 + SIMD3<Float>(0, -1, 0) * 0.65) }
+                        if abs(p.x - H.x) > 0.13 { break }
                         pts.append(p)
                     }
                     strip(pts, width: style.framing > 0 ? rnd(0.01, 0.016) : 0.006, card: pick(style.framing > 0 ? style.tiles.lock : "Flyaways"),
