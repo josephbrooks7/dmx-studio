@@ -2628,6 +2628,18 @@ struct Stage3DView: NSViewRepresentable {
                 if fx.colorWheel != nil {
                     // Followspot aims at the performer
                     parts.head.look(at: aim, up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
+                    // Iris and focus are knobs on the real light (not DMX): the user sets them to match, and the circle's
+                    // size and edge follow — on the light pool and on the visible beam
+                    let iris = min(1, max(0.2, item.spotIris ?? 1)), soft = min(1, max(0, item.spotFocus ?? 0))
+                    let outer = 12 * iris
+                    if let l = parts.light?.light {
+                        l.spotOuterAngle = CGFloat(outer)
+                        l.spotInnerAngle = CGFloat(outer * (0.92 - 0.6 * soft))
+                    }
+                    if let beam = parts.lenses.first?.childNode(withName: "beam", recursively: false) {
+                        let k = CGFloat(iris)
+                        if abs(beam.scale.x - k) > 0.001 { beam.scale = SCNVector3(k, 1, k) }
+                    }
                 } else {
                     // SHEHDS head tilts through 180°
                     parts.head.eulerAngles.x = CGFloat((rf.tilt - 0.5) * .pi)

@@ -1194,6 +1194,8 @@ struct StageItem: Identifiable, Codable, Hashable {
     var hanging: Bool = false  // lights: upside down on a truss
     var upright: Bool? = nil   // bars: standing on end (on a truss leg, with the foot brackets) — tilt sweeps side to side
     var onStand: Bool? = nil   // followspot: on its tripod (default) or just the light on its yoke
+    var spotIris: Double? = nil    // followspot: circle size, set to match the iris knob on the light (1 = fully open)
+    var spotFocus: Double? = nil   // followspot: edge, set to match the focus knob (0 = sharp, 1 = soft)
     var backdropStyle: BackdropStyle? = nil   // backdrop: LED wall (default), projection, banner, blank
     var panels: [Int]? = nil                  // LED wall made of 50 cm panels: [columns, rows] (nil = 16:9, 5.3 m wide)
 }

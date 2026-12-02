@@ -609,6 +609,18 @@ struct StageInspector: View {
                             .pickerStyle(.segmented).labelsHidden()
                             Text("Off the stand, put it on the stage edge, a table or hang it from a truss.")
                                 .font(.caption2).foregroundColor(Theme.subtle)
+                            // the iris and focus knobs on the real light: set these to match so the preview shows the same circle
+                            HStack {
+                                Text("Circle size").frame(width: 80, alignment: .leading)
+                                Slider(value: Binding(get: { item.spotIris ?? 1 }, set: { v in model.updateStageItem(id) { $0.spotIris = v } }), in: 0.2...1)
+                            }
+                            HStack {
+                                Text("Focus").frame(width: 80, alignment: .leading)
+                                Slider(value: Binding(get: { item.spotFocus ?? 0 }, set: { v in model.updateStageItem(id) { $0.spotFocus = v } }), in: 0...1)
+                                Text((item.spotFocus ?? 0) < 0.15 ? "Sharp" : (item.spotFocus ?? 0) > 0.7 ? "Soft" : "Medium").font(.caption).frame(width: 50)
+                            }
+                            Text("Iris and focus are knobs on the light itself — set these to match them. Colour comes from the show over DMX.")
+                                .font(.caption2).foregroundColor(Theme.subtle)
                         }
                         if item.fixtureID != nil {
                             Toggle("Hang upside down (on a truss)", isOn: Binding(get: { item.hanging }, set: { v in model.updateStageItem(id) { $0.hanging = v } }))
