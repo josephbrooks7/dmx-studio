@@ -1,49 +1,49 @@
 Hair inspection — 48 styles, 6 with problems
-HAIRQA FAIL Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · 188142 tris — too heavy (188142 triangles)
-HAIRQA PASS Side Undercut: front 100 % · crown 100 % · throat 0 · eyes 2 · 179996 tris
-HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 4 · 107150 tris
-HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · 93888 tris
-HAIRQA FAIL Long Layered Waves: front 93 % · crown 100 % · throat 0 · eyes 4 · 183420 tris — too heavy (183420 triangles)
-HAIRQA PASS Shoulder Layered: front 100 % · crown 100 % · throat 4 · eyes 0 · 173326 tris
-HAIRQA PASS Afro: front 93 % · crown 100 % · throat 0 · eyes 0 · 99398 tris
-HAIRQA FAIL Coily Puff: front 81 % · crown 100 % · throat 0 · eyes 0 · 168998 tris — bare patch at the front hairline (81 % covered)
-HAIRQA PASS Close Crop: front 93 % · crown 100 % · throat 0 · eyes 0 · 15218 tris
-HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · 71370 tris
-HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 10 · eyes 44 · 172896 tris — hair over the eyes (44 points)
-HAIRQA PASS Half Up: front 93 % · crown 100 % · throat 0 · eyes 0 · 171548 tris
-HAIRQA FAIL Updo With Face Framing: front 87 % · crown 100 % · throat 0 · eyes 0 · 182460 tris — too heavy (182460 triangles)
-HAIRQA PASS Sleek Low Bun: front 93 % · crown 100 % · throat 0 · eyes 0 · 175552 tris
-HAIRQA PASS Sleek High Bun: front 93 % · crown 100 % · throat 0 · eyes 0 · 171400 tris
-HAIRQA FAIL Side-Part Waves: front 100 % · crown 100 % · throat 0 · eyes 11 · 187262 tris — too heavy (187262 triangles)
-HAIRQA PASS Layered Side Fringe: front 100 % · crown 100 % · throat 0 · eyes 12 · 171302 tris
-HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · 172376 tris
-HAIRQA PASS Messy Bun: front 87 % · crown 98 % · throat 0 · eyes 0 · 166940 tris
-HAIRQA PASS Tousled Swept Back: front 93 % · crown 100 % · throat 0 · eyes 0 · 88576 tris
-HAIRQA PASS Collarbone Cut: front 100 % · crown 100 % · throat 0 · eyes 2 · 177644 tris
-HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 3 · eyes 5 · 109246 tris
-HAIRQA PASS Pulled Back: front 93 % · crown 100 % · throat 0 · eyes 2 · 168372 tris
-HAIRQA PASS Braided Ponytail: front 93 % · crown 100 % · throat 0 · eyes 2 · 167814 tris
-HAIRQA PASS Curly Fringe: front 100 % · crown 100 % · throat 0 · eyes 10 · 173604 tris
-HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 58548 tris
-HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 57808 tris
-HAIRQA PASS Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 2 · 133896 tris
-HAIRQA PASS Shoulder Straight: front 93 % · crown 100 % · throat 0 · eyes 0 · 140864 tris
-HAIRQA PASS Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 0 · 147800 tris
-HAIRQA PASS Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 139750 tris
-HAIRQA PASS Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 169452 tris
-HAIRQA PASS Long Curls: front 93 % · crown 100 % · throat 0 · eyes 0 · 153924 tris
-HAIRQA PASS Extra Long Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 173056 tris
-HAIRQA PASS Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 1 · 172930 tris
-HAIRQA PASS Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · 108980 tris
-HAIRQA PASS Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 134750 tris
-HAIRQA PASS Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 109122 tris
-HAIRQA PASS Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · 114746 tris
-HAIRQA PASS Long Centre Part: front 93 % · crown 100 % · throat 0 · eyes 0 · 131820 tris
-HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · 125856 tris
-HAIRQA PASS Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 95744 tris
-HAIRQA PASS Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 174726 tris
-HAIRQA PASS Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 119376 tris
-HAIRQA PASS Soft Shoulder Waves: front 93 % · crown 100 % · throat 0 · eyes 0 · 143978 tris
-HAIRQA PASS Long Spiral Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · 171360 tris
-HAIRQA PASS Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 173530 tris
-HAIRQA PASS Deep Side Part Shoulder: front 93 % · crown 100 % · throat 0 · eyes 0 · 133140 tris
+HAIRQA FAIL Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 4 · 186802 tris — too heavy (186802 triangles)
+HAIRQA PASS Side Undercut: front 100 % · crown 100 % · throat 0 · eyes 6 · 179948 tris
+HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 107082 tris
+HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · 93858 tris
+HAIRQA FAIL Long Layered Waves: front 93 % · crown 100 % · throat 0 · eyes 2 · 183504 tris — too heavy (183504 triangles)
+HAIRQA PASS Shoulder Layered: front 100 % · crown 100 % · throat 0 · eyes 0 · 170752 tris
+HAIRQA PASS Afro: front 93 % · crown 100 % · throat 0 · eyes 0 · 99386 tris
+HAIRQA FAIL Coily Puff: front 81 % · crown 100 % · throat 0 · eyes 0 · 168974 tris — bare patch at the front hairline (81 % covered)
+HAIRQA PASS Close Crop: front 93 % · crown 100 % · throat 0 · eyes 0 · 15182 tris
+HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · 71288 tris
+HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 10 · eyes 46 · 172998 tris — hair over the eyes (46 points)
+HAIRQA PASS Half Up: front 93 % · crown 100 % · throat 0 · eyes 0 · 171294 tris
+HAIRQA FAIL Updo With Face Framing: front 93 % · crown 100 % · throat 0 · eyes 0 · 182500 tris — too heavy (182500 triangles)
+HAIRQA PASS Sleek Low Bun: front 93 % · crown 100 % · throat 0 · eyes 0 · 175468 tris
+HAIRQA PASS Sleek High Bun: front 93 % · crown 100 % · throat 0 · eyes 2 · 171388 tris
+HAIRQA FAIL Side-Part Waves: front 100 % · crown 100 % · throat 0 · eyes 9 · 187262 tris — too heavy (187262 triangles)
+HAIRQA PASS Layered Side Fringe: front 100 % · crown 100 % · throat 0 · eyes 12 · 171324 tris
+HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · 172312 tris
+HAIRQA PASS Messy Bun: front 87 % · crown 98 % · throat 0 · eyes 4 · 166928 tris
+HAIRQA PASS Tousled Swept Back: front 93 % · crown 100 % · throat 0 · eyes 0 · 88672 tris
+HAIRQA PASS Collarbone Cut: front 100 % · crown 100 % · throat 0 · eyes 2 · 177750 tris
+HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 3 · eyes 5 · 109158 tris
+HAIRQA PASS Pulled Back: front 93 % · crown 100 % · throat 0 · eyes 0 · 168478 tris
+HAIRQA PASS Braided Ponytail: front 93 % · crown 100 % · throat 0 · eyes 4 · 167814 tris
+HAIRQA PASS Curly Fringe: front 100 % · crown 100 % · throat 0 · eyes 10 · 173664 tris
+HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 58584 tris
+HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 2 · 57752 tris
+HAIRQA PASS Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 2 · 60254 tris
+HAIRQA PASS Shoulder Straight: front 100 % · crown 100 % · throat 0 · eyes 2 · 64360 tris
+HAIRQA PASS Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 0 · 62448 tris
+HAIRQA PASS Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 62606 tris
+HAIRQA PASS Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 62992 tris
+HAIRQA PASS Long Curls: front 87 % · crown 92 % · throat 0 · eyes 2 · 57194 tris
+HAIRQA PASS Extra Long Waves: front 100 % · crown 98 % · throat 0 · eyes 0 · 60750 tris
+HAIRQA PASS Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · 60740 tris
+HAIRQA PASS Soft Layered Shoulder: front 93 % · crown 100 % · throat 0 · eyes 0 · 108836 tris
+HAIRQA PASS Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 134760 tris
+HAIRQA PASS Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 109088 tris
+HAIRQA PASS Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · 114736 tris
+HAIRQA PASS Long Centre Part: front 93 % · crown 100 % · throat 0 · eyes 0 · 131896 tris
+HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · 125838 tris
+HAIRQA PASS Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 95664 tris
+HAIRQA PASS Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 62332 tris
+HAIRQA PASS Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 63052 tris
+HAIRQA PASS Soft Shoulder Waves: front 93 % · crown 100 % · throat 0 · eyes 0 · 63986 tris
+HAIRQA PASS Long Spiral Curls: front 100 % · crown 100 % · throat 0 · eyes 2 · 64270 tris
+HAIRQA PASS Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 65110 tris
+HAIRQA PASS Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · 62920 tris
