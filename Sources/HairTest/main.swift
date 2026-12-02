@@ -164,7 +164,7 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
         } } }
         return best
     }
-    let standing = curlyStyle || gathered || style.lowercased().contains("afro") ? 0 : r.flow.filter { $0.0.y > H.y + 0.09 && $0.1.y > 0.6 && $0.2 <= 1 && scalpDist($0.0) > 0.03 }.count
+    let standing = curlyStyle || gathered || style.lowercased().contains("afro") ? 0 : r.flow.filter { $0.0.y > H.y + 0.09 && $0.1.y > 0.6 && $0.2 <= 1 && scalpDist($0.0) > 0.022 }.count
     var cutKinds: [String: Int] = [:]
     for k in r.knotCuts { cutKinds[String(k.split(separator: " ").first ?? ""), default: 0] += 1 }
     var problems: [String] = []
