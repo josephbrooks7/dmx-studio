@@ -1,252 +1,386 @@
 MH_HAIRDBG Low Loose Updo H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Low Loose Updo roots 907 triangles 328964
-HAIRTEST Low Loose Updo: 328964 triangles in 6.71 s
+MH_CARDHAIR Low Loose Updo roots 907 triangles 328958
+HAIRTEST Low Loose Updo: 328958 triangles in 7.47 s
+HAIRQA FAIL Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · 328958 tris — too heavy (328958 triangles)
 MH_HAIRDBG Side Undercut H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side Undercut roots 908 triangles 234064
-HAIRTEST Side Undercut: 234064 triangles in 4.79 s
+MH_CARDHAIR Side Undercut roots 908 triangles 234150
+HAIRTEST Side Undercut: 234150 triangles in 5.31 s
+HAIRQA FAIL Side Undercut: front 100 % · crown 100 % · throat 2260 · eyes 2 · 234150 tris — hair across the throat (2260 points); too heavy (234150 triangles)
 MH_HAIRDBG Curtain Bangs Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Curtain Bangs Bob roots 907 triangles 105596
-HAIRTEST Curtain Bangs Bob: 105596 triangles in 2.21 s
+MH_CARDHAIR Curtain Bangs Bob roots 907 triangles 105474
+HAIRTEST Curtain Bangs Bob: 105474 triangles in 2.45 s
+HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 105474 tris
 MH_HAIRDBG Feathered Short H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Feathered Short roots 1427 triangles 94568
-HAIRTEST Feathered Short: 94568 triangles in 2.05 s
+MH_CARDHAIR Feathered Short roots 1427 triangles 94508
+HAIRTEST Feathered Short: 94508 triangles in 2.28 s
+HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · 94508 tris
 MH_HAIRDBG Long Layered Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Layered Waves roots 904 triangles 307346
-HAIRTEST Long Layered Waves: 307346 triangles in 6.2 s
+MH_CARDHAIR Long Layered Waves roots 904 triangles 307356
+HAIRTEST Long Layered Waves: 307356 triangles in 6.91 s
+HAIRQA FAIL Long Layered Waves: front 100 % · crown 100 % · throat 59 · eyes 1 · 307356 tris — hair across the throat (59 points); too heavy (307356 triangles)
 MH_HAIRDBG Shoulder Layered H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Layered roots 908 triangles 211874
-HAIRTEST Shoulder Layered: 211874 triangles in 4.32 s
+MH_CARDHAIR Shoulder Layered roots 908 triangles 211916
+HAIRTEST Shoulder Layered: 211916 triangles in 4.81 s
+HAIRQA FAIL Shoulder Layered: front 100 % · crown 100 % · throat 976 · eyes 0 · 211916 tris — hair across the throat (976 points); too heavy (211916 triangles)
 MH_HAIRDBG Afro H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Afro roots 832 triangles 99774
-HAIRTEST Afro: 99774 triangles in 2.02 s
+MH_CARDHAIR Afro roots 832 triangles 99750
+HAIRTEST Afro: 99750 triangles in 2.28 s
+HAIRQA PASS Afro: front 93 % · crown 100 % · throat 0 · eyes 0 · 99750 tris
 MH_HAIRDBG Coily Puff H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Coily Puff roots 832 triangles 277662
-HAIRTEST Coily Puff: 277662 triangles in 5.6 s
+MH_CARDHAIR Coily Puff roots 832 triangles 277758
+HAIRTEST Coily Puff: 277758 triangles in 6.24 s
+HAIRQA FAIL Coily Puff: front 100 % · crown 100 % · throat 0 · eyes 0 · 277758 tris — too heavy (277758 triangles)
 MH_HAIRDBG Close Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Close Crop roots 1357 triangles 15118
-HAIRTEST Close Crop: 15118 triangles in 0.43 s
+MH_CARDHAIR Close Crop roots 1357 triangles 15250
+HAIRTEST Close Crop: 15250 triangles in 0.48 s
+HAIRQA PASS Close Crop: front 100 % · crown 100 % · throat 0 · eyes 2 · 15250 tris
 MH_HAIRDBG Pixie Side Swept H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Pixie Side Swept roots 1430 triangles 71204
-HAIRTEST Pixie Side Swept: 71204 triangles in 1.59 s
+MH_CARDHAIR Pixie Side Swept roots 1430 triangles 71142
+HAIRTEST Pixie Side Swept: 71142 triangles in 1.76 s
+HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 2 · 71142 tris
 MH_HAIRDBG Tucked Lob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Tucked Lob roots 903 triangles 199374
-HAIRTEST Tucked Lob: 199374 triangles in 4.1 s
+MH_CARDHAIR Tucked Lob roots 903 triangles 199350
+HAIRTEST Tucked Lob: 199350 triangles in 4.54 s
+HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 1019 · eyes 44 · 199350 tris — hair across the throat (1019 points); hair over the eyes (44 points); too heavy (199350 triangles)
 MH_HAIRDBG Half Up H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Half Up roots 832 triangles 181970
-HAIRTEST Half Up: 181970 triangles in 3.71 s
+MH_CARDHAIR Half Up roots 832 triangles 181814
+HAIRTEST Half Up: 181814 triangles in 4.11 s
+HAIRQA FAIL Half Up: front 93 % · crown 100 % · throat 0 · eyes 0 · 181814 tris — too heavy (181814 triangles)
 MH_HAIRDBG Updo With Face Framing H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Updo With Face Framing roots 907 triangles 309126
-HAIRTEST Updo With Face Framing: 309126 triangles in 6.21 s
+MH_CARDHAIR Updo With Face Framing roots 907 triangles 308938
+HAIRTEST Updo With Face Framing: 308938 triangles in 6.89 s
+HAIRQA FAIL Updo With Face Framing: front 93 % · crown 100 % · throat 0 · eyes 0 · 308938 tris — too heavy (308938 triangles)
 MH_HAIRDBG Sleek Low Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Sleek Low Bun roots 832 triangles 282118
-HAIRTEST Sleek Low Bun: 282118 triangles in 5.63 s
+MH_CARDHAIR Sleek Low Bun roots 832 triangles 282058
+HAIRTEST Sleek Low Bun: 282058 triangles in 6.28 s
+HAIRQA FAIL Sleek Low Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · 282058 tris — too heavy (282058 triangles)
 MH_HAIRDBG Sleek High Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
 MH_CARDHAIR Sleek High Bun roots 832 triangles 286442
-HAIRTEST Sleek High Bun: 286442 triangles in 5.73 s
+HAIRTEST Sleek High Bun: 286442 triangles in 6.41 s
+HAIRQA FAIL Sleek High Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · 286442 tris — too heavy (286442 triangles)
 MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Part Waves roots 903 triangles 333082
-HAIRTEST Side-Part Waves: 333082 triangles in 6.76 s
+MH_CARDHAIR Side-Part Waves roots 903 triangles 333108
+HAIRTEST Side-Part Waves: 333108 triangles in 7.51 s
+HAIRQA FAIL Side-Part Waves: front 100 % · crown 100 % · throat 1173 · eyes 9 · 333108 tris — hair across the throat (1173 points); too heavy (333108 triangles)
 MH_HAIRDBG Layered Side Fringe H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Layered Side Fringe roots 905 triangles 183178
-HAIRTEST Layered Side Fringe: 183178 triangles in 3.7 s
+MH_CARDHAIR Layered Side Fringe roots 905 triangles 183056
+HAIRTEST Layered Side Fringe: 183056 triangles in 4.16 s
+HAIRQA FAIL Layered Side Fringe: front 100 % · crown 100 % · throat 456 · eyes 17 · 183056 tris — hair across the throat (456 points); too heavy (183056 triangles)
 MH_HAIRDBG Layered Shag H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Layered Shag roots 908 triangles 174222
-HAIRTEST Layered Shag: 174222 triangles in 3.59 s
+MH_CARDHAIR Layered Shag roots 908 triangles 174046
+HAIRTEST Layered Shag: 174046 triangles in 3.96 s
+HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · 174046 tris
 MH_HAIRDBG Messy Bun H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Messy Bun roots 832 triangles 279056
-HAIRTEST Messy Bun: 279056 triangles in 5.57 s
+MH_CARDHAIR Messy Bun roots 832 triangles 279050
+HAIRTEST Messy Bun: 279050 triangles in 6.22 s
+HAIRQA FAIL Messy Bun: front 87 % · crown 100 % · throat 0 · eyes 0 · 279050 tris — too heavy (279050 triangles)
 MH_HAIRDBG Tousled Swept Back H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Tousled Swept Back roots 1357 triangles 88232
-HAIRTEST Tousled Swept Back: 88232 triangles in 1.9 s
+MH_CARDHAIR Tousled Swept Back roots 1357 triangles 88340
+HAIRTEST Tousled Swept Back: 88340 triangles in 2.12 s
+HAIRQA PASS Tousled Swept Back: front 100 % · crown 100 % · throat 0 · eyes 2 · 88340 tris
 MH_HAIRDBG Collarbone Cut H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Collarbone Cut roots 907 triangles 222904
-HAIRTEST Collarbone Cut: 222904 triangles in 4.52 s
+MH_CARDHAIR Collarbone Cut roots 907 triangles 222938
+HAIRTEST Collarbone Cut: 222938 triangles in 5.05 s
+HAIRQA FAIL Collarbone Cut: front 100 % · crown 100 % · throat 1699 · eyes 0 · 222938 tris — hair across the throat (1699 points); too heavy (222938 triangles)
 MH_HAIRDBG Side-Swept Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Swept Bob roots 903 triangles 109028
-HAIRTEST Side-Swept Bob: 109028 triangles in 2.26 s
+MH_CARDHAIR Side-Swept Bob roots 903 triangles 109042
+HAIRTEST Side-Swept Bob: 109042 triangles in 2.52 s
+HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 0 · eyes 6 · 109042 tris
 MH_HAIRDBG Pulled Back H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Pulled Back roots 908 triangles 161626
-HAIRTEST Pulled Back: 161626 triangles in 3.3 s
+MH_CARDHAIR Pulled Back roots 908 triangles 161590
+HAIRTEST Pulled Back: 161590 triangles in 3.66 s
+HAIRQA PASS Pulled Back: front 93 % · crown 100 % · throat 0 · eyes 2 · 161590 tris
 MH_HAIRDBG Braided Ponytail H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
 MH_CARDHAIR Braided Ponytail roots 832 triangles 323700
-HAIRTEST Braided Ponytail: 323700 triangles in 6.58 s
+HAIRTEST Braided Ponytail: 323700 triangles in 7.24 s
+HAIRQA FAIL Braided Ponytail: front 93 % · crown 100 % · throat 0 · eyes 0 · 323700 tris — too heavy (323700 triangles)
 MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Curly Fringe roots 832 triangles 249674
-HAIRTEST Curly Fringe: 249674 triangles in 5.03 s
+MH_CARDHAIR Curly Fringe roots 832 triangles 249650
+HAIRTEST Curly Fringe: 249650 triangles in 5.63 s
+HAIRQA FAIL Curly Fringe: front 100 % · crown 100 % · throat 611 · eyes 10 · 249650 tris — hair across the throat (611 points); too heavy (249650 triangles)
 MH_HAIRDBG Textured Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Textured Crop roots 1357 triangles 58510
-HAIRTEST Textured Crop: 58510 triangles in 1.33 s
+MH_CARDHAIR Textured Crop roots 1357 triangles 58426
+HAIRTEST Textured Crop: 58426 triangles in 1.46 s
+HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 2 · 58426 tris
 MH_HAIRDBG Short Crop H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.049244404
-MH_CARDHAIR Short Crop roots 1426 triangles 56960
-HAIRTEST Short Crop: 56960 triangles in 1.31 s
+MH_CARDHAIR Short Crop roots 1426 triangles 56980
+HAIRTEST Short Crop: 56980 triangles in 1.46 s
+HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 56980 tris
 MH_HAIRDBG Side-Part Chin Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Part Chin Bob roots 905 triangles 117198
-HAIRTEST Side-Part Chin Bob: 117198 triangles in 2.62 s
+MH_CARDHAIR Side-Part Chin Bob roots 908 triangles 136154
+HAIRTEST Side-Part Chin Bob: 136154 triangles in 3.4 s
+HAIRQA PASS Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 136154 tris
 MH_HAIRDBG Shoulder Straight H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Straight roots 908 triangles 125886
-HAIRTEST Shoulder Straight: 125886 triangles in 2.76 s
+MH_CARDHAIR Shoulder Straight roots 907 triangles 141706
+HAIRTEST Shoulder Straight: 141706 triangles in 3.45 s
+HAIRQA PASS Shoulder Straight: front 93 % · crown 100 % · throat 0 · eyes 2 · 141706 tris
 MH_HAIRDBG Shoulder Side Part H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Side Part roots 906 triangles 125068
-HAIRTEST Shoulder Side Part: 125068 triangles in 2.73 s
+MH_CARDHAIR Shoulder Side Part roots 903 triangles 149106
+HAIRTEST Shoulder Side Part: 149106 triangles in 3.65 s
+HAIRQA PASS Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 0 · 149106 tris
 MH_HAIRDBG Shoulder Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Shoulder Waves roots 908 triangles 122248
-HAIRTEST Shoulder Waves: 122248 triangles in 2.7 s
+MH_CARDHAIR Shoulder Waves roots 906 triangles 141520
+HAIRTEST Shoulder Waves: 141520 triangles in 3.46 s
+HAIRQA PASS Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 4 · 141520 tris
 MH_HAIRDBG Long Soft Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Soft Waves roots 907 triangles 133418
-HAIRTEST Long Soft Waves: 133418 triangles in 2.88 s
+MH_CARDHAIR Long Soft Waves roots 909 triangles 172056
+HAIRTEST Long Soft Waves: 172056 triangles in 4.11 s
+HAIRQA PASS Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 172056 tris
 MH_HAIRDBG Long Curls H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Curls roots 903 triangles 126346
-HAIRTEST Long Curls: 126346 triangles in 2.73 s
+MH_CARDHAIR Long Curls roots 832 triangles 157058
+HAIRTEST Long Curls: 157058 triangles in 3.73 s
+HAIRQA PASS Long Curls: front 93 % · crown 100 % · throat 0 · eyes 2 · 157058 tris
 MH_HAIRDBG Extra Long Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Extra Long Waves roots 906 triangles 137570
-HAIRTEST Extra Long Waves: 137570 triangles in 2.93 s
+MH_CARDHAIR Extra Long Waves roots 907 triangles 193004
+HAIRTEST Extra Long Waves: 193004 triangles in 4.54 s
+HAIRQA FAIL Extra Long Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 193004 tris — too heavy (193004 triangles)
 MH_HAIRDBG Extra Long Curls H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Extra Long Curls roots 908 triangles 138710
-HAIRTEST Extra Long Curls: 138710 triangles in 2.96 s
+MH_CARDHAIR Extra Long Curls roots 907 triangles 194562
+HAIRTEST Extra Long Curls: 194562 triangles in 4.57 s
+HAIRQA FAIL Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 19 · 194562 tris — too heavy (194562 triangles)
 MH_HAIRDBG Soft Layered Shoulder H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Soft Layered Shoulder roots 910 triangles 120202
-HAIRTEST Soft Layered Shoulder: 120202 triangles in 2.63 s
+MH_CARDHAIR Soft Layered Shoulder roots 910 triangles 108224
+HAIRTEST Soft Layered Shoulder: 108224 triangles in 2.68 s
+HAIRQA PASS Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · 108224 tris
 MH_HAIRDBG Long Blended Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Blended Waves roots 907 triangles 132802
-HAIRTEST Long Blended Waves: 132802 triangles in 2.86 s
+MH_CARDHAIR Long Blended Waves roots 907 triangles 134182
+HAIRTEST Long Blended Waves: 134182 triangles in 3.2 s
+HAIRQA PASS Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 134182 tris
 MH_HAIRDBG Wavy Chin Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Wavy Chin Bob roots 905 triangles 119404
-HAIRTEST Wavy Chin Bob: 119404 triangles in 2.65 s
+MH_CARDHAIR Wavy Chin Bob roots 905 triangles 107760
+HAIRTEST Wavy Chin Bob: 107760 triangles in 2.69 s
+HAIRQA PASS Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 107760 tris
 MH_HAIRDBG Side-Part Lob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Side-Part Lob roots 908 triangles 124296
-HAIRTEST Side-Part Lob: 124296 triangles in 2.74 s
+MH_CARDHAIR Side-Part Lob roots 908 triangles 116022
+HAIRTEST Side-Part Lob: 116022 triangles in 2.82 s
+HAIRQA PASS Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 0 · 116022 tris
 MH_HAIRDBG Long Centre Part H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Centre Part roots 906 triangles 134210
-HAIRTEST Long Centre Part: 134210 triangles in 2.9 s
+MH_CARDHAIR Long Centre Part roots 906 triangles 134226
+HAIRTEST Long Centre Part: 134226 triangles in 3.22 s
+HAIRQA PASS Long Centre Part: front 100 % · crown 100 % · throat 0 · eyes 2 · 134226 tris
 MH_HAIRDBG Long Natural Fall H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Long Natural Fall roots 906 triangles 131648
-HAIRTEST Long Natural Fall: 131648 triangles in 2.87 s
+MH_CARDHAIR Long Natural Fall roots 906 triangles 126078
+HAIRTEST Long Natural Fall: 126078 triangles in 3.05 s
+HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 2 · 126078 tris
 MH_HAIRDBG Soft Centre Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
-MH_CARDHAIR Soft Centre Bob roots 906 triangles 101210
-HAIRTEST Soft Centre Bob: 101210 triangles in 2.25 s
+MH_CARDHAIR Soft Centre Bob roots 906 triangles 96168
+HAIRTEST Soft Centre Bob: 96168 triangles in 2.39 s
+HAIRQA PASS Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 96168 tris
+MH_HAIRDBG Deep Side Part Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
+MH_CARDHAIR Deep Side Part Waves roots 908 triangles 185100
+HAIRTEST Deep Side Part Waves: 185100 triangles in 4.41 s
+HAIRQA FAIL Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 185100 tris — too heavy (185100 triangles)
+MH_HAIRDBG Centre Part Bob H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
+MH_CARDHAIR Centre Part Bob roots 907 triangles 123238
+HAIRTEST Centre Part Bob: 123238 triangles in 3.08 s
+HAIRQA PASS Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 6 · 123238 tris
+MH_HAIRDBG Soft Shoulder Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
+MH_CARDHAIR Soft Shoulder Waves roots 903 triangles 145258
+HAIRTEST Soft Shoulder Waves: 145258 triangles in 3.58 s
+HAIRQA PASS Soft Shoulder Waves: front 93 % · crown 100 % · throat 0 · eyes 0 · 145258 tris
+MH_HAIRDBG Long Spiral Curls H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
+MH_CARDHAIR Long Spiral Curls roots 905 triangles 194296
+HAIRTEST Long Spiral Curls: 194296 triangles in 4.57 s
+HAIRQA FAIL Long Spiral Curls: front 100 % · crown 100 % · throat 0 · eyes 2 · 194296 tris — too heavy (194296 triangles)
+MH_HAIRDBG Long Side Waves H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
+MH_CARDHAIR Long Side Waves roots 909 triangles 183978
+HAIRTEST Long Side Waves: 183978 triangles in 4.38 s
+HAIRQA FAIL Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 183978 tris — too heavy (183978 triangles)
+MH_HAIRDBG Deep Side Part Shoulder H SIMD3<Float>(0.0, 1.6521, 0.10032) C SIMD3<Float>(0.0, 1.7271, 0.09032) scalp verts 670 back lowest y-H -0.059509993 roots lowest y-H -0.04589498
+MH_CARDHAIR Deep Side Part Shoulder roots 903 triangles 135428
+HAIRTEST Deep Side Part Shoulder: 135428 triangles in 3.35 s
+HAIRQA PASS Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · 135428 tris
+HAIRQA SUMMARY 21 of 48 styles with problems
 MH_HAIRDBG Low Loose Updo H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Low Loose Updo roots 893 triangles 336244
-HAIRTEST Low Loose Updo: 336244 triangles in 6.96 s
+MH_CARDHAIR Low Loose Updo roots 893 triangles 336042
+HAIRTEST Low Loose Updo: 336042 triangles in 7.47 s
+HAIRQA FAIL Low Loose Updo: front 100 % · crown 100 % · throat 0 · eyes 0 · 336042 tris — too heavy (336042 triangles)
 MH_HAIRDBG Side Undercut H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side Undercut roots 897 triangles 232452
-HAIRTEST Side Undercut: 232452 triangles in 4.76 s
+MH_CARDHAIR Side Undercut roots 897 triangles 232418
+HAIRTEST Side Undercut: 232418 triangles in 5.19 s
+HAIRQA FAIL Side Undercut: front 100 % · crown 100 % · throat 1851 · eyes 3 · 232418 tris — hair across the throat (1851 points); too heavy (232418 triangles)
 MH_HAIRDBG Curtain Bangs Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
 MH_CARDHAIR Curtain Bangs Bob roots 893 triangles 105842
-HAIRTEST Curtain Bangs Bob: 105842 triangles in 2.22 s
+HAIRTEST Curtain Bangs Bob: 105842 triangles in 2.42 s
+HAIRQA PASS Curtain Bangs Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 105842 tris
 MH_HAIRDBG Feathered Short H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Feathered Short roots 1405 triangles 94200
-HAIRTEST Feathered Short: 94200 triangles in 2.04 s
+MH_CARDHAIR Feathered Short roots 1405 triangles 94210
+HAIRTEST Feathered Short: 94210 triangles in 2.23 s
+HAIRQA PASS Feathered Short: front 100 % · crown 100 % · throat 0 · eyes 0 · 94210 tris
 MH_HAIRDBG Long Layered Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Layered Waves roots 895 triangles 316862
-HAIRTEST Long Layered Waves: 316862 triangles in 6.44 s
+MH_CARDHAIR Long Layered Waves roots 895 triangles 316796
+HAIRTEST Long Layered Waves: 316796 triangles in 7.16 s
+HAIRQA FAIL Long Layered Waves: front 100 % · crown 100 % · throat 137 · eyes 2 · 316796 tris — hair across the throat (137 points); too heavy (316796 triangles)
 MH_HAIRDBG Shoulder Layered H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Layered roots 894 triangles 210604
-HAIRTEST Shoulder Layered: 210604 triangles in 4.33 s
+MH_CARDHAIR Shoulder Layered roots 894 triangles 210488
+HAIRTEST Shoulder Layered: 210488 triangles in 4.72 s
+HAIRQA FAIL Shoulder Layered: front 100 % · crown 100 % · throat 1152 · eyes 2 · 210488 tris — hair across the throat (1152 points); too heavy (210488 triangles)
 MH_HAIRDBG Afro H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Afro roots 818 triangles 99130
-HAIRTEST Afro: 99130 triangles in 2.04 s
+MH_CARDHAIR Afro roots 818 triangles 99046
+HAIRTEST Afro: 99046 triangles in 2.24 s
+HAIRQA PASS Afro: front 92 % · crown 100 % · throat 0 · eyes 0 · 99046 tris
 MH_HAIRDBG Coily Puff H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Coily Puff roots 818 triangles 279996
-HAIRTEST Coily Puff: 279996 triangles in 5.61 s
+MH_CARDHAIR Coily Puff roots 818 triangles 279900
+HAIRTEST Coily Puff: 279900 triangles in 6.13 s
+HAIRQA FAIL Coily Puff: front 100 % · crown 100 % · throat 0 · eyes 0 · 279900 tris — too heavy (279900 triangles)
 MH_HAIRDBG Close Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Close Crop roots 1335 triangles 14974
-HAIRTEST Close Crop: 14974 triangles in 0.44 s
+MH_CARDHAIR Close Crop roots 1335 triangles 14854
+HAIRTEST Close Crop: 14854 triangles in 0.46 s
+HAIRQA PASS Close Crop: front 92 % · crown 100 % · throat 0 · eyes 0 · 14854 tris
 MH_HAIRDBG Pixie Side Swept H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Pixie Side Swept roots 1408 triangles 71080
-HAIRTEST Pixie Side Swept: 71080 triangles in 1.56 s
+MH_CARDHAIR Pixie Side Swept roots 1408 triangles 71002
+HAIRTEST Pixie Side Swept: 71002 triangles in 1.72 s
+HAIRQA PASS Pixie Side Swept: front 100 % · crown 100 % · throat 0 · eyes 0 · 71002 tris
 MH_HAIRDBG Tucked Lob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Tucked Lob roots 895 triangles 204228
-HAIRTEST Tucked Lob: 204228 triangles in 4.17 s
+MH_CARDHAIR Tucked Lob roots 895 triangles 204298
+HAIRTEST Tucked Lob: 204298 triangles in 4.55 s
+HAIRQA FAIL Tucked Lob: front 100 % · crown 100 % · throat 604 · eyes 15 · 204298 tris — hair across the throat (604 points); too heavy (204298 triangles)
 MH_HAIRDBG Half Up H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Half Up roots 818 triangles 185332
-HAIRTEST Half Up: 185332 triangles in 3.78 s
+MH_CARDHAIR Half Up roots 818 triangles 185320
+HAIRTEST Half Up: 185320 triangles in 4.11 s
+HAIRQA FAIL Half Up: front 100 % · crown 100 % · throat 0 · eyes 2 · 185320 tris — too heavy (185320 triangles)
 MH_HAIRDBG Updo With Face Framing H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Updo With Face Framing roots 893 triangles 321452
-HAIRTEST Updo With Face Framing: 321452 triangles in 6.44 s
+MH_CARDHAIR Updo With Face Framing roots 893 triangles 321394
+HAIRTEST Updo With Face Framing: 321394 triangles in 7.03 s
+HAIRQA FAIL Updo With Face Framing: front 100 % · crown 100 % · throat 0 · eyes 2 · 321394 tris — too heavy (321394 triangles)
 MH_HAIRDBG Sleek Low Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Sleek Low Bun roots 818 triangles 294918
-HAIRTEST Sleek Low Bun: 294918 triangles in 5.91 s
+MH_CARDHAIR Sleek Low Bun roots 818 triangles 295014
+HAIRTEST Sleek Low Bun: 295014 triangles in 6.45 s
+HAIRQA FAIL Sleek Low Bun: front 92 % · crown 100 % · throat 0 · eyes 0 · 295014 tris — too heavy (295014 triangles)
 MH_HAIRDBG Sleek High Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Sleek High Bun roots 818 triangles 296604
-HAIRTEST Sleek High Bun: 296604 triangles in 5.96 s
+MH_CARDHAIR Sleek High Bun roots 818 triangles 296652
+HAIRTEST Sleek High Bun: 296652 triangles in 6.49 s
+HAIRQA FAIL Sleek High Bun: front 92 % · crown 100 % · throat 0 · eyes 0 · 296652 tris — too heavy (296652 triangles)
 MH_HAIRDBG Side-Part Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Part Waves roots 895 triangles 337098
-HAIRTEST Side-Part Waves: 337098 triangles in 6.91 s
+MH_CARDHAIR Side-Part Waves roots 895 triangles 337180
+HAIRTEST Side-Part Waves: 337180 triangles in 7.49 s
+HAIRQA FAIL Side-Part Waves: front 100 % · crown 100 % · throat 887 · eyes 9 · 337180 tris — hair across the throat (887 points); too heavy (337180 triangles)
 MH_HAIRDBG Layered Side Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Layered Side Fringe roots 895 triangles 188180
-HAIRTEST Layered Side Fringe: 188180 triangles in 3.85 s
+MH_CARDHAIR Layered Side Fringe roots 895 triangles 188176
+HAIRTEST Layered Side Fringe: 188176 triangles in 4.22 s
+HAIRQA FAIL Layered Side Fringe: front 100 % · crown 100 % · throat 971 · eyes 9 · 188176 tris — hair across the throat (971 points); too heavy (188176 triangles)
 MH_HAIRDBG Layered Shag H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Layered Shag roots 894 triangles 171906
-HAIRTEST Layered Shag: 171906 triangles in 3.52 s
+MH_CARDHAIR Layered Shag roots 894 triangles 172002
+HAIRTEST Layered Shag: 172002 triangles in 3.87 s
+HAIRQA PASS Layered Shag: front 100 % · crown 100 % · throat 0 · eyes 0 · 172002 tris
 MH_HAIRDBG Messy Bun H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Messy Bun roots 818 triangles 285920
-HAIRTEST Messy Bun: 285920 triangles in 5.75 s
+MH_CARDHAIR Messy Bun roots 818 triangles 285760
+HAIRTEST Messy Bun: 285760 triangles in 6.26 s
+HAIRQA FAIL Messy Bun: front 100 % · crown 100 % · throat 0 · eyes 0 · 285760 tris — too heavy (285760 triangles)
 MH_HAIRDBG Tousled Swept Back H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Tousled Swept Back roots 1335 triangles 88832
-HAIRTEST Tousled Swept Back: 88832 triangles in 1.91 s
+MH_CARDHAIR Tousled Swept Back roots 1335 triangles 88952
+HAIRTEST Tousled Swept Back: 88952 triangles in 2.09 s
+HAIRQA PASS Tousled Swept Back: front 100 % · crown 100 % · throat 0 · eyes 0 · 88952 tris
 MH_HAIRDBG Collarbone Cut H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Collarbone Cut roots 893 triangles 223858
-HAIRTEST Collarbone Cut: 223858 triangles in 4.56 s
+MH_CARDHAIR Collarbone Cut roots 893 triangles 223926
+HAIRTEST Collarbone Cut: 223926 triangles in 4.98 s
+HAIRQA FAIL Collarbone Cut: front 100 % · crown 100 % · throat 1254 · eyes 2 · 223926 tris — hair across the throat (1254 points); too heavy (223926 triangles)
 MH_HAIRDBG Side-Swept Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Swept Bob roots 895 triangles 110004
-HAIRTEST Side-Swept Bob: 110004 triangles in 2.29 s
+MH_CARDHAIR Side-Swept Bob roots 895 triangles 110034
+HAIRTEST Side-Swept Bob: 110034 triangles in 2.5 s
+HAIRQA PASS Side-Swept Bob: front 100 % · crown 100 % · throat 0 · eyes 5 · 110034 tris
 MH_HAIRDBG Pulled Back H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Pulled Back roots 893 triangles 174726
-HAIRTEST Pulled Back: 174726 triangles in 3.6 s
+MH_CARDHAIR Pulled Back roots 893 triangles 174664
+HAIRTEST Pulled Back: 174664 triangles in 3.9 s
+HAIRQA PASS Pulled Back: front 92 % · crown 100 % · throat 0 · eyes 0 · 174664 tris
 MH_HAIRDBG Braided Ponytail H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Braided Ponytail roots 818 triangles 327400
-HAIRTEST Braided Ponytail: 327400 triangles in 6.58 s
+MH_CARDHAIR Braided Ponytail roots 818 triangles 327474
+HAIRTEST Braided Ponytail: 327474 triangles in 7.19 s
+HAIRQA FAIL Braided Ponytail: front 92 % · crown 100 % · throat 0 · eyes 0 · 327474 tris — too heavy (327474 triangles)
 MH_HAIRDBG Curly Fringe H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Curly Fringe roots 818 triangles 249470
-HAIRTEST Curly Fringe: 249470 triangles in 5.06 s
+MH_CARDHAIR Curly Fringe roots 818 triangles 249482
+HAIRTEST Curly Fringe: 249482 triangles in 5.48 s
+HAIRQA FAIL Curly Fringe: front 100 % · crown 100 % · throat 357 · eyes 10 · 249482 tris — hair across the throat (357 points); too heavy (249482 triangles)
 MH_HAIRDBG Textured Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Textured Crop roots 1335 triangles 60038
-HAIRTEST Textured Crop: 60038 triangles in 1.36 s
+MH_CARDHAIR Textured Crop roots 1335 triangles 59966
+HAIRTEST Textured Crop: 59966 triangles in 1.47 s
+HAIRQA PASS Textured Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 59966 tris
 MH_HAIRDBG Short Crop H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.043154597
-MH_CARDHAIR Short Crop roots 1411 triangles 57252
-HAIRTEST Short Crop: 57252 triangles in 1.32 s
+MH_CARDHAIR Short Crop roots 1411 triangles 57294
+HAIRTEST Short Crop: 57294 triangles in 1.44 s
+HAIRQA PASS Short Crop: front 100 % · crown 100 % · throat 0 · eyes 0 · 57294 tris
 MH_HAIRDBG Side-Part Chin Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Part Chin Bob roots 895 triangles 113772
-HAIRTEST Side-Part Chin Bob: 113772 triangles in 2.56 s
+MH_CARDHAIR Side-Part Chin Bob roots 896 triangles 137644
+HAIRTEST Side-Part Chin Bob: 137644 triangles in 3.37 s
+HAIRQA PASS Side-Part Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 137644 tris
 MH_HAIRDBG Shoulder Straight H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Straight roots 894 triangles 120328
-HAIRTEST Shoulder Straight: 120328 triangles in 2.62 s
+MH_CARDHAIR Shoulder Straight roots 893 triangles 140588
+HAIRTEST Shoulder Straight: 140588 triangles in 3.36 s
+HAIRQA PASS Shoulder Straight: front 100 % · crown 100 % · throat 0 · eyes 0 · 140588 tris
 MH_HAIRDBG Shoulder Side Part H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Side Part roots 897 triangles 121152
-HAIRTEST Shoulder Side Part: 121152 triangles in 2.67 s
+MH_CARDHAIR Shoulder Side Part roots 894 triangles 149274
+HAIRTEST Shoulder Side Part: 149274 triangles in 3.6 s
+HAIRQA PASS Shoulder Side Part: front 100 % · crown 100 % · throat 0 · eyes 0 · 149274 tris
 MH_HAIRDBG Shoulder Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Shoulder Waves roots 896 triangles 121072
-HAIRTEST Shoulder Waves: 121072 triangles in 2.67 s
+MH_CARDHAIR Shoulder Waves roots 894 triangles 140404
+HAIRTEST Shoulder Waves: 140404 triangles in 3.4 s
+HAIRQA PASS Shoulder Waves: front 92 % · crown 100 % · throat 0 · eyes 0 · 140404 tris
 MH_HAIRDBG Long Soft Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Soft Waves roots 893 triangles 131084
-HAIRTEST Long Soft Waves: 131084 triangles in 2.83 s
+MH_CARDHAIR Long Soft Waves roots 896 triangles 171500
+HAIRTEST Long Soft Waves: 171500 triangles in 4.04 s
+HAIRQA PASS Long Soft Waves: front 100 % · crown 100 % · throat 0 · eyes 0 · 171500 tris
 MH_HAIRDBG Long Curls H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Curls roots 894 triangles 122458
-HAIRTEST Long Curls: 122458 triangles in 2.66 s
+MH_CARDHAIR Long Curls roots 818 triangles 149704
+HAIRTEST Long Curls: 149704 triangles in 3.5 s
+HAIRQA PASS Long Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · 149704 tris
 MH_HAIRDBG Extra Long Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Extra Long Waves roots 897 triangles 134212
-HAIRTEST Extra Long Waves: 134212 triangles in 2.88 s
+MH_CARDHAIR Extra Long Waves roots 892 triangles 190540
+HAIRTEST Extra Long Waves: 190540 triangles in 4.43 s
+HAIRQA FAIL Extra Long Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 190540 tris — too heavy (190540 triangles)
 MH_HAIRDBG Extra Long Curls H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Extra Long Curls roots 894 triangles 136138
-HAIRTEST Extra Long Curls: 136138 triangles in 2.91 s
+MH_CARDHAIR Extra Long Curls roots 893 triangles 189892
+HAIRTEST Extra Long Curls: 189892 triangles in 4.4 s
+HAIRQA FAIL Extra Long Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · 189892 tris — too heavy (189892 triangles)
 MH_HAIRDBG Soft Layered Shoulder H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Soft Layered Shoulder roots 897 triangles 115296
-HAIRTEST Soft Layered Shoulder: 115296 triangles in 2.56 s
+MH_CARDHAIR Soft Layered Shoulder roots 897 triangles 108022
+HAIRTEST Soft Layered Shoulder: 108022 triangles in 2.64 s
+HAIRQA PASS Soft Layered Shoulder: front 100 % · crown 100 % · throat 0 · eyes 0 · 108022 tris
 MH_HAIRDBG Long Blended Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Blended Waves roots 893 triangles 131456
-HAIRTEST Long Blended Waves: 131456 triangles in 2.85 s
+MH_CARDHAIR Long Blended Waves roots 893 triangles 133080
+HAIRTEST Long Blended Waves: 133080 triangles in 3.14 s
+HAIRQA PASS Long Blended Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 133080 tris
 MH_HAIRDBG Wavy Chin Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Wavy Chin Bob roots 895 triangles 115272
-HAIRTEST Wavy Chin Bob: 115272 triangles in 2.58 s
+MH_CARDHAIR Wavy Chin Bob roots 895 triangles 107878
+HAIRTEST Wavy Chin Bob: 107878 triangles in 2.66 s
+HAIRQA PASS Wavy Chin Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 107878 tris
 MH_HAIRDBG Side-Part Lob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Side-Part Lob roots 895 triangles 119266
-HAIRTEST Side-Part Lob: 119266 triangles in 2.63 s
+MH_CARDHAIR Side-Part Lob roots 895 triangles 113296
+HAIRTEST Side-Part Lob: 113296 triangles in 2.73 s
+HAIRQA PASS Side-Part Lob: front 100 % · crown 100 % · throat 0 · eyes 2 · 113296 tris
 MH_HAIRDBG Long Centre Part H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Centre Part roots 895 triangles 132466
-HAIRTEST Long Centre Part: 132466 triangles in 2.91 s
+MH_CARDHAIR Long Centre Part roots 895 triangles 130578
+HAIRTEST Long Centre Part: 130578 triangles in 3.12 s
+HAIRQA PASS Long Centre Part: front 100 % · crown 100 % · throat 0 · eyes 0 · 130578 tris
 MH_HAIRDBG Long Natural Fall H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Long Natural Fall roots 895 triangles 128716
-HAIRTEST Long Natural Fall: 128716 triangles in 2.82 s
+MH_CARDHAIR Long Natural Fall roots 895 triangles 124336
+HAIRTEST Long Natural Fall: 124336 triangles in 2.99 s
+HAIRQA PASS Long Natural Fall: front 100 % · crown 100 % · throat 0 · eyes 0 · 124336 tris
 MH_HAIRDBG Soft Centre Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
-MH_CARDHAIR Soft Centre Bob roots 894 triangles 102478
-HAIRTEST Soft Centre Bob: 102478 triangles in 2.28 s
+MH_CARDHAIR Soft Centre Bob roots 894 triangles 98824
+HAIRTEST Soft Centre Bob: 98824 triangles in 2.4 s
+HAIRQA PASS Soft Centre Bob: front 100 % · crown 100 % · throat 0 · eyes 2 · 98824 tris
+MH_HAIRDBG Deep Side Part Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
+MH_CARDHAIR Deep Side Part Waves roots 895 triangles 179798
+HAIRTEST Deep Side Part Waves: 179798 triangles in 4.23 s
+HAIRQA PASS Deep Side Part Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 179798 tris
+MH_HAIRDBG Centre Part Bob H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
+MH_CARDHAIR Centre Part Bob roots 893 triangles 123304
+HAIRTEST Centre Part Bob: 123304 triangles in 3.06 s
+HAIRQA PASS Centre Part Bob: front 100 % · crown 100 % · throat 0 · eyes 0 · 123304 tris
+MH_HAIRDBG Soft Shoulder Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
+MH_CARDHAIR Soft Shoulder Waves roots 894 triangles 146364
+HAIRTEST Soft Shoulder Waves: 146364 triangles in 3.56 s
+HAIRQA PASS Soft Shoulder Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 146364 tris
+MH_HAIRDBG Long Spiral Curls H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
+MH_CARDHAIR Long Spiral Curls roots 893 triangles 193396
+HAIRTEST Long Spiral Curls: 193396 triangles in 4.53 s
+HAIRQA FAIL Long Spiral Curls: front 100 % · crown 100 % · throat 0 · eyes 0 · 193396 tris — too heavy (193396 triangles)
+MH_HAIRDBG Long Side Waves H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
+MH_CARDHAIR Long Side Waves roots 896 triangles 180064
+HAIRTEST Long Side Waves: 180064 triangles in 4.24 s
+HAIRQA FAIL Long Side Waves: front 100 % · crown 100 % · throat 0 · eyes 2 · 180064 tris — too heavy (180064 triangles)
+MH_HAIRDBG Deep Side Part Shoulder H SIMD3<Float>(0.0, 1.64609, 0.11519) C SIMD3<Float>(0.0, 1.7210901, 0.10519) scalp verts 883 back lowest y-H -0.059210062 roots lowest y-H -0.050833225
+MH_CARDHAIR Deep Side Part Shoulder roots 894 triangles 136948
+HAIRTEST Deep Side Part Shoulder: 136948 triangles in 3.34 s
+HAIRQA PASS Deep Side Part Shoulder: front 100 % · crown 100 % · throat 0 · eyes 3 · 136948 tris
+HAIRQA SUMMARY 20 of 48 styles with problems
