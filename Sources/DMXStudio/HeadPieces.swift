@@ -16,7 +16,10 @@ extension MHCharacter {
         "mh_headpiece_peach": (NSColor(calibratedRed: 1.0, green: 0.72, blue: 0.5, alpha: 1), 0, 0.6),
         "mh_headpiece_yellow": (NSColor(calibratedRed: 1.0, green: 0.84, blue: 0.3, alpha: 1), 0, 0.6),
         "mh_headpiece_leaf": (NSColor(calibratedRed: 0.36, green: 0.62, blue: 0.3, alpha: 1), 0, 0.65),
-        "mh_headpiece_gold": (NSColor(calibratedRed: 0.93, green: 0.74, blue: 0.36, alpha: 1), 0.9, 0.3)]
+        "mh_headpiece_gold": (NSColor(calibratedRed: 0.93, green: 0.74, blue: 0.36, alpha: 1), 0.9, 0.3),
+        "mh_headpiece_pearl": (NSColor(calibratedRed: 0.97, green: 0.94, blue: 0.9, alpha: 1), 0.15, 0.25),
+        "mh_headpiece_glass": (NSColor(calibratedRed: 0.92, green: 0.95, blue: 1.0, alpha: 1), 0, 0.04),
+        "mh_headpiece_crystal": (NSColor(calibratedRed: 0.93, green: 0.94, blue: 1.0, alpha: 1), 0, 0.08)]
 
     static func headPieceMaterial(_ name: String) -> SCNMaterial {
         let m = SCNMaterial()
@@ -26,6 +29,14 @@ extension MHCharacter {
         m.metalness.contents = c.metal
         m.roughness.contents = c.rough
         m.isDoubleSided = true                    // petals and leaves are single sheets
+        // the globe and the crystal points are see-through (the globe's gold starburst shows inside it)
+        if name == "mh_headpiece_glass" || name == "mh_headpiece_crystal" {
+            m.transparency = name == "mh_headpiece_glass" ? 0.22 : 0.55
+            m.transparencyMode = .dualLayer
+            m.blendMode = .alpha
+            m.writesToDepthBuffer = false
+            m.fresnelExponent = 2
+        }
         return m
     }
 
@@ -198,11 +209,94 @@ extension MHCharacter {
             for k in 0..<10 { let a = UInt32(k + 1), b = UInt32((k + 1) % 10 + 1); tris += [0, a, b] }
             add("gold", pts, tris)
         }
+        /// a pompom dahlia (her magenta one): many small cupped petals all round a ball, each pointing out from it
+        func dahlia(_ c: SIMD3<Float>, radius: Float) {
+            let count = 90, golden = Float.pi * (3 - Float(5).squareRoot())
+            for k in 0..<count {
+                let y: Float = 1 - 2 * (Float(k) + 0.5) / Float(count)
+                let rr: Float = (1 - y * y).squareRoot(), a: Float = golden * Float(k)
+                let d = SIMD3<Float>(rr * cos(a), y, rr * sin(a))
+                let (u, v) = frame(d)
+                let base: SIMD3<Float> = c + d * (radius * 0.55)
+                let tip: SIMD3<Float> = c + d * radius
+                let w: Float = radius * 0.22
+                // a little cupped tube: two sides meeting at the tip
+                add("magenta", [base - u * w, base + v * w, base + u * w, base - v * w, tip], [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4])
+            }
+        }
+        /// a clear globe with a gold starburst inside (the round ornament beside her ear)
+        func globe(_ c: SIMD3<Float>, radius: Float) {
+            var pts: [SIMD3<Float>] = []; var tris: [UInt32] = []
+            let rows = 12, cols = 20
+            for i in 0...rows {
+                let th: Float = Float(i) / Float(rows) * Float.pi
+                for k in 0..<cols {
+                    let ph: Float = Float(k) / Float(cols) * 2 * Float.pi
+                    let d = SIMD3<Float>(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
+                    pts.append(c + d * radius)
+                }
+            }
+            for i in 0..<rows { for k in 0..<cols {
+                let a = UInt32(i * cols + k), b = UInt32(i * cols + (k + 1) % cols), cc = UInt32(cols)
+                let a2: UInt32 = a + cc, b2: UInt32 = b + cc
+                tris += [a, a2, b, b, a2, b2]
+            } }
+            add("glass", pts, tris)
+            // the starburst: fine gold rays from the middle, each ending in a tiny bead
+            let rays = 70, golden = Float.pi * (3 - Float(5).squareRoot())
+            for k in 0..<rays {
+                let y: Float = 1 - 2 * (Float(k) + 0.5) / Float(rays)
+                let rr: Float = (1 - y * y).squareRoot(), a: Float = golden * Float(k)
+                let d = SIMD3<Float>(rr * cos(a), y, rr * sin(a))
+                let (u, _) = frame(d)
+                let end: SIMD3<Float> = c + d * (radius * 0.78)
+                let w: Float = 0.0004
+                add("gold", [c - u * w, c + u * w, end + u * w, end - u * w], [0, 1, 2, 0, 2, 3])
+                bead(end, radius: 0.0012, color: "gold")
+            }
+        }
+        func bead(_ c: SIMD3<Float>, radius: Float, color: String) {
+            // an octahedron: small enough that it reads as round
+            let p: [SIMD3<Float>] = [c + SIMD3(radius, 0, 0), c - SIMD3(radius, 0, 0), c + SIMD3(0, radius, 0),
+                                     c - SIMD3(0, radius, 0), c + SIMD3(0, 0, radius), c - SIMD3(0, 0, radius)]
+            add(color, p, [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5])
+        }
+        /// a clear quartz point (six-sided, pointed), standing up out of the band
+        func crystal(_ base: SIMD3<Float>, _ up: SIMD3<Float>, length: Float, radius: Float) {
+            let (u, v) = frame(up)
+            var pts: [SIMD3<Float>] = []
+            for ring in 0..<2 {
+                let c: SIMD3<Float> = base + up * (ring == 0 ? 0 : length * 0.7)
+                for k in 0..<6 {
+                    let a: Float = Float(k) / 6 * 2 * Float.pi
+                    let radial: SIMD3<Float> = u * cos(a) + v * sin(a)
+                    pts.append(c + radial * radius)
+                }
+            }
+            pts.append(base + up * length)
+            var tris: [UInt32] = []
+            for k in 0..<6 {
+                let a = UInt32(k), b = UInt32((k + 1) % 6)
+                tris += [a, a + 6, b, b, a + 6, b + 6, a + 6, 12, b + 6]
+            }
+            add("crystal", pts, tris)
+        }
+        /// a gold wire sprig with pearls (the fine gold sprays in her crown)
+        func sprig(_ base: SIMD3<Float>, _ up: SIMD3<Float>, length: Float) {
+            let (u, _) = frame(up)
+            for b in 0..<4 {
+                let side = simd_normalize(up + u * rnd(-0.7, 0.7) + simd_cross(up, u) * rnd(-0.5, 0.5))
+                let end: SIMD3<Float> = base + side * (length * rnd(0.6, 1.0))
+                let w: Float = 0.0005
+                add("gold", [base - u * w, base + u * w, end + u * w, end - u * w], [0, 1, 2, 0, 2, 3])
+                bead(end, radius: 0.0022, color: b % 2 == 0 ? "pearl" : "gold")
+            }
+        }
         /// a cluster on one side of the top (her left in the photos)
         func cluster(_ d: SIMD3<Float>, scale: Float) {
             let n = simd_normalize(d), at = surface(n)
             let (u, v) = frame(n)
-            dome(at + n * 0.004, n, radius: 0.016 * scale, color: "magenta", bumpy: true)
+            dahlia(at + n * 0.012 * scale, radius: 0.016 * scale)
             blossom(surface(n + u * 0.2 - v * 0.12), n, radius: 0.013 * scale, petals: 6, rings: 3, color: "pink")
             blossom(surface(n - u * 0.22 + v * 0.08), n, radius: 0.011 * scale, petals: 5, rings: 2, color: "lilac")
             blossom(surface(n + v * 0.24), n, radius: 0.009 * scale, petals: 5, rings: 2, color: "peach")
@@ -228,6 +322,16 @@ extension MHCharacter {
                 if i % 4 == 2 { blossom(c, d, radius: rnd(0.006, 0.0085), petals: 5, rings: 1, color: ["pink", "lilac", "peach", "yellow"][(i / 4) % 4]) }
             }
             add("gold", bandPts, bandTris)
+            // a small crown of clear crystal points and gold sprigs with pearls on top (her photos)
+            for (k, a) in [Float(-0.32), -0.12, 0.06, 0.24].enumerated() {
+                let d = simd_normalize(SIMD3<Float>(sin(a), cos(a), 0.32))
+                let at = surface(d)
+                let up = simd_normalize(d + SIMD3<Float>(0, 0.4, 0))
+                if k % 2 == 0 { crystal(at, up, length: rnd(0.022, 0.03), radius: 0.0035) } else { sprig(at, up, length: 0.025) }
+            }
+            // the clear globe with its gold starburst, just above and behind the ear on the cluster side
+            let gd = simd_normalize(SIMD3<Float>(side * 0.9, 0.35, -0.05))
+            globe(surface(gd) + gd * 0.02, radius: 0.026)
         }
         cluster(SIMD3<Float>(side * 0.62, 0.72, 0.28), scale: 1)
         if kind == "Flower clips" {
