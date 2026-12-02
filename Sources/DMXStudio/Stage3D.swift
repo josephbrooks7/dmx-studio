@@ -1591,9 +1591,16 @@ struct CharacterModelPreview: NSViewRepresentable {
         var yaw: CGFloat = 0, pitch: CGFloat = 0, zoom: CGFloat = 1, lift: CGFloat = 0, liftRange: CGFloat = 1
         var lastRotation: Double?
         var navObserver: NSObjectProtocol?
+        var guardObserver: NSObjectProtocol?
+        var frameObserver: NSObjectProtocol?
         /// Spin: the camera circles the character slowly, all the way round (to see a hairstyle or outfit from every side)
         var spinTimer: Timer?
-        deinit { spinTimer?.invalidate(); if let navObserver { NotificationCenter.default.removeObserver(navObserver) } }
+        deinit {
+            spinTimer?.invalidate()
+            if let navObserver { NotificationCenter.default.removeObserver(navObserver) }
+            if let guardObserver { NotificationCenter.default.removeObserver(guardObserver) }
+            if let frameObserver { NotificationCenter.default.removeObserver(frameObserver) }
+        }
         var target = SCNVector3(0, 1, 0), baseDistance: CGFloat = 3
         func placeCamera() {
             guard let cam = camera else { return }
@@ -1672,6 +1679,17 @@ struct CharacterModelPreview: NSViewRepresentable {
         scene.lightingEnvironment.intensity = 0.12
         scene.rootNode.addChildNode(camera); view.pointOfView = camera
         context.coordinator.camera = camera
+        // adaptive protection: the preview follows the frame-rate cap, smoothing and shading the Mac can afford
+        let fitToMac = { [weak view, weak camera] in
+            guard let view else { return }
+            let g = GraphicsSettingsStore.shared.effective
+            view.preferredFramesPerSecond = g.maxFPS == 0 ? 60 : min(60, g.maxFPS)
+            view.antialiasingMode = g.antialiasing == .off ? .none : .multisampling2X
+            camera?.camera?.screenSpaceAmbientOcclusionIntensity = g.ambientOcclusion ? 0.45 : 0
+            camera?.camera?.wantsHDR = g.hdrBloom
+        }
+        fitToMac()
+        context.coordinator.guardObserver = NotificationCenter.default.addObserver(forName: .graphicsSettingsChanged, object: nil, queue: .main) { _ in fitToMac() }
         let ambient = SCNNode(); ambient.light = SCNLight()
         ambient.light?.type = .ambient; ambient.light?.intensity = 45
         scene.rootNode.addChildNode(ambient)
@@ -1698,6 +1716,19 @@ struct CharacterModelPreview: NSViewRepresentable {
         let floorMaterial = SCNMaterial(); floorMaterial.lightingModel = .shadowOnly; floorMaterial.diffuse.contents = NSColor.white
         floor.materials = [floorMaterial]
         scene.rootNode.addChildNode(SCNNode(geometry: floor))
+        // Frame again once the view has its real size, and whenever it's resized: framed at zero size (before layout)
+        // the character opened tiny and far away (Joseph: "character creator starts like this too far away").
+        view.postsFrameChangedNotifications = true
+        let fc = context.coordinator
+        fc.frameObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: view, queue: .main) { [weak view, weak fc] _ in
+            guard let view, let co = fc else { return }
+            // the current look, view and turn (this closure was made when the preview opened): frame only, never rebuild
+            var current = self
+            if let a = co.appearance { current.appearance = a }
+            if let f = co.closeup { current.faceCloseup = f }
+            if let r = co.lastRotation { current.rotation = r }
+            current.updateNSView(view, context: context)
+        }
         updateNSView(view, context: context)
         return view
     }
@@ -1716,6 +1747,8 @@ struct CharacterModelPreview: NSViewRepresentable {
             if c.lastRotation != nil { c.yaw = 0; c.pitch = 0; c.zoom = 1; c.lift = 0; c.placeCamera() }
             c.lastRotation = rotation
         }
+        // not laid out yet: wait for the real size (the frame-change observer frames it then)
+        guard view.bounds.width > 20, view.bounds.height > 20 else { return }
         let aspect = max(0.25, view.bounds.width / max(1, view.bounds.height))
         if modelChanged || c.closeup != faceCloseup || c.framedHeight != appearance.height || c.framedAspect != aspect {
             let height = CGFloat(appearance.height)
@@ -1976,6 +2009,27 @@ struct Stage3DView: NSViewRepresentable {
         private var itemSnapshot: [UUID: StageItem] = [:]
         private var fixtureParts: [UUID: (head: SCNNode, lenses: [SCNNode], light: SCNNode?)] = [:]
         private var spotTargets: [UUID: SCNNode] = [:]
+        /// Performers and props outside the camera's view (Joseph: "if I'm not looking at the back of the venue, then the
+        /// back of the venue shouldn't be using CPU power"): paused — no animations, idle or hair motion — until they come
+        /// back into view. DMX fixtures are never paused (the light show always renders); DMX output is never affected.
+        private var offscreen: Set<UUID> = []
+        private var lastCull: CFTimeInterval = 0
+        func cullOffscreen(_ v: SCNView) {
+            let t = CACurrentMediaTime()
+            guard t - lastCull > 0.25, let pov = v.pointOfView else { return }
+            lastCull = t
+            for (id, n) in itemNodes {
+                // DMX fixtures are the show: always updated and drawn, even off camera (a beam can cross the frame
+                // from a fixture outside it). Only performers and props pause.
+                if fixtureParts[id] != nil { continue }
+                let vis = v.isNode(n, insideFrustumOf: pov)
+                if vis {
+                    if offscreen.remove(id) != nil { n.isPaused = false }
+                } else if !offscreen.contains(id) {
+                    offscreen.insert(id); n.isPaused = true
+                }
+            }
+        }
         private var timer: Timer?
         private var selection: SCNNode?
         private var lastCameraRequest: UUID?
@@ -2012,6 +2066,7 @@ struct Stage3DView: NSViewRepresentable {
         /// a playing song with "lighter rendering during a show", gives light mode: no glow/HDR, no smoothing, fewer
         /// real light sources. None of this touches DMX output, audio or timing.
         func applyQuality(_ hq: Bool, playing: Bool, to v: SCNView) {
+            PerformanceGuard.shared.showRunning = playing        // stricter protection during a show
             let g = GraphicsSettingsStore.shared.effective
             let light = !hq || (playing && g.liveReducesGraphics)
             let sig = "\(light)|\(g.maxFPS)|\(g.antialiasing)|\(g.hdrBloom)|\(g.ambientOcclusion)|\(g.environmentReflections)|\(g.lightPools)|\(g.showStatistics)"
@@ -2430,6 +2485,7 @@ struct Stage3DView: NSViewRepresentable {
             if let v = view {
                 applyQuality(model.stageHighQuality, playing: model.playingSongID != nil, to: v)
                 if !v.isPlaying { v.isPlaying = true }
+                cullOffscreen(v)
             }
 
             applyFrame(model.preview, now: Date().timeIntervalSinceReferenceDate, master: model.blackout ? 0 : model.master)

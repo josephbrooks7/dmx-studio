@@ -1089,7 +1089,7 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
         return [
             make("Pop Vocalist", .vocalist, "Feminine", "Glam", .long, 1, 1, 3, "Choker", style: "Long Soft Waves"),
             make("Rock Guitarist", .guitarist, "Masculine", "Rock Jacket", .curly, 2, 0, 0, "Top Hat", style: "Long Curls"),
-            make("Indie Bassist", .bassist, "Androgynous", "Casual", .swept, 3, 2, 1, "Glasses", style: "Shoulder Waves"),
+            make("Indie Bassist", .bassist, "Androgynous", "Casual", .swept, 3, 0, 1, "Glasses", style: "Shoulder Waves"),
             make("Studio Drummer", .drummer, "Masculine", "Casual", .short, 4, 0, 0, "None"),
             make("Synth Player", .keyboardist, "Feminine", "Formal", .short, 2, 4, 0, "None", style: "Side-Part Chin Bob"),
             make("Fantasy Dancer", .dancer, "Feminine", "Fantasy", .long, 0, 4, 2, "Wings", style: "Extra Long Waves"),

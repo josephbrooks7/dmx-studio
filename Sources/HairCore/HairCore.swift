@@ -17,8 +17,12 @@ public enum HairCore {
     /// The visible body the hair grows on.
     public struct Body {
         public var positions: [SIMD3<Float>], triangles: [UInt32], influences: [Influence]
-        public init(positions: [SIMD3<Float>], triangles: [UInt32], influences: [Influence]) {
-            self.positions = positions; self.triangles = triangles; self.influences = influences
+        /// What the character wears over the upper body (tops, dresses, jackets): the hair rests on these too, so it
+        /// lies on the shirt and over a collar or jacket instead of passing through it to the skin. Empty: bare skin.
+        public var clothes: [(positions: [SIMD3<Float>], triangles: [UInt32])] = []
+        public init(positions: [SIMD3<Float>], triangles: [UInt32], influences: [Influence],
+                    clothes: [(positions: [SIMD3<Float>], triangles: [UInt32])] = []) {
+            self.positions = positions; self.triangles = triangles; self.influences = influences; self.clothes = clothes
         }
     }
     /// The built hair: strips (positions, uvs, triangles, skin influences), per-vertex shade, scalp triangles.
@@ -328,18 +332,39 @@ public enum HairCore {
         func R(_ d: SIMD3<Float>) -> Float { let r = radius[bin(d)]; return r > 0 ? r : 0.085 }
         func onHead(_ p: SIMD3<Float>, _ off: Float) -> SIMD3<Float> { let d = simd_normalize(p - C); return C + d * (R(d) + off) }
 
-        // body collision below the head (neck, shoulders, chest)
+        // body and clothing collision below the head (neck, shoulders, chest): skin plus whatever is worn over it
+        var collP: [SIMD3<Float>] = [], collN: [SIMD3<Float>] = []
+        for i in used where body.positions[i].y > H.y - 0.55 && body.positions[i].y < H.y + 0.12 { collP.append(body.positions[i]); collN.append(nrm[i]) }
+        for cl in body.clothes where !cl.triangles.isEmpty {
+            let cn = normals(cl.positions, cl.triangles)
+            for i in Set(cl.triangles.map(Int.init)) where cl.positions[i].y > H.y - 0.55 && cl.positions[i].y < H.y - 0.02 {
+                // clothing normals point out of the garment (flip any that face the body's centre line)
+                var n = cn[i]; let out = cl.positions[i] - SIMD3(H.x, cl.positions[i].y, H.z - 0.02)
+                if simd_dot(n, out) < 0 { n = -n }
+                collP.append(cl.positions[i]); collN.append(n)
+            }
+        }
         var grid: [SIMD3<Int32>: [Int]] = [:]
         func cell(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.02).rounded(.down)), Int32((p.y / 0.02).rounded(.down)), Int32((p.z / 0.02).rounded(.down))) }
-        for i in used where body.positions[i].y > H.y - 0.55 && body.positions[i].y < H.y + 0.12 { grid[cell(body.positions[i]), default: []].append(i) }
+        for i in collP.indices { grid[cell(collP[i]), default: []].append(i) }
         func pushOut(_ p: inout SIMD3<Float>, _ gap: Float) {
-            let c = cell(p); var best = -1; var bd: Float = .greatestFiniteMagnitude
-            for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
-                for j in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { let d = simd_length_squared(p - body.positions[j]); if d < bd { bd = d; best = j } }
-            } } }
-            guard best >= 0 else { return }
-            let n = nrm[best], h = simd_dot(p - body.positions[best], n)
-            if h < gap { p += n * (gap - h) }
+            // outermost surface wins: of the nearby points, push out of each one the hair is under (skin, then cloth)
+            let c = cell(p)
+            for _ in 0..<2 {
+                var best = -1; var bd: Float = .greatestFiniteMagnitude
+                for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
+                    for j in grid[c &+ SIMD3(dx, dy, dz)] ?? [] {
+                        let d = simd_length_squared(p - collP[j])
+                        guard d < 0.025 * 0.025 else { continue }          // only the surface right here, never the far side
+                        let h = simd_dot(p - collP[j], collN[j])
+                        guard h < gap, h > -0.03 else { continue }
+                        if d < bd { bd = d; best = j }
+                    }
+                } } }
+                guard best >= 0 else { return }
+                let h = simd_dot(p - collP[best], collN[best])
+                p += collN[best] * (gap - h)
+            }
         }
         // keep outside the head shell too (hair passing over the ears and the back of the skull)
         func keepOffHead(_ p: inout SIMD3<Float>, _ off: Float) {
@@ -475,6 +500,15 @@ public enum HairCore {
             }
             var pts: [SIMD3<Float>] = []
             let p0 = onHead(root, off)
+            // Below the chin a lock stays on its own side of the neck (Joseph's in-app screenshot: locks from both sides
+            // crossed in front of the throat and were smeared into a V of bands). It hangs over the shoulder or down the
+            // front of the chest, at least 7 cm out from the centre.
+            let side: Float = root.x >= H.x ? 1 : -1
+            func ownSide(_ p: inout SIMD3<Float>) {
+                guard p.y < H.y - 0.07, p.z > H.z - 0.03 else { return }
+                let dx = (p.x - H.x) * side
+                if dx < 0.07 { p.x = H.x + side * 0.07 }
+            }
             // a push off the head, ears or body carries on down the rest of the strand, so the hair drapes over the
             // shoulders and slides round the ears (pushing each point alone crumpled it into chunks there)
             var carry = SIMD3<Float>.zero
@@ -494,6 +528,7 @@ public enum HairCore {
                 // beside the eyes (not below them): out to the outer corner, without carrying sideways — pushed all
                 // the way down to the chin, locks hanging in front of the body were dragged across it as bands
                 if p.y < H.y + 0.06 && p.y > H.y - 0.005 { clearFace(&p) }
+                ownSide(&p)
                 pts.append(p)
             }
             // Drape: smooth the lengths and collide again a few times, so hair resting on the shoulders and back lies in
@@ -507,6 +542,7 @@ public enum HairCore {
                     for k in fixed..<sm.count {
                         keepOffEars(&sm[k], off + 0.004); pushOut(&sm[k], 0.006)
                         if sm[k].y < H.y + 0.06 && sm[k].y > H.y - 0.005 { clearFace(&sm[k]) }
+                        ownSide(&sm[k])
                     }
                     pts = sm
                 }
@@ -800,7 +836,7 @@ public enum HairCore {
 
         // Roots in rows from the nape up (lower rows lie under the higher ones). Many narrow strips (the Schell
         // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
-        let detail = max(0.4, detailFactor)
+        let detail = max(0.2, detailFactor)      // the app lowers it to stay inside the Mac's budget
         let isShort = style.shortTop != nil
         let spacing: Float = (isShort ? 0.009 : 0.0115) / detail.squareRoot() * (180 / max(50, profile.density)).squareRoot()
         let wScale: Float = isShort ? 0.42 : 0.72
@@ -947,7 +983,9 @@ public enum HairCore {
             let edgeW: Float = onHairline(q) ? 0.45 : 1
             // 1 base: wide, dense, full to the ends
             strip(g, width: rnd(0.022, 0.028) * (isShort ? 0.5 : 1) * edgeW, card: pick(isShort ? "Base Layer" : style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base),
-                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5, rootWidth: nearPart ? 0.85 : 0.25)
+                  tilt: 0, influence: inf, shade: value * 0.95, taper: isShort ? 0.6 : 0.5,
+                  // fuller at the root on top of the head, where you look straight down at the roots (Joseph: thin crown)
+                  rootWidth: nearPart ? 0.85 : (q.y > H.y + 0.08 && !onHairline(q) ? 0.6 : 0.25))
             // 2 second layer: two locks leaning over the base
             if rng.next() < (onHairline(q) ? 0.35 : 0.8) {
                 let g2 = g.map { $0 + simd_normalize($0 - C) * 0.001 }

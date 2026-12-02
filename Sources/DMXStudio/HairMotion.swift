@@ -48,7 +48,14 @@ enum HairMotion {
         var vel = SIMD3<Float>(repeating: 0)
         var last = CACurrentMediaTime()
         let stiffness: Float = 55, damping: Float = 6.5, maxSway: Float = 0.045
+        var paused = false
         let step = SCNAction.customAction(duration: 1) { _, _ in
+            // adaptive protection: while the Mac is working hard the hair rests (no per-frame updates)
+            if PerformanceGuard.shared.pauseExtras {
+                if !paused { paused = true; let z = NSValue(scnVector3: SCNVector3Zero); for m in mats { m.setValue(z, forKey: "hairSway") } }
+                return
+            }
+            paused = false
             let now = CACurrentMediaTime()
             let dt = Float(min(max(now - last, 0), 0.05)); last = now
             let anchor = head.presentation.simdConvertPosition(hang, to: nil)
