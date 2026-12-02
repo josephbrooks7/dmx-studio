@@ -503,9 +503,12 @@ public enum HairCore {
             // Below the chin a lock stays on its own side of the neck (Joseph's in-app screenshot: locks from both sides
             // crossed in front of the throat and were smeared into a V of bands). It hangs over the shoulder or down the
             // front of the chest, at least 7 cm out from the centre.
-            let side: Float = root.x >= H.x ? 1 : -1
+            // the side is the one the lock is on when it reaches the chin (with an off-centre part a lock can rightly
+            // fall on the other side of the face from its root; forcing it back drew a band under the chin)
+            var side: Float? = nil
             func ownSide(_ p: inout SIMD3<Float>) {
-                guard p.y < H.y - 0.07, p.z > H.z - 0.03 else { return }
+                if side == nil && p.y < H.y - 0.05 { side = p.x >= H.x ? 1 : -1 }
+                guard let side, p.y < H.y - 0.07, p.z > H.z - 0.03 else { return }
                 let dx = (p.x - H.x) * side
                 if dx < 0.07 { p.x = H.x + side * 0.07 }
             }
@@ -885,7 +888,9 @@ public enum HairCore {
         var clumpGuide: [SIMD3<Int32>: ([SIMD3<Float>], Int)] = [:]
         let clumpCell: Float = isShort ? 0.03 : 0.034
         func clumped(_ g: [SIMD3<Float>], fallStart: Int, root: SIMD3<Float>) -> [SIMD3<Float>] {
-            guard !isShort, !style.braids else { return g }
+            // converted strand styles carry their own natural locks; pulling neighbours together here crossed locks
+            // from either side of the centre line under the chin (the X across the throat in Joseph's screenshots)
+            guard !isShort, !style.braids, strandCurves.isEmpty else { return g }
             let k = SIMD3<Int32>(Int32((root.x / clumpCell).rounded()), Int32((root.y / clumpCell).rounded()), Int32((root.z / clumpCell).rounded()))
             guard let cg = clumpGuide[k] else { clumpGuide[k] = (g, fallStart); return g }
             let guide = cg.0, gStart = cg.1

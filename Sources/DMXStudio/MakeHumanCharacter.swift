@@ -2376,7 +2376,7 @@ enum MHCharacter {
                 shade.diffuse.contents = NSColor.black
                 shade.transparent.contents = material.diffuse.contents      // the frame's own alpha: lenses stay clear
                 shade.transparencyMode = .aOne
-                shade.transparency = 0.28
+                shade.transparency = 0.38
                 shade.blendMode = .alpha
                 shade.writesToDepthBuffer = false
                 shade.isDoubleSided = true
@@ -2388,7 +2388,9 @@ enum MHCharacter {
                     float3 p = _geometry.position.xyz;
                     float3 toHead = normalize(headCentre - p);
                     // onto the skin behind the frame, a touch wider so the shadow edge is soft
-                    _geometry.position.xyz = p + toHead * 0.0045 + (p - headCentre) * 0.015;
+                    // the front of the frame is ~1.5 cm off the face: press its shadow back onto the skin (the temples
+                    // go behind the skin and simply don't show)
+                    _geometry.position.xyz = p + toHead * 0.012 + (p - headCentre) * 0.02;
                     """]
                 shade.setValue(NSValue(scnVector3: SCNVector3(c)), forKey: "headCentre")
                 let shadow = skinned(part, material: shade, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
