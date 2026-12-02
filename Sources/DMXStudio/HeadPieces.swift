@@ -56,7 +56,8 @@ extension MHCharacter {
             }
         }
         if a.accessory == "Clear Fairy Wings", let wings = clearWings(body: body, heads: heads, lib: lib) {
-            parts.append(part(wings, name: "mh_wings_clear", item: nil))
+            parts.append(part(wings.upper, name: "mh_wings_clear_upper", item: nil))
+            parts.append(part(wings.lower, name: "mh_wings_clear_lower", item: nil))
         }
         if let f = a.hairFlowers, f != "None" {
             for (name, mesh) in hairFlowers(f, hair: hair, head: H, bind: bind) where !mesh.triangles.isEmpty {
@@ -251,117 +252,144 @@ extension MHCharacter {
 
 // MARK: - Clear fairy wings (Joseph's fairy photoshoot): our own, not the library's
 extension MHCharacter {
-    /// The vein pattern on a clear, faintly pink membrane (drawn once): veins fan out from the root at the left-middle
-    /// of the image, cross veins join them, a heavier vein runs round the edge.
-    static let clearWingImage: CGImage? = {
-        let w = 1024, h = 1024
-        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+    /// One wing drawn as it really looks (her wings): its true outline, a vein all round the edge, veins branching out
+    /// from the root, cross veins making cells, on clear glass with a faint pink-gold shimmer. Transparent outside the
+    /// outline, so the flat card carrying it shows exactly the wing's shape.
+    /// upper: a broad wing rising up and out with a rounded tip and a wavy back edge; lower: a long teardrop down and out.
+    static func wingImage(upper: Bool) -> CGImage? {
+        let S = 1024
+        guard let ctx = CGContext(data: nil, width: S, height: S, bitsPerComponent: 8, bytesPerRow: S * 4,
                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        // membrane
-        ctx.setFillColor(CGColor(red: 1.0, green: 0.92, blue: 0.93, alpha: 0.1))      // nearly clear, like glass
-        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-        let vein = CGColor(red: 0.9, green: 0.36, blue: 0.26, alpha: 0.92)              // red-orange veins (her wings)
-        ctx.setStrokeColor(vein)
-        ctx.setLineCap(.round)
-        var rng = HairCore.HairRandom(s: 0xF41E)
-        let root = CGPoint(x: 0, y: CGFloat(h) / 2)
-        // main veins fanning out, each forking once
-        var ends: [CGPoint] = []
-        for k in 0..<11 {
-            let a = (Double(k) / 10 - 0.5) * 2.4
-            let len = 900 + Double(rng.next()) * 200
-            let mid = CGPoint(x: root.x + CGFloat(cos(a) * len * 0.5), y: root.y + CGFloat(sin(a) * len * 0.5))
-            let end = CGPoint(x: root.x + CGFloat(cos(a) * len), y: root.y + CGFloat(sin(a) * len))
-            ctx.setLineWidth(k % 3 == 0 ? 6 : 4)
-            ctx.move(to: root); ctx.addQuadCurve(to: end, control: CGPoint(x: mid.x + 40, y: mid.y - 30)); ctx.strokePath()
-            let fork = CGPoint(x: mid.x + CGFloat(cos(a + 0.35) * len * 0.45), y: mid.y + CGFloat(sin(a + 0.35) * len * 0.45))
-            ctx.setLineWidth(3); ctx.move(to: mid); ctx.addLine(to: fork); ctx.strokePath()
-            ends.append(end)
+        func P(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * Double(S), y: y * Double(S)) }
+        let root: CGPoint
+        let path = CGMutablePath()
+        var rim: [CGPoint] = []          // points along the outer edge, where the main veins end
+        if upper {
+            root = P(0.03, 0.14)
+            path.move(to: root)
+            // leading edge up and out to a rounded tip
+            path.addCurve(to: P(0.86, 0.96), control1: P(0.22, 0.62), control2: P(0.55, 0.98))
+            path.addCurve(to: P(0.97, 0.62), control1: P(1.0, 0.94), control2: P(1.01, 0.74))
+            // back edge, gently scalloped, back to the root
+            let scallops: [(Double, Double)] = [(0.9, 0.48), (0.78, 0.38), (0.64, 0.31), (0.5, 0.25), (0.34, 0.2), (0.18, 0.16)]
+            var prev = (0.97, 0.62)
+            for s in scallops {
+                path.addQuadCurve(to: P(s.0, s.1), control: P((prev.0 + s.0) / 2 + 0.02, (prev.1 + s.1) / 2 - 0.035))
+                prev = s
+            }
+            path.addLine(to: root)
+            rim = [(0.3, 0.6), (0.48, 0.8), (0.64, 0.91), (0.8, 0.96), (0.93, 0.88), (0.98, 0.72), (0.92, 0.5), (0.78, 0.39), (0.63, 0.31), (0.47, 0.24)].map { P($0.0, $0.1) }
+        } else {
+            root = P(0.03, 0.86)
+            path.move(to: root)
+            // a long teardrop down and out, rounded at the tip
+            path.addCurve(to: P(0.84, 0.1), control1: P(0.3, 0.86), control2: P(0.7, 0.32))
+            path.addCurve(to: P(0.7, 0.04), control1: P(0.92, -0.02), control2: P(0.8, -0.0))
+            path.addCurve(to: root, control1: P(0.4, 0.2), control2: P(0.12, 0.6))
+            rim = [(0.28, 0.76), (0.48, 0.58), (0.65, 0.38), (0.79, 0.2), (0.86, 0.08), (0.74, 0.05), (0.56, 0.16), (0.38, 0.36)].map { P($0.0, $0.1) }
         }
-        // cross veins: short links between neighbouring veins, more toward the edge (cells)
+        // clear glass with a faint pink-to-gold shimmer
+        ctx.saveGState()
+        ctx.addPath(path); ctx.clip()
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                              colors: [CGColor(red: 1, green: 0.78, blue: 0.86, alpha: 0.22), CGColor(red: 1, green: 0.9, blue: 0.7, alpha: 0.14),
+                                       CGColor(red: 0.85, green: 0.92, blue: 1, alpha: 0.1)] as CFArray, locations: [0, 0.55, 1])!
+        ctx.drawRadialGradient(grad, startCenter: root, startRadius: 0, endCenter: root, endRadius: CGFloat(S) * 1.1, options: [.drawsAfterEndLocation])
+        // veins: red-orange, branching from the root to the edge, forking, then cross veins making cells
+        let vein = CGColor(red: 0.88, green: 0.33, blue: 0.22, alpha: 0.95)
+        ctx.setStrokeColor(vein); ctx.setLineCap(.round); ctx.setLineJoin(.round)
+        var rng = HairCore.HairRandom(s: upper ? 0xB0771 : 0xB0772)
+        func r(_ a: Double, _ b: Double) -> Double { a + (b - a) * Double(rng.next()) }
+        var lines: [[CGPoint]] = []
+        for (k, end) in rim.enumerated() {
+            // a gently curving vein, sampled so the cross veins can join neighbours
+            let bend = CGPoint(x: (root.x + end.x) / 2 + CGFloat(r(-30, 30)), y: (root.y + end.y) / 2 + CGFloat(r(-30, 30)))
+            var pts: [CGPoint] = []
+            for i in 0...20 {
+                let t = CGFloat(i) / 20
+                let a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t
+                pts.append(CGPoint(x: a * root.x + b * bend.x + c * end.x, y: a * root.y + b * bend.y + c * end.y))
+            }
+            lines.append(pts)
+            ctx.setLineWidth(k % 3 == 0 ? 7 : 5)
+            ctx.move(to: pts[0]); for q in pts.dropFirst() { ctx.addLine(to: q) }; ctx.strokePath()
+            // a fork two-thirds out
+            let f = pts[13]
+            ctx.setLineWidth(3)
+            ctx.move(to: f); ctx.addLine(to: CGPoint(x: f.x + (end.x - f.x) * 1.1 + CGFloat(r(-60, 60)), y: f.y + (end.y - f.y) * 1.1 + CGFloat(r(-60, 60)))); ctx.strokePath()
+        }
         ctx.setLineWidth(2.2)
-        for k in 0..<10 {
-            for s in 0..<11 {                                                            // more cross veins: her cells
-                let t = 0.18 + Double(s) * 0.075 + Double(rng.next()) * 0.03
-                let a0 = (Double(k) / 10 - 0.5) * 2.4, a1 = (Double(k + 1) / 10 - 0.5) * 2.4
-                let r = t * 1000
-                ctx.move(to: CGPoint(x: root.x + CGFloat(cos(a0) * r), y: root.y + CGFloat(sin(a0) * r)))
-                ctx.addLine(to: CGPoint(x: root.x + CGFloat(cos(a1) * r * (0.95 + Double(rng.next()) * 0.1)), y: root.y + CGFloat(sin(a1) * r)))
-                ctx.strokePath()
+        for k in 0..<(lines.count - 1) {
+            for i in stride(from: 5, to: 20, by: 2) {
+                let a = lines[k][i], b = lines[k + 1][min(20, i + Int(r(-1, 1.99)))]
+                ctx.move(to: a); ctx.addLine(to: b); ctx.strokePath()
             }
         }
+        ctx.restoreGState()
+        // the edge vein all round
+        ctx.addPath(path); ctx.setStrokeColor(vein); ctx.setLineWidth(9); ctx.strokePath()
         return ctx.makeImage()
-    }()
+    }
+    static let upperWingImage: CGImage? = wingImage(upper: true)
+    static let lowerWingImage: CGImage? = wingImage(upper: false)
 
-    static func clearWingMaterial() -> SCNMaterial {
+    static func clearWingMaterial(upper: Bool) -> SCNMaterial {
         let m = SCNMaterial()
         m.lightingModel = .physicallyBased
-        m.diffuse.contents = clearWingImage
-        // see-through from the image's own alpha (clear membrane, solid veins): set through the transparent channel —
-        // the diffuse alpha alone left the wings solid in the renders
-        m.transparent.contents = clearWingImage
-        m.roughness.contents = 0.12
+        let img = upper ? upperWingImage : lowerWingImage
+        m.diffuse.contents = img
+        m.transparent.contents = img             // see-through from the picture's own alpha: clear glass, solid veins
+        m.transparencyMode = .aOne
+        m.roughness.contents = 0.1
         m.metalness.contents = 0.0
         m.isDoubleSided = true
-        m.transparencyMode = .aOne
         m.blendMode = .alpha
         m.writesToDepthBuffer = false
-        // iridescence: the clear membrane shifts through pink, gold and blue with the viewing angle
+        // a faint shimmer with the viewing angle, on the glass only
         m.shaderModifiers = [.surface: """
             float f = 1.0 - abs(dot(normalize(_surface.normal), normalize(_surface.view)));
-            float3 film = 0.5 + 0.5 * cos(6.2831 * (f * 1.3 + float3(0.0, 0.33, 0.67)));
-            _surface.diffuse.rgb = mix(_surface.diffuse.rgb, film, 0.12 * (1.0 - _surface.diffuse.a));
+            float3 film = 0.5 + 0.5 * cos(6.2831 * (f * 1.2 + float3(0.0, 0.33, 0.67)));
+            _surface.diffuse.rgb = mix(_surface.diffuse.rgb, film, 0.1 * f);
             """]
         return m
     }
 
-    /// Four lobes (two big upper wings, two smaller lower ones) from the upper back, angled back in a shallow V,
-    /// following the upper back bone.
-    static func clearWings(body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary) -> Mesh? {
+    /// Her wings from the upper back: two broad upper wings rising up and out and two teardrop lower wings down and
+    /// out, angled back in a shallow V, each a gently bent card carrying its picture. Upper and lower as two parts.
+    static func clearWings(body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary) -> (upper: Mesh, lower: Mesh)? {
         guard let sb = lib.bones.firstIndex(where: { $0.name == "spine03" }) ?? lib.bones.firstIndex(where: { $0.name == "spine04" }) else { return nil }
         let S = heads[sb]
-        // the back's surface behind that joint
         let back = body.positions.filter { abs($0.x - S.x) < 0.06 && abs($0.y - S.y) < 0.06 && $0.z < S.z }
-        let backZ = (back.map(\.z).min() ?? (S.z - 0.1)) - 0.02
-        let root = SIMD3<Float>(S.x, S.y + 0.02, backZ)
+        let backZ = (back.map(\.z).min() ?? (S.z - 0.1)) - 0.025
+        let root = SIMD3<Float>(S.x, S.y + 0.03, backZ)
         let bind = (bones: SIMD4<UInt32>(UInt32(sb), 0, 0, 0), weights: SIMD4<Float>(1, 0, 0, 0))
-        var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
-        // a lobe: outline points in its own plane (x out, y up) from the root, metres; u along x, v along y
-        func lobe(_ sx: Float, _ outline: [(Float, Float)], span: Float) {
-            let start = UInt32(out.positions.count)
+        func card(_ sx: Float, width: Float, height: Float, rootV: Float, into out: inout Mesh) {
             let back3 = SIMD3<Float>(0, 0, -1)
-            let outward = simd_normalize(SIMD3<Float>(sx, 0, 0) + back3 * 0.55)          // the V: each side angled back
-            func place(_ x: Float, _ y: Float) -> SIMD3<Float> {
-                let bow: Float = 0.04 * (x / span) * (x / span)                               // a gentle curve back to the tips
-                let p: SIMD3<Float> = root + outward * x + SIMD3<Float>(0, y, 0)
-                return p + back3 * bow + SIMD3<Float>(sx * 0.012, 0, 0)
+            let outward = simd_normalize(SIMD3<Float>(sx, 0, 0) + back3 * 0.5)
+            let n = 8, start = UInt32(out.positions.count)
+            for j in 0...n {
+                for i in 0...n {
+                    let u = Float(i) / Float(n), v = Float(j) / Float(n)
+                    let x: Float = u * width, y: Float = (v - rootV) * height
+                    let bow: Float = 0.05 * u * u                                   // the wing curves back toward its tip
+                    let p: SIMD3<Float> = root + outward * x + SIMD3<Float>(0, y, 0) + back3 * bow + SIMD3<Float>(sx * 0.01, 0, 0)
+                    out.positions.append(p); out.uvs += [u, v]; out.influences.append(bind)
+                }
             }
-            out.positions.append(place(0, 0)); out.uvs += [0, 0.5]; out.influences.append(bind)
-            for (x, y) in outline {
-                out.positions.append(place(x, y))
-                out.uvs += [x / span, 0.5 + y / (span * 1.1)]
-                out.influences.append(bind)
+            for j in 0..<n {
+                for i in 0..<n {
+                    let a = start + UInt32(j * (n + 1) + i), b = a + 1, c = a + UInt32(n + 1), d = c + 1
+                    out.triangles += [a, b, d, a, d, c]
+                }
             }
-            for k in 1..<UInt32(outline.count) { out.triangles += [start, start + k, start + k + 1] }
         }
-        // outlines traced round each lobe (her wings: long rounded upper wings, shorter lower ones)
-        func shape(_ length: Float, _ height: Float, lift: Float, n: Int = 22) -> [(Float, Float)] {
-            var pts: [(Float, Float)] = []
-            for i in 0...n {
-                let t: Float = Float(i) / Float(n) * Float.pi
-                let x: Float = length * (0.5 - 0.5 * cos(t)) + length * 0.08 * sin(t)
-                let along: Float = x / length
-                let y: Float = lift * along + height * sin(t) * (0.55 + 0.45 * along) - height * 0.25 * sin(t)
-                pts.append((x, y))
-            }
-            return pts
-        }
+        var up = Mesh(positions: [], uvs: [], triangles: [], influences: [])
+        var low = Mesh(positions: [], uvs: [], triangles: [], influences: [])
         for sx: Float in [-1, 1] {
-            // her wings: broad rounded upper wings, long teardrop lower wings, about a third bigger than before
-            lobe(sx, shape(0.55, 0.28, lift: 0.3), span: 0.55)          // upper wing, up and out
-            lobe(sx, shape(0.42, 0.15, lift: -0.34), span: 0.55)        // lower wing, down and out
+            card(sx, width: 0.56, height: 0.6, rootV: 0.14, into: &up)        // upper wing: rises up and out
+            card(sx, width: 0.44, height: 0.48, rootV: 0.86, into: &low)       // lower wing: falls down and out
         }
-        return out
+        return (up, low)
     }
 }
 

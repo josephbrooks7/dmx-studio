@@ -2378,7 +2378,7 @@ enum MHCharacter {
         }
         for part in p.parts {
             let material = part.name.hasPrefix("mh_headpiece_") ? headPieceMaterial(part.name.replacingOccurrences(of: "_dress", with: ""))
-                : part.name == "mh_wings_clear" ? clearWingMaterial()
+                : part.name.hasPrefix("mh_wings_clear") ? clearWingMaterial(upper: part.name.hasSuffix("upper"))
                 : part.name == "mh_elfears" ? skinMaterial(a, female: p.female, lib: lib)
                 : part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
                 : part.name == "mh_hairfibers" ? fiberMaterial(part.item!, a)
