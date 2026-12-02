@@ -48,7 +48,10 @@ SLIDER_GROUPS = {
     "cheek": ["l-cheek-bones-decr", "l-cheek-bones-incr", "r-cheek-bones-decr", "r-cheek-bones-incr",
               "l-cheek-volume-decr", "l-cheek-volume-incr", "r-cheek-volume-decr", "r-cheek-volume-incr"],
     "nose": ["nose-volume-decr", "nose-volume-incr", "nose-scale-horiz-decr", "nose-scale-horiz-incr", "nose-scale-vert-decr",
-             "nose-scale-vert-incr", "nose-hump-decr", "nose-hump-incr", "nose-point-down", "nose-point-up"],
+             "nose-scale-vert-incr", "nose-hump-decr", "nose-hump-incr", "nose-point-down", "nose-point-up",
+             # more nose shapes (Joseph: faces too alike, more noses): projection, nostrils, tip width, flare, bridge curve,
+             # septum angle, bridge width — MakeHuman's own nose targets (CC0)
+             "nose-scale-depth-decr", "nose-scale-depth-incr", "nose-nostrils-width-decr", "nose-nostrils-width-incr", "nose-point-width-decr", "nose-point-width-incr", "nose-flaring-decr", "nose-flaring-incr", "nose-curve-concave", "nose-curve-convex", "nose-septumangle-decr", "nose-septumangle-incr", "nose-width1-decr", "nose-width1-incr"],
     "mouth": ["mouth-upperlip-volume-decr", "mouth-upperlip-volume-incr", "mouth-lowerlip-volume-decr", "mouth-lowerlip-volume-incr",
               "mouth-scale-horiz-decr", "mouth-scale-horiz-incr"],
     "eyes": ["l-eye-scale-decr", "l-eye-scale-incr", "r-eye-scale-decr", "r-eye-scale-incr"],
@@ -76,6 +79,11 @@ for g in cat["targets"]:
         idx_all.append(arr["index"][s0:s0 + c]); d_all.append(arr["delta"][s0:s0 + c])
         ranges.append({"name": r["name"], "start": n, "count": c, "license": r.get("license", ""), "source": r.get("source", "")})
         n += c
+# every named slider adjustment must be in the pack (a slider without its target would do nothing in the app)
+have = {r["name"].split("/", 1)[-1] for r in ranges}
+missing = [f"{g}/{t}" for g, want in SLIDER_GROUPS.items() if want for t in want if t not in have]
+if missing:
+    raise SystemExit("slider targets missing from the library: " + ", ".join(missing))
 write_bin(out / "targets.bin", {"kind": "targets", "group": "adult-macro+sliders", "targets": ranges},
           {"index": np.concatenate(idx_all), "delta": np.concatenate(d_all).astype(np.float32)})
 print("targets:", len(ranges))

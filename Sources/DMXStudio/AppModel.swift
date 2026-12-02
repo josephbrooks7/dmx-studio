@@ -835,7 +835,7 @@ final class AppModel: ObservableObject {
             // every new performer gets its own face (Joseph: the faces were too similar): moderate random features
             var look = PerformerAppearance()
             var face: [String: Double] = [:]
-            for k in ["face-width", "face-length", "jaw", "chin", "cheekbones", "cheeks", "nose-size", "nose-width", "nose-length",
+            for k in ["face-width", "face-length", "jaw", "chin", "cheekbones", "cheeks", "nose-size", "nose-width", "nose-length", "nose-depth", "nose-bridge-width", "nose-curve", "nose-tip-width", "nostrils", "nose-flare", "nose-septum",
                       "nose-bridge", "nose-tip", "lips", "mouth-width", "eyes", "brows", "ears"] { face[k] = Double.random(in: -0.5...0.5) }
             look.shapeSliders = face
             let h = [Double.random(in: 0.05...1), Double.random(in: 0.05...1), Double.random(in: 0.05...1)]
