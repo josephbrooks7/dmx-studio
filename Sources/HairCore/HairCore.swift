@@ -30,6 +30,11 @@ public enum HairCore {
         public var positions: [SIMD3<Float>], uvs: [Float], triangles: [UInt32], influences: [Influence]
         public var shades: [Float], colors: [SIMD3<Float>], scalp: [UInt32], info: String
         public var partLine: Float? = nil      // parting x (body space), nil: none
+        // knot checks (HairTest): where a piece of hair folded or bunched on itself and was cut short there, and the
+        // flow of every hair segment (mid point, direction, kind) so the test can find piles of crossing pieces
+        public var knotCuts: [String] = []
+        public var flow: [(SIMD3<Float>, SIMD3<Float>, UInt8)] = []
+        public static let flowKinds = ["layer", "card", "baby", "downy", "part", "braid", "ear piece", "framing", "fuzz"]
     }
     struct BuildMesh { var positions: [SIMD3<Float>]; var uvs: [Float]; var triangles: [UInt32]; var influences: [Influence] }
 
@@ -834,6 +839,45 @@ public enum HairCore {
             let p = pool.isEmpty ? cards : pool
             return p[Int(rng.next() * Float(p.count)) % p.count]
         }
+        // Knots (Joseph: "dont allow for a knot"): a piece of hair that turns back on itself (> ~75° between steps) or
+        // bunches up (over 2.5 cm of its length, ends less than 40 % of that apart) stops just before it. Curls
+        // bunch by design, so only the fold rule applies to them.
+        var kindNow: UInt8 = 0
+        var knotCuts: [String] = []
+        var flow: [(SIMD3<Float>, SIMD3<Float>, UInt8)] = []
+        let curly: Bool = { if case .curls = style.fall { return true }; return styleName.lowercased().contains("curl") || styleName.lowercased().contains("coil") }()
+        func knotCut(_ pts: [SIMD3<Float>]) -> Int? {
+            guard pts.count > 2 else { return nil }
+            var len: [Float] = [0]
+            for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
+            var lastDir: SIMD3<Float>? = nil
+            var j = 0
+            for i in 1..<pts.count {
+                let d = pts[i] - pts[i - 1]
+                if simd_length(d) > 0.0015 {
+                    let dir = simd_normalize(d)
+                    if let ld = lastDir, simd_dot(ld, dir) < 0.25 { return i - 1 }
+                    lastDir = dir
+                }
+                if !curly {
+                    while j < i && len[i] - len[j] > 0.025 { j += 1 }
+                    if j > 0 { let a = j - 1, arc = len[i] - len[a]; if arc > 0.025 && simd_length(pts[i] - pts[a]) < 0.4 * arc { return max(a, 1) } }
+                }
+            }
+            return nil
+        }
+        func noteKnot(_ p: SIMD3<Float>) {
+            if knotCuts.count < 400 {
+                let r = p - H
+                knotCuts.append("\(Result.flowKinds[Int(kindNow)]) at x \(Int(r.x * 100)) y \(Int(r.y * 100)) z \(Int(r.z * 100)) cm")
+            }
+        }
+        func noteFlow(_ pts: [SIMD3<Float>]) {
+            for i in 1..<pts.count {
+                let d = pts[i] - pts[i - 1]; let l = simd_length(d)
+                if l > 1e-5 { flow.append(((pts[i] + pts[i - 1]) / 2, d / l, kindNow)) }
+            }
+        }
         func strip(_ pts: [SIMD3<Float>], width: Float, card: Card, tilt: Float, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float = 1, taper: Float = 0.55, rootWidth: Float = 0.25) {
             guard pts.count > 1 else { return }
             // fewer points where the strip runs straight (real-time budget): keep one every ~1 cm, or sooner where it
@@ -850,6 +894,9 @@ public enum HairCore {
                 kept.append(pts[pts.count - 1])
                 pts = kept
             }
+            if let k = knotCut(pts) { noteKnot(pts[k]); pts = Array(pts.prefix(k + 1)) }
+            guard pts.count > 1 else { return }
+            noteFlow(pts)
             var len: [Float] = [0]
             for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
             let total = max(1e-4, len.last!)
@@ -880,6 +927,10 @@ public enum HairCore {
 
         func ribbon(_ pts: [SIMD3<Float>], sides: [SIMD3<Float>], widths: [Float], card: Card, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float) {
             guard pts.count > 1 else { return }
+            var pts = pts
+            if let k = knotCut(pts) { noteKnot(pts[k]); pts = Array(pts.prefix(k + 1)) }
+            guard pts.count > 1 else { return }
+            noteFlow(pts)
             var len: [Float] = [0]
             for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
             let total = max(1e-4, len.last!)
@@ -1027,7 +1078,9 @@ public enum HairCore {
         }
         let undercutTop = H.y - 0.045 + 0.016 * profile.napeHeight + 0.05 * profile.napeUndercut
         func inUndercut(_ q: SIMD3<Float>) -> Bool { profile.napeUndercut > 0 && q.z < H.z - 0.03 && q.y < undercutTop }
+        kindNow = 0
         for (q, vi) in roots {
+            kindNow = 0
             setTone(q)
             // nape undercut (Joseph's reference): clipped short below a clean line, fading toward the bottom
             if inUndercut(q) {
@@ -1150,6 +1203,7 @@ public enum HairCore {
             // Hairline baby hairs: many very fine, short, see-through hairs lying flat on the skin, starting a few mm
             // inside the hairline and reaching out past it (forehead, temples, around the ears, nape), so the hair
             // fades into the skin instead of ending in a hard edge
+            kindNow = 2
             if onHairline(q), g.count > 2 {
                 let grow = simd_normalize(g[min(2, g.count - 1)] - g[0])
                 let outDir = hairlineOut(q)
@@ -1191,6 +1245,7 @@ public enum HairCore {
         // Cards straight from the strand bundles (Joseph: "build the cards directly from the strand data"): each card
         // follows its bundle's real path, lies across the bundle's real spread and is as wide as the bundle, inner cards
         // first. Kept to this head: roots onto the scalp, off the ears, face, throat and body, resting on the clothes.
+        kindNow = 1
         if !placedCards.isEmpty {
             let scalpPosAll = scalpPts.map { body.positions[$0] }
             let total = Float(placedCards.count)
@@ -1265,6 +1320,7 @@ public enum HairCore {
                 ribbon(pts, sides: sides, widths: widths, card: tile, influence: inf, shade: depth * rnd(0.95, 1.05))
             }
         }
+        kindNow = 3
         // Downy nape (Joseph's nape references): very fine short hairs carry on below the nape hairline onto the neck,
         // thinning out over ~3 cm, so the hairline fades into the skin instead of ending in an edge
         if let firstRoot = roots.first {
@@ -1320,6 +1376,7 @@ public enum HairCore {
                 }
             }
         }
+        kindNow = 4
         if let px = partLineX, let firstRoot = roots.first {
             let inf0 = body.influences[firstRoot.1]
             var line: [SIMD3<Float>] = []
@@ -1346,6 +1403,7 @@ public enum HairCore {
         }
         curMid = baseTone                      // braids, wisps and framing pieces in the base tone
         // Crown braids: alternating short angled strips along a guide from each temple to the tie
+        kindNow = 5
         if style.braids {
             for sx: Float in [-1, 1] {
                 let start = onHead(C + SIMD3(sx * 0.055, 0.06, 0.07), 0.006)
@@ -1374,6 +1432,7 @@ public enum HairCore {
         }
         // Loose temple pieces (Joseph's reference: a loose updo): a few thin, separate strands from the temple and
         // sideburn falling in front of and over the ear to the jaw; sparse, so the ear shows between them
+        kindNow = 6
         if style.earPieces > 0 {
             let inf0 = body.influences[scalpPts[0]]
             for sx: Float in [-1, 1] {
@@ -1397,6 +1456,7 @@ public enum HairCore {
         // Face-framing pieces (Joseph's references): from the front hairline near the part, out past the outer corner
         // of the eye (never over the eyes), then down along the cheekbone and jaw. Wisps: a few short fine ones.
         let frameLen = style.framing > 0 ? style.framing : (style.wisps ? 0.03 : 0)
+        kindNow = 7
         if frameLen > 0 {
             let inf0 = body.influences[scalpPts[0]]
             for sx: Float in [-1, 1] {
@@ -1430,7 +1490,10 @@ public enum HairCore {
         let back = scalpPts.map { body.positions[$0] }.filter { $0.z < C.z - 0.015 }
         let info = "MH_HAIRDBG \(styleName) H \(H) C \(C) scalp verts \(scalpPts.count) back lowest y-H \((back.map(\.y).min() ?? 0) - H.y) roots lowest y-H \((roots.first?.0.y ?? 0) - H.y)\nMH_CARDHAIR \(styleName) roots \(roots.count) triangles \(out.triangles.count / 3)"
         guard !out.triangles.isEmpty else { return nil }
-        return Result(positions: out.positions, uvs: out.uvs, triangles: out.triangles, influences: out.influences, shades: shades, colors: colors,
+        var result = Result(positions: out.positions, uvs: out.uvs, triangles: out.triangles, influences: out.influences, shades: shades, colors: colors,
                       scalp: scalpOut, info: info, partLine: partLineX)
+        result.knotCuts = knotCuts
+        result.flow = flow
+        return result
     }
 }

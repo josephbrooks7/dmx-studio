@@ -120,13 +120,56 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     // eyes: hair in front of the eyes (between the brows and the cheekbones, inside the outer eye corners)
     let eyes = r.positions.filter { $0.y > H.y + 0.005 && $0.y < H.y + 0.055 && $0.z > H.z + 0.04 && abs($0.x - H.x) < 0.045 }.count
     let tris = r.triangles.count / 3
+    // knots (Joseph: "dont allow for a knot"): piles of hair pieces crossing every which way in one spot. Each 1.5 cm
+    // cell's flow tensor: hair that falls together scores near 1, a tangle near 1/3. Curls tangle by design; the
+    // whorl at the top of the head is left out; baby hairs, downy hairs and the part fan out by design.
+    let curlyStyle = style.lowercased().contains("curl") || style.lowercased().contains("coil")
+    var cells: [SIMD3<Int32>: [Int]] = [:]
+    for (i, f) in r.flow.enumerated() where [0, 1, 6, 7].contains(f.2) && f.0.y < H.y + 0.09 {
+        let p = f.0; cells[SIMD3(Int32((p.x / 0.015).rounded(.down)), Int32((p.y / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down))), default: []].append(i)
+    }
+    var piles: [String] = []
+    if !curlyStyle {
+        for (c, ids) in cells where ids.count >= 10 {
+            // largest eigenvalue of the mean of d·dᵀ (power iteration)
+            var v = SIMD3<Float>(0.3, -0.9, 0.2)
+            for _ in 0..<16 {
+                var w = SIMD3<Float>(repeating: 0)
+                for i in ids { let d = r.flow[i].1; w += d * (d * v).sum() }
+                let l = (w * w).sum().squareRoot(); if l < 1e-9 { break }; v = w / l
+            }
+            var lam: Float = 0
+            for i in ids { let d = r.flow[i].1; let t = (d * v).sum(); lam += t * t }
+            lam /= Float(ids.count)
+            if lam < 0.55 {
+                let m = SIMD3<Float>(Float(c.x) + 0.5, Float(c.y) + 0.5, Float(c.z) + 0.5) * 0.015 - H
+                piles.append("x \(Int(m.x * 100)) y \(Int(m.y * 100)) z \(Int(m.z * 100)) cm (\(ids.count) pieces, \(Int(lam * 100)) %)")
+            }
+        }
+    }
+    // standing up on top of the head (flat tabs at the crown): pieces pointing up, well off the scalp
+    var scalpGrid: [SIMD3<Int32>: [Int]] = [:]
+    for i in scalpPts { let p = body.positions[i]; scalpGrid[SIMD3(Int32((p.x / 0.02).rounded(.down)), Int32((p.y / 0.02).rounded(.down)), Int32((p.z / 0.02).rounded(.down))), default: []].append(i) }
+    func scalpDist(_ p: SIMD3<Float>) -> Float {
+        let c = SIMD3(Int32((p.x / 0.02).rounded(.down)), Int32((p.y / 0.02).rounded(.down)), Int32((p.z / 0.02).rounded(.down)))
+        var best: Float = 1
+        for dx in Int32(-2)...2 { for dy in Int32(-2)...2 { for dz in Int32(-2)...2 {
+            for j in scalpGrid[c &+ SIMD3(dx, dy, dz)] ?? [] { let v = body.positions[j] - p; best = min(best, (v * v).sum().squareRoot()) }
+        } } }
+        return best
+    }
+    let standing = curlyStyle ? 0 : r.flow.filter { $0.0.y > H.y + 0.09 && $0.1.y > 0.6 && $0.2 <= 1 && scalpDist($0.0) > 0.03 }.count
+    var cutKinds: [String: Int] = [:]
+    for k in r.knotCuts { cutKinds[String(k.split(separator: " ").first ?? ""), default: 0] += 1 }
     var problems: [String] = []
+    if !piles.isEmpty { problems.append("knot\(piles.count > 1 ? "s" : "") at " + piles.sorted().prefix(6).joined(separator: ", ")) }
+    if standing > 8 { problems.append("hair standing up off the crown (\(standing) pieces)") }
     if frontN > 0 && frontPct < 85 { problems.append("bare patch at the front hairline (\(Int(frontPct)) % covered)") }
     if crownN > 0 && crownPct < 90 { problems.append("thin crown (\(Int(crownPct)) % covered)") }
     if throat > 40 { problems.append("hair across the throat (\(throat) points)") }
     if eyes > 20 { problems.append("hair over the eyes (\(eyes) points)") }
     if tris > 180_000 { problems.append("too heavy (\(tris) triangles)") }
-    let line = "HAIRQA \(problems.isEmpty ? "PASS" : "FAIL") \(style): front \(Int(frontPct)) % · crown \(Int(crownPct)) % · throat \(throat) · eyes \(eyes) · \(tris) tris" +
+    let line = "HAIRQA \(problems.isEmpty ? "PASS" : "FAIL") \(style): front \(Int(frontPct)) % · crown \(Int(crownPct)) % · throat \(throat) · eyes \(eyes) · knots \(piles.count) · standing \(standing) · folds cut \(r.knotCuts.count)\(cutKinds.isEmpty ? "" : " (" + cutKinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") + ")") · \(tris) tris" +
         (problems.isEmpty ? "" : " — " + problems.joined(separator: "; "))
     return (problems.isEmpty, line)
 }
