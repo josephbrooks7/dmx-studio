@@ -260,14 +260,15 @@ extension MHCharacter {
         return p
     }
 
-    static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64, appearance: PerformerAppearance) -> Mesh? {
+    static func buildCardHair(_ styleName: String, body: Mesh, heads: [SIMD3<Float>], lib: MHLibrary, seed: UInt64, appearance: PerformerAppearance,
+                              clothes: [(positions: [SIMD3<Float>], triangles: [UInt32])] = []) -> Mesh? {
         // the builder lives in HairCore (plain Swift, also built on Linux for the fast hair test renders)
         let profile = hairProfile(appearance)
         guard let sheet = sheet(for: styleName, profile: profile), let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return nil }
         let cards = sheet.cards.map { HairCore.Card(kind: $0.kind, role: $0.role, u: $0.u, v: $0.v, w: $0.w, h: $0.h) }
         // Hair detail inside the Mac's budget (PerformanceGuard: lighter on smaller Macs and while the Mac is busy), and
         // a hard ceiling per hairstyle: over it, the style is grown again at the detail that fits.
-        let hbody = HairCore.Body(positions: body.positions, triangles: body.triangles, influences: body.influences)
+        let hbody = HairCore.Body(positions: body.positions, triangles: body.triangles, influences: body.influences, clothes: clothes)
         let detail = hairDetailFactor * PerformanceGuard.shared.hairBudget
         guard var r = HairCore.build(styleName, body: hbody, head: heads[hb], cards: cards, seed: seed, detailFactor: detail, profile: profile) else { return nil }
         let maxTriangles = 180_000

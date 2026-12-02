@@ -1903,7 +1903,9 @@ enum MHCharacter {
         if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
-            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed, appearance: a) {
+            // the hair rests on what the character wears over the upper body (shirt, dress, jacket), or on skin
+            let worn = fitted.filter { ["top", "outfit", "jacket", "coat", "dress"].contains($0.0.slot) }.map { (positions: $0.1.positions, triangles: $0.1.triangles) }
+            if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed, appearance: a, clothes: worn) {
                 fitted.append((cardHairItem(style), cards))
                 cardShade = lastCardShade
                 cardColor = lastCardColor
@@ -2365,6 +2367,34 @@ enum MHCharacter {
             }
             if unlit { node.geometry?.materials.forEach { $0.lightingModel = .constant } }
             rigRoot.addChildNode(node)
+            // Glasses sit on the face (Joseph: "add a little shadow to glasses … they seem to be sitting funny"): a soft
+            // contact shadow of the frame on the skin — the same frame shape pressed onto the face a few millimetres
+            // behind it, slightly widened, drawn as a faint dark blend under the glasses.
+            if part.item?.slot == "glasses", !unlit, let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
+                let shade = SCNMaterial()
+                shade.lightingModel = .constant
+                shade.diffuse.contents = NSColor.black
+                shade.transparent.contents = material.diffuse.contents      // the frame's own alpha: lenses stay clear
+                shade.transparencyMode = .aOne
+                shade.transparency = 0.28
+                shade.blendMode = .alpha
+                shade.writesToDepthBuffer = false
+                shade.isDoubleSided = true
+                let c = boneHeads[hb] + SIMD3<Float>(0, 0.06, -0.01)
+                shade.shaderModifiers = [.geometry: """
+                    #pragma arguments
+                    float3 headCentre;
+                    #pragma body
+                    float3 p = _geometry.position.xyz;
+                    float3 toHead = normalize(headCentre - p);
+                    // onto the skin behind the frame, a touch wider so the shadow edge is soft
+                    _geometry.position.xyz = p + toHead * 0.0045 + (p - headCentre) * 0.015;
+                    """]
+                shade.setValue(NSValue(scnVector3: SCNVector3(c)), forKey: "headCentre")
+                let shadow = skinned(part, material: shade, boneNodes: boneNodes, inverseBind: inverseBind, skeleton: armature)
+                shadow.name = "mh_glasses_shadow"; shadow.renderingOrder = 9; shadow.castsShadow = false
+                rigRoot.addChildNode(shadow)
+            }
         }
 
         var index: [String: Int] = [:]
