@@ -391,9 +391,17 @@ public enum HairCore {
             ears.append(Ear(c: (lo + hi) / 2, r: pointwiseMax((hi - lo) / 2, SIMD3(0.006, 0.01, 0.01))))
         }
         func keepOffEars(_ p: inout SIMD3<Float>, _ m: Float) {
+            // Out of the ear always outward and back, never forward: pushed straight out from the ear's centre, hair
+            // landing on top of the ear went forward on one side of the centre and back on the other, crossed, and
+            // piled into a knot above the ear (Joseph's screenshots)
             for e in ears {
                 let rel = (p - e.c) / (e.r + m), l = simd_length(rel)
-                if l < 1, l > 1e-5 { p = e.c + rel / l * (e.r + m) }
+                guard l < 1, l > 1e-5 else { continue }
+                let sx: Float = e.c.x >= H.x ? 1 : -1
+                let r0 = p - e.c
+                let dir = simd_normalize(SIMD3(sx * max(r0.x * sx, 0.006), r0.y * 0.6, min(r0.z, 0) - 0.004))
+                let t = 1 / simd_length(dir / (e.r + m))
+                p = e.c + dir * t
             }
         }
         func ear(_ sx: Float) -> Ear? { ears.first { ($0.c.x - H.x) * sx > 0 } }

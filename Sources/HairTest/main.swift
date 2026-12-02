@@ -129,8 +129,12 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
         let p = f.0; cells[SIMD3(Int32((p.x / 0.015).rounded(.down)), Int32((p.y / 0.015).rounded(.down)), Int32((p.z / 0.015).rounded(.down))), default: []].append(i)
     }
     var piles: [String] = []
+    // ties, buns and braids gather every piece into one spot by design
+    let gathered = ["bun", "updo", "ponytail", "pulled back", "puff", "braid"].contains { style.lowercased().contains($0) }
     if !curlyStyle {
         for (c, ids) in cells where ids.count >= 10 {
+            let mid = SIMD3<Float>(Float(c.x) + 0.5, Float(c.y) + 0.5, Float(c.z) + 0.5) * 0.015
+            if gathered && mid.z < H.z - 0.06 && mid.y > H.y - 0.06 { continue }
             // largest eigenvalue of the mean of d·dᵀ (power iteration)
             var v = SIMD3<Float>(0.3, -0.9, 0.2)
             for _ in 0..<16 {
@@ -143,7 +147,9 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
             lam /= Float(ids.count)
             if lam < 0.55 {
                 let m = SIMD3<Float>(Float(c.x) + 0.5, Float(c.y) + 0.5, Float(c.z) + 0.5) * 0.015 - H
-                piles.append("x \(Int(m.x * 100)) y \(Int(m.y * 100)) z \(Int(m.z * 100)) cm (\(ids.count) pieces, \(Int(lam * 100)) %)")
+                var byKind: [String: Int] = [:]
+                for i in ids { byKind[HairCore.Result.flowKinds[Int(r.flow[i].2)], default: 0] += 1 }
+                piles.append("x \(Int(m.x * 100)) y \(Int(m.y * 100)) z \(Int(m.z * 100)) cm (\(byKind.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " ")), \(Int(lam * 100)) %)")
             }
         }
     }
@@ -158,7 +164,7 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
         } } }
         return best
     }
-    let standing = curlyStyle ? 0 : r.flow.filter { $0.0.y > H.y + 0.09 && $0.1.y > 0.6 && $0.2 <= 1 && scalpDist($0.0) > 0.03 }.count
+    let standing = curlyStyle || gathered || style.lowercased().contains("afro") ? 0 : r.flow.filter { $0.0.y > H.y + 0.09 && $0.1.y > 0.6 && $0.2 <= 1 && scalpDist($0.0) > 0.03 }.count
     var cutKinds: [String: Int] = [:]
     for k in r.knotCuts { cutKinds[String(k.split(separator: " ").first ?? ""), default: 0] += 1 }
     var problems: [String] = []
