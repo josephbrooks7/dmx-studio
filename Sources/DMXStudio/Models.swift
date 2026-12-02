@@ -63,7 +63,8 @@ struct Palette: Identifiable, Hashable {
         Palette(id: "Deep Blue", colors: [RGB(hex: 0x0A1AFF), RGB(hex: 0x4B0FA8), RGB(hex: 0x002A6E), RGB(hex: 0x7A5CFF)]),
         Palette(id: "Aurora", colors: [RGB(hex: 0x00FF9C), RGB(hex: 0x00B3A4), RGB(hex: 0x6A3CFF), RGB(hex: 0x2EFF4F)]),
         Palette(id: "Rainbow", colors: [RGB(hex: 0xFF0000), RGB(hex: 0xFF8C00), RGB(hex: 0xFFE600), RGB(hex: 0x00E040), RGB(hex: 0x0070FF), RGB(hex: 0x9B00FF)]),
-        Palette(id: "Fairy", colors: [RGB(hex: 0xFFB7E6), RGB(hex: 0xC9A0FF), RGB(hex: 0x9FFFE0), RGB(hex: 0xFFE9A0)]),
+        // pink, violet, aqua, gold — saturated: pastels on a real LED fixture are mostly white and read as grey
+        Palette(id: "Fairy", colors: [RGB(hex: 0xFF3CC8), RGB(hex: 0x9A40FF), RGB(hex: 0x00F0C0), RGB(hex: 0xFFB020)]),
         Palette(id: "Fantasy", colors: [RGB(hex: 0x7A00FF), RGB(hex: 0x00D0A0), RGB(hex: 0xFFC040), RGB(hex: 0xFF40C0)]),
         Palette(id: "Galaxy", colors: [RGB(hex: 0x1A00FF), RGB(hex: 0x8A00FF), RGB(hex: 0xFF00C8), RGB(hex: 0x00C8FF)]),
         Palette(id: "Dragon", colors: [RGB(hex: 0xFF2000), RGB(hex: 0xFF8000), RGB(hex: 0xFFC000), RGB(hex: 0x8000FF)]),

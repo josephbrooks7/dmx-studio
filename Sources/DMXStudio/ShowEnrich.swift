@@ -1,6 +1,37 @@
 import Foundation
 
 extension ShowGenerator {
+    /// How colourful a palette is on the lights: the average saturation of its colours (white = 0)
+    static func colorfulness(_ palette: String) -> Double {
+        let cs = Palette.named(palette).colors
+        guard !cs.isEmpty else { return 0 }
+        return cs.reduce(0.0) { acc, c in let mx = max(c.r, c.g, c.b); return acc + (mx > 0 ? (mx - min(c.r, c.g, c.b)) / mx : 0) } / Double(cs.count)
+    }
+
+    /// No long washed-out stretches: white-ish palettes (Ice, Warm White, Gold…) are fine for a moment, but more
+    /// than ~30 s of them in a row reads as "not very colorful" (Joseph). In such a run every other look takes a
+    /// colourful neighbour of its palette, so the stretch alternates instead of staying pale.
+    static func keepColorful(_ s: inout [ShowSection], variation: Int) {
+        let richer: [String: [String]] = ["Ice": ["Ocean", "Deep Blue"], "Warm White": ["Sunset", "Fire"], "Gold": ["Sunset", "Dragon"],
+                                          "Full White": ["Ocean", "Purple Haze"], "Lime Club": ["Rave", "Forest"]]
+        func pale(_ k: Int) -> Bool { colorfulness(s[k].palette) < 0.5 }
+        let live = s.indices.filter { s[$0].empty != true && s[$0].transition == nil && s[$0].effect != .blackout
+                                       && !s[$0].name.hasPrefix("Silence") }
+        var run: [Int] = []
+        func fix() {
+            defer { run = [] }
+            guard let f = run.first, let l = run.last, s[l].end - s[f].start > 30 else { return }
+            for (n, k) in run.enumerated() where n % 2 == 1 {
+                // short white flashes and strobes are meant to be white
+                if [.strobe, .stutter, .blinderHits].contains(s[k].effect) { continue }
+                let opts = richer[s[k].palette] ?? ["Purple Haze", "Ocean"]
+                s[k].palette = opts[(n / 2 + variation) % opts.count]
+            }
+        }
+        for k in live { if pale(k) { run.append(k) } else { fix() } }
+        fix()
+    }
+
     /// Uses the newer tools when a show is built: transitions at the big moments, variety from the effects
     /// library for repeated parts, and phase / mirrored order / beam patterns on the big sections.
     /// Runs before `fit`, so the result still matches what the lights can do.

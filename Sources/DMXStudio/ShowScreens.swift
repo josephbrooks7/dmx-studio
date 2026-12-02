@@ -254,7 +254,11 @@ struct MainShell: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // what the lights are doing, docked on the right of every page but Stage (the page makes room)
             .modifier(OutputSidePanel(show: tab != .stage) { tab = .stage })
+            // a page taller than its space must not spill over the tab bar: it hid the bar and swallowed
+            // clicks on the tabs (Joseph: clicking Stage from Songs did nothing)
+            .clipped()
             BottomBar(tab: $tab)
+                .zIndex(10)   // always above the page, for drawing and for clicks
         }
         .background(Theme.bg)
         .onAppear {
@@ -429,6 +433,8 @@ struct BottomBar: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 8)
         .background(Color.black.opacity(0.55))
+        .background(Theme.bg)            // solid: nothing from the page shows through
+        .contentShape(Rectangle())
     }
 }
 
@@ -1460,6 +1466,18 @@ struct SongsScreen: View {
                                     Button("Learn Again") { model.learn(s.id) }
                                     Button("Deep Learn (with stems)") { model.deepLearn(s.id) }
                                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([s.url]) }
+                                    Divider()
+                                    if s.shows.count > 1 {
+                                        Menu("Export Show…") {
+                                            ForEach(s.shows) { sh in
+                                                Button(sh.id == s.activeShow?.id ? "\(sh.name) (current)" : sh.name) { model.exportShowWithPanel(songID: s.id, showID: sh.id) }
+                                            }
+                                        }
+                                    } else {
+                                        Button("Export Show…") { model.exportShowWithPanel(songID: s.id) }.disabled(s.shows.isEmpty)
+                                    }
+                                    Button("Import Show…") { model.importShowWithPanel(songID: s.id) }
+                                    Divider()
                                     if let f = s.analysis?.stemsFolder, FileManager.default.fileExists(atPath: f) {
                                         Button("Show Stems in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: f)]) }
                                     }

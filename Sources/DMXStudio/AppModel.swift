@@ -431,6 +431,15 @@ final class AppModel: ObservableObject {
         // Space = play/pause, hold F = flash, hold S = strobe (not while typing)
         // Double-click a song in the library: play it (the list's own selection handling swallows
         // SwiftUI double-tap gestures on macOS 12, so watch the clicks directly)
+        // Control-click = right-click everywhere. Lists and timelines that track clicks with drag gestures would
+        // otherwise take a control-click as an ordinary click, and their right-click menus would never open.
+        controlClickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { e in
+            guard e.modifierFlags.contains(.control), e.window != nil else { return e }
+            return NSEvent.mouseEvent(with: e.type == .leftMouseDown ? .rightMouseDown : .rightMouseUp,
+                                      location: e.locationInWindow, modifierFlags: e.modifierFlags.subtracting(.control),
+                                      timestamp: e.timestamp, windowNumber: e.windowNumber, context: nil,
+                                      eventNumber: e.eventNumber, clickCount: e.clickCount, pressure: e.pressure) ?? e
+        }
         mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseUp]) { [weak self] e in
             guard let self, e.clickCount == 2, self.songListHovered else { return e }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -925,6 +934,7 @@ final class AppModel: ObservableObject {
         for j in songs[i].shows.indices {
             var secs = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: songs[i].shows[j].style, variation: songs[i].shows[j].variation, design: songs[i].shows[j].design)
             if useLibraryInShows { ShowGenerator.enrich(&secs, a, presets: presets, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&secs, a, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&secs, variation: songs[i].shows[j].variation)
             ShowGenerator.fit(&secs, to: onLights.filter { $0.effectiveBehavior == .sequence })
             songs[i].shows[j].sections = secs
             songs[i].shows[j].fixtureIDs = onLights.isEmpty ? nil : onLights.map(\.id)
@@ -1981,6 +1991,7 @@ final class AppModel: ObservableObject {
     var songListHovered = false
     var hoveredSongID: UUID?
     private var mouseMonitor: Any?
+    private var controlClickMonitor: Any?
     /// Songs waiting for an internet connection to download the lyrics model (once)
     private var waitingForNetwork: [UUID] = []
     private var netMonitor: NWPathMonitor?
@@ -2605,6 +2616,7 @@ final class AppModel: ObservableObject {
         var secs = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: songs[i].shows[j].style, variation: songs[i].shows[j].variation,
                                                 design: songs[i].shows[j].design)
         if useLibraryInShows { ShowGenerator.enrich(&secs, a, presets: presets, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&secs, a, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&secs, variation: songs[i].shows[j].variation)
         ShowGenerator.fit(&secs, to: onLights.filter { $0.effectiveBehavior == .sequence })
         songs[i].shows[j].sections = secs
         songs[i].shows[j].builtFor = rigDescription
@@ -2622,6 +2634,7 @@ final class AppModel: ObservableObject {
         let blend = design ?? songs[i].activeShow?.design
         var sections = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: st, variation: variation, design: blend)
         if useLibraryInShows { ShowGenerator.enrich(&sections, a, presets: presets, variation: variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&sections, a, variation: variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&sections, variation: variation)
         ShowGenerator.fit(&sections, to: onLights.filter { $0.effectiveBehavior == .sequence })
         var show = LightShow(name: name, style: st, variation: variation, sections: sections,
                              fixtureIDs: onLights.isEmpty ? nil : onLights.map(\.id))
@@ -2635,6 +2648,85 @@ final class AppModel: ObservableObject {
         guard let i = index(of: songID) else { return }
         songs[i].shows.removeAll { $0.id == showID }
         if songs[i].activeShowID == showID { songs[i].activeShowID = songs[i].shows.first?.id }
+    }
+
+    // MARK: Show files (.dmxshow): one light show saved on its own, to reuse, share or send
+
+    /// What's in a .dmxshow file: the show, plus which song it was made for so importing can tell
+    struct ShowFile: Codable {
+        var format = "dmx-studio-show"
+        var version = 1
+        var songTitle: String
+        var artist: String?
+        var songDuration: Double?
+        var exported = Date()
+        var show: LightShow
+    }
+    static let showExtension = "dmxshow"
+
+    /// Asks where to save, then writes one show of a song as a .dmxshow file (readable JSON)
+    func exportShowWithPanel(songID: UUID, showID: UUID? = nil) {
+        guard let song = song(songID), let show = (showID.flatMap { id in song.shows.first { $0.id == id } } ?? song.activeShow) else {
+            ErrorCenter.shared.report(area: "Export", message: "This song doesn't have a show to export yet.", details: "")
+            return
+        }
+        let panel = NSSavePanel()
+        panel.title = "Export Show"
+        panel.message = "Saves the show \"\(show.name)\" for \"\(song.title)\" as a file you can import again, use on another computer or share."
+        panel.nameFieldStringValue = LibraryFiles.safeName("\(song.title) — \(show.name)") + "." + Self.showExtension
+        panel.allowedFileTypes = [Self.showExtension]
+        panel.directoryURL = LibraryFiles.folder("Exports")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let file = ShowFile(songTitle: song.title, artist: song.artist, songDuration: song.analysis?.duration, show: show)
+        do {
+            let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]; enc.dateEncodingStrategy = .iso8601
+            try enc.encode(file).write(to: url, options: .atomic)
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } catch {
+            ErrorCenter.shared.report(area: "Export", message: "Couldn't export the show: \(error.localizedDescription)", details: "\(error)")
+        }
+    }
+
+    /// Asks for .dmxshow files and adds each as a new show on this song (the song's own shows are kept)
+    func importShowWithPanel(songID: UUID) {
+        let panel = NSOpenPanel()
+        panel.title = "Import Show"
+        panel.message = "Adds the show to this song as a new show. Your existing shows stay."
+        panel.allowedFileTypes = [Self.showExtension, "json"]
+        panel.allowsMultipleSelection = true
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls { importShowFile(url, into: songID) }
+    }
+
+    func importShowFile(_ url: URL, into songID: UUID) {
+        guard let i = index(of: songID) else { return }
+        do {
+            let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
+            let file = try dec.decode(ShowFile.self, from: Data(contentsOf: url))
+            var show = file.show
+            show.id = UUID()
+            show.sections = show.sections.map { var x = $0; x.id = UUID(); return x }
+            show.hits = show.hits?.map { var h = $0; h.id = UUID(); return h }
+            // made for another song: keep it, say where it came from, and fit it to this song's length
+            if file.songTitle != songs[i].title { show.name += " (from \(file.songTitle))" }
+            if let d = songs[i].analysis?.duration, d > 0 {
+                show.sections = show.sections.filter { $0.start < d - 0.25 }
+                if !show.sections.isEmpty {
+                    let last = show.sections.count - 1
+                    // a show from a longer song is cut at the end; one from a shorter song holds its last look to the end
+                    show.sections[last].end = d
+                }
+                show.hits = show.hits?.filter { $0.time < d }
+            }
+            guard !show.sections.isEmpty else {
+                ErrorCenter.shared.report(area: "Import", message: "\(url.lastPathComponent) has no looks that fit this song.", details: "")
+                return
+            }
+            songs[i].shows.append(show)
+            songs[i].activeShowID = show.id
+        } catch {
+            ErrorCenter.shared.report(area: "Import", message: "\(url.lastPathComponent) isn't a DMX Studio show file.", details: "\(error)")
+        }
     }
 
     func duplicateShow(songID: UUID, showID: UUID) {
@@ -2943,6 +3035,7 @@ final class AppModel: ObservableObject {
             for j in songs[i].shows.indices {
                 var secs = ShowGenerator.generateShaped(a, peak: songs[i].peakGenre ?? a.suggestedPeakStyle, style: songs[i].shows[j].style, variation: songs[i].shows[j].variation, design: songs[i].shows[j].design)
                 if useLibraryInShows { ShowGenerator.enrich(&secs, a, presets: presets, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) } else { ShowGenerator.learnedRules(&secs, a, variation: songs[i].shows[j].variation, lyrics: songs[i].lyrics) }
+        ShowGenerator.keepColorful(&secs, variation: songs[i].shows[j].variation)
                 ShowGenerator.fit(&secs, to: seq)
                 songs[i].shows[j].sections = secs
                 songs[i].shows[j].fixtureIDs = onLights.isEmpty ? nil : onLights.map(\.id)
