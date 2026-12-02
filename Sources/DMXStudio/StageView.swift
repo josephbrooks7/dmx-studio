@@ -671,6 +671,10 @@ struct StageInspector: View {
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Tattoo Choker","Lace Choker","Layered Chokers","Wings"], id: \.self) { Text($0).tag($0) }
                             }
+                            Toggle("Elf ears", isOn: Binding(get: { appearance.elfEars ?? false }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.elfEars = v ? true : nil; $0.performerAppearance = a } }))
+                            Picker("Hair flowers", selection: Binding(get: { appearance.hairFlowers ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairFlowers = v == "None" ? nil : v; $0.performerAppearance = a } })) {
+                                ForEach(MHCharacter.hairFlowerOptions, id: \.self) { Text($0).tag($0) }
+                            }
                             if (appearance.accessory ?? "").contains("Choker") {
                                 Picker("Charm", selection: Binding(get: { appearance.chokerCharm ?? (appearance.accessory == "Lace Choker" ? "Heart" : "None") }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.chokerCharm = v; $0.performerAppearance = a } })) {
                                     ForEach(["None","Heart","Crystal","Gem"], id: \.self) { Text($0).tag($0) }

@@ -56,9 +56,9 @@ jobs:
           r body-feminine Body=Feminine "HairItem=Side-Part Waves" HairColor=1 Clothing=Casual Lighting=studio Face=1 DumpBody=packaging/makehuman/app-review/test-bodies/feminine.json
           r body-masculine Body=Masculine "HairItem=Short Crop" HairColor=1 Clothing=Casual Lighting=studio Face=1 DumpBody=packaging/makehuman/app-review/test-bodies/masculine.json
           # starter characters with converted hair, clothes and glasses (throat, hair on the shirt, glasses on the face)
-          r starter-forest-fairy "Starter=Forest Fairy" Lighting=studio Face=1
-          r starter-forest-fairy-turn "Starter=Forest Fairy" Lighting=studio Turn=1
-          r starter-forest-fairy-full "Starter=Forest Fairy" Lighting=studio
+          r starter-sparkle-glitch "Starter=Sparkle Glitch" Lighting=studio Face=1
+          r starter-sparkle-glitch-turn "Starter=Sparkle Glitch" Lighting=studio Turn=1
+          r starter-sparkle-glitch-full "Starter=Sparkle Glitch" Lighting=studio
           r starter-indie-bassist Body=Androgynous Clothing=Casual Accessory=Glasses "HairItem=Shoulder Waves" HairColor=1 Lighting=studio Face=1
           r starter-indie-bassist-turn Body=Androgynous Clothing=Casual Accessory=Glasses "HairItem=Shoulder Waves" HairColor=1 Lighting=studio Turn=1
           r starter-shirt-long Body=Masculine Clothing=Formal Accessory=Glasses "HairItem=Long Curls" HairColor=1 Lighting=studio Face=1

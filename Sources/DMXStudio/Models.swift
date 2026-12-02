@@ -1016,6 +1016,10 @@ struct PerformerAppearance: Codable, Hashable {
     var napeWisps: Double? = nil
     /// Nape undercut: clipped short below a line at the back, 0 none … 1 high (nil = none)
     var napeUndercut: Double? = nil
+    /// Elf ear tips on the top of the ears (nil = off) and flowers in the hair: "Flower headband", "Flower clips"
+    /// (nil = none) — Joseph's fairy photoshoot
+    var elfEars: Bool? = nil
+    var hairFlowers: String? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none
@@ -1087,13 +1091,14 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             if !face.isEmpty { a.shapeSliders = face }
             a.ancestry = heritage
             a.hairColorStyle = colorStyle
+            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband" }
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
         return [
-            // Forest Fairy (Joseph's fairy photoshoot): the look, not the person — her own invented face. Long rainbow
+            // Sparkle Glitch (Joseph's fairy photoshoot): the look, not the person — her own invented face. Long rainbow
             // mermaid waves with a curled fringe and space buns, a flowing goddess gown in butter yellow, fairy wings.
-            make("Forest Fairy", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Wings", style: "Fairy Mermaid Waves",
+            make("Sparkle Glitch", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Wings", style: "Fairy Mermaid Waves",
                  face: ["face-width": -0.2, "face-length": 0.1, "jaw": -0.4, "chin": -0.1, "cheekbones": 0.3, "cheeks": 0.35, "nose-size": -0.25,
                         "nose-width": -0.1, "nose-length": -0.15, "nose-bridge": -0.2, "nose-tip": 0.45, "lips": 0.35, "mouth-width": -0.15,
                         "eyes": 0.45, "brows": -0.1, "ears": 0.1],

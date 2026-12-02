@@ -34,7 +34,7 @@ public enum HairCore {
         // flow of every hair segment (mid point, direction, kind) so the test can find piles of crossing pieces
         public var knotCuts: [String] = []
         public var flow: [(SIMD3<Float>, SIMD3<Float>, UInt8)] = []
-        public static let flowKinds = ["layer", "card", "baby", "downy", "part", "braid", "ear piece", "framing", "fuzz", "space bun"]
+        public static let flowKinds = ["layer", "card", "baby", "downy", "part", "braid", "ear piece", "framing", "fuzz", "space bun", "fringe curl"]
     }
     struct BuildMesh { var positions: [SIMD3<Float>]; var uvs: [Float]; var triangles: [UInt32]; var influences: [Influence] }
 
@@ -635,6 +635,8 @@ public enum HairCore {
             let fringe = style.fringeTo != nil && front && abs(root.x - H.x) < style.fringeWidth && root.y > H.y + 0.095
             // choppy fringe: each piece ends at its own height (one height read as a hard straight bar)
             let fringeEnd = (style.fringeTo ?? 0.09) + rnd(-0.014, 0.012)
+            // a tousled curly fringe (Joseph's close-ups): each piece leans its own way
+            let fringeLean: Float = style.fringeCurl > 0 ? rnd(-0.7, 0.7) : 0
             var p = onHead(root, off)
             pts.append(p)
             let step: Float = 0.01
@@ -697,7 +699,7 @@ public enum HairCore {
                 } else if fringe {
                     want = style.curtain ? SIMD3((root.x >= H.x ? 1 : -1) * 0.9, -0.55, 0.45)  // curtain: out from the centre
                          : style.sweep != 0 ? SIMD3(style.sweep * 0.9, -0.45, 0.55)        // swept across the forehead
-                                            : SIMD3((root.x - H.x) * 5, -0.75, 0.65)            // bangs: down from each root, fanning out a little
+                                            : SIMD3((root.x - H.x) * 5 + fringeLean, -0.75, 0.65)  // bangs: down from each root, fanning out a little
                                                                                                 // (straight forward pulled them all into a V)
                 } else if let px = partX {
                     let side: Float = p.x >= px ? 1 : -1
@@ -748,15 +750,19 @@ public enum HairCore {
             }
             // a curled fringe: each piece's end turns out from the forehead and up, a loose C (never down over the eyes)
             if fringe && style.fringeCurl > 0, pts.count > 2, let last = pts.last {
+                kindNow = 10                       // curls cross each other by design (the knot check leaves them out)
                 let nrm = simd_normalize(last - C)
                 var t0 = simd_normalize(last - pts[pts.count - 2]); t0 -= nrm * simd_dot(t0, nrm)
                 if simd_length(t0) > 1e-5 {
                     t0 = simd_normalize(t0)
-                    let rc = 0.007 * style.fringeCurl * rnd(0.75, 1.25), total = rnd(2.2, 3.4)
-                    let centre = last + nrm * rc
+                    // each curl turns out and to its own side (a row of identical curls read as a frill)
+                    let sideDir = simd_normalize(simd_cross(nrm, t0))
+                    let nrmC = simd_normalize(nrm + sideDir * rnd(-0.8, 0.8))
+                    let rc = 0.007 * style.fringeCurl * rnd(0.6, 1.3), total = rnd(2.0, 3.6)
+                    let centre = last + nrmC * rc
                     for k in 1...9 {
                         let th = total * Float(k) / 9
-                        pts.append(centre - nrm * (rc * cos(th)) + t0 * (rc * sin(th)))
+                        pts.append(centre - nrmC * (rc * cos(th)) + t0 * (rc * sin(th)))
                     }
                 }
             }
@@ -855,9 +861,9 @@ public enum HairCore {
                     // two rhythms together so they ripple unevenly like real crimped hair, not a ruled zigzag
                     let ramp = min(1, 0.25 + u * 3)
                     // (sized so a step turns ~50° at most at a crest: the knot rule cuts a lock that turns back on itself)
-                    let w1 = phase + s / (0.032 * perScale) * 2 * .pi, w2 = phase * 1.7 + s / (0.05 * perScale) * 2 * .pi
+                    let w1 = phase + s / (0.046 * perScale) * 2 * .pi, w2 = phase * 1.7 + s / (0.071 * perScale) * 2 * .pi
                     // waving side to side only: adding an in-and-out part turned each lock into a helix (a twisted rope)
-                    off3 = side * (0.0055 * ramp * (0.8 * sin(w1) + 0.3 * sin(w2))) + out * (0.0006 * ramp * sin(w1 * 0.5))
+                    off3 = side * (0.0085 * ramp * (0.8 * sin(w1) + 0.3 * sin(w2))) + out * (0.0006 * ramp * sin(w1 * 0.5))
                 }
                 let jj = min(shapeDev.count - 1, Int(u * Float(shapeDev.count - 1)))
                 off3 += (side * shapeDev[jj].x + out * shapeDev[jj].y) * fallLen
@@ -1378,8 +1384,6 @@ public enum HairCore {
                 setTone(root)
                 // wide bundles use the dense tile, narrow ones the lock and single-strand tiles
                 let wMid = widths[widths.count / 2]
-                // the strand data's loose single strands (a bundle of a few hairs, very narrow): left out, same reason
-                if wMid < 0.005 || c.strands < 4 { continue }
                 let tile = wMid > 0.014 ? pick(style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base) : (wMid > 0.007 ? pick(style.tiles.lock) : pickFirst([style.tiles.top, "Flyaways"]))
                 let depth: Float = 0.86 + 0.18 * Float(rank) / total            // inner cards darker (shadowed by the outer ones)
                 ribbon(pts, sides: sides, widths: widths, card: tile, influence: inf, shade: depth * rnd(0.95, 1.05))

@@ -1,0 +1,232 @@
+import SceneKit
+import simd
+import HairCore
+
+// Head pieces (Joseph's fairy photoshoot): elf ear tips and flowers in the hair. Our own geometry, built on this body
+// and this hairstyle: the ear tips grow from the top of the body's own ears, the flowers sit on the hair's outside.
+// Both follow the head bone.
+extension MHCharacter {
+    static let hairFlowerOptions = ["None", "Flower headband", "Flower clips"]
+
+    /// Flat colours of the pieces, by part name
+    static let headPieceColors: [String: (color: NSColor, metal: CGFloat, rough: CGFloat)] = [
+        "mh_headpiece_pink": (NSColor(calibratedRed: 0.96, green: 0.62, blue: 0.8, alpha: 1), 0, 0.6),
+        "mh_headpiece_lilac": (NSColor(calibratedRed: 0.74, green: 0.6, blue: 0.96, alpha: 1), 0, 0.6),
+        "mh_headpiece_magenta": (NSColor(calibratedRed: 0.86, green: 0.2, blue: 0.62, alpha: 1), 0, 0.7),
+        "mh_headpiece_peach": (NSColor(calibratedRed: 1.0, green: 0.72, blue: 0.5, alpha: 1), 0, 0.6),
+        "mh_headpiece_yellow": (NSColor(calibratedRed: 1.0, green: 0.84, blue: 0.3, alpha: 1), 0, 0.6),
+        "mh_headpiece_leaf": (NSColor(calibratedRed: 0.36, green: 0.62, blue: 0.3, alpha: 1), 0, 0.65),
+        "mh_headpiece_gold": (NSColor(calibratedRed: 0.93, green: 0.74, blue: 0.36, alpha: 1), 0.9, 0.3)]
+
+    static func headPieceMaterial(_ name: String) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .physicallyBased
+        let c = headPieceColors[name] ?? (color: NSColor.white, metal: CGFloat(0), rough: CGFloat(0.6))
+        m.diffuse.contents = c.color
+        m.metalness.contents = c.metal
+        m.roughness.contents = c.rough
+        m.isDoubleSided = true                    // petals and leaves are single sheets
+        return m
+    }
+
+    /// Ear tips and hair flowers for this appearance (empty when it has neither)
+    static func headPieceParts(_ a: PerformerAppearance, body: Mesh, hair: Mesh?, heads: [SIMD3<Float>], lib: MHLibrary) -> [Part] {
+        guard let hb = lib.bones.firstIndex(where: { $0.name == "head" }) else { return [] }
+        let H = heads[hb]
+        let bind = (bones: SIMD4<UInt32>(UInt32(hb), 0, 0, 0), weights: SIMD4<Float>(1, 0, 0, 0))
+        var parts: [Part] = []
+        if a.elfEars == true, let ears = elfEarTips(body: body, head: H, bind: bind) {
+            parts.append(part(ears, name: "mh_elfears", item: nil))
+        }
+        if let f = a.hairFlowers, f != "None" {
+            for (name, mesh) in hairFlowers(f, hair: hair, head: H, bind: bind) where !mesh.triangles.isEmpty {
+                parts.append(part(mesh, name: name, item: nil))
+            }
+        }
+        return parts
+    }
+
+    // MARK: elf ears
+
+    /// A pointed tip on the top of each ear, sweeping up, back and a little out (like the prosthetic tips in Joseph's
+    /// photos), skin coloured. Its base sits inside the ear's top so the join doesn't show.
+    static func elfEarTips(body: Mesh, head H: SIMD3<Float>, bind: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) -> Mesh? {
+        var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
+        for sx: Float in [-1, 1] {
+            // the ear: body points out at the side of the head, from a little below to a little above the head joint
+            let idx = body.positions.indices.filter {
+                let p = body.positions[$0]
+                return (p.x - H.x) * sx > 0.05 && p.y > H.y - 0.04 && p.y < H.y + 0.035 && p.z > H.z - 0.05 && p.z < H.z + 0.02
+            }
+            guard let outMost = idx.map({ (body.positions[$0].x - H.x) * sx }).max() else { continue }
+            let ear = idx.filter { (body.positions[$0].x - H.x) * sx > outMost - 0.014 }
+            guard let topI = ear.max(by: { body.positions[$0].y < body.positions[$1].y }) else { continue }
+            let top = body.positions[topI]
+            let uv = body.uvs.count >= (topI + 1) * 2 ? (body.uvs[topI * 2], body.uvs[topI * 2 + 1]) : (Float(0.5), Float(0.5))
+            let base = top + SIMD3<Float>(-sx * 0.002, -0.007, 0)
+            let dir = simd_normalize(SIMD3<Float>(sx * 0.55, 0.78, -0.42))
+            let flatDir = simd_normalize(simd_cross(dir, SIMD3<Float>(sx, 0, 0)))    // the tip's width runs front to back
+            let thick = simd_normalize(simd_cross(flatDir, dir))
+            let len: Float = 0.036, rings = 10, segs = 12
+            let start = UInt32(out.positions.count)
+            for r in 0...rings {
+                let t = Float(r) / Float(rings)
+                // curves back toward its point; wide and thin at the base, narrowing to a fine point
+                let c: SIMD3<Float> = base + dir * (len * t) + SIMD3<Float>(0, 0, -0.006) * (t * t)
+                let wide = 0.011 * pow(1 - t, 0.85) + 0.0004, thin = 0.0032 * (1 - t) + 0.0003
+                for k in 0..<segs {
+                    let ang = Float(k) / Float(segs) * 2 * .pi
+                    let q: SIMD3<Float> = c + flatDir * (cos(ang) * wide) + thick * (sin(ang) * thin)
+                    out.positions.append(q)
+                    out.uvs += [uv.0, uv.1]
+                    out.influences.append(bind)
+                }
+            }
+            for r in 0..<rings {
+                for k in 0..<segs {
+                    let a0 = start + UInt32(r * segs + k), a1 = start + UInt32(r * segs + (k + 1) % segs)
+                    let b0 = a0 + UInt32(segs), b1 = a1 + UInt32(segs)
+                    out.triangles += sx > 0 ? [a0, b0, a1, a1, b0, b1] : [a0, a1, b0, a1, b1, b0]
+                }
+            }
+        }
+        return out.positions.isEmpty ? nil : out
+    }
+
+    // MARK: flowers
+
+    /// Flowers in the hair: a thin gold headband over the top with small flowers along it and a full cluster on one
+    /// side (a magenta pompom, pink and lilac roses, a gold star, leaves), or the clusters alone as clips.
+    static func hairFlowers(_ kind: String, hair: Mesh?, head H: SIMD3<Float>, bind: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) -> [(String, Mesh)] {
+        let C = H + SIMD3<Float>(0, 0.075, -0.01)
+        var meshes: [String: Mesh] = [:]
+        func add(_ name: String, _ pts: [SIMD3<Float>], _ tris: [UInt32]) {
+            let key = "mh_headpiece_" + name
+            var m = meshes[key] ?? Mesh(positions: [], uvs: [], triangles: [], influences: [])
+            let b = UInt32(m.positions.count)
+            m.positions += pts; m.uvs += [Float](repeating: 0.5, count: pts.count * 2)
+            m.influences += [(bones: SIMD4<UInt32>, weights: SIMD4<Float>)](repeating: bind, count: pts.count)
+            m.triangles += tris.map { $0 + b }
+            meshes[key] = m
+        }
+        // the outside of the hair in a direction from the head's centre (hair vertices within ~10°), bald: the head
+        let hp = hair?.positions.filter { $0.y > H.y - 0.03 } ?? []
+        func surface(_ d0: SIMD3<Float>) -> SIMD3<Float> {
+            let d = simd_normalize(d0)
+            var r: Float = 0.09
+            for p in hp { let v = p - C, l = simd_length(v); if l > r, simd_dot(v / l, d) > 0.985 { r = l } }
+            return C + d * (r + 0.002)
+        }
+        var rng = HairCore.HairRandom(s: 0x5eed_f10e)
+        func rnd(_ a: Float, _ b: Float) -> Float { a + (b - a) * rng.next() }
+        func frame(_ n: SIMD3<Float>) -> (SIMD3<Float>, SIMD3<Float>) {
+            let u = simd_normalize(simd_cross(n, abs(n.y) < 0.9 ? SIMD3<Float>(0, 1, 0) : SIMD3<Float>(1, 0, 0)))
+            return (u, simd_cross(n, u))
+        }
+        /// petals round a centre, cupped up from the surface; rings of them for a rose
+        func blossom(_ at: SIMD3<Float>, _ n: SIMD3<Float>, radius: Float, petals: Int, rings: Int, color: String) {
+            let (u, v) = frame(n)
+            for ring in 0..<rings {
+                let rr = radius * (1 - 0.3 * Float(ring)), lift = 0.25 + 0.35 * Float(ring), turn = rnd(0, 1)
+                for k in 0..<petals {
+                    let a0 = (Float(k) + turn + 0.5 * Float(ring)) / Float(petals) * 2 * .pi, half = .pi / Float(petals) * 1.15
+                    var pts: [SIMD3<Float>] = [at + n * (0.002 * Float(ring))]
+                    for j in 0...4 {
+                        let a = a0 - half + 2 * half * Float(j) / 4
+                        let e = 1 - 0.35 * pow(abs(Float(j) - 2) / 2, 2)                 // rounded petal tip
+                        let radial: SIMD3<Float> = u * cos(a) + v * sin(a)
+                        let q: SIMD3<Float> = at + radial * (rr * e) + n * (rr * lift * e)
+                        pts.append(q)
+                    }
+                    add(color, pts, (1...4).flatMap { [0, UInt32($0), UInt32($0 + 1)] })
+                }
+            }
+            dome(at + n * 0.002, n, radius: radius * 0.22, color: "yellow")
+        }
+        /// a low dome (flower centre, pompom)
+        func dome(_ at: SIMD3<Float>, _ n: SIMD3<Float>, radius: Float, color: String, bumpy: Bool = false) {
+            let (u, v) = frame(n)
+            var pts: [SIMD3<Float>] = []; var tris: [UInt32] = []
+            let rows = bumpy ? 7 : 4, cols = bumpy ? 16 : 8
+            for i in 0...rows {
+                let th = Float(i) / Float(rows) * (.pi / 2 * (bumpy ? 1.6 : 1))
+                for k in 0..<cols {
+                    let ph = Float(k) / Float(cols) * 2 * .pi
+                    let bump: Float = bumpy ? 1 + 0.12 * sin(Float(k) * 2.7 + Float(i) * 1.9) : 1
+                    let radial: SIMD3<Float> = u * cos(ph) + v * sin(ph)
+                    let up: Float = radius * cos(th) * bump * (bumpy ? 1 : 0.6)
+                    let q: SIMD3<Float> = at + radial * (radius * sin(th) * bump) + n * up
+                    pts.append(q)
+                }
+            }
+            for i in 0..<rows { for k in 0..<cols {
+                let a = UInt32(i * cols + k), b = UInt32(i * cols + (k + 1) % cols)
+                tris += [a, a + UInt32(cols), b, b, a + UInt32(cols), b + UInt32(cols)]
+            } }
+            add(color, pts, tris)
+        }
+        func leaf(_ at: SIMD3<Float>, _ n: SIMD3<Float>, along: SIMD3<Float>, length: Float) {
+            let w = simd_normalize(simd_cross(n, along))
+            var pts: [SIMD3<Float>] = []
+            for j in 0...4 {
+                let t = Float(j) / 4, half = 0.32 * length * sin(t * .pi)
+                let c: SIMD3<Float> = at + along * (length * t) + n * (0.004 * sin(t * .pi))
+                pts += [c - w * half, c + w * half]
+            }
+            add("leaf", pts, (0..<4).flatMap { j -> [UInt32] in let a = UInt32(j * 2); return [a, a + 2, a + 1, a + 1, a + 2, a + 3] })
+        }
+        func star(_ at: SIMD3<Float>, _ n: SIMD3<Float>, radius: Float) {
+            let (u, v) = frame(n)
+            var pts: [SIMD3<Float>] = [at + n * 0.003]
+            for k in 0..<10 {
+                let a = Float(k) / 10 * 2 * .pi, r = k % 2 == 0 ? radius : radius * 0.45
+                let radial: SIMD3<Float> = u * cos(a) + v * sin(a)
+                pts.append(at + radial * r)
+            }
+            add("gold", pts, (0..<10).flatMap { [0, UInt32($0 + 1), UInt32(($0 + 1) % 10 + 1)] })
+        }
+        /// a cluster on one side of the top (her left in the photos)
+        func cluster(_ d: SIMD3<Float>, scale: Float) {
+            let n = simd_normalize(d), at = surface(n)
+            let (u, v) = frame(n)
+            dome(at + n * 0.004, n, radius: 0.016 * scale, color: "magenta", bumpy: true)
+            blossom(surface(n + u * 0.2 - v * 0.12), n, radius: 0.013 * scale, petals: 6, rings: 3, color: "pink")
+            blossom(surface(n - u * 0.22 + v * 0.08), n, radius: 0.011 * scale, petals: 5, rings: 2, color: "lilac")
+            blossom(surface(n + v * 0.24), n, radius: 0.009 * scale, petals: 5, rings: 2, color: "peach")
+            star(surface(n - u * 0.1 - v * 0.26) + n * 0.003, n, radius: 0.014 * scale)
+            for k in 0..<4 {
+                let a = Float(k) * 1.7 + 0.4
+                leaf(at + n * 0.002, n, along: simd_normalize(u * cos(a) + v * sin(a)), length: 0.026 * scale)
+            }
+        }
+        let side: Float = 1
+        if kind == "Flower headband" {
+            // the band: over the top from just above one ear to the other, ~4 cm behind the front hairline
+            var bandPts: [SIMD3<Float>] = []; var bandTris: [UInt32] = []
+            let steps = 28
+            for i in 0...steps {
+                let t = Float(i) / Float(steps), a = -1.25 + 2.5 * t
+                let d = simd_normalize(SIMD3<Float>(sin(a), cos(a), 0.32))
+                let c = surface(d) + d * 0.001
+                let along = simd_normalize(SIMD3<Float>(cos(a), -sin(a), 0)), w = simd_normalize(simd_cross(d, along))
+                bandPts += [c - w * 0.003, c + w * 0.003]
+                if i < steps { let b = UInt32(i * 2); bandTris += [b, b + 2, b + 1, b + 1, b + 2, b + 3] }
+                // small flowers along it, every few centimetres, colours taking turns
+                if i % 4 == 2 { blossom(c, d, radius: rnd(0.006, 0.0085), petals: 5, rings: 1, color: ["pink", "lilac", "peach", "yellow"][(i / 4) % 4]) }
+            }
+            add("gold", bandPts, bandTris)
+        }
+        cluster(SIMD3<Float>(side * 0.62, 0.72, 0.28), scale: 1)
+        if kind == "Flower clips" {
+            // a few small clips besides the main cluster
+            for d in [SIMD3<Float>(-0.6, 0.7, 0.3), SIMD3<Float>(-0.1, 0.9, 0.35), SIMD3<Float>(0.75, 0.25, 0.25)] {
+                let n = simd_normalize(d)
+                blossom(surface(n), n, radius: 0.009, petals: 5, rings: 2, color: ["pink", "lilac", "peach"][Int(rnd(0, 2.99))])
+                leaf(surface(n), n, along: frame(n).0, length: 0.018)
+            }
+        } else {
+            cluster(SIMD3<Float>(-side * 0.55, 0.78, 0.3), scale: 0.6)
+        }
+        return meshes.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    }
+}

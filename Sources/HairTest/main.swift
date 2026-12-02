@@ -116,7 +116,8 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     // bald patches anywhere on the scalp (Joseph: "major bald patches on the head"): hair has to lie close over the
     // skin (within 9 mm); hair floating higher above it (a bun, a coil) does not hide the scalp from the side
     var scalpN = 0, scalpHit = 0
-    for i in scalpPts where body.positions[i].y > H.y - 0.02 {
+    // the top of the head (round the hairline the hair thins into the skin on purpose)
+    for i in scalpPts where body.positions[i].y > H.y + 0.045 {
         scalpN += 1; if covered(body.positions[i], bodyN[i], out: 0.009) { scalpHit += 1 }
     }
     let scalpPct = scalpN > 0 ? Double(scalpHit) / Double(scalpN) * 100 : 100
@@ -175,7 +176,7 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     var cutKinds: [String: Int] = [:]
     for k in r.knotCuts { cutKinds[String(k.split(separator: " ").first ?? ""), default: 0] += 1 }
     var problems: [String] = []
-    if scalpPct < 94 { problems.append("bald patches (\(Int(scalpPct)) % of the scalp under hair)") }
+    if scalpPct < 95 { problems.append("bald patches (\(Int(scalpPct)) % of the scalp under hair)") }
     if !piles.isEmpty { problems.append("knot\(piles.count > 1 ? "s" : "") at " + piles.sorted().prefix(6).joined(separator: ", ")) }
     if standing > 8 { problems.append("hair standing up off the crown (\(standing) pieces)") }
     if frontN > 0 && frontPct < 85 { problems.append("bare patch at the front hairline (\(Int(frontPct)) % covered)") }
@@ -183,7 +184,7 @@ func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String
     if throat > 40 { problems.append("hair across the throat (\(throat) points)") }
     if eyes > 20 { problems.append("hair over the eyes (\(eyes) points)") }
     if tris > 180_000 { problems.append("too heavy (\(tris) triangles)") }
-    let line = "HAIRQA \(problems.isEmpty ? "PASS" : "FAIL") \(style): front \(Int(frontPct)) % · crown \(Int(crownPct)) % · throat \(throat) · eyes \(eyes) · knots \(piles.count) · standing \(standing) · folds cut \(r.knotCuts.count)\(cutKinds.isEmpty ? "" : " (" + cutKinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") + ")") · \(tris) tris" +
+    let line = "HAIRQA \(problems.isEmpty ? "PASS" : "FAIL") \(style): scalp \(Int(scalpPct)) % · front \(Int(frontPct)) % · crown \(Int(crownPct)) % · throat \(throat) · eyes \(eyes) · knots \(piles.count) · standing \(standing) · folds cut \(r.knotCuts.count)\(cutKinds.isEmpty ? "" : " (" + cutKinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") + ")") · \(tris) tris" +
         (problems.isEmpty ? "" : " — " + problems.joined(separator: "; "))
     return (problems.isEmpty, line)
 }
