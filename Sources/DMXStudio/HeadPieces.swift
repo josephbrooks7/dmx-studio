@@ -73,7 +73,8 @@ extension MHCharacter {
                 let t = Float(r) / Float(rings)
                 // curves back toward its point; wide and thin at the base, narrowing to a fine point
                 let c: SIMD3<Float> = base + dir * (len * t) + SIMD3<Float>(0, 0, -0.006) * (t * t)
-                let wide = 0.011 * pow(1 - t, 0.85) + 0.0004, thin = 0.0032 * (1 - t) + 0.0003
+                let wide: Float = 0.011 * pow(1 - t, Float(0.85)) + 0.0004
+                let thin: Float = 0.0032 * (1 - t) + 0.0003
                 for k in 0..<segs {
                     let ang = Float(k) / Float(segs) * 2 * .pi
                     let q: SIMD3<Float> = c + flatDir * (cos(ang) * wide) + thick * (sin(ang) * thin)
@@ -129,16 +130,21 @@ extension MHCharacter {
             for ring in 0..<rings {
                 let rr = radius * (1 - 0.3 * Float(ring)), lift = 0.25 + 0.35 * Float(ring), turn = rnd(0, 1)
                 for k in 0..<petals {
-                    let a0 = (Float(k) + turn + 0.5 * Float(ring)) / Float(petals) * 2 * .pi, half = .pi / Float(petals) * 1.15
+                    let slot: Float = Float(k) + turn + 0.5 * Float(ring)
+                    let a0: Float = slot / Float(petals) * 2 * Float.pi
+                    let half: Float = Float.pi / Float(petals) * 1.15
                     var pts: [SIMD3<Float>] = [at + n * (0.002 * Float(ring))]
                     for j in 0...4 {
-                        let a = a0 - half + 2 * half * Float(j) / 4
-                        let e = 1 - 0.35 * pow(abs(Float(j) - 2) / 2, 2)                 // rounded petal tip
+                        let a: Float = a0 - half + 2 * half * Float(j) / 4
+                        let dj: Float = abs(Float(j) - 2) / 2
+                        let e: Float = 1 - 0.35 * dj * dj                                  // rounded petal tip
                         let radial: SIMD3<Float> = u * cos(a) + v * sin(a)
                         let q: SIMD3<Float> = at + radial * (rr * e) + n * (rr * lift * e)
                         pts.append(q)
                     }
-                    add(color, pts, (1...4).flatMap { [0, UInt32($0), UInt32($0 + 1)] })
+                    var tris: [UInt32] = []
+                    for k in 1...4 { let a = UInt32(k); tris += [0, a, a + 1] }
+                    add(color, pts, tris)
                 }
             }
             dome(at + n * 0.002, n, radius: radius * 0.22, color: "yellow")
@@ -149,7 +155,8 @@ extension MHCharacter {
             var pts: [SIMD3<Float>] = []; var tris: [UInt32] = []
             let rows = bumpy ? 7 : 4, cols = bumpy ? 16 : 8
             for i in 0...rows {
-                let th = Float(i) / Float(rows) * (.pi / 2 * (bumpy ? 1.6 : 1))
+                let span: Float = Float.pi / 2 * (bumpy ? 1.6 : 1)
+                let th: Float = Float(i) / Float(rows) * span
                 for k in 0..<cols {
                     let ph = Float(k) / Float(cols) * 2 * .pi
                     let bump: Float = bumpy ? 1 + 0.12 * sin(Float(k) * 2.7 + Float(i) * 1.9) : 1
@@ -160,8 +167,9 @@ extension MHCharacter {
                 }
             }
             for i in 0..<rows { for k in 0..<cols {
-                let a = UInt32(i * cols + k), b = UInt32(i * cols + (k + 1) % cols)
-                tris += [a, a + UInt32(cols), b, b, a + UInt32(cols), b + UInt32(cols)]
+                let a = UInt32(i * cols + k), b = UInt32(i * cols + (k + 1) % cols), c = UInt32(cols)
+                let a2: UInt32 = a + c, b2: UInt32 = b + c
+                tris += [a, a2, b, b, a2, b2]
             } }
             add(color, pts, tris)
         }
@@ -173,7 +181,9 @@ extension MHCharacter {
                 let c: SIMD3<Float> = at + along * (length * t) + n * (0.004 * sin(t * .pi))
                 pts += [c - w * half, c + w * half]
             }
-            add("leaf", pts, (0..<4).flatMap { j -> [UInt32] in let a = UInt32(j * 2); return [a, a + 2, a + 1, a + 1, a + 2, a + 3] })
+            var tris: [UInt32] = []
+            for j in 0..<4 { let a = UInt32(j * 2); tris += [a, a + 2, a + 1, a + 1, a + 2, a + 3] }
+            add("leaf", pts, tris)
         }
         func star(_ at: SIMD3<Float>, _ n: SIMD3<Float>, radius: Float) {
             let (u, v) = frame(n)
@@ -183,7 +193,9 @@ extension MHCharacter {
                 let radial: SIMD3<Float> = u * cos(a) + v * sin(a)
                 pts.append(at + radial * r)
             }
-            add("gold", pts, (0..<10).flatMap { [0, UInt32($0 + 1), UInt32(($0 + 1) % 10 + 1)] })
+            var tris: [UInt32] = []
+            for k in 0..<10 { let a = UInt32(k + 1), b = UInt32((k + 1) % 10 + 1); tris += [0, a, b] }
+            add("gold", pts, tris)
         }
         /// a cluster on one side of the top (her left in the photos)
         func cluster(_ d: SIMD3<Float>, scale: Float) {
