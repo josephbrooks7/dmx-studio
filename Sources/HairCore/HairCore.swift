@@ -477,6 +477,18 @@ public enum HairCore {
         var strandRoots: [SIMD3<Float>] = [], strandCurves: [[SIMD3<Float>]] = []
         var overFaceGuide: [Bool] = []
         var placedCards: [(pts: [SIMD3<Float>], sides: [SIMD3<Float>], widths: [Float], strands: Int)] = []
+        /// where card roots are on this head (1 cm cells), to fill any bare spot between them
+        struct RootGrid {
+            var cells = Set<SIMD3<Int32>>()
+            static func key(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.01).rounded(.down)), Int32((p.y / 0.01).rounded(.down)), Int32((p.z / 0.01).rounded(.down))) }
+            mutating func add(_ p: SIMD3<Float>) { cells.insert(Self.key(p)) }
+            func covers(_ p: SIMD3<Float>) -> Bool {
+                let k = Self.key(p)
+                for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 where cells.contains(k &+ SIMD3(dx, dy, dz)) { return true } } }
+                return false
+            }
+        }
+        var cardRootGrid = RootGrid()
         if let file = style.strands, let sg = loadGuides(file), let hf = measureHead(body, head: H) {
             // placed by head landmarks measured on this head (works for any character model)
             strandCurves = sg.curves.map { c in c.map { place($0, guides: sg, on: hf) } }
@@ -490,6 +502,7 @@ public enum HairCore {
                      c.widths.map { $0 * wScale }, c.strands)
                 }
             }
+            for c in placedCards { if let r = c.pts.first { cardRootGrid.add(onHead(r, 0)) } }
             // guides that fall over the face (below the brows, in front of the eyes)
             overFaceGuide = strandCurves.map { c in c.contains { $0.z > H.z + 0.015 && abs($0.x - H.x) < 0.05 && $0.y < H.y + 0.06 && $0.y > H.y - 0.12 } }
         }
@@ -1045,8 +1058,9 @@ public enum HairCore {
             let edge = onHairline(q) || nearPart
             let edgeW: Float = onHairline(q) ? 0.45 : 1
             // Converted styles with cards: the hair itself comes from the strand bundles (below); here only the part and
-            // hairline details grow from the roots
-            if placedCards.isEmpty {
+            // hairline details grow from the roots — and the full layers where no card grows nearby (the strand head's
+            // hairline sits a little differently: bare spots at the temples otherwise)
+            if placedCards.isEmpty || !cardRootGrid.covers(q) {
             // 1 base: wide, dense, full to the ends. Each strip at its own depth and with a slight twist down its length,
             // so neighbouring strips overlap like real layers: side by side in one plane they read as a few big flat
             // panels from behind and at an angle (Joseph: "good straight on, a little off in other angles")
@@ -1191,7 +1205,9 @@ public enum HairCore {
                     if p.y < H.y + 0.06 && p.y > H.y - 0.005 { clearFace(&p) }
                     if side == nil && p.y < H.y - 0.05 { side = p.x >= H.x ? 1 : -1 }
                     if let side, p.y < H.y - 0.07, p.z > H.z - 0.03, (p.x - H.x) * side < 0.07 { p.x = H.x + side * 0.07 }
-                    pts.append(p); sides.append(c.sides[i]); widths.append(c.widths[i])
+                    // narrower on top of the head (wide cards there read as flat planks from above)
+                    let wTop: Float = p.y > H.y + 0.1 ? 0.016 : 0.024
+                    pts.append(p); sides.append(c.sides[i]); widths.append(min(c.widths[i], wTop))
                 }
                 guard pts.count > 2 else { continue }
                 // skin binding from the nearest scalp point
