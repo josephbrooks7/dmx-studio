@@ -1756,6 +1756,26 @@
     ],
     "vertices": 1637,
     "transparent": false
+   },
+   {
+    "id": "dmx_fairy_gown",
+    "name": "Fairy Gown",
+    "gender": "female",
+    "styles": [
+     "fantasy",
+     "glam",
+     "formal"
+    ],
+    "license": "CC0",
+    "tags": [
+     "gown",
+     "fairy",
+     "fantasy",
+     "dress",
+     "sheer sleeves"
+    ],
+    "vertices": 9785,
+    "transparent": true
    }
   ],
   "bottom": [

@@ -1,5 +1,5 @@
 {
-  "items": 522,
+  "items": 523,
   "skins": 60,
   "targets": 1209,
   "slots": {
@@ -7,7 +7,7 @@
     "tail": 4,
     "nails": 7,
     "facialhair": 9,
-    "outfit": 93,
+    "outfit": 94,
     "bottom": 57,
     "top": 46,
     "eyebrows": 26,
@@ -25,7 +25,7 @@
   },
   "licenses": {
     "CC-BY": 274,
-    "CC0": 248
+    "CC0": 249
   },
   "rig": {
     "file": "rig.json",
