@@ -95,7 +95,7 @@ def build_gown(v, tris, joint):
         verts, faces = clip_mesh(v, tris, near[tris].all(1), [
             lambda p, s=s: (p[0] - cx) * s - (side_x[s] - 0.12),
             lambda p, s=s: 1.0 - arm_t(p, s)[0]])
-        if not faces:
+        if len(faces) == 0:
             print("gown: no sleeve on side", s); continue
         def offset(bp, nn, s=s):
             t = arm_t(bp, s)[0]
