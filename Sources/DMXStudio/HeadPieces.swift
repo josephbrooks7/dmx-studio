@@ -15,6 +15,7 @@ extension MHCharacter {
         "mh_headpiece_magenta": (NSColor(calibratedRed: 0.86, green: 0.2, blue: 0.62, alpha: 1), 0, 0.7),
         "mh_headpiece_peach": (NSColor(calibratedRed: 1.0, green: 0.72, blue: 0.5, alpha: 1), 0, 0.6),
         "mh_headpiece_yellow": (NSColor(calibratedRed: 1.0, green: 0.84, blue: 0.3, alpha: 1), 0, 0.6),
+        "mh_headpiece_blue": (NSColor(calibratedRed: 0.4, green: 0.6, blue: 0.98, alpha: 1), 0, 0.6),
         "mh_headpiece_purple": (NSColor(calibratedRed: 0.42, green: 0.2, blue: 0.78, alpha: 1), 0, 0.55),
         "mh_headpiece_leaf": (NSColor(calibratedRed: 0.36, green: 0.62, blue: 0.3, alpha: 1), 0, 0.65),
         "mh_headpiece_gold": (NSColor(calibratedRed: 0.93, green: 0.74, blue: 0.36, alpha: 1), 0.9, 0.3),
@@ -92,11 +93,15 @@ extension MHCharacter {
         }
         // (x across: + is her left, t down: 0 neck … 1 waist … 2.3 near the knees, size, kind)
         let spots: [(Float, Float, Float, String)] = [
-            (0.12, 0.06, 1.1, "pink"), (0.115, 0.16, 0.9, "lilac"), (0.10, 0.27, 1.0, "yellow"),
-            (0.03, 0.22, 1.2, "pink"), (-0.035, 0.26, 0.9, "clematis"), (0.065, 0.33, 0.8, "lilac"),
-            (0.045, 0.46, 1.0, "yellow"), (-0.02, 0.56, 1.1, "pink"), (0.05, 0.66, 0.85, "lilac"),
-            (-0.05, 0.76, 1.2, "clematis"), (0.02, 0.88, 0.9, "yellow"), (-0.01, 0.98, 0.8, "pink"),
-            (0.0, 1.25, 1.2, "clematis"), (0.01, 1.55, 0.9, "lilac"), (-0.01, 1.85, 1.0, "yellow"), (0.0, 2.2, 0.9, "pink")]
+            // round the neckline and over her left shoulder
+            (0.13, 0.04, 1.0, "pink"), (0.12, 0.13, 0.85, "lilac"), (0.105, 0.22, 0.7, "viola"), (0.095, 0.3, 1.0, "pink"),
+            (0.05, 0.18, 1.0, "lilac"), (0.0, 0.2, 0.6, "forgetmenot"), (-0.05, 0.2, 1.1, "clematis"), (-0.1, 0.17, 0.8, "pink"),
+            (0.035, 0.3, 1.1, "yellow"), (-0.02, 0.32, 0.9, "pink"), (0.07, 0.4, 0.8, "lilac"), (-0.07, 0.34, 0.6, "viola"),
+            // cascading down to the waist
+            (0.02, 0.48, 1.0, "lilac"), (-0.04, 0.58, 1.3, "clematis"), (0.05, 0.62, 0.8, "pink"), (0.0, 0.72, 0.6, "forgetmenot"),
+            (-0.06, 0.8, 0.9, "yellow"), (0.03, 0.86, 0.9, "lilac"), (-0.02, 0.96, 1.2, "clematis"),
+            // a few on the skirt
+            (0.02, 1.2, 0.9, "pink"), (-0.03, 1.5, 0.8, "lilac"), (0.01, 1.85, 0.7, "viola")]
         let span = max(0.2, N.y - W.y)
         for (x, t, size, kind) in spots {
             let y = N.y - 0.04 - t * span
@@ -106,15 +111,24 @@ extension MHCharacter {
             let n = simd_normalize(SIMD3<Float>(x * 2.5, 0.1, 1))
             let r: Float = 0.034 * size
             switch kind {
-            case "clematis":   // six long pointed petals, deep purple, with a pale centre
-                f.blossom(at + n * 0.004, n, radius: r * 1.25, petals: 6, rings: 1, color: "purple")
+            case "clematis":   // six long pointed petals, deep purple, yellow centre (big, like hers)
+                f.blossom(at + n * 0.004, n, radius: r * 1.6, petals: 6, rings: 1, color: "purple", pointed: true)
+            case "viola":      // small yellow pansy
+                f.blossom(at + n * 0.004, n, radius: r * 0.5, petals: 5, rings: 1, color: "yellow")
+            case "forgetmenot": // tiny blue five-petal flowers, a few together
+                let (fu, fv) = f.frame(n)
+                for k in 0..<3 {
+                    let o: SIMD3<Float> = (fu * cos(Float(k) * 2.1) + fv * sin(Float(k) * 2.1)) * (r * 0.5)
+                    f.blossom(at + o + n * 0.005, n, radius: r * 0.28, petals: 5, rings: 1, color: "blue")
+                }
             case "yellow":
                 f.blossom(at + n * 0.004, n, radius: r * 0.8, petals: 6, rings: 3, color: "yellow")
             default:
                 f.blossom(at + n * 0.004, n, radius: r, petals: 6, rings: 3, color: kind)
             }
             let (u, v) = f.frame(n)
-            f.leaf(at + n * 0.002, n, along: simd_normalize(u * 0.8 + v * f.rnd(-0.6, 0.6)), length: r * 1.4)
+            f.leaf(at + n * 0.002, n, along: simd_normalize(u * 0.8 + v * f.rnd(-0.6, 0.6)), length: r * 1.6)
+            if kind == "pink" || kind == "yellow" { f.leaf(at + n * 0.002, n, along: simd_normalize(-u * 0.7 + v * f.rnd(-0.6, 0.6)), length: r * 1.3) }
         }
         var merged: [String: Mesh] = [:]
         for (_, f) in builders {
@@ -265,35 +279,35 @@ extension MHCharacter {
         let path = CGMutablePath()
         var rim: [CGPoint] = []          // points along the outer edge, where the main veins end
         if upper {
-            root = P(0.03, 0.14)
+            // long, swept out and a little up, tapering to a rounded tip (her photos)
+            root = P(0.02, 0.3)
             path.move(to: root)
-            // leading edge up and out to a rounded tip
-            path.addCurve(to: P(0.86, 0.96), control1: P(0.22, 0.62), control2: P(0.55, 0.98))
-            path.addCurve(to: P(0.97, 0.62), control1: P(1.0, 0.94), control2: P(1.01, 0.74))
-            // back edge, gently scalloped, back to the root
-            let scallops: [(Double, Double)] = [(0.9, 0.48), (0.78, 0.38), (0.64, 0.31), (0.5, 0.25), (0.34, 0.2), (0.18, 0.16)]
-            var prev = (0.97, 0.62)
+            path.addCurve(to: P(0.95, 0.9), control1: P(0.3, 0.72), control2: P(0.7, 0.96))          // leading edge
+            path.addCurve(to: P(0.9, 0.62), control1: P(1.0, 0.86), control2: P(0.99, 0.7))           // the tip
+            let scallops: [(Double, Double)] = [(0.8, 0.5), (0.68, 0.4), (0.55, 0.31), (0.42, 0.24), (0.28, 0.2), (0.14, 0.2)]
+            var prev = (0.9, 0.62)
             for s in scallops {
-                path.addQuadCurve(to: P(s.0, s.1), control: P((prev.0 + s.0) / 2 + 0.02, (prev.1 + s.1) / 2 - 0.035))
+                path.addQuadCurve(to: P(s.0, s.1), control: P((prev.0 + s.0) / 2 + 0.015, (prev.1 + s.1) / 2 - 0.025))
                 prev = s
             }
             path.addLine(to: root)
-            rim = [(0.3, 0.6), (0.48, 0.8), (0.64, 0.91), (0.8, 0.96), (0.93, 0.88), (0.98, 0.72), (0.92, 0.5), (0.78, 0.39), (0.63, 0.31), (0.47, 0.24)].map { P($0.0, $0.1) }
+            // veins run lengthwise, nearly parallel, ending along the tip and the back edge
+            rim = [(0.6, 0.86), (0.75, 0.9), (0.88, 0.88), (0.95, 0.78), (0.9, 0.64), (0.8, 0.52), (0.68, 0.42), (0.55, 0.33), (0.4, 0.26)].map { P($0.0, $0.1) }
         } else {
-            root = P(0.03, 0.86)
+            // a rounded paddle hanging down and out
+            root = P(0.03, 0.9)
             path.move(to: root)
-            // a long teardrop down and out, rounded at the tip
-            path.addCurve(to: P(0.84, 0.1), control1: P(0.3, 0.86), control2: P(0.7, 0.32))
-            path.addCurve(to: P(0.7, 0.04), control1: P(0.92, -0.02), control2: P(0.8, -0.0))
-            path.addCurve(to: root, control1: P(0.4, 0.2), control2: P(0.12, 0.6))
-            rim = [(0.28, 0.76), (0.48, 0.58), (0.65, 0.38), (0.79, 0.2), (0.86, 0.08), (0.74, 0.05), (0.56, 0.16), (0.38, 0.36)].map { P($0.0, $0.1) }
+            path.addCurve(to: P(0.82, 0.22), control1: P(0.35, 0.92), control2: P(0.8, 0.55))
+            path.addCurve(to: P(0.5, 0.06), control1: P(0.86, 0.02), control2: P(0.62, -0.02))
+            path.addCurve(to: root, control1: P(0.3, 0.2), control2: P(0.1, 0.62))
+            rim = [(0.35, 0.82), (0.58, 0.66), (0.76, 0.46), (0.8, 0.24), (0.68, 0.08), (0.5, 0.07), (0.36, 0.2), (0.24, 0.42)].map { P($0.0, $0.1) }
         }
         // clear glass with a faint pink-to-gold shimmer
         ctx.saveGState()
         ctx.addPath(path); ctx.clip()
         let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                              colors: [CGColor(red: 1, green: 0.78, blue: 0.86, alpha: 0.22), CGColor(red: 1, green: 0.9, blue: 0.7, alpha: 0.14),
-                                       CGColor(red: 0.85, green: 0.92, blue: 1, alpha: 0.1)] as CFArray, locations: [0, 0.55, 1])!
+                              colors: [CGColor(red: 1, green: 0.8, blue: 0.6, alpha: 0.26), CGColor(red: 1, green: 0.82, blue: 0.86, alpha: 0.16),
+                                       CGColor(red: 1, green: 0.9, blue: 0.95, alpha: 0.1)] as CFArray, locations: [0, 0.5, 1])!
         ctx.drawRadialGradient(grad, startCenter: root, startRadius: 0, endCenter: root, endRadius: CGFloat(S) * 1.1, options: [.drawsAfterEndLocation])
         // veins: red-orange, branching from the root to the edge, forking, then cross veins making cells
         let vein = CGColor(red: 0.88, green: 0.33, blue: 0.22, alpha: 0.95)
@@ -303,7 +317,7 @@ extension MHCharacter {
         var lines: [[CGPoint]] = []
         for (k, end) in rim.enumerated() {
             // a gently curving vein, sampled so the cross veins can join neighbours
-            let bend = CGPoint(x: (root.x + end.x) / 2 + CGFloat(r(-30, 30)), y: (root.y + end.y) / 2 + CGFloat(r(-30, 30)))
+            let bend = CGPoint(x: (root.x + end.x) / 2 + CGFloat(r(-12, 12)), y: (root.y + end.y) / 2 + CGFloat(r(-14, 4)))
             var pts: [CGPoint] = []
             for i in 0...20 {
                 let t = CGFloat(i) / 20
@@ -314,7 +328,9 @@ extension MHCharacter {
             ctx.setLineWidth(k % 3 == 0 ? 7 : 5)
             ctx.move(to: pts[0]); for q in pts.dropFirst() { ctx.addLine(to: q) }; ctx.strokePath()
             // a fork two-thirds out
-            let f = pts[13]
+            let f = pts[Int(r(9, 15))]
+            // a thick joint where it branches (her wings' veins swell at the forks)
+            ctx.setFillColor(vein); ctx.fillEllipse(in: CGRect(x: f.x - 7, y: f.y - 5, width: 14, height: 10))
             ctx.setLineWidth(3)
             ctx.move(to: f); ctx.addLine(to: CGPoint(x: f.x + (end.x - f.x) * 1.1 + CGFloat(r(-60, 60)), y: f.y + (end.y - f.y) * 1.1 + CGFloat(r(-60, 60)))); ctx.strokePath()
         }
@@ -386,8 +402,8 @@ extension MHCharacter {
         var up = Mesh(positions: [], uvs: [], triangles: [], influences: [])
         var low = Mesh(positions: [], uvs: [], triangles: [], influences: [])
         for sx: Float in [-1, 1] {
-            card(sx, width: 0.56, height: 0.6, rootV: 0.14, into: &up)        // upper wing: rises up and out
-            card(sx, width: 0.44, height: 0.48, rootV: 0.86, into: &low)       // lower wing: falls down and out
+            card(sx, width: 0.62, height: 0.46, rootV: 0.3, into: &up)        // upper wing: rises up and out
+            card(sx, width: 0.4, height: 0.42, rootV: 0.9, into: &low)       // lower wing: falls down and out
         }
         return (up, low)
     }
@@ -477,7 +493,7 @@ final class FlowerBuilder {
         return (u, simd_cross(n, u))
     }
     /// petals round a centre, cupped up from the surface; rings of them for a rose
-    func blossom(_ at: SIMD3<Float>, _ n: SIMD3<Float>, radius: Float, petals: Int, rings: Int, color: String) {
+    func blossom(_ at: SIMD3<Float>, _ n: SIMD3<Float>, radius: Float, petals: Int, rings: Int, color: String, pointed: Bool = false) {
         let (u, v) = frame(n)
         for ring in 0..<rings {
             let rr = radius * (1 - 0.3 * Float(ring)), lift = 0.25 + 0.35 * Float(ring), turn = rnd(0, 1)
@@ -489,7 +505,7 @@ final class FlowerBuilder {
                 for j in 0...4 {
                     let a: Float = a0 - half + 2 * half * Float(j) / 4
                     let dj: Float = abs(Float(j) - 2) / 2
-                    let e: Float = 1 - 0.35 * dj * dj                                  // rounded petal tip
+                    let e: Float = pointed ? 1 - 0.85 * dj : 1 - 0.35 * dj * dj                                  // rounded petal tip
                     let radial: SIMD3<Float> = u * cos(a) + v * sin(a)
                     let q: SIMD3<Float> = at + radial * (rr * e) + n * (rr * lift * e)
                     pts.append(q)
