@@ -1091,7 +1091,7 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             if !face.isEmpty { a.shapeSliders = face }
             a.ancestry = heritage
             a.hairColorStyle = colorStyle
-            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"] }
+            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575 }   // 5'2"
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
