@@ -1020,6 +1020,8 @@ struct PerformerAppearance: Codable, Hashable {
     /// (nil = none) — Joseph's fairy photoshoot
     var elfEars: Bool? = nil
     var hairFlowers: String? = nil
+    /// Fabric flowers down the gown's bodice and skirt (nil = none)
+    var dressFlowers: Bool? = nil
     /// Face & body shape sliders (−1 … 1; cheek shapes 0 … 1; "body-shape-amount" 0 … 1), nil = average
     var shapeSliders: [String: Double]? = nil
     /// Body-shape preset (hourglass, apple, …), nil = none
@@ -1091,7 +1093,9 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             if !face.isEmpty { a.shapeSliders = face }
             a.ancestry = heritage
             a.hairColorStyle = colorStyle
-            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570" }   // 5'2"
+            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570"
+                // one flowing gown, neckline to floor, with long draped sleeves (not a top and a skirt), flowers down the front
+                a.outfitItem = "elvs goddess dress6"; a.dressFlowers = true }   // 5'2"
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }

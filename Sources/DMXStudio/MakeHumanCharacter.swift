@@ -853,7 +853,7 @@ enum MHCharacter {
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
-                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "", (a.elfEars ?? false) ? "elf" : "", a.hairFlowers ?? "",
+                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "", (a.elfEars ?? false) ? "elf" : "", a.hairFlowers ?? "", (a.dressFlowers ?? false) ? "dfl" : "",
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
 
@@ -1934,7 +1934,8 @@ enum MHCharacter {
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         // elf ear tips and flowers in the hair (our own pieces, on this body and this hairstyle)
-        parts += headPieceParts(a, body: bodyMesh, hair: fitted.first(where: { $0.0.slot == "hair" })?.1, heads: boneHeads, lib: lib)
+        parts += headPieceParts(a, body: bodyMesh, hair: fitted.first(where: { $0.0.slot == "hair" })?.1,
+                                outfit: fitted.first(where: { $0.0.slot == "outfit" })?.1, heads: boneHeads, lib: lib)
         for (item, mesh) in fitted {
             var pt = part(mesh, name: "mh_" + item.slot, item: item)
             if item.id.hasPrefix("dmx_hair_") {
@@ -2376,7 +2377,7 @@ enum MHCharacter {
             inverseBind.append(NSValue(scnMatrix4: SCNMatrix4MakeTranslation(CGFloat(-h.x), CGFloat(-h.y), CGFloat(-h.z))))
         }
         for part in p.parts {
-            let material = part.name.hasPrefix("mh_headpiece_") ? headPieceMaterial(part.name)
+            let material = part.name.hasPrefix("mh_headpiece_") ? headPieceMaterial(part.name.replacingOccurrences(of: "_dress", with: ""))
                 : part.name == "mh_wings_clear" ? clearWingMaterial()
                 : part.name == "mh_elfears" ? skinMaterial(a, female: p.female, lib: lib)
                 : part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
@@ -2960,6 +2961,7 @@ enum MHRenderCLI {
             case "HairColorStyle": a.hairColorStyle = v
             case "ElfEars": a.elfEars = v == "1" || v.lowercased() == "true"
             case "HairFlowers": a.hairFlowers = v
+            case "DressFlowers": a.dressFlowers = v == "1" || v.lowercased() == "true"
             case "SkinHex": a.skinHex = v
             case "EyeHex": a.eyeHex = v
             case "Body": a.bodyStyle = v

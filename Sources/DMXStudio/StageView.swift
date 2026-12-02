@@ -674,6 +674,7 @@ struct StageInspector: View {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Tattoo Choker","Lace Choker","Layered Chokers","Wings","Clear Fairy Wings"], id: \.self) { Text($0).tag($0) }
                             }
                             Toggle("Elf ears", isOn: Binding(get: { appearance.elfEars ?? false }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.elfEars = v ? true : nil; $0.performerAppearance = a } }))
+                            Toggle("Dress flowers", isOn: Binding(get: { appearance.dressFlowers ?? false }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.dressFlowers = v ? true : nil; $0.performerAppearance = a } }))
                             Picker("Hair flowers", selection: Binding(get: { appearance.hairFlowers ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairFlowers = v == "None" ? nil : v; $0.performerAppearance = a } })) {
                                 ForEach(MHCharacter.hairFlowerOptions, id: \.self) { Text($0).tag($0) }
                             }
