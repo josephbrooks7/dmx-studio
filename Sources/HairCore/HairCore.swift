@@ -455,6 +455,13 @@ public enum HairCore {
             // the front hairline's edge is made by the fine downy band and baby hairs: the cap stops just short of it
             // (its triangle edge showed as dark blocky steps across the forehead in the 1.0.449 close-ups)
             if [a, b, c].allSatisfy({ $0.z > H.z + 0.015 && $0.y < hairlineY(abs($0.x - H.x)) + 0.01 }) { return false }
+            // temples and sideburns too: the cap's triangle edge showed as a dark jagged line where the hair sweeps back
+            // (Joseph's temple close-up); the downy band and baby hairs make that edge
+            func nearEdge(_ v: SIMD3<Float>) -> Bool {
+                for o in [SIMD3<Float>(0.01, 0, 0), SIMD3(-0.01, 0, 0), SIMD3(0, -0.01, 0), SIMD3(0, 0, 0.01)] where !onScalp(v + o) { return true }
+                return false
+            }
+            if [a, b, c].allSatisfy({ $0.z > H.z - 0.03 && $0.y < H.y + 0.09 && abs($0.x - H.x) > 0.045 && nearEdge($0) }) { return false }
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
@@ -1168,6 +1175,7 @@ public enum HairCore {
                         p = p + dir * (len / Float(segs))
                         let off = 0.0008 + lift * Float(k) / Float(segs)
                         if p.y < H.y - 0.04 { pushOut(&p, off) } else { p = onHead(p, off) }
+                        keepOffEars(&p, 0.003)              // never onto the ear (dark specks on it)
                         pts.append(p)
                     }
                     strip(pts, width: temple || front ? rnd(0.0015, 0.003) : rnd(0.0015, 0.0035), card: pickFirst(["Edge", "Flyaways"]), tilt: 0,
@@ -1251,10 +1259,16 @@ public enum HairCore {
             let inf0 = body.influences[firstRoot.1]
             let fore = used.map { body.positions[$0] }.filter {
                 let ax = abs($0.x - H.x), hl = hairlineY(ax)
-                return $0.z > H.z + 0.02 && ax < 0.075 && $0.y < hl + 0.003 && $0.y > hl - 0.011
+                if $0.z > H.z + 0.02 && ax < 0.075 && $0.y < hl + 0.003 && $0.y > hl - 0.011 { return true }
+                // temples and in front of the ears: skin within a centimetre outside the scalp's edge
+                guard $0.z > H.z - 0.03, $0.y > H.y - 0.03, $0.y < H.y + 0.09, ax > 0.045, !onScalp($0) else { return false }
+                for o in [SIMD3<Float>(0, 0.008, 0), SIMD3(0, 0, -0.008), SIMD3(0, 0.006, -0.006)] where onScalp($0 + o) { return true }
+                return false
             }
             for p0 in fore {
-                let depth = (hairlineY(abs(p0.x - H.x)) + 0.003 - p0.y) / 0.014       // 0 at the hairline … 1 a centimetre down
+                let onForehead = p0.z > H.z + 0.02 && abs(p0.x - H.x) < 0.075
+                // 0 at the hairline … 1 a centimetre down (forehead); temples and sideburns: an even light fuzz
+                let depth = onForehead ? min(1, max(0, (hairlineY(abs(p0.x - H.x)) + 0.003 - p0.y) / 0.014)) : 0.35
                 guard rng.next() < 0.95 * (1 - depth) * (1 - depth) else { continue }
                 for _ in 0..<2 {
                     var p = p0 + SIMD3(rnd(-0.0025, 0.0025), rnd(-0.0025, 0.0025), 0); pushOut(&p, 0.0005)
