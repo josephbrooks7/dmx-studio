@@ -104,7 +104,7 @@ found = [(p, landmarks(p)) for p in photos]
 found = [(p, L) for p, L in found if L is not None]
 print("FACEFIT photos with a face:", len(found), "of", len(photos))
 if not found:
-    sys.exit("no face found in the photos")
+    print("FACEFIT no face found in the photos"); sys.exit(1)
 
 
 def render(cfgs, tag):
@@ -112,9 +112,11 @@ def render(cfgs, tag):
     d.mkdir(exist_ok=True)
     cfg_file = out / f"configs-{tag}.json"
     json.dump(cfgs, open(cfg_file, "w"))
-    subprocess.run([args.blender, "--background", "--factory-startup", "--python-exit-code", "1", "--python",
-                    str(here / "face_fit_render.py"), "--", args.lib, str(cfg_file), str(d)], check=True,
-                   stdout=subprocess.DEVNULL)
+    r = subprocess.run([args.blender, "--background", "--factory-startup", "--python-exit-code", "1", "--python",
+                    str(here / "face_fit_render.py"), "--", args.lib, str(cfg_file), str(d)],
+                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode != 0:
+        print("FACEFIT blender failed:\n" + "\n".join(r.stdout.splitlines()[-30:])); sys.exit(1)
     return {c["name"]: landmarks(d / f"{c['name']}.png") for c in cfgs}
 
 
@@ -131,7 +133,10 @@ for it in range(args.iterations):
             cfgs.append({"name": f"k{k}{'p' if sign > 0 else 'm'}", "targets": targets(v), "v": float(v[k])})
     L = render(cfgs, f"r{it}")
     if L["base"] is None:
-        sys.exit("no face found on our own render")
+        import shutil
+        shutil.copy(out / f"renders-r{it}" / "base.png", out / "debug-base.png")
+        print("FACEFIT no face found on our own render (saved as debug-base.png)")
+        sys.exit(1)
     if ref is None:
         ref = normalise(L["base"])
         # the forehead is left out: everything above the brows (fringes, headpieces)
