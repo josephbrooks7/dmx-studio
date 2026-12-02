@@ -1210,7 +1210,8 @@ struct ShapeSlidersView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ForEach(MHCharacter.sliders.filter { $0.face == face }, id: \.key) { s in row(s.key, s.label, -1...1) }
+            // only sliders whose shapes are in the installed character pack (a slider without them would do nothing)
+            ForEach(MHCharacter.sliders.filter { s in s.face == face && (MHLibrary.shared.map { lib in (s.minus + s.plus).allSatisfy { lib.hasTarget($0) } } ?? true) }, id: \.key) { s in row(s.key, s.label, -1...1) }
             if face {
                 ForEach(MHCharacter.cheekShapes, id: \.key) { c in row(c.key, c.label, 0...1) }
                 Toggle("Realistic details (nose, ears, arms, hands)", isOn: Binding(get: { appearance.realisticDetails ?? true }, set: { v in
