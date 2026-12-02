@@ -476,8 +476,9 @@ public enum HairCore {
         // Strand-driven style: the converted guides mapped onto this head (cranium ellipsoid to cranium ellipsoid)
         var strandRoots: [SIMD3<Float>] = [], strandCurves: [[SIMD3<Float>]] = []
         var overFaceGuide: [Bool] = []
-        if let file = style.strands, let sg = loadGuides(file), let cr = fitCranium(body, head: H) {
-            strandCurves = sg.curves.map { c in c.map { cr.centre + $0 * cr.radii } }
+        if let file = style.strands, let sg = loadGuides(file), let hf = measureHead(body, head: H) {
+            // placed by head landmarks measured on this head (works for any character model)
+            strandCurves = sg.curves.map { c in c.map { place($0, guides: sg, on: hf) } }
             strandRoots = strandCurves.map { $0[0] }
             // guides that fall over the face (below the brows, in front of the eyes)
             overFaceGuide = strandCurves.map { c in c.contains { $0.z > H.z + 0.015 && abs($0.x - H.x) < 0.05 && $0.y < H.y + 0.06 && $0.y > H.y - 0.12 } }

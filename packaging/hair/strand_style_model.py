@@ -75,7 +75,8 @@ def fit(guides_dir, out):
     var = (S ** 2) / (S ** 2).sum()
     np.savez_compressed(out, names=np.array([n for n, _, _ in styles]), roots=roots, mean=mean, comps=Vt[:k], coef=coef,
                         covers=np.array(covers), parts=np.array(parts), lengths=np.array(lengths),
-                        points=styles[0][2].shape[1], cranium=json.dumps(styles[0][1]["source_cranium"]))
+                        points=styles[0][2].shape[1], cranium=json.dumps(styles[0][1]["source_cranium"]),
+                        landmarks=json.dumps(styles[0][1].get("landmarks")))
     print(f"{len(styles)} styles, {ROOTS} shared roots; first components explain",
           ", ".join(f"{v * 100:.0f}%" for v in var[:6]), f"(top {k}: {var[:k].sum() * 100:.0f}%)")
 
@@ -129,7 +130,7 @@ def generate(model, out, like=None, weights=None, random=None, temperature=0.7, 
         guides.append({"n": 1, "p": np.round(r + s, 4).ravel().tolist()})
     res = {"name": name or (("blend of " + " + ".join(like)) if like else f"generated {random}"), "format": 1, "points": P,
            "units": "cranium (x-cx)/rx", "source_cranium": json.loads(str(M["cranium"])), "strands": 0,
-           "median_length_m": float(np.median(M["lengths"])) * length, "part_x": None if part is None else round(float(part), 4),
+           "median_length_m": float(np.median(M["lengths"])) * length, "landmarks": json.loads(str(M["landmarks"])) if "landmarks" in M.files else None, "part_x": None if part is None else round(float(part), 4),
            "generated": True, "guides": guides}
     json.dump(res, open(out, "w"), separators=(",", ":"))
     print(res["name"], "->", out, len(guides), "guides, part", res["part_x"])
