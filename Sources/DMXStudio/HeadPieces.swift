@@ -64,16 +64,17 @@ extension MHCharacter {
             let top = body.positions[topI]
             let uv = body.uvs.count >= (topI + 1) * 2 ? (body.uvs[topI * 2], body.uvs[topI * 2 + 1]) : (Float(0.5), Float(0.5))
             let base = top + SIMD3<Float>(-sx * 0.002, -0.007, 0)
-            let dir = simd_normalize(SIMD3<Float>(sx * 0.55, 0.78, -0.42))
+            // long and slender, rising steeply up and back from the top of the ear, a little out (her prosthetic tips)
+            let dir = simd_normalize(SIMD3<Float>(sx * 0.45, 0.8, -0.55))
             let flatDir = simd_normalize(simd_cross(dir, SIMD3<Float>(sx, 0, 0)))    // the tip's width runs front to back
             let thick = simd_normalize(simd_cross(flatDir, dir))
-            let len: Float = 0.036, rings = 10, segs = 12
+            let len: Float = 0.048, rings = 12, segs = 12
             let start = UInt32(out.positions.count)
             for r in 0...rings {
                 let t = Float(r) / Float(rings)
                 // curves back toward its point; wide and thin at the base, narrowing to a fine point
                 let c: SIMD3<Float> = base + dir * (len * t) + SIMD3<Float>(0, 0, -0.006) * (t * t)
-                let wide: Float = 0.011 * pow(1 - t, Float(0.85)) + 0.0004
+                let wide: Float = 0.013 * pow(1 - t, Float(1.1)) + 0.0003
                 let thin: Float = 0.0032 * (1 - t) + 0.0003
                 for k in 0..<segs {
                     let ang = Float(k) / Float(segs) * 2 * .pi
