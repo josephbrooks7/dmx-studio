@@ -1921,15 +1921,17 @@ enum MHCharacter {
         // DMX Studio's own card hairstyle, grown on this body's scalp (replaces the library hair)
         var cardShade: [Float] = []
         var cardColor: [SIMD3<Float>] = []
+        var cardScalp: [UInt32] = []
         if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
             // the hair rests on what the character wears over the upper body (shirt, dress, jacket), or on skin
             let worn = fitted.filter { ["top", "outfit", "jacket", "coat", "dress"].contains($0.0.slot) }.map { (positions: $0.1.positions, triangles: $0.1.triangles) }
             if let cards = buildCardHair(style, body: bodyMesh, heads: boneHeads, lib: lib, seed: seed, appearance: a, clothes: worn) {
-                fitted.append((cardHairItem(style), cards))
-                cardShade = lastCardShade
-                cardColor = lastCardColor
+                fitted.append((cardHairItem(style), cards.mesh))
+                cardShade = cards.shade
+                cardColor = cards.color
+                cardScalp = cards.scalp
             }
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
@@ -2004,7 +2006,7 @@ enum MHCharacter {
             }
             var scalp = bodyMesh; scalp.triangles = []
             if fitted[hairIdx].0.id.hasPrefix("dmx_hair_") {
-                scalp.triangles = lastCardScalp          // card hair: exactly the scalp it grows from
+                scalp.triangles = cardScalp              // card hair: exactly the scalp it grows from (this character's own)
             } else {
                 var t = 0
                 while t + 2 < bodyMesh.triangles.count {
