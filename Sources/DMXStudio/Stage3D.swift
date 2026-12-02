@@ -1719,9 +1719,15 @@ struct CharacterModelPreview: NSViewRepresentable {
         // Frame again once the view has its real size, and whenever it's resized: framed at zero size (before layout)
         // the character opened tiny and far away (Joseph: "character creator starts like this too far away").
         view.postsFrameChangedNotifications = true
-        context.coordinator.frameObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: view, queue: .main) { [weak view] _ in
-            guard let view else { return }
-            self.updateNSView(view, context: context)
+        let co = context.coordinator
+        co.frameObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: view, queue: .main) { [weak view, weak co] _ in
+            guard let view, let co else { return }
+            // the current look, view and turn (this closure was made when the preview opened): frame only, never rebuild
+            var current = self
+            if let a = co.appearance { current.appearance = a }
+            if let f = co.closeup { current.faceCloseup = f }
+            if let r = co.lastRotation { current.rotation = r }
+            current.updateNSView(view, context: context)
         }
         updateNSView(view, context: context)
         return view
