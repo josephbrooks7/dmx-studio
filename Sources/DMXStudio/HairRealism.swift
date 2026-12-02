@@ -63,7 +63,10 @@ extension MHCharacter {
     float3 H = normalize(L + V);
     float NdotL = dot(N, L);
     float wrapL = clamp((NdotL + 0.4) / 1.4, 0.0, 1.0);
-    _lightingContribution.diffuse += _light.intensity.rgb * wrapL;
+    // about as much of each light as skin and clothes take (their realistic lighting takes roughly a third of it):
+    // at full strength a coloured show light swamped the hair's own colour — blonde hair went orange under a warm
+    // light while her skin only took a tint (Joseph's stage screenshots)
+    _lightingContribution.diffuse += _light.intensity.rgb * wrapL * 0.5;
     float3 T1 = normalize(T + N * 0.10);
     float3 T2 = normalize(T - N * 0.18);
     float d1 = dot(T1, H);
@@ -76,7 +79,7 @@ extension MHCharacter {
     _lightingContribution.specular += _light.intensity.rgb * vis * (s1 * 0.05 + s2 * 0.09 * tint);
     // light through the hair: thin ends and edges glow a little when lit from behind (stage back light)
     float back = pow(clamp(-dot(L, V), 0.0, 1.0), 4.0);
-    _lightingContribution.diffuse += _light.intensity.rgb * back * 0.3;
+    _lightingContribution.diffuse += _light.intensity.rgb * back * 0.15;
     """
 
     /// Turn a hair material into strand shading (keeps its texture, alpha and tint).
@@ -84,7 +87,7 @@ extension MHCharacter {
     /// realistic lighting model, which takes it in; the hair's strand lighting only took in the direct lights). Without
     /// it the hair took its whole colour from the show lights: golden-blonde in a front wash, dull brown when the
     /// moving heads swung away (Joseph's recording) — the lights should tint it, not change it.
-    static let hairRoomLight: Float = 0.22
+    static let hairRoomLight: Float = 0.3
     static let hairRoomLightCode = "_output.color.rgb += _surface.diffuse.rgb * _output.color.a * \(hairRoomLight);"
 
     static func applyHairShading(_ m: SCNMaterial, cut: Float) {
