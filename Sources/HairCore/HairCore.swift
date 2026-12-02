@@ -762,7 +762,10 @@ public enum HairCore {
                     let centre = last + nrmC * rc
                     for k in 1...9 {
                         let th = total * Float(k) / 9
-                        pts.append(centre - nrmC * (rc * cos(th)) + t0 * (rc * sin(th)))
+                        let q = centre - nrmC * (rc * cos(th)) + t0 * (rc * sin(th))
+                        // never in front of the eyes (Joseph's rule): a curl tipping into the eye zone stops there
+                        if q.z > H.z + 0.03 && abs(q.x - H.x) < 0.05 && q.y < H.y + 0.062 && q.y > H.y { break }
+                        pts.append(q)
                     }
                 }
             }
