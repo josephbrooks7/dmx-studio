@@ -886,7 +886,8 @@ enum MHCharacter {
     static let outfitColors: [NSColor] = [
         NSColor(white: 0.16, alpha: 1), NSColor(calibratedRed: 0.86, green: 0.16, blue: 0.16, alpha: 1),
         NSColor(calibratedRed: 0.2, green: 0.34, blue: 0.86, alpha: 1), NSColor(white: 0.96, alpha: 1),
-        NSColor(calibratedRed: 0.56, green: 0.26, blue: 0.84, alpha: 1), NSColor(calibratedRed: 0.2, green: 0.7, blue: 0.3, alpha: 1)]
+        NSColor(calibratedRed: 0.56, green: 0.26, blue: 0.84, alpha: 1), NSColor(calibratedRed: 0.2, green: 0.7, blue: 0.3, alpha: 1),
+        NSColor(calibratedRed: 0.98, green: 0.86, blue: 0.52, alpha: 1), NSColor(calibratedRed: 0.97, green: 0.7, blue: 0.8, alpha: 1)]
     static let hairColors: [NSColor] = [
         NSColor(calibratedRed: 0.06, green: 0.05, blue: 0.045, alpha: 1), NSColor(calibratedRed: 0.28, green: 0.15, blue: 0.08, alpha: 1),
         NSColor(calibratedRed: 0.78, green: 0.6, blue: 0.32, alpha: 1), NSColor(calibratedRed: 0.55, green: 0.16, blue: 0.06, alpha: 1),
@@ -2926,6 +2927,12 @@ enum MHRenderCLI {
                 if let l = SavedPerformer.photoLooks.first(where: { $0.name.lowercased() == v.lowercased() }) {
                     let pose = a.pose; a = l.appearance; if a.pose == nil { a.pose = pose }
                 } else { print("MH_RENDER unknown look", v) }
+            case "Starter":
+                // a starter character by name (Character Studio's starters); later flags still override it
+                if let st = SavedPerformer.starters.first(where: { $0.name.lowercased() == v.lowercased() }) {
+                    let pose = a.pose; a = st.appearance; if a.pose == nil { a.pose = pose }
+                } else { print("MH_RENDER unknown starter", v) }
+            case "HairColorStyle": a.hairColorStyle = v
             case "SkinHex": a.skinHex = v
             case "EyeHex": a.eyeHex = v
             case "Body": a.bodyStyle = v

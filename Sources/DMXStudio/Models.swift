@@ -1078,7 +1078,7 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
 
     static var starters: [SavedPerformer] {
         func make(_ name: String, _ role: PerformerRole, _ body: String, _ fashion: String, _ hair: PerformerHair, _ skin: Int, _ color: Int, _ hairColor: Int, _ accessory: String,
-                  style: String? = nil, face: [String: Double] = [:], heritage: [String: Double]? = nil) -> SavedPerformer {
+                  style: String? = nil, face: [String: Double] = [:], heritage: [String: Double]? = nil, colorStyle: String? = nil) -> SavedPerformer {
             var a = PerformerAppearance()
             a.role = role; a.bodyStyle = body; a.clothingStyle = fashion
             a.hair = hair; a.skin = skin; a.outfit = color; a.hairColor = hairColor
@@ -1086,10 +1086,18 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             // each starter has its own face (Joseph: the faces were too similar — same nose and features)
             if !face.isEmpty { a.shapeSliders = face }
             a.ancestry = heritage
+            a.hairColorStyle = colorStyle
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
         return [
+            // Forest Fairy (Joseph's fairy photoshoot): the look, not the person — her own invented face. Long rainbow
+            // mermaid waves with a curled fringe and space buns, a flowing goddess gown in butter yellow, fairy wings.
+            make("Forest Fairy", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Wings", style: "Fairy Mermaid Waves",
+                 face: ["face-width": -0.2, "face-length": 0.1, "jaw": -0.4, "chin": -0.1, "cheekbones": 0.3, "cheeks": 0.35, "nose-size": -0.25,
+                        "nose-width": -0.1, "nose-length": -0.15, "nose-bridge": -0.2, "nose-tip": 0.45, "lips": 0.35, "mouth-width": -0.15,
+                        "eyes": 0.45, "brows": -0.1, "ears": 0.1],
+                 heritage: ["african": 0.05, "asian": 0.1, "caucasian": 0.85], colorStyle: "Rainbow"),
             make("Pop Vocalist", .vocalist, "Feminine", "Glam", .long, 1, 1, 3, "Choker", style: "Long Soft Waves",
                  face: ["face-width": -0.3, "face-length": 0.2, "jaw": -0.3, "chin": 0.2, "cheekbones": 0.5, "nose-size": -0.4, "nose-width": -0.3,
                         "nose-tip": 0.4, "lips": 0.5, "mouth-width": 0.1, "eyes": 0.3, "brows": 0.2],

@@ -765,7 +765,7 @@ struct StageInspector: View {
                             SkinToneGrid(selected: appearance.skinHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.skinHex = hex; $0.performerAppearance = a } }
                             EyeColorGrid(selected: appearance.eyeHex) { hex in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.eyeHex = hex; $0.performerAppearance = a } }
                             Picker("Outfit", selection: Binding(get: { appearance.outfit }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.outfit = v; $0.performerAppearance = a } })) {
-                                ForEach(Array(["Black", "Red", "Blue", "White", "Purple", "Green"].enumerated()), id: \.offset) { i, name in Text(name).tag(i) }
+                                ForEach(Array(["Black", "Red", "Blue", "White", "Purple", "Green", "Butter yellow", "Blush pink"].enumerated()), id: \.offset) { i, name in Text(name).tag(i) }
                             }
                             Picker("Hair color", selection: Binding(get: { appearance.hairColor }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairColor = v; $0.performerAppearance = a } })) {
                                 ForEach(Array(["Black", "Brown", "Blonde", "Red", "Blue", "Silver"].enumerated()), id: \.offset) { i, name in Text(name).tag(i) }

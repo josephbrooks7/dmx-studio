@@ -221,7 +221,7 @@ extension MHCharacter {
     }
 
     /// Colour recipes offered in the hair panel (wig colour system, docs/wig-reference.md)
-    static let hairColorStyles = ["Natural", "Blended", "Soft roots", "Highlights", "Highlights and roots", "Face-framing highlights", "Sun-kissed ends"]
+    static let hairColorStyles = ["Natural", "Blended", "Soft roots", "Highlights", "Highlights and roots", "Face-framing highlights", "Sun-kissed ends", "Rainbow"]
 
     /// The hair colour as SIMD (preset or tint)
     static func hairBaseTone(_ a: PerformerAppearance) -> SIMD3<Float> {
@@ -253,6 +253,15 @@ extension MHCharacter {
         case "Highlights and roots": r.highlight = light; r.highlightShare = 0.3; r.root = c * 0.6; r.rootLength = 0.18
         case "Face-framing highlights": r.highlight = light; r.highlightShare = 0.75; r.highlightPlace = .halo
         case "Sun-kissed ends": r.tips = light
+        case "Rainbow":
+            // Joseph's fairy photos: blue, teal and green at the roots and fringe; platinum and pastels through the
+            // lengths; pink, coral, gold and lilac at the ends. Each lock its own mix (the hair colour above is not used).
+            func c(_ r: Float, _ g: Float, _ b: Float) -> SIMD3<Float> { SIMD3(r, g, b) }
+            r.base = [c(0.93, 0.9, 0.86), c(0.9, 0.88, 0.92), c(0.78, 0.66, 0.92), c(0.62, 0.86, 0.66), c(0.96, 0.88, 0.5),
+                      c(0.98, 0.72, 0.6), c(0.95, 0.62, 0.78), c(0.55, 0.75, 0.95)]
+            r.rootPalette = [c(0.12, 0.42, 0.85), c(0.1, 0.62, 0.66), c(0.3, 0.74, 0.36), c(0.6, 0.82, 0.3), c(0.4, 0.3, 0.8)]
+            r.rootLength = 0.3
+            r.tipPalette = [c(0.93, 0.38, 0.55), c(0.95, 0.5, 0.42), c(0.96, 0.78, 0.36), c(0.8, 0.5, 0.86), c(0.98, 0.62, 0.66)]
         default: break
         }
         r.grey = Float(a.hairGrey ?? 0)
