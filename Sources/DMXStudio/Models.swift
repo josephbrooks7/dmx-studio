@@ -1091,7 +1091,7 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             if !face.isEmpty { a.shapeSliders = face }
             a.ancestry = heritage
             a.hairColorStyle = colorStyle
-            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575 }   // 5'2"
+            if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570" }   // 5'2"
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
@@ -1099,10 +1099,12 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             // Sparkle Glitch (Joseph's fairy photoshoot): the look, not the person — her own invented face. Long rainbow
             // mermaid waves with a curled fringe and space buns, a flowing goddess gown in butter yellow, fairy wings.
             make("Sparkle Glitch", .vocalist, "Feminine", "Fantasy", .long, 0, 6, 2, "Clear Fairy Wings", style: "Fairy Mermaid Waves",
-                 face: ["face-width": -0.2, "face-length": 0.1, "jaw": -0.4, "chin": -0.1, "cheekbones": 0.3, "cheeks": 0.35, "nose-size": -0.25,
-                        "nose-width": -0.1, "nose-length": -0.15, "nose-bridge": -0.2, "nose-tip": 0.45, "nose-depth": -0.2, "nose-curve": -0.3,
-                        "nose-tip-width": -0.35, "nostrils": -0.2, "nose-septum": 0.3, "lips": 0.35, "mouth-width": -0.15,
-                        "eyes": 0.45, "brows": -0.1, "ears": 0.1],
+                 face: ["face-width": -0.15, "face-length": 0.05, "face-age": -0.3, "jaw": -0.2, "chin": 0.15, "chin-height": 0.1,
+                        "cheekbones": 0.45, "cheeks": 0.25, "cheek-apples": 0.35, "nose-size": -0.15, "nose-width": -0.15,
+                        "nose-length": -0.05, "nose-bridge": -0.15, "nose-tip": 0.25, "nose-bridge-width": -0.2, "nose-curve": -0.1,
+                        "nose-tip-width": 0.1, "nostrils": -0.1, "nose-septum": 0.15, "lips": 0.45, "cupids-bow": 0.4,
+                        "upper-lip": 0.1, "mouth-corners": 0.1, "mouth-width": 0.05, "eyes": 0.2, "eye-tilt": 0.15,
+                        "eye-opening": -0.1, "eye-lid": -0.2, "brow-angle": 0.1],
                  heritage: ["african": 0.05, "asian": 0.1, "caucasian": 0.85], colorStyle: "Rainbow"),
             make("Pop Vocalist", .vocalist, "Feminine", "Glam", .long, 1, 1, 3, "Choker", style: "Long Soft Waves",
                  face: ["face-width": -0.3, "face-length": 0.2, "jaw": -0.3, "chin": 0.2, "cheekbones": 0.5, "nose-size": -0.4, "nose-width": -0.3,
