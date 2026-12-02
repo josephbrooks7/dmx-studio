@@ -1096,7 +1096,7 @@ struct SavedPerformer: Identifiable, Codable, Hashable {
             if name == "Sparkle Glitch" { a.elfEars = true; a.hairFlowers = "Flower headband"; a.tints = ["outfit": "pastel-tie-dye"]; a.height = 1.575; a.eyeHex = "#7A8570"
                 // one flowing gown, neckline to floor, with long draped sleeves (not a top and a skirt), flowers down the front
                 a.outfitItem = "elvs goddess dress6"; a.dressFlowers = true
-                a.skinHex = "#F1D5C6" }                  // her fair, porcelain skin with a pink undertone   // 5'2"
+                a.skinHex = "#ECC4AC" }                  // her fair skin, warm and peachy-pink (not grey)   // 5'2"
             a.accessory = accessory; a.pose = "Performance"
             return SavedPerformer(name: name, appearance: a)
         }
