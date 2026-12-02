@@ -302,6 +302,8 @@ struct SongView: View {
                             .contextMenu {
                                 Button("Rename…") { renaming = show.id; renameText = show.name }
                                 Button("Duplicate") { model.duplicateShow(songID: song.id, showID: show.id) }
+                                Button("Export…") { model.exportShowWithPanel(songID: song.id, showID: show.id) }
+                                Button("Import Show…") { model.importShowWithPanel(songID: song.id) }
                                 Button("Delete", role: .destructive) { model.deleteShow(songID: song.id, showID: show.id) }
                             }
                         }

@@ -1460,6 +1460,18 @@ struct SongsScreen: View {
                                     Button("Learn Again") { model.learn(s.id) }
                                     Button("Deep Learn (with stems)") { model.deepLearn(s.id) }
                                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([s.url]) }
+                                    Divider()
+                                    if s.shows.count > 1 {
+                                        Menu("Export Show…") {
+                                            ForEach(s.shows) { sh in
+                                                Button(sh.id == s.activeShow?.id ? "\(sh.name) (current)" : sh.name) { model.exportShowWithPanel(songID: s.id, showID: sh.id) }
+                                            }
+                                        }
+                                    } else {
+                                        Button("Export Show…") { model.exportShowWithPanel(songID: s.id) }.disabled(s.shows.isEmpty)
+                                    }
+                                    Button("Import Show…") { model.importShowWithPanel(songID: s.id) }
+                                    Divider()
                                     if let f = s.analysis?.stemsFolder, FileManager.default.fileExists(atPath: f) {
                                         Button("Show Stems in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: f)]) }
                                     }
