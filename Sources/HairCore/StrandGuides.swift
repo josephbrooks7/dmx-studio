@@ -14,7 +14,11 @@ extension HairCore {
         /// The head the strands were grown on: cranium ellipsoid and landmarks (top of the head, middle of the ears).
         public var sourceCentre: SIMD3<Float>?, sourceRadii: SIMD3<Float>?
         public var sourceTop: Float?, sourceEarMid: Float?
+        /// Cards built straight from the strand bundles (converter): centreline, spread direction and width per point,
+        /// inner cards first; positions in cranium units of the strand head, widths in metres of it.
+        public var cards: [StrandCard] = []
     }
+    public struct StrandCard { public var points: [SIMD3<Float>]; public var sides: [SIMD3<Float>]; public var widths: [Float]; public var strands: Int }
 
     /// Head measurements taken the same way on any head mesh (ours or a future character model): the cranium
     /// ellipsoid, the top of the head and the middle of the ears (where the head's width jumps out past the skull in
@@ -79,8 +83,9 @@ extension HairCore {
         struct G: Decodable { var n: Int; var p: [Float] }
         struct Cr: Decodable { var centre: [Float]; var radii: [Float] }
         struct Lm: Decodable { var top: Float?; var ear_mid: Float? }
+        struct Cards: Decodable { var count: Int; var points: Int; var strands: [Int]; var pos: String; var side: String; var width: String }
         var name: String; var points: Int; var guides: [G]; var part_x: Float?
-        var source_cranium: Cr?; var landmarks: Lm?
+        var source_cranium: Cr?; var landmarks: Lm?; var cards: Cards?
     }
     private static var guideCache: [String: StrandGuides] = [:]
 
@@ -95,11 +100,30 @@ extension HairCore {
             func v3(_ a: [Float]?) -> SIMD3<Float>? { guard let a, a.count == 3 else { return nil }; return SIMD3(a[0], a[1], a[2]) }
             let s = StrandGuides(name: f.name, curves: curves, partX: f.part_x,
                                  sourceCentre: v3(f.source_cranium?.centre), sourceRadii: v3(f.source_cranium?.radii),
-                                 sourceTop: f.landmarks?.top, sourceEarMid: f.landmarks?.ear_mid)
+                                 sourceTop: f.landmarks?.top, sourceEarMid: f.landmarks?.ear_mid,
+                                 cards: f.cards.map(decodeCards) ?? [])
             guideCache[file] = s
             return s
         }
         return nil
+    }
+
+    private static func int16s(_ b64: String) -> [Int16] {
+        guard let d = Data(base64Encoded: b64) else { return [] }
+        return d.withUnsafeBytes { raw in (0..<(d.count / 2)).map { Int16(littleEndian: raw.load(fromByteOffset: $0 * 2, as: Int16.self)) } }
+    }
+    private static func decodeCards(_ c: GuideFile.Cards) -> [StrandCard] {
+        let pos = int16s(c.pos), sd = int16s(c.side)
+        guard let wd = Data(base64Encoded: c.width) else { return [] }
+        let w: [UInt16] = wd.withUnsafeBytes { raw in (0..<(wd.count / 2)).map { UInt16(littleEndian: raw.load(fromByteOffset: $0 * 2, as: UInt16.self)) } }
+        let n = c.points
+        guard pos.count == c.count * n * 3, sd.count == pos.count, w.count == c.count * n else { return [] }
+        return (0..<c.count).map { k in
+            let pts = (0..<n).map { i -> SIMD3<Float> in let o = (k * n + i) * 3; return SIMD3(Float(pos[o]), Float(pos[o + 1]), Float(pos[o + 2])) * 1e-3 }
+            let sides = (0..<n).map { i -> SIMD3<Float> in let o = (k * n + i) * 3; return SIMD3(Float(sd[o]), Float(sd[o + 1]), Float(sd[o + 2])) * 3.1e-5 }
+            let widths = (0..<n).map { Float(w[k * n + $0]) * 1e-4 }
+            return StrandCard(points: pts, sides: sides, widths: widths, strands: k < c.strands.count ? c.strands[k] : 1)
+        }
     }
 
     /// Converted styles (strand-styles/index.json), in listed order.

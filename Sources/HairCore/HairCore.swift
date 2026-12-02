@@ -476,10 +476,20 @@ public enum HairCore {
         // Strand-driven style: the converted guides mapped onto this head (cranium ellipsoid to cranium ellipsoid)
         var strandRoots: [SIMD3<Float>] = [], strandCurves: [[SIMD3<Float>]] = []
         var overFaceGuide: [Bool] = []
+        var placedCards: [(pts: [SIMD3<Float>], sides: [SIMD3<Float>], widths: [Float], strands: Int)] = []
         if let file = style.strands, let sg = loadGuides(file), let hf = measureHead(body, head: H) {
             // placed by head landmarks measured on this head (works for any character model)
             strandCurves = sg.curves.map { c in c.map { place($0, guides: sg, on: hf) } }
             strandRoots = strandCurves.map { $0[0] }
+            // cards built straight from the strand bundles, placed on this head by the same landmarks
+            if !sg.cards.isEmpty, let sr = sg.sourceRadii {
+                let wScale = (hf.radii.x + hf.radii.y + hf.radii.z) / (sr.x + sr.y + sr.z)
+                placedCards = sg.cards.map { c in
+                    (c.points.map { place($0, guides: sg, on: hf) },
+                     c.sides.map { d -> SIMD3<Float> in let v = d * hf.radii / sr; return simd_length(v) > 1e-6 ? simd_normalize(v) : SIMD3(1, 0, 0) },
+                     c.widths.map { $0 * wScale }, c.strands)
+                }
+            }
             // guides that fall over the face (below the brows, in front of the eyes)
             overFaceGuide = strandCurves.map { c in c.contains { $0.z > H.z + 0.015 && abs($0.x - H.x) < 0.05 && $0.y < H.y + 0.06 && $0.y > H.y - 0.12 } }
         }
@@ -848,6 +858,31 @@ public enum HairCore {
             for i in 0..<UInt32(pts.count - 1) { let a = base + i * 2; out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2] }
         }
 
+        func ribbon(_ pts: [SIMD3<Float>], sides: [SIMD3<Float>], widths: [Float], card: Card, influence: (bones: SIMD4<UInt32>, weights: SIMD4<Float>), shade: Float) {
+            guard pts.count > 1 else { return }
+            var len: [Float] = [0]
+            for i in 1..<pts.count { len.append(len[i - 1] + simd_length(pts[i] - pts[i - 1])) }
+            let total = max(1e-4, len.last!)
+            let base = UInt32(out.positions.count)
+            for (i, q) in pts.enumerated() {
+                let tt = len[i] / total
+                let tan = i + 1 < pts.count ? pts[i + 1] - q : q - pts[i - 1]
+                let tn = simd_length(tan) > 1e-6 ? simd_normalize(tan) : SIMD3(0, -1, 0)
+                var sd = sides[i] - tn * simd_dot(sides[i], tn)
+                sd = simd_length(sd) > 1e-6 ? simd_normalize(sd) : simd_normalize(simd_cross(simd_normalize(q - C), tn) + SIMD3(0, 1e-6, 0))
+                // a soft start at the root and a taper to the tip
+                let w = widths[i] * wCal * min(1, 0.35 + 0.65 * tt / 0.12) * (1 - 0.55 * tt * tt) / 2
+                out.positions.append(q - sd * w); out.positions.append(q + sd * w)
+                let vImg = card.v + card.h * tt
+                out.uvs += [card.u, 1 - vImg, card.u + card.w, 1 - vImg]
+                out.influences.append(influence); out.influences.append(influence)
+                let sh = shade * (0.88 + 0.12 * min(1, tt / 0.2))
+                shades.append(sh); shades.append(sh)
+                let col = toneAt(tt); colors.append(col); colors.append(col)
+            }
+            for i in 0..<UInt32(pts.count - 1) { let a = base + i * 2; out.triangles += [a, a + 1, a + 2, a + 1, a + 3, a + 2] }
+        }
+
         // Roots in rows from the nape up (lower rows lie under the higher ones). Many narrow strips (the Schell
         // Games demo, the video-game references): wide ones read as a moulded sheet from the back and sides.
         let detail = max(0.2, detailFactor)      // the app lowers it to stay inside the Mac's budget
@@ -1009,6 +1044,9 @@ public enum HairCore {
             let nearPart = (partDist(q) ?? 1) < 0.012
             let edge = onHairline(q) || nearPart
             let edgeW: Float = onHairline(q) ? 0.45 : 1
+            // Converted styles with cards: the hair itself comes from the strand bundles (below); here only the part and
+            // hairline details grow from the roots
+            if placedCards.isEmpty {
             // 1 base: wide, dense, full to the ends. Each strip at its own depth and with a slight twist down its length,
             // so neighbouring strips overlap like real layers: side by side in one plane they read as a few big flat
             // panels from behind and at an angle (Joseph: "good straight on, a little off in other angles")
@@ -1058,6 +1096,7 @@ public enum HairCore {
                 // a stray breaks off part way (full-length strays on long hair read as separate strings at an angle)
                 if g4.count > 6 { g4 = Array(g4.prefix(max(4, Int(Float(g4.count) * rnd(0.3, 0.6))))) }
                 strip(g4, width: 0.0025, card: pick(style.tiles.fly), tilt: 0, influence: inf, shade: value, taper: 0.9)
+            }
             }
             // Right at the part (3D Scan Store part close-ups, Joseph): many very fine hairs rise from the line's edge and
             // lie away from it, dark at the root, so the line is soft and uneven instead of a cut edge
@@ -1120,6 +1159,51 @@ public enum HairCore {
                     strip(pts, width: temple || front ? rnd(0.0015, 0.003) : rnd(0.0015, 0.0035), card: pickFirst(["Edge", "Flyaways"]), tilt: 0,
                           influence: inf, shade: value * rnd(0.95, 1.08), taper: 0.95)
                 }
+            }
+        }
+        // Cards straight from the strand bundles (Joseph: "build the cards directly from the strand data"): each card
+        // follows its bundle's real path, lies across the bundle's real spread and is as wide as the bundle, inner cards
+        // first. Kept to this head: roots onto the scalp, off the ears, face, throat and body, resting on the clothes.
+        if !placedCards.isEmpty {
+            let scalpPosAll = scalpPts.map { body.positions[$0] }
+            let total = Float(placedCards.count)
+            for (rank, c) in placedCards.enumerated() {
+                guard c.pts.count > 2 else { continue }
+                // the root onto this head's scalp (a card rooted outside this head's hairline is left out)
+                let root = onHead(c.pts[0], 0.001)
+                let inward = simd_normalize(C - root)
+                guard onScalp(root) || onScalp(onHead(root - inward * 0 + SIMD3(0, 0.008, 0), 0)) else { continue }
+                let lift = root - c.pts[0]
+                var pts: [SIMD3<Float>] = [], sides: [SIMD3<Float>] = [], widths: [Float] = []
+                var carry = SIMD3<Float>.zero
+                let fringeEnd = H.y + 0.06 + rnd(0, 0.03)
+                var side: Float? = nil
+                for (i, p0) in c.pts.enumerated() {
+                    let u = Float(i) / Float(c.pts.count - 1)
+                    var p = p0 + lift * max(0, 1 - u * 3) + carry
+                    let overFace = p.z > H.z + 0.015 && p.y > H.y - 0.12 && abs(p.x - H.x) < 0.05
+                    if i > 1 && overFace && p.y < fringeEnd { break }
+                    let before = p
+                    if p.y > H.y - 0.06 { let d = simd_normalize(p - C), r = simd_length(p - C), want = R(d) + 0.001 + 0.003 * u; if r < want { p = C + d * want } }
+                    keepOffEars(&p, 0.004)
+                    pushOut(&p, 0.004)
+                    carry += (p - before) * 0.9
+                    if p.y < H.y + 0.06 && p.y > H.y - 0.005 { clearFace(&p) }
+                    if side == nil && p.y < H.y - 0.05 { side = p.x >= H.x ? 1 : -1 }
+                    if let side, p.y < H.y - 0.07, p.z > H.z - 0.03, (p.x - H.x) * side < 0.07 { p.x = H.x + side * 0.07 }
+                    pts.append(p); sides.append(c.sides[i]); widths.append(c.widths[i])
+                }
+                guard pts.count > 2 else { continue }
+                // skin binding from the nearest scalp point
+                var best = 0; var bd: Float = .greatestFiniteMagnitude
+                for (j, sp) in scalpPosAll.enumerated() { let dd = simd_length_squared(sp - root); if dd < bd { bd = dd; best = j } }
+                let inf = body.influences[scalpPts[best]]
+                setTone(root)
+                // wide bundles use the dense tile, narrow ones the lock and single-strand tiles
+                let wMid = widths[widths.count / 2]
+                let tile = wMid > 0.014 ? pick(style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base) : (wMid > 0.007 ? pick(style.tiles.lock) : pickFirst([style.tiles.top, "Flyaways"]))
+                let depth: Float = 0.86 + 0.18 * Float(rank) / total            // inner cards darker (shadowed by the outer ones)
+                ribbon(pts, sides: sides, widths: widths, card: tile, influence: inf, shade: depth * rnd(0.95, 1.05))
             }
         }
         // Downy nape (Joseph's nape references): very fine short hairs carry on below the nape hairline onto the neck,
