@@ -1063,7 +1063,7 @@ MH_SCALP triangles 808
 MH_ARMS L hand clears clothing: +1.6 deg (cloth 0.188 m, hand 0.211 m)
 MH_TIME build seconds 5.749
 MH_ARMS L hand clears clothing: +1.6 deg (cloth 0.188 m, hand 0.211 m)
-MH_TIME rebuild after color change seconds 0.025
+MH_TIME rebuild after color change seconds 0.031
 MH_PUSH female casualsuit01 moved 518 vertices outside the skin
 MH_ITEM outfit female casualsuit01 vertices 2406 hides 5372
 MH_ITEM shoes shoes05 vertices 1744 hides 3206
@@ -1278,7 +1278,7 @@ MH_SLEEVE R reach 1.10 of the forearm
 MH_MORPH male casualsuit01 hem.L,hem.R,shirt.L,shirt.R,cuff.L,cuff.R
 MH_SCALP triangles 1128
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
-MH_TIME build seconds 4.046
+MH_TIME build seconds 4.329
 MH_ARMS L hand clears clothing: +1.1 deg (cloth 0.212 m, hand 0.239 m)
 MH_TIME rebuild after color change seconds 0.024
 MH_PUSH male casualsuit01 moved 238 vertices outside the skin
