@@ -475,6 +475,15 @@ public enum HairCore {
             }
             var pts: [SIMD3<Float>] = []
             let p0 = onHead(root, off)
+            // Below the chin a lock stays on its own side of the neck (Joseph's in-app screenshot: locks from both sides
+            // crossed in front of the throat and were smeared into a V of bands). It hangs over the shoulder or down the
+            // front of the chest, at least 7 cm out from the centre.
+            let side: Float = root.x >= H.x ? 1 : -1
+            func ownSide(_ p: inout SIMD3<Float>) {
+                guard p.y < H.y - 0.07, p.z > H.z - 0.03 else { return }
+                let dx = (p.x - H.x) * side
+                if dx < 0.07 { p.x = H.x + side * 0.07 }
+            }
             // a push off the head, ears or body carries on down the rest of the strand, so the hair drapes over the
             // shoulders and slides round the ears (pushing each point alone crumpled it into chunks there)
             var carry = SIMD3<Float>.zero
@@ -494,6 +503,7 @@ public enum HairCore {
                 // beside the eyes (not below them): out to the outer corner, without carrying sideways — pushed all
                 // the way down to the chin, locks hanging in front of the body were dragged across it as bands
                 if p.y < H.y + 0.06 && p.y > H.y - 0.005 { clearFace(&p) }
+                ownSide(&p)
                 pts.append(p)
             }
             // Drape: smooth the lengths and collide again a few times, so hair resting on the shoulders and back lies in
@@ -507,6 +517,7 @@ public enum HairCore {
                     for k in fixed..<sm.count {
                         keepOffEars(&sm[k], off + 0.004); pushOut(&sm[k], 0.006)
                         if sm[k].y < H.y + 0.06 && sm[k].y > H.y - 0.005 { clearFace(&sm[k]) }
+                        ownSide(&sm[k])
                     }
                     pts = sm
                 }
