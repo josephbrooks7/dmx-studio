@@ -452,7 +452,9 @@ public enum HairCore {
             // there); the rest of the front keeps it, or gaps between strips showed bare skin
             // the part shows real scalp: no painted cap on the triangles the part line runs through (the hair lining
             // it starts 1.5 mm each side, so ~3 mm of skin shows, not a grey stubbly strip)
-            _ = (a, b, c)
+            // the front hairline's edge is made by the fine downy band and baby hairs: the cap stops just short of it
+            // (its triangle edge showed as dark blocky steps across the forehead in the 1.0.449 close-ups)
+            if [a, b, c].allSatisfy({ $0.z > H.z + 0.015 && $0.y < hairlineY(abs($0.x - H.x)) + 0.01 }) { return false }
             return true
         }.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] }
         var scalpPts: [Int] = Array(Set(scalpTris.flatMap { [$0.0, $0.1, $0.2] }))
