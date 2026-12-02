@@ -80,7 +80,7 @@ extension MHCharacter {
         // the dress's front surface at (x, y): its foremost point nearby
         func front(_ x: Float, _ y: Float) -> SIMD3<Float>? {
             var best: SIMD3<Float>? = nil
-            for p in P where abs(p.x - x) < 0.018 && abs(p.y - y) < 0.018 { if best == nil || p.z > best!.z { best = p } }
+            for p in P where abs(p.x - x) < 0.03 && abs(p.y - y) < 0.03 { if best == nil || p.z > best!.z { best = p } }
             return best
         }
         var builders: [Int: FlowerBuilder] = [:]
@@ -103,7 +103,7 @@ extension MHCharacter {
             let b = t < 0.5 ? chest : t < 1.05 ? waist : hips
             let f = fb(b)
             let n = simd_normalize(SIMD3<Float>(x * 2.5, 0.1, 1))
-            let r: Float = 0.022 * size
+            let r: Float = 0.034 * size
             switch kind {
             case "clematis":   // six long pointed petals, deep purple, with a pale centre
                 f.blossom(at + n * 0.004, n, radius: r * 1.25, petals: 6, rings: 1, color: "purple")
@@ -297,8 +297,11 @@ extension MHCharacter {
         let m = SCNMaterial()
         m.lightingModel = .physicallyBased
         m.diffuse.contents = clearWingImage
-        m.roughness.contents = 0.15
-        m.metalness.contents = 0.05
+        // see-through from the image's own alpha (clear membrane, solid veins): set through the transparent channel —
+        // the diffuse alpha alone left the wings solid in the renders
+        m.transparent.contents = clearWingImage
+        m.roughness.contents = 0.12
+        m.metalness.contents = 0.0
         m.isDoubleSided = true
         m.transparencyMode = .aOne
         m.blendMode = .alpha
@@ -307,8 +310,7 @@ extension MHCharacter {
         m.shaderModifiers = [.surface: """
             float f = 1.0 - abs(dot(normalize(_surface.normal), normalize(_surface.view)));
             float3 film = 0.5 + 0.5 * cos(6.2831 * (f * 1.3 + float3(0.0, 0.33, 0.67)));
-            _surface.diffuse.rgb = mix(_surface.diffuse.rgb, film, 0.16 * (1.0 - _surface.diffuse.a));
-            _surface.diffuse.a = max(_surface.diffuse.a, 0.08 + 0.18 * f);
+            _surface.diffuse.rgb = mix(_surface.diffuse.rgb, film, 0.12 * (1.0 - _surface.diffuse.a));
             """]
         return m
     }
