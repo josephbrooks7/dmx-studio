@@ -77,6 +77,61 @@ func packCards(_ style: String) -> [HairCore.Card] {
     return (HairCore.guideStyles[style]?.pack.flatMap { p in packs.first { $0.name == p } } ?? packs[0]).cards
 }
 
+// MARK: Hair inspection — problems only, never the hairline's shape (every style and person differs):
+//   bare patches inside the style's own hairline (front band and crown), hair crossing the throat, hair over the eyes,
+//   and the polygon ceiling.
+var qaReport: [String] = []
+var qaFailures = 0
+let usedBody = Array(Set(body.triangles.map(Int.init)))
+let bodyN = HairCore.normals(body.positions, body.triangles)
+func inspect(_ style: String, _ r: HairCore.Result) -> (pass: Bool, line: String) {
+    let H = head, C = head + SIMD3<Float>(0, 0.075, -0.01)
+    // hair vertices bucketed in 6 mm cells
+    var grid: [SIMD3<Int32>: [Int]] = [:]
+    func cell(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3(Int32((p.x / 0.006).rounded(.down)), Int32((p.y / 0.006).rounded(.down)), Int32((p.z / 0.006).rounded(.down))) }
+    for (i, p) in r.positions.enumerated() { grid[cell(p), default: []].append(i) }
+    /// hair within 6 mm sideways and 0–14 mm out from this skin point
+    func covered(_ q: SIMD3<Float>, _ n: SIMD3<Float>) -> Bool {
+        let c = cell(q)
+        for dx in Int32(-1)...1 { for dy in Int32(-1)...1 { for dz in Int32(-1)...1 {
+            for j in grid[c &+ SIMD3(dx, dy, dz)] ?? [] {
+                let v = r.positions[j] - q, h = simd_dot(v, n)
+                if h > -0.002 && h < 0.014 && simd_length_squared(v - n * h) < 0.006 * 0.006 { return true }
+            }
+        } } }
+        return false
+    }
+    // the style's own scalp (where it grows hair): its painted-cap triangles' points
+    let scalpPts = Array(Set(r.scalp.map(Int.init)))
+    var frontN = 0, frontHit = 0, crownN = 0, crownHit = 0
+    // front band: scalp points 0.5–2.5 cm inside the front hairline (just behind the lowest scalp points in front)
+    let front = scalpPts.filter { body.positions[$0].z > H.z + 0.03 && abs(body.positions[$0].x - H.x) < 0.06 }
+    let frontLow = front.map { body.positions[$0].y }.min() ?? H.y
+    for i in front where body.positions[i].y > frontLow + 0.005 && body.positions[i].y < frontLow + 0.025 {
+        frontN += 1; if covered(body.positions[i], bodyN[i]) { frontHit += 1 }
+    }
+    for i in scalpPts where body.positions[i].y > C.y + 0.03 {
+        crownN += 1; if covered(body.positions[i], bodyN[i]) { crownHit += 1 }
+    }
+    let frontPct = frontN > 0 ? Double(frontHit) / Double(frontN) * 100 : 100
+    let crownPct = crownN > 0 ? Double(crownHit) / Double(crownN) * 100 : 100
+    // throat: hair crossing in front of the neck below the chin (locks hang over the shoulders or down the chest, not across)
+    let throat = r.positions.filter { $0.y < H.y - 0.07 && $0.y > H.y - 0.2 && $0.z > H.z - 0.01 && abs($0.x - H.x) < 0.035 }.count
+    // eyes: hair in front of the eyes (between the brows and the cheekbones, inside the outer eye corners)
+    let eyes = r.positions.filter { $0.y > H.y + 0.005 && $0.y < H.y + 0.055 && $0.z > H.z + 0.04 && abs($0.x - H.x) < 0.045 }.count
+    let tris = r.triangles.count / 3
+    var problems: [String] = []
+    if frontN > 0 && frontPct < 85 { problems.append("bare patch at the front hairline (\(Int(frontPct)) % covered)") }
+    if crownN > 0 && crownPct < 90 { problems.append("thin crown (\(Int(crownPct)) % covered)") }
+    if throat > 40 { problems.append("hair across the throat (\(throat) points)") }
+    if eyes > 20 { problems.append("hair over the eyes (\(eyes) points)") }
+    if tris > 180_000 { problems.append("too heavy (\(tris) triangles)") }
+    let line = "HAIRQA \(problems.isEmpty ? "PASS" : "FAIL") \(style): front \(Int(frontPct)) % · crown \(Int(crownPct)) % · throat \(throat) · eyes \(eyes) · \(tris) tris" +
+        (problems.isEmpty ? "" : " — " + problems.joined(separator: "; "))
+    return (problems.isEmpty, line)
+}
+_ = usedBody
+
 try? FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
 for style in styles {
     let pack = (profile.pattern?.coily ?? false) ? (packs.first { $0.name == "DMX Studio Generated Hair Pack" } ?? packs[0])
@@ -98,4 +153,10 @@ for style in styles {
     if let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: outURL.appendingPathComponent(slug + ".json")) }
     print(r.info)
     print("HAIRTEST \(style): \(r.triangles.count / 3) triangles in \((Date().timeIntervalSince(t0) * 100).rounded() / 100) s")
+    let qa = inspect(style, r)
+    qaReport.append(qa.line); print(qa.line)
+    if !qa.pass { qaFailures += 1 }
 }
+let qaText = "Hair inspection — \(styles.count) styles, \(qaFailures) with problems\n" + qaReport.joined(separator: "\n") + "\n"
+try? qaText.write(to: outURL.appendingPathComponent("hair-inspection.txt"), atomically: true, encoding: .utf8)
+print("HAIRQA SUMMARY \(qaFailures) of \(styles.count) styles with problems")
