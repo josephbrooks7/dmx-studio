@@ -55,6 +55,11 @@ jobs:
           mkdir -p packaging/makehuman/app-review/test-bodies
           r body-feminine Body=Feminine "HairItem=Side-Part Waves" HairColor=1 Clothing=Casual Lighting=studio Face=1 DumpBody=packaging/makehuman/app-review/test-bodies/feminine.json
           r body-masculine Body=Masculine "HairItem=Short Crop" HairColor=1 Clothing=Casual Lighting=studio Face=1 DumpBody=packaging/makehuman/app-review/test-bodies/masculine.json
+          # starter characters with converted hair, clothes and glasses (throat, hair on the shirt, glasses on the face)
+          r starter-indie-bassist Body=Androgynous Clothing=Casual Accessory=Glasses "HairItem=Shoulder Waves" HairColor=1 Lighting=studio Face=1
+          r starter-indie-bassist-turn Body=Androgynous Clothing=Casual Accessory=Glasses "HairItem=Shoulder Waves" HairColor=1 Lighting=studio Turn=1
+          r starter-shirt-long Body=Masculine Clothing=Formal Accessory=Glasses "HairItem=Long Curls" HairColor=1 Lighting=studio Face=1
+          r starter-soul-singer Body=Feminine Clothing=Formal "HairItem=Shoulder Side Part" HairColor=0 Lighting=studio Face=1
           r cap1-man-short Body=Masculine Skin=1 Hair=Short HairColor=1 Clothing=Casual "Accessory=Baseball Cap" Outfit=0 Lighting=studio Face=1
           r cap2-woman-ponytail Body=Feminine Skin=2 Hair=Ponytail HairColor=1 Clothing=Casual "Accessory=Baseball Cap" Outfit=2 Lighting=studio Face=1
           r cap3-man-curly Body=Masculine Skin=4 Hair=Curly HairColor=0 Clothing=Casual "Accessory=Baseball Cap" Outfit=1 Lighting=studio Face=1
