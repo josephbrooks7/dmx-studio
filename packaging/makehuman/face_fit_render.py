@@ -98,9 +98,13 @@ for cfg in configs:
     keep = np.array([not (set(base_idx[t].tolist()) & hidden) for t in tris]) if hidden else np.ones(len(tris), bool)
     add_mesh("body", pos, uv, tris[keep], skin_mat)
     # frame the face: from the head joint (top of the ears) the face centre is a little lower and forward
-    j = lib.joints(allpos)
-    h = j.get("head", allpos.mean(0))
-    face = Vector((float(h[0]), -float(h[2]) - 0.6, float(h[1]) - 0.15))
+    # from the geometry (works on any body): the top of the head, ~1.1 dm below it the middle of the face, and
+    # the front of the face there (MakeHuman decimeters, Y up, the face looking down +Z)
+    top = pos[:, 1].max()
+    fy = top - 1.1
+    band = pos[np.abs(pos[:, 1] - fy) < 0.3]
+    fx = float(np.median(band[:, 0])); fz = float(band[:, 2].max())
+    face = Vector((fx, -(fz - 0.4), float(fy)))
     yaw = np.radians(cfg.get("yaw", 0))
     cam.location = face + Vector((9 * np.sin(yaw), -9 * np.cos(yaw), 0.3))
     aim(cam, face)
