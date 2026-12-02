@@ -475,15 +475,23 @@ public enum HairCore {
         var lastFallStart = 0
         // Strand-driven style: the converted guides mapped onto this head (cranium ellipsoid to cranium ellipsoid)
         var strandRoots: [SIMD3<Float>] = [], strandCurves: [[SIMD3<Float>]] = []
+        var overFaceGuide: [Bool] = []
         if let file = style.strands, let sg = loadGuides(file), let cr = fitCranium(body, head: H) {
             strandCurves = sg.curves.map { c in c.map { cr.centre + $0 * cr.radii } }
             strandRoots = strandCurves.map { $0[0] }
+            // guides that fall over the face (below the brows, in front of the eyes)
+            overFaceGuide = strandCurves.map { c in c.contains { $0.z > H.z + 0.015 && abs($0.x - H.x) < 0.05 && $0.y < H.y + 0.06 && $0.y > H.y - 0.12 } }
         }
         /// A root's curve from the nearest converted guides: their shapes (from their own roots) blended by distance,
         /// skipping a neighbour that grows the other way (across the part), then kept off the head, ears, face and body.
         func strandCurve(_ root: SIMD3<Float>, off: Float, lengthScale: Float) -> [SIMD3<Float>] {
             var best: [(Float, Int)] = []
+            // a root follows guides that keep the face clear when there are any within 4 cm: the front hair combs back or
+            // to the side of the part instead of falling over the eyes and being cut off (that left a bare square at the
+            // front of the part — Joseph's 1.0.450 close-ups)
+            let avoidFace = strandRoots.indices.contains { !overFaceGuide[$0] && simd_length_squared(strandRoots[$0] - root) < 0.04 * 0.04 }
             for (i, r) in strandRoots.enumerated() {
+                if avoidFace && overFaceGuide[i] { continue }
                 let d = simd_length_squared(r - root)
                 if best.count < 4 { best.append((d, i)); best.sort { $0.0 < $1.0 } }
                 else if d < best[3].0 { best[3] = (d, i); best.sort { $0.0 < $1.0 } }
