@@ -57,6 +57,31 @@ private enum Mat {
 // MARK: - Models
 
 enum Build {
+    /// The pattern an RGB LED throws on a surface: three soft discs — red, green, blue — each nudged a little toward
+    /// its emitter's side. Where all three overlap (most of the pool) they add to white, so the light shows its mixed
+    /// colour; only the rim splits into the component colours, like a real LED bar on a ceiling. Made once, shared.
+    static let ledFringeGobo: NSImage = {
+        let n = 256
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: cs,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return NSImage() }
+        ctx.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: n, height: n))
+        ctx.setBlendMode(.plusLighter)
+        let c = CGFloat(n) / 2, r = CGFloat(n) * 0.40, off = CGFloat(n) * 0.035
+        let chans: [(CGFloat, CGFloat, CGFloat)] = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+        for (k, ch) in chans.enumerated() {
+            let ang = CGFloat(k) * 2 * .pi / 3 + .pi / 2
+            let cx = c + cos(ang) * off, cy = c + sin(ang) * off
+            // soft edge: full inside 80% of the radius, fading to nothing at the rim
+            let cols = [CGColor(red: ch.0, green: ch.1, blue: ch.2, alpha: 1), CGColor(red: ch.0, green: ch.1, blue: ch.2, alpha: 1),
+                        CGColor(red: 0, green: 0, blue: 0, alpha: 0)] as CFArray
+            guard let g = CGGradient(colorsSpace: cs, colors: cols, locations: [0, 0.8, 1]) else { continue }
+            ctx.drawRadialGradient(g, startCenter: CGPoint(x: cx, y: cy), startRadius: 0,
+                                   endCenter: CGPoint(x: cx, y: cy), endRadius: r, options: [])
+        }
+        guard let img = ctx.makeImage() else { return NSImage() }
+        return NSImage(cgImage: img, size: NSSize(width: n, height: n))
+    }()
     static func cyl(_ r: CGFloat, _ h: CGFloat, _ m: SCNMaterial) -> SCNNode {
         let g = SCNCylinder(radius: r, height: h); g.materials = [m]; return SCNNode(geometry: g)
     }
@@ -2408,6 +2433,11 @@ struct Stage3DView: NSViewRepresentable {
             light.light?.attenuationFalloffExponent = 2
             light.light?.shadowMapSize = CGSize(width: 512, height: 512)
             light.light?.shadowRadius = 3
+            // LED fixtures mix red, green and blue emitters that sit side by side: in the beam they read as one colour,
+            // but where the light lands the emitters' slightly different angles show as red, green and blue fringes at
+            // the pool's edge (Joseph: "look at the ceiling you could see… 3 colors"). The pattern is projected by the
+            // light, so it only changes what the pool looks like — no extra lights, no effect on timing.
+            if fx.colorWheel == nil { light.light?.gobo?.contents = Build.ledFringeGobo; light.light?.gobo?.intensity = 1 }
             if fx.profileName.hasPrefix("SHEHDS") || fx.headCount == 8 {
                 let (bar, head, lenses) = Build.shehdsBar()
                 root.addChildNode(bar)
@@ -2418,6 +2448,7 @@ struct Stage3DView: NSViewRepresentable {
                 let half = max(1, lenses.count / 2)
                 let light2 = light.clone()
                 light2.light = light.light?.copy() as? SCNLight
+                light2.light?.gobo?.contents = Build.ledFringeGobo; light2.light?.gobo?.intensity = 1
                 head.addChildNode(light2)
                 func centre(_ r: Range<Int>) -> SCNVector3 {
                     let ps = r.filter { $0 < lenses.count }.map { lenses[$0].position }
