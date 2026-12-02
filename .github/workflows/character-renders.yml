@@ -29,7 +29,7 @@ concurrency:
 jobs:
   render:
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
