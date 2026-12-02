@@ -51,6 +51,8 @@ jobs:
           # DMX Studio's own CC0 caps, constructed on the base head and bound like MakeHuman clothes
           python3 packaging/makehuman/build_caps.py --mh mh/makehuman/data --lib lib --preview packaging/makehuman/review
           python3 packaging/makehuman/build_basics.py --mh mh/makehuman/data --lib lib --preview packaging/makehuman/review
+          # DMX Studio's own fairy gown (Sparkle Glitch), bound like MakeHuman clothes
+          python3 packaging/makehuman/build_gown.py --mh mh/makehuman/data --lib lib --preview packaging/makehuman/review
           du -sh lib
       - name: Publish library
         run: |
