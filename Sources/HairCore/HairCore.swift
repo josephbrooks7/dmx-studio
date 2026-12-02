@@ -956,7 +956,12 @@ public enum HairCore {
         /// Every style (hand-made or converted): below the chin a lock stays on the side of the neck it reached the chin
         /// on — it hangs over the shoulder or down the chest, never across the throat (the hair inspection found it on
         /// eight hand-made styles).
-        func offThroat(_ g: [SIMD3<Float>]) -> [SIMD3<Float>] {
+        func offThroat(_ g0: [SIMD3<Float>]) -> [SIMD3<Float>] {
+            // and never in front of the eyes: a lock that would cross them stops just before (Tucked Lob)
+            var g = g0
+            if let k = g.indices.dropFirst(2).first(where: { g[$0].z > H.z + 0.03 && abs(g[$0].x - H.x) < 0.047 && g[$0].y > H.y + 0.003 && g[$0].y < H.y + 0.058 }) {
+                g = Array(g.prefix(k))
+            }
             var side: Float? = nil
             return g.map { p0 in
                 var p = p0
@@ -1206,7 +1211,13 @@ public enum HairCore {
                     let overFace = p.z > H.z + 0.015 && p.y > H.y - 0.12 && abs(p.x - H.x) < 0.05
                     if i > 1 && overFace && p.y < fringeEnd { break }
                     let before = p
-                    if p.y > H.y - 0.06 { let d = simd_normalize(p - C), r = simd_length(p - C), want = R(d) + 0.001 + 0.003 * u; if r < want { p = C + d * want } }
+                    if p.y > H.y - 0.06 {
+                        let d = simd_normalize(p - C), r = simd_length(p - C), want = R(d) + 0.001 + 0.003 * u
+                        if r < want { p = C + d * want }
+                        // and not standing off it near the root: cards stood up at the crown
+                        let most = R(d) + 0.006 + 0.03 * u
+                        if r > most { p = C + d * most }
+                    }
                     keepOffEars(&p, 0.004)
                     pushOut(&p, 0.004)
                     carry += (p - before) * 0.9

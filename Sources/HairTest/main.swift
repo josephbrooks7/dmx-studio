@@ -141,8 +141,11 @@ for style in styles {
         print("HAIRTEST \(style): no hair built"); continue
     }
     // same ceiling as the app: over 180k triangles the style is grown again at the detail that fits
-    if r.triangles.count / 3 > 180_000, let r2 = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7,
-                                                               detailFactor: Float(180_000) / Float(r.triangles.count / 3) * 0.95, profile: profile) { r = r2 }
+    var fit: Float = 1
+    for _ in 0..<3 where r.triangles.count / 3 > 180_000 {
+        fit *= Float(180_000) / Float(r.triangles.count / 3) * 0.9
+        if let r2 = HairCore.build(style, body: body, head: head, cards: packCards(style), seed: 7, detailFactor: fit, profile: profile) { r = r2 }
+    }
     let o: [String: Any] = [
         "style": style, "head": [head.x, head.y, head.z].map(Double.init),
         "pack_dir": pack.dir.path, "colorways": pack.json["colorways"] ?? [:], "neutral": pack.json["neutral"] ?? "",

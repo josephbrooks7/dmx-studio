@@ -272,8 +272,10 @@ extension MHCharacter {
         let detail = hairDetailFactor * PerformanceGuard.shared.hairBudget
         guard var r = HairCore.build(styleName, body: hbody, head: heads[hb], cards: cards, seed: seed, detailFactor: detail, profile: profile) else { return nil }
         let maxTriangles = 180_000
-        if r.triangles.count / 3 > maxTriangles {
-            let fit = detail * Float(maxTriangles) / Float(r.triangles.count / 3) * 0.95
+        // grown again until it fits (the count doesn't fall exactly in step with the detail)
+        var fit = detail
+        for _ in 0..<3 where r.triangles.count / 3 > maxTriangles {
+            fit *= Float(maxTriangles) / Float(r.triangles.count / 3) * 0.9
             if let r2 = HairCore.build(styleName, body: hbody, head: heads[hb], cards: cards, seed: seed, detailFactor: fit, profile: profile) { r = r2 }
         }
         lastCardScalp = r.scalp
