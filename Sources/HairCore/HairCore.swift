@@ -220,7 +220,7 @@ public enum HairCore {
         // flyaways and a few face-framing pieces
         d["Fairy Mermaid Waves"] = GuideStyle(name: "Fairy Mermaid Waves", pack: "DMX Studio Generated Hair Pack", part: nil, wisps: true,
                                               hem: 0.4, backExtra: 0.06, fringeTo: 0.07, volume: 0.013, fall: .mermaid, endTurn: 0.15,
-                                              framing: 0.2, flyaways: 0.4, jitter: 0.14, spaceBuns: 1, fringeCurl: 1.6, fringeWidth: 0.072,
+                                              framing: 0.2, flyaways: 0.4, jitter: 0.14, spaceBuns: 1, fringeCurl: 1.6, fringeWidth: 0.062,
                                               tiles: ("gen_soft_wave", "gen_soft_wave", "gen_wispy_ends", "gen_flyaways"))
         // Crown braids from the temples into a long crimped ponytail, face-framing wisps
         d["Braided Ponytail"] = GuideStyle(name: "Braided Ponytail", part: nil, backTie: true, braids: true, wisps: true, volume: 0.003,
@@ -1389,6 +1389,37 @@ public enum HairCore {
                 ribbon(pts, sides: sides, widths: widths, card: tile, influence: inf, shade: depth * rnd(0.95, 1.05))
             }
         }
+        // Crown whorl (Joseph: the bare spot between the buns): hair with no part combs away from one point on the crown,
+        // and right at that point it fans apart and the scalp shows. Real hair has a whorl there: short locks spiral out
+        // from it, lying over the gap.
+        if style.part == nil && !style.backTie && !style.bun && style.afro == 0 && style.shortTop == nil && style.combBack == false, placedCards.isEmpty, strandCurves.isEmpty, !roots.isEmpty {
+            kindNow = 0
+            let wd = simd_normalize(SIMD3<Float>(0, 0.1, -0.02))
+            let whorl = C + wd * R(wd)
+            var best = 0; var bdd: Float = .greatestFiniteMagnitude
+            for (k, r) in roots.enumerated() { let dd = simd_length_squared(r.0 - whorl); if dd < bdd { bdd = dd; best = k } }
+            let inf = body.influences[roots[best].1]
+            let n = Int(18 * min(1.5, max(0.6, detail)))
+            for k in 0..<n {
+                setTone(whorl)
+                let a0 = Float(k) / Float(n) * 2 * .pi + rnd(-0.2, 0.2)
+                let (e1, e2) = { () -> (SIMD3<Float>, SIMD3<Float>) in
+                    let u = simd_normalize(simd_cross(wd, SIMD3<Float>(1, 0, 0))); return (u, simd_cross(wd, u)) }()
+                var p = onHead(whorl + (e1 * cos(a0) + e2 * sin(a0)) * rnd(0.0, 0.006), style.volume * 0.35)
+                var pts = [p]
+                var ang = a0
+                let len = rnd(0.045, 0.075)
+                var travelled: Float = 0
+                while travelled < len {
+                    ang += 0.09                                            // a gentle spiral, like a real whorl
+                    let dir = simd_normalize(e1 * cos(ang) + e2 * sin(ang))
+                    p = onHead(p + dir * 0.006, style.volume * (0.35 + 0.4 * travelled / len))
+                    pts.append(p); travelled += 0.006
+                }
+                strip(pts, width: rnd(0.012, 0.018), card: pick(style.tiles.base == "Primary Layer" ? "Base Layer" : style.tiles.base), tilt: 0,
+                      influence: inf, shade: rnd(0.9, 1.0), taper: 0.6, rootWidth: 0.6)
+            }
+        }
         // Space buns (Joseph's fairy photos): two small twisted buns on top, one each side of the crown, added over the
         // full head of hair (taking the roots near each bun into it left bald patches round them)
         if style.spaceBuns > 0, !roots.isEmpty {
@@ -1404,14 +1435,19 @@ public enum HairCore {
                 for _ in 0..<nLocks {
                     setTone(base)
                     // from a spot round the base, gathered in, then coiled round and up, each lock its own turn
-                    let a0 = rnd(0, .pi * 2), turns = rnd(1.3, 2.2), r0 = rnd(0.016, 0.023) * style.spaceBuns
+                    // a range of sizes: outer locks round the outside, inner ones tighter and higher, filling and capping
+                    // the middle (all at one size left a hollow ring)
+                    let inner = rnd(0, 1)
+                    let a0 = rnd(0, .pi * 2), turns = rnd(1.3, 2.2), r0 = (0.006 + 0.017 * inner) * rnd(0.9, 1.1) * style.spaceBuns
                     var pts: [SIMD3<Float>] = []
                     let start = onHead(base + (u1 * cos(a0) + u2 * sin(a0)) * 0.022 * style.spaceBuns, style.volume * 0.6)
                     pts.append(start)
                     let n = 34
                     for k in 1...n {
                         let t = Float(k) / Float(n), ang = a0 + t * turns * 2 * .pi
-                        var q = base + bd * (0.002 + 0.024 * style.spaceBuns * sin(t * .pi * 0.85) * rnd(0.85, 1.1)) + (u1 * cos(ang) + u2 * sin(ang)) * r0 * (1 - 0.45 * t)
+                        let rise: Float = (0.002 + (0.03 - 0.012 * inner) * style.spaceBuns * sin(t * .pi * 0.85)) * rnd(0.85, 1.1)
+                        let ring: SIMD3<Float> = (u1 * cos(ang) + u2 * sin(ang)) * (r0 * (1 - 0.45 * t))
+                        var q = base + bd * rise + ring
                         keepOffHead(&q, 0.004)
                         pts.append(q)
                     }
