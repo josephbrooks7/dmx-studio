@@ -141,14 +141,18 @@ final class PerformanceGuard {
         guard enabled, level > 0 else { return s }
         var g = s
         func lock(_ k: String) -> Bool { s.locked.contains(k) }
-        let fpsCap = [0, 30, 24, 15][level]
-        if !lock("maxFPS") { g.maxFPS = g.maxFPS == 0 ? fpsCap : min(g.maxFPS, fpsCap) }
-        if !lock("antialiasing") { g.antialiasing = .off }
+        // The room and background give way first, the performers last (Joseph: "adjust things in the room first rather
+        // than the character"): 1 room effects · 2 light pools, smoothing, frame rate · 3 lowest, then character extras.
+        if !lock("environmentReflections") { g.environmentReflections = false }
         if !lock("ambientOcclusion") { g.ambientOcclusion = false }
         if !lock("hdrBloom") { g.hdrBloom = false }
         if level >= 2 {
-            if !lock("environmentReflections") { g.environmentReflections = false }
             if !lock("lightPools") { g.lightPools = false }
+            if !lock("antialiasing") { g.antialiasing = .off }
+            let cap = level >= 3 ? 20 : 30
+            if !lock("maxFPS") { g.maxFPS = g.maxFPS == 0 ? cap : min(g.maxFPS, cap) }
+        }
+        if level >= 3 {
             if !lock("hairSoftEdges") { g.hairSoftEdges = false }
             if !lock("characterIdle") { g.characterIdle = false }
         }
@@ -160,12 +164,12 @@ final class PerformanceGuard {
     /// rebuild is itself heavy work).
     var hairBudget: Float {
         let ram: Float = totalMemoryMB <= 8200 ? 0.6 : (totalMemoryMB <= 16500 ? 0.85 : 1)
-        let busy: Float = enabled ? [1, 0.8, 0.55, 0.35][level] : 1
+        let busy: Float = enabled ? [1, 1, 0.75, 0.45][level] : 1          // characters lighten only at levels 2–3
         return ram * busy
     }
 
-    /// Hair motion and similar per-frame extras pause from level 1.
-    var pauseExtras: Bool { enabled && level >= 1 }
+    /// Character extras (hair motion) pause only at the last level: the room gives way first.
+    var pauseExtras: Bool { enabled && level >= 3 }
 
     var statusLine: String {
         let th: String

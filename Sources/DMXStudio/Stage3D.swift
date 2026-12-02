@@ -1992,6 +1992,25 @@ struct Stage3DView: NSViewRepresentable {
         private var itemSnapshot: [UUID: StageItem] = [:]
         private var fixtureParts: [UUID: (head: SCNNode, lenses: [SCNNode], light: SCNNode?)] = [:]
         private var spotTargets: [UUID: SCNNode] = [:]
+        /// Stage items outside the camera's view (Joseph: "if I'm not looking at the back of the venue, then the back
+        /// of the venue shouldn't be using CPU power"): paused — no animations, idle, hair motion or per-frame fixture
+        /// updates — until they come back into view. Visual only; DMX output is computed elsewhere and never skipped.
+        private var offscreen: Set<UUID> = []
+        private var lastCull: CFTimeInterval = 0
+        func cullOffscreen(_ v: SCNView) {
+            let t = CACurrentMediaTime()
+            guard t - lastCull > 0.25, let pov = v.pointOfView else { return }
+            lastCull = t
+            for (id, n) in itemNodes {
+                // a fixture whose light pool lands in view still counts as in view (it lights what you see)
+                let vis = v.isNode(n, insideFrustumOf: pov) || (spotTargets[id].map { v.isNode($0, insideFrustumOf: pov) } ?? false)
+                if vis {
+                    if offscreen.remove(id) != nil { n.isPaused = false }
+                } else if !offscreen.contains(id) {
+                    offscreen.insert(id); n.isPaused = true
+                }
+            }
+        }
         private var timer: Timer?
         private var selection: SCNNode?
         private var lastCameraRequest: UUID?
@@ -2447,6 +2466,7 @@ struct Stage3DView: NSViewRepresentable {
             if let v = view {
                 applyQuality(model.stageHighQuality, playing: model.playingSongID != nil, to: v)
                 if !v.isPlaying { v.isPlaying = true }
+                cullOffscreen(v)
             }
 
             applyFrame(model.preview, now: Date().timeIntervalSinceReferenceDate, master: model.blackout ? 0 : model.master)
@@ -2527,7 +2547,7 @@ struct Stage3DView: NSViewRepresentable {
             SCNTransaction.begin()
             SCNTransaction.disableActions = true
             for item in model.stage.items {
-                guard let fid = item.fixtureID, let parts = fixtureParts[item.id],
+                guard let fid = item.fixtureID, let parts = fixtureParts[item.id], !offscreen.contains(item.id),
                       let fi = model.fixtures.firstIndex(where: { $0.id == fid }), fi < preview.count else { continue }
                 let fx = model.fixtures[fi]
                 let rf = preview[fi]
