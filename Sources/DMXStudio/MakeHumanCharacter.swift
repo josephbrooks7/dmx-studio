@@ -3026,6 +3026,14 @@ enum MHRenderCLI {
         MHCharacter.overrideItems = args.first(where: { $0.hasPrefix("Items=") }).map { $0.dropFirst(6).split(separator: ",").map(String.init) } ?? []
         let started = Date()
         guard let character = MHCharacter.build(a) else { print("MH_RENDER build failed"); return false }
+        if args.contains("RequireHair=1") {
+            guard MHCharacter.isCardStyle(a.hairItem),
+                  let hair = character.childNode(withName: "mh_hair", recursively: true),
+                  let geometry = hair.geometry, geometry.elementCount > 0 else {
+                print("MH_RENDER missing requested card hair")
+                return false
+            }
+        }
         print("MH_TIME build seconds", String(format: "%.3f", Date().timeIntervalSince(started)))
         var recolor = a; recolor.skin = (a.skin + 1) % 6; recolor.outfit = (a.outfit + 1) % 6
         let again = Date()

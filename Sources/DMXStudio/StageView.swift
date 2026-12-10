@@ -744,9 +744,25 @@ struct StageInspector: View {
     @ViewBuilder private func complexionControls(_ appearance: PerformerAppearance, id: UUID) -> some View {
                             Divider()
                             Text("Hair & complexion").font(.headline)
-                            Picker("Hair", selection: Binding(get: { appearance.hair }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hair = v; $0.performerAppearance = a } })) {
-                                ForEach([PerformerHair.bald] + PerformerHair.allCases.filter { $0 != .bald }) { Text($0 == .bald ? "None (bald)" : $0.rawValue).tag($0) }
-                            }
+        // A named cut overrides the general preset. Show that state even on older bald-base saves.
+        let customCut = MHCharacter.isCardStyle(appearance.hairItem)
+        Picker("Hair", selection: Binding<String>(
+            get: { customCut ? "Custom" : appearance.hair.rawValue },
+            set: { value in
+                guard let preset = PerformerHair(rawValue: value) else { return }
+                model.updateStageItem(id) { item in
+                    var updated = item.performerAppearance ?? PerformerAppearance()
+                    updated.hair = preset
+                    updated.hairItem = nil
+                    item.performerAppearance = updated
+                }
+            }
+        )) {
+            if customCut { Text("Custom hairstyle").tag("Custom") }
+            ForEach([PerformerHair.bald] + PerformerHair.allCases.filter { $0 != .bald }) { preset in
+                Text(preset == .bald ? "None (bald)" : preset.rawValue).tag(preset.rawValue)
+            }
+        }
                             Picker("Hairstyle", selection: Binding(get: { appearance.hairItem ?? "Auto" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairItem = v == "Auto" ? nil : v; $0.performerAppearance = a } })) {
                                 Text("Auto (from Hair)").tag("Auto")
                                 ForEach(MHCharacter.cardStyles, id: \.self) { Text($0).tag($0) }

@@ -131,6 +131,12 @@ extension MHCharacter {
         let base = NSColor(deviceRed: CGFloat(ref.x), green: CGFloat(ref.y), blue: CGFloat(ref.z), alpha: 1)
         let styleName = cardStyles.first { cardHairItem($0).id == item.id } ?? ""
         m.diffuse.contents = (sheet(for: styleName, profile: profile) ?? HairSheet.shared)?.image(tone: base) ?? base
+        // Filter fine strands at stage distance and on cards angled away from the camera.
+        // The soft pass copies these settings so both passes sample the same alpha.
+        m.diffuse.minificationFilter = .linear
+        m.diffuse.magnificationFilter = .linear
+        m.diffuse.mipFilter = .linear
+        m.diffuse.maxAnisotropy = 4
         m.isDoubleSided = true
         m.transparencyMode = .aOne
         m.blendMode = .alpha
