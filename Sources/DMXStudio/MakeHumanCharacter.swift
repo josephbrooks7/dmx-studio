@@ -700,6 +700,8 @@ enum MHCharacter {
         var uvs: [Float]
         var triangles: [UInt32]
         var influences: [(bones: SIMD4<UInt32>, weights: SIMD4<Float>)]
+        /// Optional per-vertex RGBA (the scalp cap's alpha fades out toward its edge)
+        var colors: [Float]? = nil
     }
 
     static func normals(_ p: [SIMD3<Float>], _ tris: [UInt32]) -> [SIMD3<Float>] {
@@ -742,7 +744,9 @@ enum MHCharacter {
         }
         let element = SCNGeometryElement(data: m.triangles.withUnsafeBufferPointer { Data(buffer: $0) },
                                          primitiveType: .triangles, primitiveCount: m.triangles.count / 3, bytesPerIndex: 4)
-        return SCNGeometry(sources: [source(flat, .vertex, 3), source(nflat, .normal, 3), source(uv, .texcoord, 2)], elements: [element])
+        var sources = [source(flat, .vertex, 3), source(nflat, .normal, 3), source(uv, .texcoord, 2)]
+        if let c = m.colors, c.count == count * 4 { sources.append(source(c, .color, 4)) }
+        return SCNGeometry(sources: sources, elements: [element])
     }
 
     /// Geometry and skin binding of one mesh, independent of materials and bone nodes (cached).
@@ -1181,6 +1185,47 @@ enum MHCharacter {
     static let textureFixesMore: [String: [CGRect]] = [
         "shoes01_booties_stiletto": [CGRect(x: 0.545, y: 0.545, width: 0.14, height: 0.18)]]
 
+    /// Scalp cap alpha: 0 at the cap's outline, 1 from `width` inside it. The cap is made of the body's own triangles
+    /// (about 2 cm), so a hard edge showed as dark sawtooth spikes down the nape, behind the ears and at the temples
+    /// (Joseph's renders, Dec 2026); faded and dithered (scalpMaterial) it ends in a ragged, hair-like edge instead.
+    static func scalpEdgeFade(_ m: Mesh, width: Float = 0.025) -> [Float] {
+        // outline: edges used by only one cap triangle (welded by position: the body mesh splits vertices at UV seams)
+        func key(_ i: Int) -> SIMD3<Int32> { let p = m.positions[i] * 10000; return SIMD3(Int32(p.x.rounded()), Int32(p.y.rounded()), Int32(p.z.rounded())) }
+        struct E: Hashable { let a: SIMD3<Int32>, b: SIMD3<Int32> }
+        var count: [E: Int] = [:]
+        var t = 0
+        while t + 2 < m.triangles.count {
+            let v = [Int(m.triangles[t]), Int(m.triangles[t + 1]), Int(m.triangles[t + 2])]; t += 3
+            for k in 0..<3 {
+                let a = key(v[k]), b = key(v[(k + 1) % 3])
+                let e = (a.x, a.y, a.z) < (b.x, b.y, b.z) ? E(a: a, b: b) : E(a: b, b: a)
+                count[e, default: 0] += 1
+            }
+        }
+        var edgePts: [SIMD3<Float>] = []
+        for (e, c) in count where c == 1 {
+            let a = SIMD3<Float>(Float(e.a.x), Float(e.a.y), Float(e.a.z)) / 10000, b = SIMD3<Float>(Float(e.b.x), Float(e.b.y), Float(e.b.z)) / 10000
+            for s in 0...4 { edgePts.append(a + (b - a) * Float(s) / 4) }   // along the edge, not only its ends
+        }
+        // nearest outline point, on a 1 cm grid
+        let cell: Float = 0.01
+        var grid: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+        for p in edgePts { grid[SIMD3(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down))), default: []].append(p) }
+        let reach = Int32((width / cell).rounded(.up)) + 1
+        var out = [Float](repeating: 1, count: m.positions.count * 4)
+        for i in Set(m.triangles.map(Int.init)) {
+            let q = m.positions[i]
+            let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
+            var best = width
+            for dx in -reach...reach { for dy in -reach...reach { for dz in -reach...reach {
+                for p in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { best = min(best, simd_length(p - q)) }
+            } } }
+            let f = max(0, min(1, best / width))
+            out[i * 4 + 3] = f * f * (3 - 2 * f)
+        }
+        return out
+    }
+
     /// Matte hair-coloured scalp, well darker than the strands (roots and shadow under the hair): a lighter tone read as a flat patch.
     static func scalpMaterial(_ hair: MHItem, _ a: PerformerAppearance) -> SCNMaterial {
         let m = SCNMaterial(); m.name = "mh_scalp"; m.lightingModel = .physicallyBased
@@ -1195,6 +1240,14 @@ enum MHCharacter {
         m.diffuse.contentsTransform = SCNMatrix4MakeScale(18, 18, 1)
         if MHRenderCLI.scalpDebug { m.diffuse.contents = NSColor.red; m.emission.contents = NSColor(deviceRed: 0.6, green: 0, blue: 0, alpha: 1) }
         m.roughness.contents = 0.9; m.metalness.contents = 0.0
+        // Soft outline (scalpEdgeFade puts the fade in the vertex alpha, which scales the diffuse alpha): fine noise
+        // against it makes a ragged hair-like edge, and what stays is solid (no see-through grey veil).
+        m.shaderModifiers = [.surface: """
+            float2 sc = floor(_surface.diffuseTexcoord * 40.0);
+            float nz = fract(sin(dot(sc, float2(12.9898, 78.233))) * 43758.5453);
+            if (_surface.diffuse.a < 0.02 + 0.96 * nz) { discard_fragment(); }
+            _surface.diffuse.a = 1.0;
+            """]
         return m
     }
 
@@ -1266,10 +1319,12 @@ enum MHCharacter {
             } else {
                 m.diffuse.contents = NSColor(deviceRed: c.redComponent * k, green: c.greenComponent * k, blue: c.blueComponent * k, alpha: 1)
             }
-        } else if item.slot == "hair" || item.slot == "facialhair", let d = item.diffuse {
-            // beards and moustaches take the hair colour (their textures are blond or ginger)
+        } else if item.slot == "hair" || item.slot == "facialhair" || item.slot == "eyebrows", let d = item.diffuse {
+            // beards, moustaches and brows take the hair colour (their textures are blond, ginger or light grey: brows
+            // showed as white and black speckles). Brows a little darker than the hair, as they grow.
             let c = exact ?? (hairColors[min(max(a.hairColor, 0), hairColors.count - 1)].usingColorSpace(.deviceRGB)) ?? NSColor.black
-            if let img = lib.tinted(d, r: c.redComponent, g: c.greenComponent, b: c.blueComponent, neutral: true) {
+            let k: CGFloat = item.slot == "eyebrows" ? 0.8 : 1
+            if let img = lib.tinted(d, r: c.redComponent * k, g: c.greenComponent * k, b: c.blueComponent * k, neutral: true) {
                 m.diffuse.contents = img
             }
         } else if item.slot == "outfit" || item.slot == "dress", let spec = a.tints?["outfit"], let d = item.diffuse, let img = lib.dyed(d, spec: spec) {
@@ -1305,6 +1360,12 @@ enum MHCharacter {
             m.blendMode = .alpha
             m.writesToDepthBuffer = true
             m.shaderModifiers = [.fragment: "if (_output.color.a < 0.42) { discard_fragment(); }"]
+            if item.slot == "eyebrows" || item.slot == "eyelashes" {
+                // Fine brow and lash hairs are mostly thin alpha: a 42 % cut broke them into dots. Keep fainter hairs,
+                // blend them over the skin and don't let them hide each other (they lie on the face, drawn after it).
+                m.shaderModifiers = [.fragment: "if (_output.color.a < 0.12) { discard_fragment(); }"]
+                m.writesToDepthBuffer = false
+            }
         }
         // Hair: strand highlights instead of flat matte (HairRealism.swift); the main pass keeps the solid part.
         if item.slot == "hair" { applyHairShading(m, cut: 0.55) }
@@ -1601,9 +1662,11 @@ enum MHCharacter {
                 // the edge right here when the shoe passes through this spot (a dip at the back of a boot stays a dip),
                 // else the nearest edge around it
                 if let here = rimAt[c] { return here }
-                var top: Float = -.greatestFiniteMagnitude
-                for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = max(top, y) } } }
-                return top > -.greatestFiniteMagnitude ? top : rim
+                // (the lowest of them: the highest let a taller part of the rim nearby — a bootie's front or a fold —
+                // hide leg above the lower back edge)
+                var top: Float = .greatestFiniteMagnitude
+                for dx in Int32(-1)...1 { for dz in Int32(-1)...1 { if let y = rimAt[c &+ SIMD2(dx, dz)] { top = min(top, y) } } }
+                return top < .greatestFiniteMagnitude ? top : rim
             }
             // trousers: keep the skin just inside the bottom of each leg (the hem rides up when the knees bend)
             var keepBelow: [Float] = [-.greatestFiniteMagnitude, -.greatestFiniteMagnitude]
@@ -1611,6 +1674,32 @@ enum MHCharacter {
                 var low: [Float] = [.greatestFiniteMagnitude, .greatestFiniteMagnitude]
                 for v in mesh.triangles { let q = mesh.positions[Int(v)]; let sd = q.x >= 0 ? 0 : 1; low[sd] = min(low[sd], q.y) }
                 for sd in 0..<2 where low[sd] < .greatestFiniteMagnitude { keepBelow[sd] = low[sd] + hemSkin }
+            }
+            // Skirts and dresses: the hem's height all the way round. An uneven or asymmetric hem (higher at the back or
+            // one side) is much higher in places than its lowest point, and the skin hidden on the 1.5 cm grid below it
+            // left stair-stepped holes in the thighs under the fabric. Skin below the hem where it is stays.
+            let skirtLike = (item.slot == "outfit" || item.slot == "bottom") && !hasTwoLegs(mesh.positions)
+            let hemSectors = 72
+            var hemAt = [Float](repeating: .greatestFiniteMagnitude, count: hemSectors)
+            let hemCenter = SIMD2<Float>(heads.first?.x ?? 0, heads.first?.z ?? 0)
+            func hemSector(_ q: SIMD3<Float>) -> Int {
+                var ang = atan2(q.z - hemCenter.y, q.x - hemCenter.x); if ang < 0 { ang += 2 * .pi }
+                return min(hemSectors - 1, Int(ang / (2 * .pi) * Float(hemSectors)))
+            }
+            if skirtLike {
+                for v in Set(mesh.triangles) {
+                    let q = mesh.positions[Int(v)]
+                    guard q.y < hipLine else { continue }
+                    let sct = hemSector(q); hemAt[sct] = min(hemAt[sct], q.y)
+                }
+            }
+            /// The hem's height in this direction: the highest of this and the neighbouring sectors (keep skin rather
+            /// than open a hole); no fabric that way below the hips -> nothing hidden there.
+            func localHem(_ q: SIMD3<Float>) -> Float {
+                let sct = hemSector(q)
+                var top: Float = -.greatestFiniteMagnitude
+                for d in -1...1 { let h = hemAt[(sct + d + hemSectors) % hemSectors]; top = max(top, h == .greatestFiniteMagnitude ? hipLine : h) }
+                return top
             }
             // tops: keep the skin just above the hem (raised arms lift it); long sleeves: the wrist end of the forearm
             var shirtKeep: Float = -.greatestFiniteMagnitude
@@ -1645,6 +1734,7 @@ enum MHCharacter {
                 guard vi < body.count else { continue }
                 let q = body[vi] * k
                 if q.y < keepBelow[q.x >= 0 ? 0 : 1] { continue }
+                if skirtLike, q.y < localHem(q) + 0.006 { continue }
                 if q.y < shirtKeep, abs(q.x) < 0.22 { continue }
                 if let f = cuffKeep.first(where: { alongForearm(q, $0.seg).d < 0.08 && alongForearm(q, $0.seg).t > $0.from }) { _ = f; continue }
                 if item.slot == "shoes" {
@@ -1658,7 +1748,11 @@ enum MHCharacter {
                     // Boots and booties (an opening well above the ankle) only: in low shoes the collar hugs the ankle
                     // and kept skin showed through the top of the shoe.
                     let bootOpening = edge > ankleY + 0.06
-                    if !bootOpening || q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
+                    // The whole shoe's highest point only below the ankle (toes and heel inside): above it, where the
+                    // edge here is lower (the back of a bootie, a dipped collar), it cut the leg above the shoe and
+                    // left a dark see-through gap between the leg and the shoe's top
+                    if q.y < ankleY + 0.015 { if q.y < rim - 0.04 || q.y < edge - 0.008 { deleted.insert(vi) } }
+                    else if !bootOpening { if q.y < edge - 0.008 { deleted.insert(vi) } }
                     else if q.y < edge - 0.05 { deleted.insert(vi) }
                     else if q.y < edge - 0.008 && shoeTouches(q) { deleted.insert(vi) }
                     continue
@@ -1688,7 +1782,7 @@ enum MHCharacter {
                 var extra = 0
                 for vi in Set(lib.unweld) {
                     let q = body[vi] * k
-                    guard q.y > hem + 0.02, q.y < hipLine - 0.03, let row = outline[Int((q.y / band).rounded(.down))] else { continue }
+                    guard q.y > hem + 0.02, q.y > localHem(q) + 0.02, q.y < hipLine - 0.03, let row = outline[Int((q.y / band).rounded(.down))] else { continue }
                     var ang = atan2(q.z, q.x); if ang < 0 { ang += 2 * .pi }
                     let sct = min(sectors - 1, Int(ang / (2 * .pi) * Float(sectors)))
                     let r = simd_length(SIMD2(q.x, q.z)), R = row[sct]
@@ -2017,6 +2111,7 @@ enum MHCharacter {
             if !scalp.triangles.isEmpty {
                 let n = normals(scalp.positions, scalp.triangles)
                 for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0002 }   // flat on the skin: short hair lies within a millimetre of it
+                scalp.colors = scalpEdgeFade(scalp)
                 parts.append(part(scalp, name: "mh_scalp", item: fitted[hairIdx].0))
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
             }
