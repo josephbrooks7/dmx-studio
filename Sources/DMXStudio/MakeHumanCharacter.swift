@@ -2086,6 +2086,8 @@ enum MHCharacter {
                 cardScalp = cards.scalp
             }
         }
+        // pointed ears: the ears themselves drawn up into points (after the hair, which rests round the ears as they are)
+        if a.elfEars == true, let hb = lib.bones.firstIndex(where: { $0.name == "head" }) { MHCharacter.pointEars(&bodyMesh, head: boneHeads[hb]) }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         // elf ear tips and flowers in the hair (our own pieces, on this body and this hairstyle)
         parts += headPieceParts(a, body: bodyMesh, hair: fitted.first(where: { $0.0.slot == "hair" })?.1,
@@ -2553,7 +2555,6 @@ enum MHCharacter {
         for part in p.parts {
             let material = part.name.hasPrefix("mh_headpiece_") ? headPieceMaterial(part.name.replacingOccurrences(of: "_dress", with: ""))
                 : part.name.hasPrefix("mh_wings_clear") ? clearWingMaterial(upper: part.name.hasSuffix("upper"))
-                : part.name == "mh_elfears" ? skinMaterial(a, female: p.female, lib: lib)
                 : part.name == "mh_scalp" ? scalpMaterial(part.item!, a)
                 : part.name == "mh_hairfibers" ? fiberMaterial(part.item!, a)
                 : (part.item.map { itemMaterial($0, a, lib: lib) } ?? skinMaterial(a, female: p.female, lib: lib))

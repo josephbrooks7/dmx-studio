@@ -48,9 +48,6 @@ extension MHCharacter {
         let H = heads[hb]
         let bind = (bones: SIMD4<UInt32>(UInt32(hb), 0, 0, 0), weights: SIMD4<Float>(1, 0, 0, 0))
         var parts: [Part] = []
-        if a.elfEars == true, let ears = elfEarTips(body: body, head: H, bind: bind) {
-            parts.append(part(ears, name: "mh_elfears", item: nil))
-        }
         if a.dressFlowers == true, let o = outfit {
             for (name, mesh) in dressFlowers(outfit: o, heads: heads, lib: lib) where !mesh.triangles.isEmpty {
                 parts.append(part(mesh, name: name + "_dress", item: nil))
@@ -144,51 +141,40 @@ extension MHCharacter {
 
     // MARK: elf ears
 
-    /// A pointed tip on the top of each ear, sweeping up, back and a little out (like the prosthetic tips in Joseph's
-    /// photos), skin coloured. Its base sits inside the ear's top so the join doesn't show.
-    static func elfEarTips(body: Mesh, head H: SIMD3<Float>, bind: (bones: SIMD4<UInt32>, weights: SIMD4<Float>)) -> Mesh? {
-        var out = Mesh(positions: [], uvs: [], triangles: [], influences: [])
+    /// Pointed ears: the top of each ear itself drawn up and back into a point (the helix rim running on into the
+    /// tip, as on her prosthetic tips), so the point keeps the ear's own skin, folds and shading. (A separate cone
+    /// on top of the ear read as a small horn floating over it.) Deterministic in position, so the split copies of a
+    /// seam vertex move together.
+    static func pointEars(_ body: inout Mesh, head H: SIMD3<Float>) {
+        func smooth(_ e0: Float, _ e1: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t) }
         for sx: Float in [-1, 1] {
             // the ear: body points out at the side of the head, from a little below to a little above the head joint
             let idx = body.positions.indices.filter {
                 let p = body.positions[$0]
-                return (p.x - H.x) * sx > 0.05 && p.y > H.y - 0.04 && p.y < H.y + 0.035 && p.z > H.z - 0.05 && p.z < H.z + 0.02
+                return (p.x - H.x) * sx > 0.05 && p.y > H.y - 0.045 && p.y < H.y + 0.04 && p.z > H.z - 0.06 && p.z < H.z + 0.025
             }
             guard let outMost = idx.map({ (body.positions[$0].x - H.x) * sx }).max() else { continue }
-            let ear = idx.filter { (body.positions[$0].x - H.x) * sx > outMost - 0.014 }
-            guard let topI = ear.max(by: { body.positions[$0].y < body.positions[$1].y }) else { continue }
+            // the ear's own shell (standing out from the side of the head), not the skin it joins
+            let shell = idx.filter { (body.positions[$0].x - H.x) * sx > outMost - 0.012 }
+            guard shell.count > 8, let topI = shell.max(by: { body.positions[$0].y < body.positions[$1].y }) else { continue }
             let top = body.positions[topI]
-            let uv = body.uvs.count >= (topI + 1) * 2 ? (body.uvs[topI * 2], body.uvs[topI * 2 + 1]) : (Float(0.5), Float(0.5))
-            let base = top + SIMD3<Float>(-sx * 0.002, -0.007, 0)
-            // long and slender, rising steeply up and back from the top of the ear, a little out (her prosthetic tips)
-            let dir = simd_normalize(SIMD3<Float>(sx * 0.45, 0.8, -0.55))
-            let flatDir = simd_normalize(simd_cross(dir, SIMD3<Float>(sx, 0, 0)))    // the tip's width runs front to back
-            let thick = simd_normalize(simd_cross(flatDir, dir))
-            let len: Float = 0.048, rings = 12, segs = 12
-            let start = UInt32(out.positions.count)
-            for r in 0...rings {
-                let t = Float(r) / Float(rings)
-                // curves back toward its point; wide and thin at the base, narrowing to a fine point
-                let c: SIMD3<Float> = base + dir * (len * t) + SIMD3<Float>(0, 0, -0.006) * (t * t)
-                let wide: Float = 0.013 * pow(1 - t, Float(1.1)) + 0.0003
-                let thin: Float = 0.0032 * (1 - t) + 0.0003
-                for k in 0..<segs {
-                    let ang = Float(k) / Float(segs) * 2 * .pi
-                    let q: SIMD3<Float> = c + flatDir * (cos(ang) * wide) + thick * (sin(ang) * thin)
-                    out.positions.append(q)
-                    out.uvs += [uv.0, uv.1]
-                    out.influences.append(bind)
-                }
-            }
-            for r in 0..<rings {
-                for k in 0..<segs {
-                    let a0 = start + UInt32(r * segs + k), a1 = start + UInt32(r * segs + (k + 1) % segs)
-                    let b0 = a0 + UInt32(segs), b1 = a1 + UInt32(segs)
-                    out.triangles += sx > 0 ? [a0, b0, a1, a1, b0, b1] : [a0, a1, b0, a1, b1, b0]
-                }
+            let mid = shell.reduce(SIMD3<Float>(repeating: 0)) { $0 + body.positions[$1] } / Float(shell.count)
+            let ht = max(0.01, top.y - mid.y)
+            // the point: up and back, a little out from the head
+            let dir = simd_normalize(SIMD3<Float>(sx * 0.3, 0.85, -0.45))
+            let len: Float = 0.024
+            for i in idx {
+                var p = body.positions[i]
+                let prot = (p.x - H.x) * sx
+                // only the ear (fading in across where it leaves the head) and only its upper half
+                let w = smooth(outMost - 0.024, outMost - 0.01, prot) * smooth(0.05, 1.0, (p.y - mid.y) / ht)
+                guard w > 0 else { continue }
+                // narrow front to back toward the top (the rim closing to a point), then draw it up and back
+                p.z += (top.z - p.z) * 0.6 * pow(w, 1.4)
+                p += dir * (len * pow(w, 2.2))
+                body.positions[i] = p
             }
         }
-        return out.positions.isEmpty ? nil : out
     }
 
     // MARK: flowers
