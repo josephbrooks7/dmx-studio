@@ -316,6 +316,17 @@ jobs:
           NAME=5-stage shoot DMX_DEMO_OPEN=1 DMX_DEMO_TAB=Stage DMX_DEMO_PRESET=1
           NAME=6-setlists shoot DMX_DEMO_OPEN=1 "DMX_DEMO_TAB=Set Lists" DMX_DEMO_SONG=/tmp/demo.wav DMX_DEMO_SET=1
           for STYLE in Masculine Feminine; do
+            # Direct SceneKit snapshots avoid desktop prompts covering the character.
+            NAME="hair-$STYLE-shoulder"
+            if "$BIN" --character-render "/tmp/shots/$NAME.png" "Body=$STYLE" Skin=2 \
+                "HairItem=Shoulder Layered" HairColor=0 Clothing=Casual Lighting=studio Face=1 RequireHair=1 \
+                && test -s "/tmp/shots/$NAME.png"; then
+              echo "$NAME: rendered front, side and rear" >> /tmp/shots/status.txt
+            else
+              rm -f "/tmp/shots/$NAME.png"
+              echo "$NAME: render failed" >> /tmp/shots/status.txt
+              echo "::warning::Hair render failed: $NAME"
+            fi
             for SKIN in 2 3; do
               NAME="character-$STYLE-$SKIN-front" shoot DMX_DEMO_OPEN=1 DMX_DEMO_TAB=Stage DMX_DEMO_CHARACTER="$STYLE" DMX_DEMO_SKIN="$SKIN"
               NAME="character-$STYLE-$SKIN-face" shoot DMX_DEMO_OPEN=1 DMX_DEMO_TAB=Stage DMX_DEMO_CHARACTER="$STYLE" DMX_DEMO_SKIN="$SKIN" DMX_DEMO_FACE=1

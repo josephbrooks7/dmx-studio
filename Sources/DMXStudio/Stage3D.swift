@@ -2379,6 +2379,15 @@ struct Stage3DView: NSViewRepresentable {
                 itemNodes[item.id] = node
                 itemSnapshot[item.id] = item
             }
+            // Clothes give way to a mic stand standing in them (a full skirt in front of the stand went straight
+            // through its pole): re-fitted only when a performer or stand moves
+            let stands = items.filter { $0.prop == .micStand }.compactMap { itemNodes[$0.id] }
+                .map { (foot: $0.simdWorldPosition, profile: ClothCollision.micStand) }
+            for item in items where item.prop == .performer {
+                guard let n = itemNodes[item.id] else { continue }
+                let p = n.simdWorldPosition
+                ClothCollision.fit(n, poles: stands.filter { simd_length(SIMD2($0.foot.x - p.x, $0.foot.z - p.z)) < 1.2 })
+            }
             // Selection ring
             selection?.removeFromParentNode(); selection = nil
             if model.stageEditing, let sid = model.selectedStageItem, let n = itemNodes[sid] {

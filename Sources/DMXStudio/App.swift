@@ -25,6 +25,12 @@ struct DMXStudioApp: App {
         if let i = args.firstIndex(of: "--character-render"), i + 1 < args.count {
             exit(MHRenderCLI.run(out: args[i + 1], args: Array(args[(i + 2)...])) ? 0 : 1)
         }
+        // Test hook: `DMXStudio --character-list` prints the card hairstyles and starter characters (audit sweeps).
+        if args.contains("--character-list") {
+            for s in MHCharacter.cardStyles { print("CARD\t" + s) }
+            for p in SavedPerformer.starters { print("STARTER\t" + p.name) }
+            exit(0)
+        }
         // The app's own Character Studio capture (its lighting and framing).
         if let i = args.firstIndex(of: "--character-capture"), i + 1 < args.count {
             let a = MHRenderCLI.appearance(Array(args[(i + 2)...]))

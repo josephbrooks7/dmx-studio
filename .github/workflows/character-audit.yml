@@ -1,0 +1,140 @@
+name: Character audit (macOS)
+# Renders EVERY character asset with the app's own SceneKit code, from the angles that showed problems in the app:
+# all the way round, above and below the head, and hips-to-feet close up (hems, skin under skirts, boot tops).
+# Each job uploads a zip of JPEG sheets plus a log; nothing is committed (hundreds of images).
+on:
+  push:
+    branches: ['fix/character-audit-*']
+    paths:
+      - 'Sources/DMXStudio/**'
+      - '.github/workflows/character-audit.yml'
+  workflow_dispatch:
+concurrency:
+  group: character-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [starters, hair-f-0, hair-f-1, hair-m-0, hair-m-1, outfits-0, outfits-1, tops, bottoms, shoes, head-items, face-details]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Character pack
+        run: |
+          gh release download character-library-2 -R "$GITHUB_REPOSITORY" -p character-app-pack.zip -D /tmp
+          mkdir -p /tmp/mhpack && unzip -q /tmp/character-app-pack.zip -d /tmp/mhpack
+      - name: Build
+        run: |
+          set -o pipefail
+          swift build -c debug 2>&1 | grep -E "error|Build" | tail -40
+      - name: Plan
+        run: |
+          export DMX_CHARACTER_LIBRARY=/tmp/mhpack
+          .build/debug/DMXStudio --character-list > /tmp/list.txt
+          python3 - <<'PY'
+          import json, os
+          g = os.environ["GROUP"]
+          c = json.load(open("/tmp/mhpack/catalog.json"))
+          lst = [l.rstrip("\n").split("\t") for l in open("/tmp/list.txt") if "\t" in l]
+          cards = [n for k, n in lst if k == "CARD"]
+          starters = [n for k, n in lst if k == "STARTER"]
+          items = lambda slot: [i for i in c["items"] if i["slot"] == slot]
+          def body(i):
+              gd = (i.get("gender") or "any").lower()
+              return "Masculine" if gd.startswith("m") else "Feminine"
+          jobs = []   # (file name, args)
+          def add(name, *args): jobs.append((name, list(args) + ["Lighting=studio", "Quick=1"]))
+          def safe(s): return "".join(ch if ch.isalnum() else "-" for ch in s.lower()).strip("-")
+          if g == "starters":
+              for s in starters:
+                  f = "starter-" + safe(s); st = "Starter=" + s
+                  add(f + "-full", st)
+                  add(f + "-turn", st, "Turn=1")
+                  add(f + "-face-turn", st, "Face=1", "Turn=1")
+                  add(f + "-face-above", st, "Face=1", "Pitch=40")
+                  add(f + "-face-below", st, "Face=1", "Pitch=-30")
+                  add(f + "-legs-turn", st, "Legs=1", "Turn=1")
+                  add(f + "-feet-turn", st, "Feet=1", "Turn=1")
+          elif g.startswith("hair-"):
+              _, sex, shard = g.split("-")
+              b = "Feminine" if sex == "f" else "Masculine"
+              styles = [("card", n) for n in cards] + [("lib", i["name"]) for i in items("hair")]
+              styles = styles[int(shard)::2]
+              for kind, n in styles:
+                  f = "hair-" + sex + "-" + kind + "-" + safe(n)
+                  common = ["Body=" + b, "HairItem=" + n, "HairColor=1", "Clothing=Casual"]
+                  add(f + "-turn", *common, "Face=1", "Turn=1")
+                  add(f + "-above", *common, "Face=1", "Pitch=45")
+                  add(f + "-below", *common, "Face=1", "Pitch=-30")
+          elif g.startswith("outfits-"):
+              for i in items("outfit")[int(g[-1])::2]:
+                  f = "outfit-" + safe(i["id"])
+                  add(f + "-turn", "Body=" + body(i), "Hair=Ponytail", "Items=" + i["id"], "Turn=1")
+                  add(f + "-legs-turn", "Body=" + body(i), "Hair=Ponytail", "Items=" + i["id"], "Legs=1", "Turn=1")
+          elif g in ("tops", "bottoms"):
+              for i in items("top" if g == "tops" else "bottom"):
+                  f = g[:-1] + "-" + safe(i["id"])
+                  add(f + "-turn", "Body=" + body(i), "Hair=Ponytail", "Clothing=Casual", "Items=" + i["id"], "Turn=1")
+                  if g == "bottoms": add(f + "-legs-turn", "Body=" + body(i), "Hair=Ponytail", "Clothing=Casual", "Items=" + i["id"], "Legs=1", "Turn=1")
+          elif g == "shoes":
+              for i in items("shoes"):
+                  f = "shoes-" + safe(i["id"])
+                  # bare legs (base layer) so the leg above the shoe's opening is visible
+                  add(f + "-legs-turn", "Body=" + body(i), "Hair=Ponytail", "Clothing=Base", "Items=" + i["id"], "Legs=1", "Turn=1")
+                  add(f + "-feet-turn", "Body=" + body(i), "Hair=Ponytail", "Clothing=Base", "Items=" + i["id"], "Feet=1", "Turn=1")
+              for i in items("socks"):
+                  add("socks-" + safe(i["id"]) + "-feet-turn", "Body=Feminine", "Hair=Ponytail", "Clothing=Casual", "Socks=" + i["name"], "Feet=1", "Turn=1")
+          elif g == "head-items":
+              for slot in ("hat", "glasses"):
+                  for i in items(slot):
+                      add(slot + "-" + safe(i["id"]) + "-turn", "Body=" + body(i), "Hair=Long", "Clothing=Casual", "Items=" + i["id"], "Face=1", "Turn=1")
+              for ch in ("Choker", "Tattoo Choker", "Lace Choker", "Layered Chokers"):
+                  for b in ("Feminine", "Masculine"):
+                      for v, extra in (("turn", ["Turn=1"]), ("below", ["Pitch=-30"]), ("above", ["Pitch=40"])):
+                          add("choker-" + safe(ch) + "-" + b.lower() + "-" + v, "Body=" + b, "Hair=Ponytail", "Clothing=Glam", "Accessory=" + ch, "Face=1", *extra)
+          elif g == "face-details":
+              for slot, arg in (("eyebrows", "Eyebrows"), ("eyelashes", "Eyelashes")):
+                  for i in items(slot):
+                      for b in ("Feminine", "Masculine"):
+                          add(slot + "-" + safe(i["name"]) + "-" + b.lower(), "Body=" + b, "Hair=Bald", "Clothing=Casual", arg + "=" + i["name"], "Face=1")
+              for i in items("facialhair"):
+                  add("beard-" + safe(i["name"]) + "-turn", "Body=Masculine", "Hair=Short", "Clothing=Casual", "FacialHair=" + i["name"], "Face=1", "Turn=1")
+              for i in items("gloves"):
+                  add("gloves-" + safe(i["id"]), "Body=" + body(i), "Hair=Ponytail", "Clothing=Casual", "Items=" + i["id"], "Hands=1")
+          with open("/tmp/jobs.json", "w") as f: json.dump(jobs, f)
+          print(g, len(jobs), "renders")
+          PY
+      - name: Render
+        run: |
+          export DMX_CHARACTER_LIBRARY=/tmp/mhpack
+          mkdir -p /tmp/audit
+          python3 - <<'PY'
+          import json, subprocess, os
+          jobs = json.load(open("/tmp/jobs.json"))
+          log = open("/tmp/audit/log.txt", "w")
+          for name, args in jobs:
+              png = "/tmp/audit/" + name + ".png"
+              try:
+                  r = subprocess.run([".build/debug/DMXStudio", "--character-render", png] + args, capture_output=True, text=True, timeout=240)
+                  out = [l for l in r.stdout.splitlines() if l.startswith("MH_")]
+                  log.write("== " + name + " exit " + str(r.returncode) + "\n" + "\n".join(out) + "\n")
+              except subprocess.TimeoutExpired:
+                  log.write("== " + name + " TIMEOUT\n")
+              if os.path.exists(png):
+                  subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82", png, "--out", png[:-4] + ".jpg"], capture_output=True)
+                  os.remove(png)
+              log.flush()
+          PY
+          ls /tmp/audit | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.group }}
+          path: /tmp/audit
+          retention-days: 14
