@@ -2049,13 +2049,14 @@ enum MHCharacter {
             for (item, mesh) in fitted where ["outfit", "bottom", "top", "underwear"].contains(item.slot) { mesh.positions.forEach(add) }
             prepared.clothWidth = w
         }
-        // Neck ring for a choker: a third of the way from the neck base to the head joint.
+        // Neck ring for a choker: about a quarter of the way from the neck base to the head joint. Higher (a
+        // third, or up to half when raised over a collar) the ring reached the jaw and cut through it.
         var bi: [String: Int] = [:]
         for (i, b) in lib.bones.enumerated() { bi[b.name] = i }
         if let n = bi["neck01"], let h = bi["head"] {
-            var center = boneHeads[n] + (boneHeads[h] - boneHeads[n]) * 0.35
+            var center = boneHeads[n] + (boneHeads[h] - boneHeads[n]) * 0.27
             // A shirt or jacket collar standing up the neck covered the choker: sit it just above the collar
-            // (as worn with a suit), up to half way to the head joint (higher, the ring meets the jaw).
+            // (as worn with a suit), but never past 40 % of the way to the head joint (the jaw starts there).
             var collarTop: Float = -1
             for (item, mesh) in fitted where ["outfit", "top"].contains(item.slot) {
                 // the front of the collar only (a jacket's back collar stands higher and may cover the clasp)
@@ -2063,24 +2064,36 @@ enum MHCharacter {
                     && abs(q.x - center.x) < 0.035 && length(SIMD2(q.x - center.x, q.z - center.z)) < 0.075 { collarTop = max(collarTop, q.y) }
             }
             if collarTop > center.y - 0.012 {
-                let highest = boneHeads[n].y + (boneHeads[h].y - boneHeads[n].y) * 0.5
+                let highest = boneHeads[n].y + (boneHeads[h].y - boneHeads[n].y) * 0.4
                 center.y = min(highest, collarTop + 0.011)
                 if debugLog { print("MH_CHOKER raised above collar to", center.y) }
             }
-            var sum: Float = 0, count: Float = 0
-            for p in bodyMesh.positions where abs(p.y - center.y) < 0.008 && abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.09 {
-                sum += length(SIMD2(p.x - center.x, p.z - center.z)); count += 1
+            // The band is tilted like the neck (front lower than the back, `chokerTilt`), so measure the skin in
+            // that tilted plane: a level slice met the jaw and chin in front, and the band ran out to them.
+            let ct = cos(chokerTilt), st = sin(chokerTilt)
+            func local(_ p: SIMD3<Float>) -> SIMD3<Float> {          // world offset -> band frame (inverse x rotation)
+                let d = p - center
+                return SIMD3(d.x, d.y * ct + d.z * st, -d.y * st + d.z * ct)
             }
-            prepared.neck = (center, count > 0 ? sum / count : 0.055)
-            // The neck isn't round: measure its outline (furthest skin in each of 48 directions), so a choker
+            var samples: [(a: Float, r: Float)] = []
+            for p in bodyMesh.positions where abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.11 && abs(p.y - center.y) < 0.03 {
+                let q = local(p)
+                guard abs(q.y) < 0.006 else { continue }
+                var a = atan2(q.z, q.x); if a < 0 { a += 2 * .pi }
+                samples.append((a, (q.x * q.x + q.z * q.z).squareRoot()))
+            }
+            // Neck skin only: the jaw, chin and ears sit well outside the neck's typical radius.
+            let radii = samples.map(\.r).sorted()
+            let median = radii.isEmpty ? 0.055 : radii[radii.count / 2]
+            let neckSamples = samples.filter { $0.r < median * 1.25 }
+            prepared.neck = (center, neckSamples.isEmpty ? 0.055 : neckSamples.reduce(0) { $0 + $1.r } / Float(neckSamples.count))
+            // The neck isn't round: its outline (furthest neck skin in each of 48 directions), so a choker
             // follows it instead of floating off the sides like a hoop
             let sectors = 48
             var prof = [Float](repeating: 0, count: sectors)
-            for p in bodyMesh.positions where abs(p.y - center.y) < 0.012 && abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.09 {
-                let dx = p.x - center.x, dz = p.z - center.z
-                var a = atan2(dz, dx); if a < 0 { a += 2 * .pi }
-                let k = min(sectors - 1, Int(a / (2 * .pi) * Float(sectors)))
-                prof[k] = max(prof[k], (dx * dx + dz * dz).squareRoot())
+            for s in neckSamples {
+                let k = min(sectors - 1, Int(s.a / (2 * .pi) * Float(sectors)))
+                prof[k] = max(prof[k], s.r)
             }
             if prof.contains(where: { $0 > 0 }) {
                 // fill directions with no skin sample from their neighbours
@@ -2093,6 +2106,7 @@ enum MHCharacter {
                     prof = (0..<sectors).map { k in (prof[(k + sectors - 1) % sectors] + 2 * prof[k] + prof[(k + 1) % sectors]) / 4 }
                 }
                 prepared.neckProfile = prof
+                if debugLog { print("MH_CHOKER neck radius", median, "front", prof[sectors / 4], "samples", neckSamples.count, "of", samples.count) }
             }
         }
         return prepared
@@ -2126,6 +2140,9 @@ enum MHCharacter {
         return SCNGeometry(sources: [SCNGeometrySource(vertices: pos), SCNGeometrySource(normals: nrm), SCNGeometrySource(textureCoordinates: uv)],
                            elements: [SCNGeometryElement(indices: idx, primitiveType: .triangles)])
     }
+
+    /// Choker tilt about x (radians): positive lowers the front of the band (+z) below the back.
+    static let chokerTilt: Float = 0.12
 
     /// Neck outline radius at any angle (linear between the 48 measured directions).
     static func neckRadius(_ profile: [Float], _ angle: Float) -> Float {
@@ -2469,7 +2486,9 @@ enum MHCharacter {
                 node.addChildNode(c)
             }
             node.simdPosition = p.neck.center - boneHeads[n]     // bone frame = world frame before posing
-            node.eulerAngles.x = -0.12                            // follows the neck's slight forward lean
+            // follows the neck's forward lean: the front sits lower than the back (the old -0.12 lifted the front
+            // into the chin)
+            node.eulerAngles.x = CGFloat(chokerTilt)
             boneNodes[n].addChildNode(node)
         }
         // rolled cuffs: a folded band of the trouser fabric at each hem, on the shin bone
@@ -2942,6 +2961,9 @@ enum MHRenderCLI {
     static var time: Double = 1          // scene time of the snapshot (idle animation check)
     static var feet = false
     static var hands = false
+    static var legs = false              // audit view: hips to feet close up (dress hems, skin under skirts, boot tops)
+    static var pitch: Double = 0         // camera elevation in degrees: + looks down on the head, − up under the jaw
+    static var quick = false             // skip the rebuild timings (audit sweeps render hundreds of looks)
     static func appearance(_ args: [String]) -> PerformerAppearance {
         var a = PerformerAppearance()
         a.pose = "Natural"
@@ -2989,6 +3011,9 @@ enum MHRenderCLI {
             case "Arms": MHRenderCLI.arms = v
             case "Feet": MHRenderCLI.feet = v == "1"
             case "Hands": MHRenderCLI.hands = v == "1"
+            case "Legs": MHRenderCLI.legs = v == "1"
+            case "Pitch": MHRenderCLI.pitch = Double(v) ?? 0
+            case "Quick": MHRenderCLI.quick = v == "1"
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
             case "Socks": a.socks = v
@@ -3035,6 +3060,7 @@ enum MHRenderCLI {
             }
         }
         print("MH_TIME build seconds", String(format: "%.3f", Date().timeIntervalSince(started)))
+        if !quick {
         var recolor = a; recolor.skin = (a.skin + 1) % 6; recolor.outfit = (a.outfit + 1) % 6
         let again = Date()
         _ = MHCharacter.build(recolor)
@@ -3043,6 +3069,7 @@ enum MHRenderCLI {
         let reshape = Date()
         _ = MHCharacter.build(taller)
         print("MH_TIME rebuild after height change seconds", String(format: "%.3f", Date().timeIntervalSince(reshape)))
+        }
         MHCharacter.overrideItems = []
         // Turn=1: a turntable, eight views 45° apart in two rows (every hairstyle has to hold up all the way round)
         let size = turn ? CGSize(width: 480, height: 560) : CGSize(width: 600, height: 900)
@@ -3095,15 +3122,16 @@ enum MHRenderCLI {
         }
         let h = max(height, 1.4) * 1.08
         camera.camera?.usesOrthographicProjection = true
-        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : (hands ? h * 0.28 : h * 0.55)))
+        camera.camera?.orthographicScale = Double(face ? h * 0.09 : (feet ? h * 0.1 : (legs ? h * 0.24 : (hands ? h * 0.28 : h * 0.55))))
         camera.camera?.zNear = 0.01; camera.camera?.zFar = 50
         scene.rootNode.addChildNode(camera)
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = scene
         renderer.pointOfView = camera
         let r = angle * Double.pi / 180
-        let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : (hands ? max(height, 1.4) * 0.5 : h * 0.5))
-        camera.position = SCNVector3(CGFloat(sin(r)) * 6, target, CGFloat(cos(r)) * 6)
+        let target: CGFloat = face ? max(height, 1.4) * 0.93 : (feet ? 0.1 : (legs ? max(height, 1.4) * 0.27 : (hands ? max(height, 1.4) * 0.5 : h * 0.5)))
+        let el = pitch * Double.pi / 180
+        camera.position = SCNVector3(CGFloat(sin(r) * cos(el)) * 6, target + CGFloat(sin(el) * 6), CGFloat(cos(r) * cos(el)) * 6)
         camera.look(at: SCNVector3(0, target, 0))
         let image = renderer.snapshot(atTime: time, with: size, antialiasingMode: .multisampling4X)
         character.removeFromParentNode()
