@@ -421,9 +421,10 @@ public enum HairCore {
                 // A point far inside the ear's outer surface is on the skin beside it (behind the ear the neck is ~4 cm
                 // in from the ear's rim; the ear's box, measured from points, reaches over it): lifting it out to the
                 // rim stood nape and side hair 3–4 cm off the neck as flat blades. Lift fully within ~1.5 cm of the
-                // rim (over the ear), fading out by 2.5 cm.
+                // rim (over the ear), fading out by 2.5 cm. Short cuts only: longer hair falls past the ear and must
+                // clear it all the way down (without the full lift shoulder-length cards met the ear and were cut short)
                 let gap = target - now
-                let gt = min(1, max(0, (gap - 0.015) / 0.01))
+                let gt: Float = style.shortTop != nil ? min(1, max(0, (gap - 0.015) / 0.01)) : 0
                 if gap > 0 { p.x += sx * gap * w * (1 - gt * gt * (3 - 2 * gt)) }
             }
         }
@@ -1345,6 +1346,9 @@ public enum HairCore {
                         return p + j * u + simd_normalize(p - C) * 0.0006
                     }
                     if nape {
+                        // only over a lock's base, as its soft hanging tips: on an edge lock behind the ear (no base) each
+                        // card lay alone on the neck as a grey-edged dash
+                        if tidyEdge || pathLen <= 0.012 { continue }
                         flatCard(pts, width: rnd(0.007, 0.011), card: pick("Tertiary Layer"), v0: 0.55, v1: 1, taper: 0.2,
                                  influence: inf, shade: value * rnd(0.95, 1.03))
                     } else {
