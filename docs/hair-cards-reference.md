@@ -26,3 +26,30 @@ The example images on those pages belong to their authors; DMX Studio ships only
    lighter on top); 2 cards per transparency level; ~3 clumping passes (large clumps, then sub-clumps); root map
    black at the root to white a little further down; ID map in 5 grey levels; a final near-single-strand layer
    of flyaways.
+5. Marcin Cecot, "Behind-the-ear tuck hairstyle – hair for games" (ArtStation, artstation.com/kar), shared
+   2026-12-11 with the note that DMX Studio's hair "is not at an acceptable or usable level". Technique only:
+   - Strand atlas as a ladder: single strands → small wisps → medium locks → dense clumps → a solid base block;
+     every card tapers to soft, broken tips (never a straight cut or a hard card edge). Maps: normal/flow, root
+     (dark at the scalp end), ID/variation, alpha.
+   - Cards are many narrow ribbons following curved guides, dense underneath and sparse on top, all lying close
+     to the head; silhouette broken by flyaways and stray single strands.
+   - Vertex colour holds baked AO, hand-adjusted and kept subtle: under-layers and roots darker, top layers lighter
+     (adds depth without darkening the whole mass).
+   - Result to aim for: visible roots darker than lengths, a clean part, lighter ends, soft highlights that follow
+     the strands, no scalp showing except at the part.
+   (Images belong to the artist; not copied into the app.)
+6. realtimehair.com, "Textures for real-time hair" and a hair-for-games walkthrough (shared 2026-12-11), plus a
+   short-men's-hair breakdown (artstation.com/marizatorska) with front/back/side/top photo refs and a quality bar:
+   - Full map set per strand sheet: Alpha, Depth/Height, Unique ID (per-strand colour variation), Root gradient
+     ramp (root colour), plus Mask, Normal, AO, Depth Profile (vertical streak noise driving specular) and Flow
+     (strand direction in R/G: 50/50 = no movement). DMX Studio's sheet covers alpha, root, height, variation,
+     shift and AO; Flow and Normal are the missing ones.
+   - Sheet layout: one big dense block (base layer) beside progressively sparser clumps, single strands, and a row
+     of short wispy cards (hairline, flyaways, nape fuzz).
+   - Plan the silhouette first with a quick low sculpt (hair volume), then lay cards on and along it; the sculpt
+     also fixes strand flow and card widths. Cards near the scalp are many and narrow; a ~9k-triangle card mesh
+     can reach a convincing medium-length style.
+   - Short men's styles: check front, back, side AND top views; the nape and the area around the ears have to
+     taper into short fuzz, never a hard edge or bare painted cap.
+   - Cards vs strands (EA sports comparison): strand hair reads lighter and softer at the edges; cards must fake
+     that with soft alpha tips and lighter, sparser outer layers.
