@@ -160,18 +160,19 @@ extension MHCharacter {
             let top = body.positions[topI]
             let mid = shell.reduce(SIMD3<Float>(repeating: 0)) { $0 + body.positions[$1] } / Float(shell.count)
             let ht = max(0.01, top.y - mid.y)
-            // the point: up and back, a little out from the head
-            let dir = simd_normalize(SIMD3<Float>(sx * 0.3, 0.85, -0.45))
-            let len: Float = 0.024
+            // the point (Joseph's reference: a natural, broad ear rising to a soft point up and back, close to the head,
+            // about half as tall again as a human ear; a long flaring leaf read as a costume and tore at the join)
+            let dir = simd_normalize(SIMD3<Float>(sx * 0.22, 0.8, -0.56))
+            let len: Float = 0.03
             for i in idx {
                 var p = body.positions[i]
                 let prot = (p.x - H.x) * sx
-                // only the ear (fading in across where it leaves the head) and only its upper half
-                let w = smooth(outMost - 0.024, outMost - 0.01, prot) * smooth(0.05, 1.0, (p.y - mid.y) / ht)
+                // only the ear (fading in across where it leaves the head); the whole ear lengthens a little, the top most
+                let w = smooth(outMost - 0.022, outMost - 0.008, prot) * smooth(-0.5, 1.0, (p.y - mid.y) / ht)
                 guard w > 0 else { continue }
-                // narrow front to back toward the top (the rim closing to a point), then draw it up and back
-                p.z += (top.z - p.z) * 0.6 * pow(w, 1.4)
-                p += dir * (len * pow(w, 2.2))
+                // the rim closing front to back toward the top, then drawn up and back into the point
+                p.z += (top.z - p.z) * 0.5 * pow(w, 1.6)
+                p += dir * (len * pow(w, 2.0))
                 body.positions[i] = p
             }
         }
