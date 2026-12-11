@@ -53,3 +53,15 @@ The example images on those pages belong to their authors; DMX Studio ships only
      taper into short fuzz, never a hard edge or bare painted cap.
    - Cards vs strands (EA sports comparison): strand hair reads lighter and softer at the edges; cards must fake
      that with soft alpha tips and lighter, sparser outer layers.
+7. Andrew Giovannini, "Tips & Tricks on Hair for Games" (80.lv / Medium, CGMA Hair Creation for Games; shared
+   2026-12-11). Pipeline and order of layers:
+   - Clump textures: groomed clumps (density, clumping, length variation, noise, curl, waviness), splines turned
+     into thin tube geometry and baked flat onto a plane to make the card maps; strands taper and have uneven,
+     cut tips.
+   - Each lock = 2–3 cards together (a small tent / V in cross-section, not one flat ribbon); edge loops only where a
+     card bends or twists.
+   - Layers in order: BASE (opaque, blocks the whole flow, full scalp coverage) → BREAKUP 1, BREAKUP 2 (less opaque
+     each, following the base flow but breaking it up) → TRANSITION & FLYAWAY (hairline transitions, stray hairs).
+     The same order works for short men's slick-backs: base, breakup, then a soft hairline/temple transition.
+   - Stacked layers inflate the volume: check the silhouette after each layer and pull it back in (lattice).
+   - AO baked into card vertices layer by layer for depth.
