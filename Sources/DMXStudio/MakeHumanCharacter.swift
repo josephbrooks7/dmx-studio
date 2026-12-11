@@ -857,7 +857,7 @@ enum MHCharacter {
                 a.underwearBottom ?? "", a.underwearTop ?? "", a.socks ?? "", a.sockLayer ?? "", a.trouserCuff ?? "",
                 (a.items ?? []).joined(separator: ","),
                 (a.shapeSliders ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ","),
-                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "", (a.elfEars ?? false) ? "elf" : "", a.hairFlowers ?? "", (a.dressFlowers ?? false) ? "dfl" : "",
+                a.bodyShape ?? "", (a.realisticDetails ?? true) ? "d" : "", (a.elfEars ?? false) ? "elf" + (a.elfEarStyle ?? "") : "", a.hairFlowers ?? "", (a.dressFlowers ?? false) ? "dfl" : "",
                 (a.ancestry ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key)=\(String(format: "%.2f", $0.value))" }.joined(separator: ",")].joined(separator: "|")
     }
 
@@ -2086,8 +2086,11 @@ enum MHCharacter {
                 cardScalp = cards.scalp
             }
         }
-        // pointed ears: the ears themselves drawn up into points (after the hair, which rests round the ears as they are)
-        if a.elfEars == true, let hb = lib.bones.firstIndex(where: { $0.name == "head" }) { MHCharacter.pointEars(&bodyMesh, head: boneHeads[hb]) }
+        // pointed ears: the ears themselves drawn into points, after the hair is grown, so the points come out through
+        // it (shaped first, the hair grew over the taller ear and hid a short point)
+        if a.elfEars == true, let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
+            MHCharacter.pointEars(&bodyMesh, head: boneHeads[hb], style: a.elfEarStyle ?? "Short")
+        }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         // elf ear tips and flowers in the hair (our own pieces, on this body and this hairstyle)
         parts += headPieceParts(a, body: bodyMesh, hair: fitted.first(where: { $0.0.slot == "hair" })?.1,
@@ -3140,7 +3143,11 @@ enum MHRenderCLI {
                     let pose = a.pose; a = st.appearance; if a.pose == nil { a.pose = pose }
                 } else { print("MH_RENDER unknown starter", v) }
             case "HairColorStyle": a.hairColorStyle = v
-            case "ElfEars": a.elfEars = v == "1" || v.lowercased() == "true"
+            case "ElfEars":
+                // 1 / true = short; or the type by name (Short, Long, Wide)
+                let t = MHCharacter.elfEarOptions.first { $0.lowercased() == v.lowercased() }
+                a.elfEars = (v == "1" || v.lowercased() == "true" || (t != nil && t != "None")) ? true : nil
+                a.elfEarStyle = (t == "Long" || t == "Wide") ? t : nil
             case "HairFlowers": a.hairFlowers = v
             case "DressFlowers": a.dressFlowers = v == "1" || v.lowercased() == "true"
             case "SkinHex": a.skinHex = v

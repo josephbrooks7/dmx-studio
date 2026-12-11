@@ -141,11 +141,16 @@ extension MHCharacter {
 
     // MARK: elf ears
 
-    /// Pointed ears: the top of each ear itself drawn up and back into a point (the helix rim running on into the
-    /// tip, as on her prosthetic tips), so the point keeps the ear's own skin, folds and shading. (A separate cone
-    /// on top of the ear read as a small horn floating over it.) Deterministic in position, so the split copies of a
-    /// seam vertex move together.
-    static func pointEars(_ body: inout Mesh, head H: SIMD3<Float>) {
+    /// The elf-ear types offered (Joseph's references)
+    static let elfEarOptions = ["None", "Short", "Long", "Wide"]
+
+    /// Pointed ears: each ear itself drawn into a point (the rim and bowl running on into the tip), so the point keeps
+    /// the ear's own skin, folds and shading. (A separate cone on top of the ear read as a small horn floating over
+    /// it.) Deterministic in position, so the split copies of a seam vertex move together.
+    /// - Short: a natural, broad ear rising to a soft point up and back, close to the head
+    /// - Long: a tall leaf about twice the ear's height, swept up and back and standing a little off the head
+    /// - Wide: long points reaching out to the sides and a little up and back, through the hair
+    static func pointEars(_ body: inout Mesh, head H: SIMD3<Float>, style: String) {
         func smooth(_ e0: Float, _ e1: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t) }
         for sx: Float in [-1, 1] {
             // the ear: body points out at the side of the head, from a little below to a little above the head joint
@@ -154,25 +159,38 @@ extension MHCharacter {
                 return (p.x - H.x) * sx > 0.05 && p.y > H.y - 0.045 && p.y < H.y + 0.04 && p.z > H.z - 0.06 && p.z < H.z + 0.025
             }
             guard let outMost = idx.map({ (body.positions[$0].x - H.x) * sx }).max() else { continue }
-            // the ear's own shell (standing out from the side of the head), not the skin it joins
-            let shell = idx.filter { (body.positions[$0].x - H.x) * sx > outMost - 0.012 }
+            // the side of the head: how far out the scalp is just above the ear (the ear is what stands out beyond it;
+            // a fixed depth from the ear's rim reached into the scalp, and long points tore it away in shards)
+            let shell0 = idx.filter { (body.positions[$0].x - H.x) * sx > outMost - 0.012 }
+            guard shell0.count > 8, let top0 = shell0.map({ body.positions[$0].y }).max() else { continue }
+            let zs = shell0.map { body.positions[$0].z }
+            let zLo = (zs.min() ?? H.z) - 0.005, zHi = (zs.max() ?? H.z) + 0.005
+            var above = idx.filter { let p = body.positions[$0]; return p.y > top0 + 0.006 && p.z > zLo && p.z < zHi }
+                .map { (body.positions[$0].x - H.x) * sx }.sorted()
+            if above.isEmpty { above = [outMost - 0.022] }
+            let headSide = above[above.count / 2]
+            func earness(_ p: SIMD3<Float>) -> Float { smooth(headSide + 0.002, headSide + 0.01, (p.x - H.x) * sx) }
+            let shell = idx.filter { earness(body.positions[$0]) > 0.5 }
             guard shell.count > 8, let topI = shell.max(by: { body.positions[$0].y < body.positions[$1].y }) else { continue }
             let top = body.positions[topI]
             let mid = shell.reduce(SIMD3<Float>(repeating: 0)) { $0 + body.positions[$1] } / Float(shell.count)
             let ht = max(0.01, top.y - mid.y)
-            // the point (Joseph's reference: a natural, broad ear rising to a soft point up and back, close to the head,
-            // about half as tall again as a human ear; a long flaring leaf read as a costume and tore at the join)
-            let dir = simd_normalize(SIMD3<Float>(sx * 0.22, 0.8, -0.56))
-            let len: Float = 0.03
+            // per type: the point's direction and length, how far down the ear the stretch starts, and how much the rim
+            // closes front to back toward the tip. The whole ear moves as one, front and back faces together.
+            let dir: SIMD3<Float>, len: Float, from: Float, pinch: Float
+            switch style {
+            case "Long": dir = simd_normalize(SIMD3(sx * 0.4, 0.72, -0.56)); len = 0.058; from = -0.45; pinch = 0.7
+            case "Wide": dir = simd_normalize(SIMD3(sx * 0.88, 0.32, -0.34)); len = 0.062; from = -0.35; pinch = 0.7
+            default:     dir = simd_normalize(SIMD3(sx * 0.2, 0.72, -0.66)); len = 0.034; from = -0.5; pinch = 0.5
+            }
             for i in idx {
                 var p = body.positions[i]
-                let prot = (p.x - H.x) * sx
-                // only the ear (fading in across where it leaves the head); the whole ear lengthens a little, the top most
-                let w = smooth(outMost - 0.022, outMost - 0.008, prot) * smooth(-0.5, 1.0, (p.y - mid.y) / ht)
+                // never the scalp above the ear
+                guard p.y <= top.y + 0.001 else { continue }
+                let w = earness(p) * smooth(from, 1.0, (p.y - mid.y) / ht)
                 guard w > 0 else { continue }
-                // the rim closing front to back toward the top, then drawn up and back into the point
-                p.z += (top.z - p.z) * 0.5 * pow(w, 1.6)
-                p += dir * (len * pow(w, 2.0))
+                p.z += (top.z - p.z) * pinch * pow(w, 1.4)
+                p += dir * (len * pow(w, 1.9))
                 body.positions[i] = p
             }
         }
