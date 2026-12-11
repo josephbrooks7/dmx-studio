@@ -685,9 +685,6 @@ struct StageInspector: View {
                             Picker("Accessory", selection: Binding(get: { appearance.accessory ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.accessory = v; $0.performerAppearance = a } })) {
                                 ForEach(["None","Top Hat","Baseball Cap","Baseball Cap (backwards)","Glasses","Choker","Tattoo Choker","Lace Choker","Layered Chokers","Wings","Clear Fairy Wings"], id: \.self) { Text($0).tag($0) }
                             }
-                            Picker("Elf ears", selection: Binding(get: { (appearance.elfEars ?? false) ? (appearance.elfEarStyle ?? "Short") : "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.elfEars = v == "None" ? nil : true; a.elfEarStyle = (v == "None" || v == "Short") ? nil : v; $0.performerAppearance = a } })) {
-                                ForEach(MHCharacter.elfEarOptions, id: \.self) { Text($0).tag($0) }
-                            }
                             Toggle("Dress flowers", isOn: Binding(get: { appearance.dressFlowers ?? false }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.dressFlowers = v ? true : nil; $0.performerAppearance = a } }))
                             Picker("Hair flowers", selection: Binding(get: { appearance.hairFlowers ?? "None" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.hairFlowers = v == "None" ? nil : v; $0.performerAppearance = a } })) {
                                 ForEach(MHCharacter.hairFlowerOptions, id: \.self) { Text($0).tag($0) }
@@ -860,6 +857,10 @@ struct StageInspector: View {
     @ViewBuilder private func faceControls(_ appearance: PerformerAppearance, id: UUID) -> some View {
                             Divider()
                             Text("Face").font(.headline)
+                            // the ear itself (elf ears are a kind of ear, not something worn)
+                            Picker("Ears", selection: Binding(get: { (appearance.elfEars ?? false) ? (appearance.elfEarStyle ?? "Subtle") : "Human" }, set: { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.elfEars = v == "Human" ? nil : true; a.elfEarStyle = (v == "Human" || v == "Subtle") ? nil : v; $0.performerAppearance = a } })) {
+                                ForEach(MHCharacter.earOptions, id: \.self) { Text($0 == "Human" ? "Human" : "Elf – \($0)").tag($0) }
+                            }
                             Text("Independent face meshes are not available for the current bundled models. Use Face view to inspect the authored face.").font(.caption).foregroundColor(Theme.subtle)
                             slider("Body build", appearance.build, 0.7...1.4, "×") { v in model.updateStageItem(id) { var a = $0.performerAppearance ?? PerformerAppearance(); a.build = v; $0.performerAppearance = a } }
     }

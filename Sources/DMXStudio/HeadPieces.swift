@@ -141,13 +141,14 @@ extension MHCharacter {
 
     // MARK: elf ears
 
-    /// The elf-ear types offered (Joseph's references)
-    static let elfEarOptions = ["None", "Short", "Long", "Wide"]
+    /// The ear types offered: the human ear and four elf ears (Joseph's references)
+    static let earOptions = ["Human", "Subtle", "Swept", "Long", "Wide"]
 
     /// Pointed ears: each ear itself drawn into a point (the rim and bowl running on into the tip), so the point keeps
     /// the ear's own skin, folds and shading. (A separate cone on top of the ear read as a small horn floating over
     /// it.) Deterministic in position, so the split copies of a seam vertex move together.
-    /// - Short: a natural, broad ear rising to a soft point up and back, close to the head
+    /// - Subtle: a natural, broad ear rising to a soft point up and back, close to the head
+    /// - Swept: a longer point swept well back, at about 45 degrees
     /// - Long: a tall leaf about twice the ear's height, swept up and back and standing a little off the head
     /// - Wide: long points reaching out to the sides and a little up and back, through the hair
     static func pointEars(_ body: inout Mesh, head H: SIMD3<Float>, style: String) {
@@ -181,6 +182,7 @@ extension MHCharacter {
             switch style {
             case "Long": dir = simd_normalize(SIMD3(sx * 0.4, 0.72, -0.56)); len = 0.058; from = -0.45; pinch = 0.7
             case "Wide": dir = simd_normalize(SIMD3(sx * 0.88, 0.32, -0.34)); len = 0.062; from = -0.35; pinch = 0.7
+            case "Swept": dir = simd_normalize(SIMD3(sx * 0.3, 0.6, -0.74)); len = 0.046; from = -0.45; pinch = 0.65
             default:     dir = simd_normalize(SIMD3(sx * 0.2, 0.72, -0.66)); len = 0.034; from = -0.5; pinch = 0.5
             }
             for i in idx {

@@ -1020,8 +1020,8 @@ struct PerformerAppearance: Codable, Hashable {
     /// Elf ear tips on the top of the ears (nil = off) and flowers in the hair: "Flower headband", "Flower clips"
     /// (nil = none) — Joseph's fairy photoshoot
     var elfEars: Bool? = nil
-    /// Which elf ears: "Long" (a tall leaf swept up and back) or "Wide" (long points out to the sides); nil = short
-    /// (a natural ear rising to a soft point)
+    /// Which elf ear (when elfEars is on): "Swept" (a medium point swept well back), "Long" (a tall leaf up and back) or
+    /// "Wide" (long points out to the sides); nil = Subtle (a natural ear rising to a soft point)
     var elfEarStyle: String? = nil
     var hairFlowers: String? = nil
     /// Fabric flowers down the gown's bodice and skirt (nil = none)

@@ -2089,7 +2089,7 @@ enum MHCharacter {
         // pointed ears: the ears themselves drawn into points, after the hair is grown, so the points come out through
         // it (shaped first, the hair grew over the taller ear and hid a short point)
         if a.elfEars == true, let hb = lib.bones.firstIndex(where: { $0.name == "head" }) {
-            MHCharacter.pointEars(&bodyMesh, head: boneHeads[hb], style: a.elfEarStyle ?? "Short")
+            MHCharacter.pointEars(&bodyMesh, head: boneHeads[hb], style: a.elfEarStyle ?? "Subtle")
         }
         var parts = [part(bodyMesh, name: "mh_body", item: nil)]
         // elf ear tips and flowers in the hair (our own pieces, on this body and this hairstyle)
@@ -3144,10 +3144,10 @@ enum MHRenderCLI {
                 } else { print("MH_RENDER unknown starter", v) }
             case "HairColorStyle": a.hairColorStyle = v
             case "ElfEars":
-                // 1 / true = short; or the type by name (Short, Long, Wide)
-                let t = MHCharacter.elfEarOptions.first { $0.lowercased() == v.lowercased() }
-                a.elfEars = (v == "1" || v.lowercased() == "true" || (t != nil && t != "None")) ? true : nil
-                a.elfEarStyle = (t == "Long" || t == "Wide") ? t : nil
+                // the ear type by name (Human, Subtle, Swept, Long, Wide); 1 / true / Short = Subtle
+                let t = MHCharacter.earOptions.first { $0.lowercased() == v.lowercased() }
+                a.elfEars = (v == "1" || v.lowercased() == "true" || v.lowercased() == "short" || (t != nil && t != "Human")) ? true : nil
+                a.elfEarStyle = (t == "Swept" || t == "Long" || t == "Wide") ? t : nil
             case "HairFlowers": a.hairFlowers = v
             case "DressFlowers": a.dressFlowers = v == "1" || v.lowercased() == "true"
             case "SkinHex": a.skinHex = v
