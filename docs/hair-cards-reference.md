@@ -65,3 +65,20 @@ The example images on those pages belong to their authors; DMX Studio ships only
      The same order works for short men's slick-backs: base, breakup, then a soft hairline/temple transition.
    - Stacked layers inflate the volume: check the silhouette after each layer and pull it back in (lattice).
    - AO baked into card vertices layer by layer for depth.
+8. Short men's cut turnaround and strand-atlas sheets (shared 2026-12-11):
+   - Target cut: volume on top swept up and back from the front, sides and back tight and tapered round the ears,
+     a soft short fuzz at the nape (no hard line), a crown whorl seen from above, darker roots and lighter tips.
+   - Atlas laid out as a ladder: dense base blocks → sparser clumps → single strands, plus a bottom row of short
+     wispy cards for hairlines and nape. Maps: Alpha, Diffuse, Id, Depth, Root, Flow, Mask, AO, Normal. Card grids
+     fitted tightly to the scalp in Maya.
+
+## How HairCore builds short cuts (`shortLock`, fix/character-audit-454)
+- Each lock: a flat BASE card on the path (dense tile, narrow at the root, tapered) → BREAKUP 1, a 2-card tent
+  lifted 1.2 mm → BREAKUP 2, a smaller tent from a jittered root → a fine FLYAWAY card a few mm above. Very short
+  paths get no base card (a short dense card is an opaque dark chip).
+- Hairline locks: no base or tents (each lock's dense root read as a separate wedge: a comb), just a sparse tuft
+  card plus fine transition strands. Nape: short transition cards, locks stop at the nape line and at the ears.
+- Back and sides flow down and out from the crown; the volume tapers to the skin below the temples and toward the
+  tips. Long nape wisps are off for short cuts and afros.
+- The scalp cap under the hair is a smooth alpha fade starting ~8 mm inside the hairline (the old dither read as a
+  dark speckled band). The downy nape fuzz stays within 1.5 cm of the hairline.

@@ -1185,10 +1185,11 @@ enum MHCharacter {
     static let textureFixesMore: [String: [CGRect]] = [
         "shoes01_booties_stiletto": [CGRect(x: 0.545, y: 0.545, width: 0.14, height: 0.18)]]
 
-    /// Scalp cap alpha: 0 at the cap's outline, 1 from `width` inside it. The cap is made of the body's own triangles
-    /// (about 2 cm), so a hard edge showed as dark sawtooth spikes down the nape, behind the ears and at the temples
-    /// (Joseph's renders, Dec 2026); faded and dithered (scalpMaterial) it ends in a ragged, hair-like edge instead.
-    static func scalpEdgeFade(_ m: Mesh, width: Float = 0.025) -> [Float] {
+    /// Scalp cap alpha: 0 from the cap's outline to `clear` inside it, rising to 1 at `width`. The cap is made of the
+    /// body's own triangles (about 2 cm), so a hard edge showed as dark sawtooth spikes down the nape, behind the ears and
+    /// at the temples (Joseph's renders, Dec 2026). The edge itself is left to the hair's transition cards; the cap only
+    /// darkens the scalp well inside the hairline, fading in smoothly.
+    static func scalpEdgeFade(_ m: Mesh, width: Float = 0.035, clear: Float = 0.008) -> [Float] {
         // outline: edges used by only one cap triangle (welded by position: the body mesh splits vertices at UV seams)
         func key(_ i: Int) -> SIMD3<Int32> { let p = m.positions[i] * 10000; return SIMD3(Int32(p.x.rounded()), Int32(p.y.rounded()), Int32(p.z.rounded())) }
         struct E: Hashable { let a: SIMD3<Int32>, b: SIMD3<Int32> }
@@ -1220,7 +1221,7 @@ enum MHCharacter {
             for dx in -reach...reach { for dy in -reach...reach { for dz in -reach...reach {
                 for p in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { best = min(best, simd_length(p - q)) }
             } } }
-            let f = max(0, min(1, best / width))
+            let f = max(0, min(1, (best - clear) / (width - clear)))
             out[i * 4 + 3] = f * f * (3 - 2 * f)
         }
         return out
@@ -1240,13 +1241,14 @@ enum MHCharacter {
         m.diffuse.contentsTransform = SCNMatrix4MakeScale(18, 18, 1)
         if MHRenderCLI.scalpDebug { m.diffuse.contents = NSColor.red; m.emission.contents = NSColor(deviceRed: 0.6, green: 0, blue: 0, alpha: 1) }
         m.roughness.contents = 0.9; m.metalness.contents = 0.0
-        // Soft outline (scalpEdgeFade puts the fade in the vertex alpha, which scales the diffuse alpha): fine noise
-        // against it makes a ragged hair-like edge, and what stays is solid (no see-through grey veil).
+        // Soft outline (scalpEdgeFade puts the fade in the vertex alpha, which scales the diffuse alpha), blended: the
+        // dithered cut it had before drew black specks past the hairline (the "dark cap" at the nape, ears and forehead
+        // in Joseph's renders). Drawn under the hair, not hiding it.
+        m.blendMode = .alpha
+        m.transparencyMode = .aOne
+        m.writesToDepthBuffer = false
         m.shaderModifiers = [.surface: """
-            float2 sc = floor(_surface.diffuseTexcoord * 40.0);
-            float nz = fract(sin(dot(sc, float2(12.9898, 78.233))) * 43758.5453);
-            if (_surface.diffuse.a < 0.02 + 0.96 * nz) { discard_fragment(); }
-            _surface.diffuse.a = 1.0;
+            if (_surface.diffuse.a < 0.01) { discard_fragment(); }
             """]
         return m
     }
@@ -1657,6 +1659,55 @@ enum MHCharacter {
                 } } }
                 return false
             }
+            // The shoe's outline: per leg, 1 cm height band and 24 directions round the band's centre, how far out the
+            // shoe reaches. A tight shaft is a few large polygons with vertices well over 6 mm apart, so skin between
+            // them poked through the boot (gogo boots, heel boots) when only nearby vertices hid it.
+            let shaftSectors = 24
+            var shaftCentre: [SIMD3<Int32>: SIMD3<Float>] = [:], shaftR: [SIMD3<Int32>: Float] = [:]
+            func shaftBand(_ q: SIMD3<Float>) -> SIMD2<Int32> { SIMD2(q.x >= 0 ? 0 : 1, Int32((q.y / 0.01).rounded(.down))) }
+            func shaftSector(_ q: SIMD3<Float>, _ c: SIMD3<Float>) -> Int32 {
+                var ang = atan2(q.z - c.z, q.x - c.x); if ang < 0 { ang += 2 * .pi }
+                return Int32(min(shaftSectors - 1, Int(ang / (2 * .pi) * Float(shaftSectors))))
+            }
+            if item.slot == "shoes" {
+                var sum: [SIMD2<Int32>: (SIMD3<Float>, Float)] = [:]
+                for q in mesh.positions { let b = shaftBand(q); let o = sum[b] ?? (.zero, 0); sum[b] = (o.0 + q, o.1 + 1) }
+                for (b, v) in sum { shaftCentre[SIMD3(b.x, b.y, 0)] = v.0 / v.1 }
+                for q in mesh.positions {
+                    let b = shaftBand(q)
+                    guard let c = shaftCentre[SIMD3(b.x, b.y, 0)] else { continue }
+                    let key = SIMD3<Int32>(b.x, b.y, shaftSector(q, c))
+                    shaftR[key] = max(shaftR[key] ?? 0, simd_length(SIMD2(q.x - c.x, q.z - c.z)))
+                }
+            }
+            /// The shoe's shaft surrounds this point's leg here and still `above` higher up (inside its outline).
+            func shaftContinues(_ q: SIMD3<Float>, above: Float) -> Bool {
+                let b = shaftBand(q), up = shaftBand(q + SIMD3(0, above, 0))
+                guard let c = shaftCentre[SIMD3(b.x, b.y, 0)], shaftCentre[SIMD3(up.x, up.y, 0)] != nil else { return false }
+                // all round the leg (a shoe's toe box or heel at this height is not a shaft)
+                var filled = 0
+                for k in 0..<Int32(shaftSectors) where shaftR[SIMD3(b.x, b.y, k)] != nil { filled += 1 }
+                return filled >= shaftSectors / 3 && simd_length(SIMD2(q.x - c.x, q.z - c.z)) < 0.09
+            }
+            /// This skin point reaches the shoe's outline (within 6 mm inside it, or out through it).
+            func reachesShaft(_ q: SIMD3<Float>) -> Bool {
+                let b = shaftBand(q), above = shaftBand(q + SIMD3(0, 0.008, 0))
+                // the shaft goes on above this point (not skin just over a dipped top edge)
+                guard let c = shaftCentre[SIMD3(b.x, b.y, 0)], shaftCentre[SIMD3(above.x, above.y, 0)] != nil else { return false }
+                let sct = shaftSector(q, c), n = Int32(shaftSectors)
+                // this direction, or between the nearest measured directions either side: a gogo boot's shaft has only a
+                // handful of vertices round it, so most directions have none (skin showed through there)
+                var r: Float = shaftR[SIMD3(b.x, b.y, sct)] ?? 0
+                if r == 0 {
+                    var lo: (Int32, Float)? = nil, hi: (Int32, Float)? = nil
+                    for k: Int32 in 1...(n / 2) {
+                        if lo == nil, let v = shaftR[SIMD3(b.x, b.y, (sct - k + n) % n)] { lo = (k, v) }
+                        if hi == nil, let v = shaftR[SIMD3(b.x, b.y, (sct + k) % n)] { hi = (k, v) }
+                    }
+                    if let lo, let hi { r = (lo.1 * Float(hi.0) + hi.1 * Float(lo.0)) / Float(lo.0 + hi.0) } else { r = lo?.1 ?? hi?.1 ?? 0 }
+                }
+                return r > 0 && simd_length(SIMD2(q.x - c.x, q.z - c.z)) > r - 0.006
+            }
             func localRim(_ q: SIMD3<Float>) -> Float {
                 let c = SIMD2<Int32>(Int32((q.x / rimCell).rounded(.down)), Int32((q.z / rimCell).rounded(.down)))
                 // the edge right here when the shoe passes through this spot (a dip at the back of a boot stays a dip),
@@ -1748,6 +1799,13 @@ enum MHCharacter {
                     // Boots and booties (an opening well above the ankle) only: in low shoes the collar hugs the ankle
                     // and kept skin showed through the top of the shoe.
                     let bootOpening = edge > ankleY + 0.06
+                    // inside a boot shaft (or poking out through it) whatever the floor-grid rim says: behind a heel
+                    // boot's calf the grid cells hold only the stiletto heel, so the "edge" there was ankle height and
+                    // the calf showed through the shaft in square patches
+                    if q.y > ankleY + 0.015 && reachesShaft(q) { deleted.insert(vi); continue }
+                    // well down a shaft (3 cm of boot above): inside the boot whatever the distance to its surface
+                    // (gogo boots' skin showed through faces drawn one-sided from inside)
+                    if q.y > ankleY + 0.015 && shaftContinues(q, above: 0.03) { deleted.insert(vi); continue }
                     // The whole shoe's highest point only below the ankle (toes and heel inside): above it, where the
                     // edge here is lower (the back of a bootie, a dipped collar), it cut the leg above the shoe and
                     // left a dark see-through gap between the leg and the shoe's top
@@ -2173,7 +2231,9 @@ enum MHCharacter {
             var samples: [(a: Float, r: Float)] = []
             for p in bodyMesh.positions where abs(p.x - center.x) < 0.09 && abs(p.z - center.z) < 0.11 && abs(p.y - center.y) < 0.03 {
                 let q = local(p)
-                guard abs(q.y) < 0.006 else { continue }
+                // the band's whole height (the lace band is 2.5 cm): measured only at its middle, the neck widening below
+                // it poked through the band's lower edge as notches at the throat and the nape
+                guard abs(q.y) < 0.0145 else { continue }
                 var a = atan2(q.z, q.x); if a < 0 { a += 2 * .pi }
                 samples.append((a, (q.x * q.x + q.z * q.z).squareRoot()))
             }
@@ -3059,6 +3119,7 @@ enum MHRenderCLI {
     static var legs = false              // audit view: hips to feet close up (dress hems, skin under skirts, boot tops)
     static var pitch: Double = 0         // camera elevation in degrees: + looks down on the head, − up under the jaw
     static var quick = false             // skip the rebuild timings (audit sweeps render hundreds of looks)
+    static var mic: Float? = nil         // a stage mic stand this far in front of the character (m): clothes vs stand
     static func appearance(_ args: [String]) -> PerformerAppearance {
         var a = PerformerAppearance()
         a.pose = "Natural"
@@ -3109,6 +3170,7 @@ enum MHRenderCLI {
             case "Legs": MHRenderCLI.legs = v == "1"
             case "Pitch": MHRenderCLI.pitch = Double(v) ?? 0
             case "Quick": MHRenderCLI.quick = v == "1"
+            case "Mic": MHRenderCLI.mic = Float(v)
             case "Stance": a.pose = v
             case "TrouserHem": a.trouserHem = v
             case "Socks": a.socks = v
@@ -3166,6 +3228,24 @@ enum MHRenderCLI {
         print("MH_TIME rebuild after height change seconds", String(format: "%.3f", Date().timeIntervalSince(reshape)))
         }
         MHCharacter.overrideItems = []
+        // Mic=0.35: the stage's mic stand in front of the character, the clothes fitted round it as on stage
+        if let d = mic {
+            let holder = SCNNode(); holder.addChildNode(character)
+            let stand = Build.prop(.micStand, size: 1, woodSurface: nil)
+            stand.simdPosition = SIMD3(0, 0, d)
+            holder.addChildNode(stand)
+            if !args.contains("ClothFit=0") { ClothCollision.fit(character, poles: [(stand.simdWorldPosition, ClothCollision.micStand)]) }
+            let images = [0.0, 45.0, 90.0, 270.0].map { snapshot(holder, height: CGFloat(a.height), angle: $0, size: CGSize(width: 600, height: 900)) }
+            let sheet = NSImage(size: NSSize(width: 2400, height: 900))
+            sheet.lockFocus()
+            for (i, img) in images.enumerated() { img.draw(in: NSRect(x: CGFloat(i) * 600, y: 0, width: 600, height: 900)) }
+            sheet.unlockFocus()
+            guard let tiff = sheet.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                  let png = rep.representation(using: .png, properties: [:]) else { return false }
+            do { try png.write(to: URL(fileURLWithPath: out)) } catch { return false }
+            print("MH_RENDER wrote", out)
+            return true
+        }
         // Turn=1: a turntable, eight views 45° apart in two rows (every hairstyle has to hold up all the way round)
         let size = turn ? CGSize(width: 480, height: 560) : CGSize(width: 600, height: 900)
         let angles: [Double] = turn ? stride(from: 0.0, to: 360.0, by: 45.0).map { $0 } : [0.0, 90.0, 180.0]
