@@ -90,13 +90,14 @@ extension MHCharacter {
     static let hairRoomLight: Float = 0.3
     static let hairRoomLightCode = "_output.color.rgb += _surface.diffuse.rgb * _output.color.a * \(hairRoomLight);"
 
-    static func applyHairShading(_ m: SCNMaterial, cut: Float) {
+    static func applyHairShading(_ m: SCNMaterial, cut: Float, solid: Float = 1) {
         m.lightingModel = .blinn
         m.specular.contents = NSColor.white
         m.shininess = 0.2
         m.shaderModifiers = [
             .lightingModel: hairLighting,
-            .fragment: "if (_output.color.a < \(cut)) { discard_fragment(); } " + hairRoomLightCode,
+            .fragment: "if (_output.color.a < \(cut)) { discard_fragment(); } " + hairRoomLightCode
+                + (solid > 1 ? " _output.color *= min(\(solid), 1.0 / max(_output.color.a, 0.001));" : ""),
         ]
     }
 

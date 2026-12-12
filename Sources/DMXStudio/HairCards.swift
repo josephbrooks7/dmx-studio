@@ -141,7 +141,11 @@ extension MHCharacter {
         m.transparencyMode = .aOne
         m.blendMode = .alpha
         m.writesToDepthBuffer = true
-        applyHairShading(m, cut: 0.3)          // pack guide: a low cut-off keeps the fine ends
+        // long hair: strands kept fuller where the texture is half see-through: blended at their own alpha, copper over
+        // pale skin read as pale grey-brown streaks in the fringe and down the neck (Joseph's Pop Vocalist, v1.0.455).
+        // Short cuts keep the plain blend: their soft hairline cards turned into hard dark spikes.
+        let long = guideStyles[styleName]?.isShort == false
+        applyHairShading(m, cut: 0.3, solid: long ? 1.8 : 1)          // pack guide: a low cut-off keeps the fine ends
         // multi-colour hair: brighter, so the colours read as vivid as dyed hair under the stage lights (the hair's
         // strand lighting takes in less light than skin; fine for natural colours, dull for pastels and brights)
         if let c = profile.color, !c.rootPalette.isEmpty || !c.tipPalette.isEmpty { m.diffuse.intensity = 1.5 }
