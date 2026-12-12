@@ -172,6 +172,7 @@ public enum HairCore {
         var hem: Float = 0.3               // sides end this far below the head joint (m)
         var backExtra: Float = 0.04        // the back falls this much further
         var shortTop: Float? = nil         // short hair: length on top (no hem)
+        public var isShort: Bool { shortTop != nil }
         var shortSide: Float = 0.02
         var fringeTo: Float? = nil         // fringe ends at this height above the head joint
         var volume: Float = 0.006          // how far the hair stands off the head

@@ -1203,26 +1203,55 @@ enum MHCharacter {
                 count[e, default: 0] += 1
             }
         }
-        var edgePts: [SIMD3<Float>] = []
-        for (e, c) in count where c == 1 {
-            let a = SIMD3<Float>(Float(e.a.x), Float(e.a.y), Float(e.a.z)) / 10000, b = SIMD3<Float>(Float(e.b.x), Float(e.b.y), Float(e.b.z)) / 10000
-            for s in 0...4 { edgePts.append(a + (b - a) * Float(s) / 4) }   // along the edge, not only its ends
+        // the outline's loops: the outer one is the hairline (soft fade); any other is a hole inside the cap (a parting,
+        // a gap between roots), which keeps the cap right up to it. (Faded from every edge, a parting a few millimetres
+        // wide showed as a bald stripe ~8 cm across, and gaps at the back as bald patches: Joseph's Pop Vocalist.)
+        let outline = count.filter { $0.value == 1 }.map { $0.key }
+        var parent: [SIMD3<Int32>: SIMD3<Int32>] = [:]
+        func find(_ x: SIMD3<Int32>) -> SIMD3<Int32> {
+            var r = x; while let p = parent[r], p != r { r = p }
+            var y = x; while let p = parent[y], p != r { parent[y] = r; y = p }
+            return r
+        }
+        for e in outline {
+            if parent[e.a] == nil { parent[e.a] = e.a }
+            if parent[e.b] == nil { parent[e.b] = e.b }
+            let ra = find(e.a), rb = find(e.b); if ra != rb { parent[ra] = rb }
+        }
+        func pt(_ k: SIMD3<Int32>) -> SIMD3<Float> { SIMD3<Float>(Float(k.x), Float(k.y), Float(k.z)) / 10000 }
+        var loopLength: [SIMD3<Int32>: Float] = [:]
+        for e in outline { loopLength[find(e.a), default: 0] += simd_length(pt(e.a) - pt(e.b)) }
+        let outer = loopLength.max { $0.value < $1.value }?.key
+        var edgePts: [SIMD3<Float>] = [], holePts: [SIMD3<Float>] = []
+        for e in outline {
+            let a = pt(e.a), b = pt(e.b)
+            for s in 0...4 {
+                let q = a + (b - a) * Float(s) / 4      // along the edge, not only its ends
+                if find(e.a) == outer { edgePts.append(q) } else { holePts.append(q) }
+            }
         }
         // nearest outline point, on a 1 cm grid
         let cell: Float = 0.01
-        var grid: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
-        for p in edgePts { grid[SIMD3(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down))), default: []].append(p) }
+        func gridOf(_ pts: [SIMD3<Float>]) -> [SIMD3<Int32>: [SIMD3<Float>]] {
+            var g: [SIMD3<Int32>: [SIMD3<Float>]] = [:]
+            for p in pts { g[SIMD3(Int32((p.x / cell).rounded(.down)), Int32((p.y / cell).rounded(.down)), Int32((p.z / cell).rounded(.down))), default: []].append(p) }
+            return g
+        }
+        let grid = gridOf(edgePts), holeGrid = gridOf(holePts)
+        let holeWidth: Float = 0.004
         let reach = Int32((width / cell).rounded(.up)) + 1
         var out = [Float](repeating: 1, count: m.positions.count * 4)
         for i in Set(m.triangles.map(Int.init)) {
             let q = m.positions[i]
             let c = SIMD3<Int32>(Int32((q.x / cell).rounded(.down)), Int32((q.y / cell).rounded(.down)), Int32((q.z / cell).rounded(.down)))
-            var best = width
+            var best = width, hole = holeWidth
             for dx in -reach...reach { for dy in -reach...reach { for dz in -reach...reach {
                 for p in grid[c &+ SIMD3(dx, dy, dz)] ?? [] { best = min(best, simd_length(p - q)) }
+                if abs(dx) <= 1, abs(dy) <= 1, abs(dz) <= 1 { for p in holeGrid[c &+ SIMD3(dx, dy, dz)] ?? [] { hole = min(hole, simd_length(p - q)) } }
             } } }
             let f = max(0, min(1, (best - clear) / (width - clear)))
-            out[i * 4 + 3] = f * f * (3 - 2 * f)
+            let h = hole / holeWidth
+            out[i * 4 + 3] = min(f * f * (3 - 2 * f), h * h * (3 - 2 * h))
         }
         return out
     }
@@ -2074,7 +2103,9 @@ enum MHCharacter {
         var cardShade: [Float] = []
         var cardColor: [SIMD3<Float>] = []
         var cardScalp: [UInt32] = []
+        var cardStyleName: String?
         if let style = isCardStyle(a.hairItem) ? a.hairItem : cardStyle(for: a.hair) {
+            cardStyleName = style
             var seed: UInt64 = 1469598103934665603
             for b in style.utf8 { seed = (seed ^ UInt64(b)) &* 1099511628211 }
             // the hair rests on what the character wears over the upper body (shirt, dress, jacket), or on skin
@@ -2174,7 +2205,11 @@ enum MHCharacter {
             if !scalp.triangles.isEmpty {
                 let n = normals(scalp.positions, scalp.triangles)
                 for i in Set(scalp.triangles.map(Int.init)) { scalp.positions[i] += n[i] * 0.0002 }   // flat on the skin: short hair lies within a millimetre of it
-                scalp.colors = scalpEdgeFade(scalp)
+                // under long card hair the cap stays solid to within ~1.5 cm of the hairline: the 3.5 cm fade (made for
+                // short cuts, whose transition cards cover the edge) left skin showing between the long locks at the
+                // parting, behind the ears and at the nape (Joseph's Pop Vocalist, v1.0.454)
+                let longCards = cardStyleName.map { guideStyles[$0]?.isShort == false } ?? false
+                scalp.colors = longCards ? scalpEdgeFade(scalp, width: 0.015, clear: 0.003) : scalpEdgeFade(scalp)
                 parts.append(part(scalp, name: "mh_scalp", item: fitted[hairIdx].0))
                 if debugLog { print("MH_SCALP triangles", scalp.triangles.count / 3) }
             }
